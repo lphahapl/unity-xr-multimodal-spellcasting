@@ -1,0 +1,536 @@
+{
+  "schema": 1,
+  "experimentId": "capture-import-83c9367ff6d7454cb2c0481409ae928d",
+  "batchId": "unknown",
+  "recordedDataRole": "unknown",
+  "exportDeclaredDataRole": "evaluation-candidate",
+  "independence": "unverified",
+  "execution": "capture-import",
+  "transport": "unknown",
+  "evidenceLevel": "imported-capture-not-gameplay-session",
+  "closed": null,
+  "recovery": "capture-only; see each original attempt end event",
+  "trials": [],
+  "warnings": [],
+  "links": [
+    {
+      "role": "seal-calibration-session",
+      "externalSessionId": "native-20000101-000000-00000099",
+      "batchId": "unknown",
+      "relation": "operator-explicit-export-link",
+      "clock": "independent; do not subtract process times",
+      "originalProvenance": {
+        "platform": "Android",
+        "device": "unknown",
+        "package": "com.narutovr.pico.sealcapture",
+        "build": "SYNTHETIC-CAPTURE-BUILD-GUID",
+        "source": "SYNTHETIC INPUT, NO WEARER",
+        "utc": "unknown"
+      },
+      "declaredTrials": [
+        {
+          "round": 1,
+          "trial": 1
+        },
+        {
+          "round": 1,
+          "trial": 2
+        },
+        {
+          "round": 1,
+          "trial": 3
+        },
+        {
+          "round": 1,
+          "trial": 4
+        },
+        {
+          "round": 1,
+          "trial": 5
+        },
+        {
+          "round": 1,
+          "trial": 6
+        },
+        {
+          "round": 1,
+          "trial": 7
+        },
+        {
+          "round": 1,
+          "trial": 8
+        },
+        {
+          "round": 1,
+          "trial": 9
+        },
+        {
+          "round": 1,
+          "trial": 10
+        },
+        {
+          "round": 1,
+          "trial": 11
+        },
+        {
+          "round": 1,
+          "trial": 12
+        },
+        {
+          "round": 1,
+          "trial": 13
+        },
+        {
+          "round": 1,
+          "trial": 14
+        },
+        {
+          "round": 1,
+          "trial": 15
+        },
+        {
+          "round": 2,
+          "trial": 16
+        },
+        {
+          "round": 2,
+          "trial": 17
+        },
+        {
+          "round": 2,
+          "trial": 18
+        },
+        {
+          "round": 2,
+          "trial": 19
+        },
+        {
+          "round": 2,
+          "trial": 20
+        },
+        {
+          "round": 2,
+          "trial": 21
+        },
+        {
+          "round": 2,
+          "trial": 22
+        },
+        {
+          "round": 2,
+          "trial": 23
+        },
+        {
+          "round": 2,
+          "trial": 24
+        },
+        {
+          "round": 2,
+          "trial": 25
+        },
+        {
+          "round": 2,
+          "trial": 26
+        },
+        {
+          "round": 2,
+          "trial": 27
+        },
+        {
+          "round": 2,
+          "trial": 28
+        },
+        {
+          "round": 2,
+          "trial": 29
+        },
+        {
+          "round": 2,
+          "trial": 30
+        },
+        {
+          "round": 3,
+          "trial": 31
+        },
+        {
+          "round": 3,
+          "trial": 32
+        },
+        {
+          "round": 3,
+          "trial": 33
+        },
+        {
+          "round": 3,
+          "trial": 34
+        },
+        {
+          "round": 3,
+          "trial": 35
+        },
+        {
+          "round": 3,
+          "trial": 36
+        },
+        {
+          "round": 3,
+          "trial": 37
+        },
+        {
+          "round": 3,
+          "trial": 38
+        },
+        {
+          "round": 3,
+          "trial": 39
+        },
+        {
+          "round": 3,
+          "trial": 40
+        },
+        {
+          "round": 3,
+          "trial": 41
+        },
+        {
+          "round": 3,
+          "trial": 42
+        },
+        {
+          "round": 3,
+          "trial": 43
+        },
+        {
+          "round": 3,
+          "trial": 44
+        },
+        {
+          "round": 3,
+          "trial": 45
+        }
+      ],
+      "declaredContract": 2,
+      "files": [
+        "capture/native-20000101-000000-00000099/events.jsonl",
+        "capture/native-20000101-000000-00000099/hands-1.features.jsonl",
+        "capture/native-20000101-000000-00000099/hands-1.jsonl",
+        "capture/native-20000101-000000-00000099/hands-2.features.jsonl",
+        "capture/native-20000101-000000-00000099/hands-2.jsonl",
+        "capture/native-20000101-000000-00000099/hands-3.features.jsonl",
+        "capture/native-20000101-000000-00000099/hands-3.jsonl",
+        "capture/native-20000101-000000-00000099/hands-4.features.jsonl",
+        "capture/native-20000101-000000-00000099/hands-4.jsonl",
+        "capture/native-20000101-000000-00000099/session.json"
+      ]
+    }
+  ],
+  "captureAttempts": [
+    {
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 1,
+      "attempt": 1,
+      "trialKind": "unknown",
+      "events": [
+        {
+          "action": "trial-start",
+          "time": 0.5,
+          "round": 1,
+          "trial": 1,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-1.jsonl",
+          "featureFile": "hands-1.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 1,
+          "eventId": "native-20000101-000000-00000099:events:1"
+        },
+        {
+          "action": "cue",
+          "time": 1,
+          "round": 1,
+          "trial": 1,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-1.jsonl",
+          "featureFile": "hands-1.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 2,
+          "eventId": "native-20000101-000000-00000099:events:2"
+        },
+        {
+          "action": "phase-end",
+          "time": 3.4,
+          "round": 1,
+          "trial": 1,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-1.jsonl",
+          "featureFile": "hands-1.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 3,
+          "eventId": "native-20000101-000000-00000099:events:3"
+        },
+        {
+          "action": "trial-complete",
+          "time": 3.5,
+          "round": 1,
+          "trial": 1,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-1.jsonl",
+          "featureFile": "hands-1.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 4,
+          "eventId": "native-20000101-000000-00000099:events:4"
+        }
+      ],
+      "outcome": "capture-complete-not-recognition-success",
+      "actionEvidence": "cue is prompt only; player execution unverified",
+      "elapsed": 3.0,
+      "rows": 1,
+      "leftValid": null,
+      "rightValid": null,
+      "bothValid": null,
+      "target": "原屏显印",
+      "phases": [
+        "Hold"
+      ]
+    },
+    {
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 2,
+      "attempt": 1,
+      "trialKind": "unknown",
+      "events": [
+        {
+          "action": "trial-start",
+          "time": 4.5,
+          "round": 1,
+          "trial": 2,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-2.jsonl",
+          "featureFile": "hands-2.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 5,
+          "eventId": "native-20000101-000000-00000099:events:5"
+        },
+        {
+          "action": "cue",
+          "time": 5,
+          "round": 1,
+          "trial": 2,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-2.jsonl",
+          "featureFile": "hands-2.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 6,
+          "eventId": "native-20000101-000000-00000099:events:6"
+        },
+        {
+          "action": "phase-end",
+          "time": 7.4,
+          "round": 1,
+          "trial": 2,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-2.jsonl",
+          "featureFile": "hands-2.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 7,
+          "eventId": "native-20000101-000000-00000099:events:7"
+        },
+        {
+          "action": "trial-complete",
+          "time": 7.5,
+          "round": 1,
+          "trial": 2,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-2.jsonl",
+          "featureFile": "hands-2.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 8,
+          "eventId": "native-20000101-000000-00000099:events:8"
+        }
+      ],
+      "outcome": "capture-complete-not-recognition-success",
+      "actionEvidence": "cue is prompt only; player execution unverified",
+      "elapsed": 3.0,
+      "rows": 1,
+      "leftValid": null,
+      "rightValid": null,
+      "bothValid": null,
+      "target": "原屏显印",
+      "phases": [
+        "Hold"
+      ]
+    },
+    {
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 3,
+      "attempt": 1,
+      "trialKind": "unknown",
+      "events": [
+        {
+          "action": "trial-start",
+          "time": 8.5,
+          "round": 1,
+          "trial": 3,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-3.jsonl",
+          "featureFile": "hands-3.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 9,
+          "eventId": "native-20000101-000000-00000099:events:9"
+        },
+        {
+          "action": "cue",
+          "time": 9,
+          "round": 1,
+          "trial": 3,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-3.jsonl",
+          "featureFile": "hands-3.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 10,
+          "eventId": "native-20000101-000000-00000099:events:10"
+        },
+        {
+          "action": "phase-end",
+          "time": 11.4,
+          "round": 1,
+          "trial": 3,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-3.jsonl",
+          "featureFile": "hands-3.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 11,
+          "eventId": "native-20000101-000000-00000099:events:11"
+        },
+        {
+          "action": "trial-complete",
+          "time": 11.5,
+          "round": 1,
+          "trial": 3,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-3.jsonl",
+          "featureFile": "hands-3.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 12,
+          "eventId": "native-20000101-000000-00000099:events:12"
+        }
+      ],
+      "outcome": "capture-complete-not-recognition-success",
+      "actionEvidence": "cue is prompt only; player execution unverified",
+      "elapsed": 3.0,
+      "rows": 1,
+      "leftValid": null,
+      "rightValid": null,
+      "bothValid": null,
+      "target": "原屏显印",
+      "phases": [
+        "Hold"
+      ]
+    },
+    {
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 4,
+      "attempt": 1,
+      "trialKind": "unknown",
+      "events": [
+        {
+          "action": "trial-start",
+          "time": 12.5,
+          "round": 1,
+          "trial": 4,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-4.jsonl",
+          "featureFile": "hands-4.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 13,
+          "eventId": "native-20000101-000000-00000099:events:13"
+        },
+        {
+          "action": "cue",
+          "time": 13,
+          "round": 1,
+          "trial": 4,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-4.jsonl",
+          "featureFile": "hands-4.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 14,
+          "eventId": "native-20000101-000000-00000099:events:14"
+        },
+        {
+          "action": "phase-end",
+          "time": 15.4,
+          "round": 1,
+          "trial": 4,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-4.jsonl",
+          "featureFile": "hands-4.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 15,
+          "eventId": "native-20000101-000000-00000099:events:15"
+        },
+        {
+          "action": "trial-complete",
+          "time": 15.5,
+          "round": 1,
+          "trial": 4,
+          "attempt": 1,
+          "phase": "Hold",
+          "file": "hands-4.jsonl",
+          "featureFile": "hands-4.features.jsonl",
+          "target": "原屏显印",
+          "rows": 1,
+          "_sourceLine": 16,
+          "eventId": "native-20000101-000000-00000099:events:16"
+        }
+      ],
+      "outcome": "capture-complete-not-recognition-success",
+      "actionEvidence": "cue is prompt only; player execution unverified",
+      "elapsed": 3.0,
+      "rows": 1,
+      "leftValid": null,
+      "rightValid": null,
+      "bothValid": null,
+      "target": "原屏显印",
+      "phases": [
+        "Hold"
+      ]
+    }
+  ],
+  "timelineRows": 0,
+  "bytesCopied": 6006,
+  "videoTimeline": []
+}

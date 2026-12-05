@@ -44,11 +44,11 @@ namespace NarutoVR.SealCombat.Editor
             var fireSkill = f.Skill(fireA);
             f.RefreshHands(); Require(f.Effects.TryCast(fireSkill), "投射物效果资产应创建火球");
             GameObject first = f.Held(); Near(.16f, first.transform.localScale.x, "持握球尺寸来自该技能配置");
-            fireA.damage = 900; fireA.speed = 90; fireA.radius = .9f; fireA.heldOffset = Vector3.one * 10;
+            fireA.damage = 900; fireA.speed = 90; fireA.radius = .9f; fireA.throwLocalOffset = Vector3.one * 10;
             first.transform.position += Vector3.up;
             f.RefreshHands();
             Invoke(f.Effects, "LateUpdate");
-            Near(f.RightWorld + new Vector3(0,.05f,.08f), first.transform.position, "运行中修改SO不得移动既有持握球");
+            Near(f.RightWorld + new Vector3(0,.025f,.065f), first.transform.position, "运行中修改SO不得移动既有持握球");
             Invoke(f.Effects, "Launch", Vector3.forward);
             var firstProjectile = first.GetComponent<SkillProjectile>();
             Near(13, firstProjectile.damage, "发射时应保留激活时伤害");
@@ -286,6 +286,7 @@ namespace NarutoVR.SealCombat.Editor
                 root = Own(new GameObject("效果配置验收_独立玩家")); root.transform.position = new Vector3(300,100,100);
                 lab = root.AddComponent<Lab>(); lab.recordingOrigin = root.transform;
                 Effects = root.AddComponent<SkillController>(); Effects.lab = lab; Effects.head = root.transform; Effects.playerRoot = root.transform;
+                Effects.ThrowGripProvider = (_, __) => default;
             }
             private T Own<T>(T value) where T : Object { owned.Add(value); return value; }
             public T Asset<T>() where T : ScriptableObject => Own(ScriptableObject.CreateInstance<T>());
@@ -310,7 +311,7 @@ namespace NarutoVR.SealCombat.Editor
             {
                 if (Effects)
                 {
-                    var visual = (GameObject)Get(Effects,"buffObject"); if(visual)owned.Add(visual);
+                    var visual = Effects.ShieldRuntime.BuffObject; if(visual)owned.Add(visual);
                     Effects.ClearAll();
                 }
                 for(int i=owned.Count-1;i>=0;i--)if(owned[i])Object.DestroyImmediate(owned[i]);

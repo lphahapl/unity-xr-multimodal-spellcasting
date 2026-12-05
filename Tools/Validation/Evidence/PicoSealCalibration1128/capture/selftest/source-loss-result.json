@@ -1,0 +1,326 @@
+{
+  "syntheticOnly": true,
+  "verifierSha256": "c55fabb52d56eeab87c57f18f28d2451ef4fc42f471dcdff0b1174a15ffe8b1a",
+  "cases": {
+    "startup-before-runtime_all-raw-PICO": {
+      "status": "COMPLETE",
+      "trialFilesComplete": true,
+      "warnings": [
+        "Session header captured before OpenXR initialization; every examined raw frame records the PICO runtime."
+      ],
+      "issues": {},
+      "attemptIssues": {},
+      "phase": "Hold",
+      "rows": 8,
+      "joined": 8,
+      "usableFrames": 8,
+      "observedFraction": 1.0,
+      "current": {
+        "left": 8,
+        "right": 0,
+        "both": 0
+      },
+      "missingCurrent": {
+        "left": 0,
+        "right": 8,
+        "both": 8
+      },
+      "longestContinuousObservedSeconds": 0.7,
+      "observationStatus": "OBSERVED_INTERVAL",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": null,
+      "neitherCurrentRows": 0
+    },
+    "startup-before-runtime_mixed-raw-source": {
+      "status": "INCOMPLETE",
+      "trialFilesComplete": false,
+      "warnings": [],
+      "issues": {
+        "attempt integrity or coverage failed": {
+          "count": 1,
+          "first": "(4, 1, ['unexpected raw schema, skeleton or tracking source'])"
+        },
+        "trial lacks a complete verified attempt": {
+          "count": 1,
+          "first": "4"
+        },
+        "startup source unresolved by raw frames": {
+          "count": 1,
+          "first": "1032 raw rows, sources {'OpenXR / XR Hands / Pico XRRuntime()': 1031, 'OpenXR / XR Hands / SteamVR/OpenXR': 1}"
+        }
+      },
+      "attemptIssues": {
+        "unexpected raw schema, skeleton or tracking source": {
+          "count": 1,
+          "first": "trial 4 attempt 1 row 1"
+        }
+      },
+      "phase": "Hold",
+      "rows": 8,
+      "joined": 8,
+      "usableFrames": 8,
+      "observedFraction": 1.0,
+      "current": {
+        "left": 8,
+        "right": 8,
+        "both": 8
+      },
+      "missingCurrent": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "longestContinuousObservedSeconds": 0.7,
+      "observationStatus": "OBSERVED_INTERVAL",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": 0,
+      "neitherCurrentRows": 0
+    },
+    "contradictory-session_all-raw-PICO": {
+      "status": "INCOMPLETE",
+      "trialFilesComplete": true,
+      "warnings": [],
+      "issues": {
+        "unconfirmed session tracking source": {
+          "count": 1,
+          "first": "OpenXR / XR Hands / SteamVR/OpenXR"
+        }
+      },
+      "attemptIssues": {},
+      "phase": "Hold",
+      "rows": 8,
+      "joined": 8,
+      "usableFrames": 8,
+      "observedFraction": 1.0,
+      "current": {
+        "left": 8,
+        "right": 8,
+        "both": 8
+      },
+      "missingCurrent": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "longestContinuousObservedSeconds": 0.7,
+      "observationStatus": "OBSERVED_INTERVAL",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": 0,
+      "neitherCurrentRows": 0
+    },
+    "two-hands-55ms-skew": {
+      "status": "COMPLETE",
+      "trialFilesComplete": true,
+      "warnings": [],
+      "issues": {},
+      "attemptIssues": {},
+      "phase": "Hold",
+      "rows": 8,
+      "joined": 8,
+      "usableFrames": 8,
+      "observedFraction": 1.0,
+      "current": {
+        "left": 8,
+        "right": 8,
+        "both": 8
+      },
+      "missingCurrent": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "longestContinuousObservedSeconds": 0.7,
+      "observationStatus": "OBSERVED_INTERVAL",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": 0.055,
+      "neitherCurrentRows": 0
+    },
+    "two-hands-75ms-skew": {
+      "status": "INCOMPLETE",
+      "trialFilesComplete": false,
+      "warnings": [],
+      "issues": {
+        "attempt integrity or coverage failed": {
+          "count": 1,
+          "first": "(4, 1, ['insufficient continuous observable interval'])"
+        },
+        "trial lacks a complete verified attempt": {
+          "count": 1,
+          "first": "4"
+        }
+      },
+      "attemptIssues": {
+        "insufficient continuous observable interval": {
+          "count": 1,
+          "first": "trial 4 attempt 1 Hold"
+        }
+      },
+      "phase": "Hold",
+      "rows": 8,
+      "joined": 8,
+      "usableFrames": 0,
+      "observedFraction": 0.0,
+      "current": {
+        "left": 8,
+        "right": 8,
+        "both": 8
+      },
+      "missingCurrent": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "longestContinuousObservedSeconds": 0.0,
+      "observationStatus": "NO_USABLE_PAIR_WITH_HAND_SKEW",
+      "bothCurrentOverSkewRows": 8,
+      "maxBothCurrentSkewSeconds": 0.075,
+      "neitherCurrentRows": 0
+    },
+    "cover-both-lost-with-raw": {
+      "status": "COMPLETE",
+      "trialFilesComplete": true,
+      "warnings": [],
+      "issues": {},
+      "attemptIssues": {},
+      "phase": "Cover",
+      "rows": 8,
+      "joined": 8,
+      "usableFrames": 0,
+      "observedFraction": 0.0,
+      "current": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "missingCurrent": {
+        "left": 8,
+        "right": 8,
+        "both": 8
+      },
+      "longestContinuousObservedSeconds": 0.0,
+      "observationStatus": "COVER_CUE_NO_USABLE_LEFT_OBSERVATION",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": null,
+      "neitherCurrentRows": 8
+    },
+    "cover-zero-raw-and-zero-feature-rows": {
+      "status": "INCOMPLETE",
+      "trialFilesComplete": false,
+      "warnings": [],
+      "issues": {
+        "attempt integrity or coverage failed": {
+          "count": 1,
+          "first": "(10, 1, ['phase has zero joined frames'])"
+        },
+        "trial lacks a complete verified attempt": {
+          "count": 1,
+          "first": "10"
+        }
+      },
+      "attemptIssues": {
+        "phase has zero joined frames": {
+          "count": 1,
+          "first": "Cover"
+        }
+      },
+      "phase": "Cover",
+      "rows": 0,
+      "joined": 0,
+      "usableFrames": 0,
+      "observedFraction": null,
+      "current": {},
+      "missingCurrent": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "longestContinuousObservedSeconds": 0.0,
+      "observationStatus": "NO_RECORDED_FRAMES",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": null,
+      "neitherCurrentRows": 0
+    },
+    "positive-hold-both-lost-with-raw": {
+      "status": "INCOMPLETE",
+      "trialFilesComplete": false,
+      "warnings": [],
+      "issues": {
+        "attempt integrity or coverage failed": {
+          "count": 1,
+          "first": "(4, 1, ['insufficient continuous observable interval'])"
+        },
+        "trial lacks a complete verified attempt": {
+          "count": 1,
+          "first": "4"
+        }
+      },
+      "attemptIssues": {
+        "insufficient continuous observable interval": {
+          "count": 1,
+          "first": "trial 4 attempt 1 Hold"
+        }
+      },
+      "phase": "Hold",
+      "rows": 8,
+      "joined": 8,
+      "usableFrames": 0,
+      "observedFraction": 0.0,
+      "current": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "missingCurrent": {
+        "left": 8,
+        "right": 8,
+        "both": 8
+      },
+      "longestContinuousObservedSeconds": 0.0,
+      "observationStatus": "NO_USABLE_REQUIRED_HAND_FEATURES",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": null,
+      "neitherCurrentRows": 8
+    },
+    "positive-hold-zero-rows": {
+      "status": "INCOMPLETE",
+      "trialFilesComplete": false,
+      "warnings": [],
+      "issues": {
+        "attempt integrity or coverage failed": {
+          "count": 1,
+          "first": "(4, 1, ['phase has zero joined frames', 'insufficient continuous observable interval'])"
+        },
+        "trial lacks a complete verified attempt": {
+          "count": 1,
+          "first": "4"
+        }
+      },
+      "attemptIssues": {
+        "phase has zero joined frames": {
+          "count": 1,
+          "first": "Hold"
+        },
+        "insufficient continuous observable interval": {
+          "count": 1,
+          "first": "trial 4 attempt 1 Hold"
+        }
+      },
+      "phase": "Hold",
+      "rows": 0,
+      "joined": 0,
+      "usableFrames": 0,
+      "observedFraction": null,
+      "current": {},
+      "missingCurrent": {
+        "left": 0,
+        "right": 0,
+        "both": 0
+      },
+      "longestContinuousObservedSeconds": 0.0,
+      "observationStatus": "NO_RECORDED_FRAMES",
+      "bothCurrentOverSkewRows": 0,
+      "maxBothCurrentSkewSeconds": null,
+      "neitherCurrentRows": 0
+    }
+  }
+}

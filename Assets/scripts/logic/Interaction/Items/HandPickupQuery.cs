@@ -83,7 +83,7 @@ namespace NarutoVR.SealCombat.Rpg
             state = current;
             hand = sample;
             Left = left;
-            if (!sample.FreshTip(now, Player.handSampleMaxAge) || !sample.pinchValid)
+            if (!sample.FreshTip(now, Player.handSampleMaxAge))
             {
                 state.Clear();
                 return;
@@ -93,14 +93,17 @@ namespace NarutoVR.SealCombat.Rpg
                 state.Clear();
             state.Source = sample.source;
             state.LastStamp = sample.rightObserved;
-            bool down = sample.PinchDown(.03f), up = sample.PinchUp(.045f);
+            if (!sample.pinchValid || state.PinchSource != sample.pinchSource)
+                state.ResetPinch();
+            state.PinchSource = sample.pinchSource;
+            bool down = sample.PinchDown(.040f), up = sample.PinchUp(.054f);
             bool select = down && state.Armed;
             if (up)
                 state.Armed = true;
             if (down)
                 state.Armed = false;
             bool recentHover = state.LastOpenTarget && now - state.LastHover <= Player.handSampleMaxAge &&
-                               Vector3.Distance(sample.rightTip, state.LastTip) <= .085f;
+                               Vector3.Distance(sample.rightTip, state.LastTip) <= .13f;
             Transform locked = select ? (state.Shown ? state.Shown : recentHover ? state.LastOpenTarget : null) : null;
             var direction = sample.rayValid ? sample.rayDirection : sample.rightIndexDirection;
             var origin = sample.rayValid ? sample.rayOrigin : sample.rightTip;
@@ -159,10 +162,10 @@ namespace NarutoVR.SealCombat.Rpg
         }
 
         public void Offer(IHandPickupSource source, Transform target, Vector3 anchor, float nearReach,
-                          bool docked = false)
+                          bool docked = false, Transform colliderRoot = null)
         {
             if (canTake)
-                Consider(source, target, anchor, nearReach, target, docked);
+                Consider(source, target, anchor, nearReach, colliderRoot ? colliderRoot : target, docked);
         }
         // Only the provider that owns an open bag may offer a serving to the opposite hand.
         public void OfferOwned(IHandPickupSource source, Transform target, Vector3 anchor, float nearReach,
@@ -181,7 +184,7 @@ namespace NarutoVR.SealCombat.Rpg
             // SnapZone suspends the movement driver and solid colliders until the item leaves the pocket.
             // The pocket still owns a usable handle after seating, including the second and later pickups.
             if (native && !native.isActiveAndEnabled && !docked) return;
-            if (hasRay) state.Cone.ApertureDegrees = target == state.Shown ? 20f : 10f;
+            if (hasRay) state.Cone.ApertureDegrees = target == state.Shown ? 26f : 16f;
             // A pocket opening and a biscuit can be authored handles without a separate solid collider.
             OfferContact(source, target, root, anchor, nearReach);
             if (!native || !native.isActiveAndEnabled) return;
@@ -317,7 +320,7 @@ namespace NarutoVR.SealCombat.Rpg
         sealed class HandState
         {
             public bool Armed;
-            public string Source;
+            public string Source, PinchSource;
             public double LastStamp = double.NegativeInfinity, LastHover = double.NegativeInfinity;
             public Vector3 LastTip, LastHit;
             public Transform Shown, LastOpenTarget;
@@ -331,8 +334,8 @@ namespace NarutoVR.SealCombat.Rpg
                     go.transform.SetParent(player.transform, false);
                     Cone = go.AddComponent<ConicalFrustum>();
                     Cone.MinLength = .015f;
-                    Cone.RadiusStart = .03f;
-                    Cone.ApertureDegrees = 10f;
+                    Cone.RadiusStart = .045f;
+                    Cone.ApertureDegrees = 16f;
                 }
                 Cone.MaxLength = Mathf.Max(.15f, reach);
                 Cone.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(direction));
@@ -376,11 +379,18 @@ namespace NarutoVR.SealCombat.Rpg
                 if (line)
                     line.enabled = false;
             }
-            public void Clear()
+            public void ResetPinch()
             {
                 Armed = false;
                 LastOpenTarget = null;
-                LastStamp = LastHover = double.NegativeInfinity;
+                LastHover = double.NegativeInfinity;
+            }
+
+            public void Clear()
+            {
+                ResetPinch();
+                PinchSource = null;
+                LastStamp = double.NegativeInfinity;
                 Hide();
             }
             public void Dispose()

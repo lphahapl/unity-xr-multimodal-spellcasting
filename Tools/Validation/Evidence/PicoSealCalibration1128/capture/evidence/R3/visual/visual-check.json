@@ -1,0 +1,1430 @@
+{
+  "scope": "19 actual scene camera frames in Unity Editor Play; production HUD rendering, phase/time selected by the fixture; no headset wearer or stereo optics measured.",
+  "method": "URP main camera to 1600 x 1200 target. Projected nondegenerate UI mesh bounds; per-image grayscale normalized cross-correlation against original art in four orientations. No screenshots composed.",
+  "protocol": {
+    "scene": "Assets/Scene/PicoSealCapture.unity",
+    "activeDisplays": 0,
+    "trials": 45,
+    "holdout": 15,
+    "phaseWindows": 195,
+    "pipeline": "UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset",
+    "graphicsAPI": "Direct3D11",
+    "editorVersion": "6000.3.10f1",
+    "cameraFov": 60.0
+  },
+  "imageCount": 19,
+  "frames": [
+    {
+      "file": "01-gui.png",
+      "sha256": "cc1f82b76c052d07415b47847bad2c073ea45167bc7287513ec26d0574b0a0c2",
+      "phase": "Hold",
+      "target": "规印",
+      "trialKind": "standard",
+      "textures": [
+        "gui"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持　规印",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            188.34521484375,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 3 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "双手各自四指并拢，\n两手食指尖靠近。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            239.20635986328125,
+            69.93417358398438
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "双手正视 · 实录骨骼示意",
+          "bbox": [
+            913.6428833007812,
+            645.2369995117188,
+            228.87530517578125,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        825.4306030273438,
+        363.3245849609375,
+        406.88922119140625,
+        227.664306640625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.96368,
+        "horizontalMirror": 0.63691,
+        "upsideDown": 0.02576,
+        "rotated180": 0.0266
+      },
+      "suppliedSha256": "9187d304517540bfcf52109b1963002f7ef75922403c41ac1bd525c3c1cf99e8",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "02-ju.png",
+      "sha256": "b5e1a4305197d1cb74351fdb667ab81bf7f624bf043ccc91408eca52dd94b5fa",
+      "phase": "Hold",
+      "target": "矩印",
+      "trialKind": "standard",
+      "textures": [
+        "ju"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持　矩印",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            188.34521484375,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 2 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "双手扣紧，十指交扣，\n各指弯曲。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            267.8157958984375,
+            70.72869873046875
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "现场实拍",
+          "bbox": [
+            989.1399536132812,
+            645.2369995117188,
+            78.67584228515625,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        882.3297729492188,
+        327.35479736328125,
+        293.09088134765625,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.99861,
+        "horizontalMirror": 0.24236,
+        "upsideDown": -0.02816,
+        "rotated180": -0.16296
+      },
+      "suppliedSha256": "b6af1aa6339d119d57ed03fb18cfe13a100acaf39fe6c9f929e5cb1c02cfd2a9",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "03-zhun.png",
+      "sha256": "531fd87bd80714e6383a690cc8faa80939d7cd65a19d5e59dc2f32fed9654d79",
+      "phase": "Hold",
+      "target": "准印",
+      "trialKind": "standard",
+      "textures": [
+        "zhun"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持　准印",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            188.34521484375,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 4 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "左手在前，右手在后。\n前，指离自己胸口更远。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            297.21990966796875,
+            70.72869873046875
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "现场实拍",
+          "bbox": [
+            989.1399536132812,
+            645.2369995117188,
+            78.67584228515625,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        879.0732421875,
+        327.35479736328125,
+        299.6038818359375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.99868,
+        "horizontalMirror": 0.16513,
+        "upsideDown": -0.16556,
+        "rotated180": -0.28515
+      },
+      "suppliedSha256": "db604e57d3848a47616b385c006ee0bea1263a1e60ca7ad8e6a5a47997f232c1",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "04-heng.png",
+      "sha256": "249bfdfdbc60fd7691d244a245383de3b3aeb0495c3d81d024e30f65a384a08b",
+      "phase": "Hold",
+      "target": "衡印",
+      "trialKind": "standard",
+      "textures": [
+        "heng"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持　衡印",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            188.34521484375,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 5 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "只用左手，\n按图摆好手指。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            182.78228759765625,
+            69.93417358398438
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "左手手背 · 实录骨骼示意",
+          "bbox": [
+            913.6428833007812,
+            645.2369995117188,
+            228.87530517578125,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        920.87841796875,
+        327.35479736328125,
+        215.9935302734375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.98615,
+        "horizontalMirror": 0.22105,
+        "upsideDown": 0.23214,
+        "rotated180": 0.28486
+      },
+      "suppliedSha256": "eba2fe40f78833df1488a55caa236b4416f8355e61c7d00ab879322fb93634b3",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "05-lv.png",
+      "sha256": "b0a4211b64a3ddecd711fc2079d913c3e499ec97bd08d9a211376532f1fad73e",
+      "phase": "Hold",
+      "target": "律印",
+      "trialKind": "standard",
+      "textures": [
+        "lv"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持　律印",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            188.34521484375,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 6 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "双手相合，按图竖起手指，\n其余手指相扣。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            325.0345458984375,
+            69.93417358398438
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "手形参考图",
+          "bbox": [
+            978.8087768554688,
+            645.2369995117188,
+            98.54351806640625,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        959.6869506835938,
+        327.35479736328125,
+        138.37640380859375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.99571,
+        "horizontalMirror": 0.64751,
+        "upsideDown": 0.14778,
+        "rotated180": 0.13979
+      },
+      "suppliedSha256": "8840a28615d7769a2deaf00eaa88a2b7524087f175c3dc3f75e9f15a4a97a015",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "06-ready.png",
+      "sha256": "fd9b2045c547d2586f336bad2c3911e10bca087cdcb014efbd6789fc08f8eba1",
+      "phase": "Ready",
+      "target": "准印",
+      "trialKind": "standard",
+      "textures": [
+        "zhun"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "先放松双手",
+          "bbox": [
+            368.474853515625,
+            349.6064758300781,
+            189.13995361328125,
+            38.146026611328125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 4 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "下一动作　准印\n双手自然放松。\n听到提示音后再开始。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            268.6104736328125,
+            112.05343627929688
+          ],
+          "requiredHeight": 156.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "把双手放到视野内",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            177.21929931640625,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "下一动作 · 现场实拍",
+          "bbox": [
+            934.3052978515625,
+            645.2369995117188,
+            187.5504150390625,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        879.0732421875,
+        327.35479736328125,
+        299.6038818359375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.99868,
+        "horizontalMirror": 0.16513,
+        "upsideDown": -0.16556,
+        "rotated180": -0.28515
+      },
+      "suppliedSha256": "db604e57d3848a47616b385c006ee0bea1263a1e60ca7ad8e6a5a47997f232c1",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "07-neutral.png",
+      "sha256": "a83fe193514812654ef8ce18eddf150b3ebe26e34a938ce4319a6d3caac4547d",
+      "phase": "Neutral",
+      "target": "矩印",
+      "trialKind": "standard",
+      "textures": [
+        "ju"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "先放松双手",
+          "bbox": [
+            368.474853515625,
+            349.6064758300781,
+            189.13995361328125,
+            38.146026611328125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 2 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "下一动作　矩印\n双手自然放松。\n听到提示音后再开始。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            268.6104736328125,
+            112.05343627929688
+          ],
+          "requiredHeight": 156.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　1.8 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "下一动作 · 现场实拍",
+          "bbox": [
+            934.3052978515625,
+            645.2369995117188,
+            187.5504150390625,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        882.3297729492188,
+        327.35479736328125,
+        293.09088134765625,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.99861,
+        "horizontalMirror": 0.24236,
+        "upsideDown": -0.02816,
+        "rotated180": -0.16296
+      },
+      "suppliedSha256": "b6af1aa6339d119d57ed03fb18cfe13a100acaf39fe6c9f929e5cb1c02cfd2a9",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "08-enter.png",
+      "sha256": "526202744c8603f1d9ec3e2a1cd791e82eeda8cbd7c8caf841319592380c39bb",
+      "phase": "Enter",
+      "target": "准印",
+      "trialKind": "standard",
+      "textures": [
+        "zhun"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "现在摆出　准印",
+          "bbox": [
+            368.474853515625,
+            349.6064758300781,
+            263.84228515625,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 4 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "左手在前，右手在后。\n前，指离自己胸口更远。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            297.21990966796875,
+            70.72869873046875
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.4 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "现场实拍",
+          "bbox": [
+            989.1399536132812,
+            645.2369995117188,
+            78.67584228515625,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        879.0732421875,
+        327.35479736328125,
+        299.6038818359375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.99868,
+        "horizontalMirror": 0.16513,
+        "upsideDown": -0.16556,
+        "rotated180": -0.28515
+      },
+      "suppliedSha256": "db604e57d3848a47616b385c006ee0bea1263a1e60ca7ad8e6a5a47997f232c1",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "09-exit.png",
+      "sha256": "632e7b28f2deebeeade5ebe00e38b8b6864749305ca56be78b47abcdbefad523",
+      "phase": "Exit",
+      "target": "矩印",
+      "trialKind": "standard",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "现在松开",
+          "bbox": [
+            368.474853515625,
+            349.6064758300781,
+            150.99407958984375,
+            38.146026611328125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 2 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "放松双手，回到自然手位。",
+          "bbox": [
+            366.88543701171875,
+            417.9512634277344,
+            326.6240234375,
+            29.404083251953125
+          ],
+          "requiredHeight": 52.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　1.6 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    },
+    {
+      "file": "10-open.png",
+      "sha256": "b7ee87ecd7a05a9649d66bbdeb75f3e660d85b3e5730d548c49988cfdac7cf30",
+      "phase": "Hold",
+      "target": "natural-open",
+      "trialKind": "standard",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持　自然张手",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            266.22637939453125,
+            38.146026611328125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 1 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "两手分开，自然张开手指。",
+          "bbox": [
+            368.474853515625,
+            417.9512634277344,
+            325.03460693359375,
+            29.404083251953125
+          ],
+          "requiredHeight": 52.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    },
+    {
+      "file": "11-fist.png",
+      "sha256": "c61855ed793847e56cab194097f6fec50dc015b21cc92532ae1b60935c3d3d48",
+      "phase": "Hold",
+      "target": "fist",
+      "trialKind": "standard",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持　自然握拳",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            267.8157958984375,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 7 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            243.974609375,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "两手各自握拳，\n两个拳头分开。",
+          "bbox": [
+            368.474853515625,
+            417.9512634277344,
+            181.98760986328125,
+            70.72869873046875
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    },
+    {
+      "file": "12-nearmiss.png",
+      "sha256": "4b1eb3cf1ad93cbfbbd0fe90567593a96a1e9370b44f0edff5249e1645fc41c1",
+      "phase": "NearMiss",
+      "target": "衡印",
+      "trialKind": "standard",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "松开，食指指地",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            267.02105712890625,
+            38.9405517578125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 12 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "左手松开衡印，\n用左手食指指向地面。\n右手自然放在旁边。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            268.6104736328125,
+            111.25881958007812
+          ],
+          "requiredHeight": 156.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    },
+    {
+      "file": "13-cover.png",
+      "sha256": "3d4356d3c52449275c071c10dd25a785e420a8df767c272b3084eb583cf5cbe2",
+      "phase": "Cover",
+      "target": "衡印",
+      "trialKind": "standard",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持衡印，再遮挡",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            303.5775146484375,
+            38.9405517578125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 12 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "左手保持刚才的衡印。\n右手轻挡左手指尖。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            268.6104736328125,
+            69.93417358398438
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　1.8 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    },
+    {
+      "file": "14-precover.png",
+      "sha256": "d5945dfda9577364773ba0625fd5886176885fafef77e3c9ad72d79c146ee3ba",
+      "phase": "PreCover",
+      "target": "衡印",
+      "trialKind": "heng-covered-entry",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "先轻挡，左手放松",
+          "bbox": [
+            368.474853515625,
+            349.6064758300781,
+            303.5775146484375,
+            38.9405517578125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 15 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "左手保持松开。\n右手轻挡左手食指根附近。\n等双音后再摆衡印。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            325.82928466796875,
+            111.25881958007812
+          ],
+          "requiredHeight": 156.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.8 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    },
+    {
+      "file": "15-coveredenter.png",
+      "sha256": "e97725653cb4d76bf4a07d0ac025a4fe2e012d07eb01dbea5b69ee1770084242",
+      "phase": "CoveredEnter",
+      "target": "衡印",
+      "trialKind": "heng-covered-entry",
+      "textures": [
+        "heng"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "遮挡下摆出衡印",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            264.636962890625,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 15 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "右手继续轻挡食指根。\n现在左手按图摆衡印。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            268.6104736328125,
+            69.93417358398438
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.4 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "仅示左手 · 左手手背 · 实录骨骼示意",
+          "bbox": [
+            859.6029052734375,
+            645.2369995117188,
+            337.7498779296875,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        920.87841796875,
+        327.35479736328125,
+        215.9935302734375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.98615,
+        "horizontalMirror": 0.22105,
+        "upsideDown": 0.23214,
+        "rotated180": 0.28486
+      },
+      "suppliedSha256": "eba2fe40f78833df1488a55caa236b4416f8355e61c7d00ab879322fb93634b3",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "16-coveredhold.png",
+      "sha256": "b3e792ee3fb28a10cd9f7cf422792a708d1f541f9219676b34f84dc9705aff0b",
+      "phase": "CoveredHold",
+      "target": "衡印",
+      "trialKind": "heng-covered-entry",
+      "textures": [
+        "heng"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "保持遮挡与衡印",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            264.636962890625,
+            37.351165771484375
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 15 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "右手继续轻挡食指根。\n左手保持原来的衡印。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            268.6104736328125,
+            69.93417358398438
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　2.2 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "仅示左手 · 左手手背 · 实录骨骼示意",
+          "bbox": [
+            859.6029052734375,
+            645.2369995117188,
+            337.7498779296875,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        920.87841796875,
+        327.35479736328125,
+        215.9935302734375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.98615,
+        "horizontalMirror": 0.22105,
+        "upsideDown": 0.23214,
+        "rotated180": 0.28486
+      },
+      "suppliedSha256": "eba2fe40f78833df1488a55caa236b4416f8355e61c7d00ab879322fb93634b3",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "17-reveal.png",
+      "sha256": "d0ecf9b5c5c55f6e3831791e4e1b363b42d0e71181129f27990d328f89a81823",
+      "phase": "Reveal",
+      "target": "衡印",
+      "trialKind": "heng-covered-entry",
+      "textures": [
+        "heng"
+      ],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "移开右手",
+          "bbox": [
+            367.68017578125,
+            349.6064758300781,
+            151.78875732421875,
+            38.146026611328125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 15 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "右手移到一旁，露出左手。\n左手继续保持衡印。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            325.82928466796875,
+            69.93417358398438
+          ],
+          "requiredHeight": 104.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　1.8 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        },
+        {
+          "node": "Reference caption",
+          "text": "左手手背 · 实录骨骼示意",
+          "bbox": [
+            913.6428833007812,
+            645.2369995117188,
+            228.87530517578125,
+            21.4571533203125
+          ],
+          "requiredHeight": 36.0,
+          "availableHeight": 56.0
+        }
+      ],
+      "imageBounds": [
+        920.87841796875,
+        327.35479736328125,
+        215.9935302734375,
+        299.6041259765625
+      ],
+      "orientationScores": {
+        "asSupplied": 0.98615,
+        "horizontalMirror": 0.22105,
+        "upsideDown": 0.23214,
+        "rotated180": 0.28486
+      },
+      "suppliedSha256": "eba2fe40f78833df1488a55caa236b4416f8355e61c7d00ab879322fb93634b3",
+      "overlapWithTextPixels": 0.0
+    },
+    {
+      "file": "18-coveredready.png",
+      "sha256": "12957ab5e3a7f45382140186320fb8c44b6103207e1650c50feb02c3f5ec56a8",
+      "phase": "Ready",
+      "target": "衡印",
+      "trialKind": "heng-covered-entry",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "先放松双手",
+          "bbox": [
+            368.474853515625,
+            349.6064758300781,
+            189.13995361328125,
+            38.146026611328125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 15 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "下一动作　先遮再摆衡印\n左手放松，右手放在旁边。\n等提示再挡。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            325.82928466796875,
+            111.25881958007812
+          ],
+          "requiredHeight": 156.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "把双手放到视野内",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            177.21929931640625,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    },
+    {
+      "file": "19-coveredneutral.png",
+      "sha256": "2468e6b1e97a3da96775bb96e38674e0a1dcfdf7a7197448e9f83cb593cba888",
+      "phase": "Neutral",
+      "target": "衡印",
+      "trialKind": "heng-covered-entry",
+      "textures": [],
+      "texts": [
+        {
+          "node": "实时特征与识别文字",
+          "text": "先放松双手",
+          "bbox": [
+            368.474853515625,
+            349.6064758300781,
+            189.13995361328125,
+            38.146026611328125
+          ],
+          "requiredHeight": 70.0,
+          "availableHeight": 75.0
+        },
+        {
+          "node": "Progress",
+          "text": "第 1 / 3 轮　　第 15 / 45 次",
+          "bbox": [
+            367.68017578125,
+            292.3876647949219,
+            255.89520263671875,
+            23.841278076171875
+          ],
+          "requiredHeight": 39.0,
+          "availableHeight": 45.0
+        },
+        {
+          "node": "Instructions",
+          "text": "下一动作　先遮再摆衡印\n左手放松，右手放在旁边。\n等提示再挡。",
+          "bbox": [
+            367.68017578125,
+            417.9512634277344,
+            325.82928466796875,
+            111.25881958007812
+          ],
+          "requiredHeight": 156.0,
+          "availableHeight": 238.0
+        },
+        {
+          "node": "Timing",
+          "text": "剩余　1.8 秒",
+          "bbox": [
+            367.68017578125,
+            648.4158935546875,
+            125.56341552734375,
+            23.04638671875
+          ],
+          "requiredHeight": 40.0,
+          "availableHeight": 52.0
+        }
+      ]
+    }
+  ],
+  "issues": [],
+  "result": "PASS"
+}

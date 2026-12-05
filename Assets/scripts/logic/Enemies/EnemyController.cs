@@ -415,11 +415,13 @@ namespace NarutoVR.SealCombat.Enemies
             {
                 Vector3 delta = target.position - transform.position;
                 angle = HorizontalAngle(transform.forward, delta);
+                bool alerted = spawnLease?.AlertedByRoom == true;
                 bool visible = IsVisible(target, hasTarget);
-                if (isSpawnedEnemy || visible || nearby || clock <= provokedUntil)
+                if (isSpawnedEnemy || alerted || visible || nearby || clock <= provokedUntil)
                 {
                     if (hasTarget) lastSeenAt = clock;
-                    else if (!ConfirmDetection(isSpawnedEnemy ? "召唤目标" : nearby ? "近身范围" : "巡逻视野")) return;
+                    else if (!ConfirmDetection(isSpawnedEnemy ? "召唤目标" : alerted ? "房间入场警戒" :
+                                 nearby ? "近身范围" : "巡逻视野")) return;
                 }
                 else if (hasTarget && (delta.magnitude > Mathf.Max(detectionDistance, loseDistance) || clock - lastSeenAt >= loseSightSeconds))
                 { hasTarget = false; StopNavigation(); CancelAttack(); }
@@ -473,24 +475,27 @@ namespace NarutoVR.SealCombat.Enemies
                 else { StopNavigation(); SetBehaviour(Behaviour.Idle, "守点等待下一次选点"); }
                 return;
             }
-            if (inRange)
+            bool clearAttackLine = inRange && HasLineOfSight();
+            // Keep walking around cover even when the player is within straight-line striking range.
+            if (inRange && (clearAttackLine || enemyObj.RangedAttack))
             {
                 StopNavigation();
                 enemyObj.RotateTowards(flat, turnSpeed, deltaTime);
                 angle = HorizontalAngle(transform.forward, flat);
                 if (Mathf.Abs(angle) > attackFacingAngle)
                     SetBehaviour(Behaviour.Turn, "近距离转向目标");
-                else if (clock >= cooldownUntil && HasLineOfSight() && enemyObj.CanStartAttackAnimation) BeginAttack();
+                else if (clock >= cooldownUntil && clearAttackLine && enemyObj.CanStartAttackAnimation) BeginAttack();
                 else SetBehaviour(Behaviour.Idle, "攻击冷却或视线被遮挡");
             }
             else
             {
                 Vector3 destination = navigationTarget;
                 Vector3 slot = default;
-                bool approachingSlot = !enemyObj.RangedAttack && memberOf != null &&
+                bool approachingSlot = !inRange && !enemyObj.RangedAttack && memberOf != null &&
                     memberOf.TryApproach(spawnLease, target, navigationTarget, out slot);
                 if (approachingSlot) destination = slot;
-                if (MoveTo(destination, PursuitMoveSpeed, approachingSlot ? patrolArrivalDistance : attackDistance * .85f))
+                float stoppingDistance = inRange || approachingSlot ? patrolArrivalDistance : attackDistance * .85f;
+                if (MoveTo(destination, PursuitMoveSpeed, stoppingDistance))
                 {
                     enemyObj.RotateTowards(enemyObj.DesiredVelocity.sqrMagnitude > .001f ? enemyObj.DesiredVelocity : flat, turnSpeed, deltaTime);
                     SetBehaviour(Behaviour.Chase, approachingSlot ? "前往本组近战外圈槽位" : "追击玩家");

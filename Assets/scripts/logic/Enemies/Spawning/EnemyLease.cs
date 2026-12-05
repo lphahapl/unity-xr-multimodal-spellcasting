@@ -11,6 +11,7 @@ namespace NarutoVR.SealCombat.Enemies
         /// <summary>当前出生点的导航配置。下一次使用同一敌人实例时会分配新的租约。</summary>
         internal EncounterEnemyPace Pace { get; set; }
         internal bool PreviewPatrol { get; set; }
+        internal bool AlertedByRoom { get; set; }
         internal EnemyManager Owner { get; }
         internal long SessionId { get; }
         internal EnemyLease(long id, EnemyController controller, string enemyId, EnemyManager owner, long sessionId)

@@ -17,8 +17,8 @@ MonoBehaviour:
   triggerMode: 2
   phrase: 龙火之术
   phraseTokens: l óng h uǒ zh ī sh ù
-  sealName: 律印
-  followingSeals: []
+  sealSequence:
+  - {fileID: 11400000, guid: b0d19c69885729744adc10f17598df2c, type: 2}
   matchWindow: 4
   voiceDiscount: 0.05
   thresholdFloor: 0.65

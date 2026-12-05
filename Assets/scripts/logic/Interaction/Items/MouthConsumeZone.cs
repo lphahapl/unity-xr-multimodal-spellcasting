@@ -7,7 +7,7 @@ namespace NarutoVR.SealCombat.Items
     [RequireComponent(typeof(SnapZone), typeof(AudioSource))]
     public sealed class MouthConsumeZone : MonoBehaviour
     {
-        [Min(.01f)] public float radius = .085f;
+        [Min(.01f)] public float radius = .18f;
         public HapticFeedbackService haptics;
         readonly XrControllerImpulseOutput controller = new();
         ConsumableItem candidate, finishing;
@@ -35,7 +35,7 @@ namespace NarutoVR.SealCombat.Items
             if (toMouth.sqrMagnitude > radius * radius) { dwell = 0; mustWithdraw = false; return false; }
             if (mustWithdraw || !food.CanEat(player) ||
                 (food.config.requireFacing && toMouth.sqrMagnitude > .000001f &&
-                 Vector3.Angle(pose.rotation * Vector3.forward, toMouth) > food.config.maxFacingAngle))
+                 Vector3.Angle(pose.rotation * Vector3.forward, toMouth) > Mathf.Max(food.config.maxFacingAngle, 120f)))
             { dwell = 0; return false; }
             dwell += delta;
             if (dwell < Mathf.Clamp(food.config.dwellSeconds, .3f, .5f)) return false;

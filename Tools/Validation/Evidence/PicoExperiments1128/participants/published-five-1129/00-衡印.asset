@@ -1,0 +1,145 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ded8d36033895084d9c31d38f587f102, type: 3}
+  m_Name: "\u8861\u5370"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealLab.SealProfile
+  sealName: "\u8861\u5370"
+  handMode: 1
+  confirmationPrefab: {fileID: 479509920300367230, guid: c4f8bdb522c7408495527a52d01d9e5b, type: 3}
+  calibrated: 1
+  threshold: 0.8
+  minimumCoverage: 0.8
+  allowLowConfidence: 0
+  holdSeconds: 0.15
+  rules:
+  - featureId: L.Thumb.Curl
+    min: 226.47546
+    max: 229.31685
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Thumb.Flexion
+    min: 219.05884
+    max: 247.80824
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Thumb.Abduction
+    min: 22.402393
+    max: 31.5051
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Curl
+    min: 181.7045
+    max: 184.4418
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Flexion
+    min: 186.66557
+    max: 190.50623
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Abduction
+    min: 12.163798
+    max: 14.562271
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Opposition
+    min: 0.07392023
+    max: 0.077486515
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Curl
+    min: 176.82762
+    max: 178.33429
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Flexion
+    min: 196.04286
+    max: 199.45837
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Abduction
+    min: 12.323744
+    max: 13.464268
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Opposition
+    min: 0.08923931
+    max: 0.09323289
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Curl
+    min: 176.34904
+    max: 178.01585
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Flexion
+    min: 192.39279
+    max: 194.98453
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Abduction
+    min: 14.43182
+    max: 16.814428
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Opposition
+    min: 0.08609237
+    max: 0.08965178
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: L.Max.Curl
+    min: 178.17609
+    max: 182.22104
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Max.Flexion
+    min: 188.8559
+    max: 191.42447
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Max.Opposition
+    min: 0.07830421
+    max: 0.08230724
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  pico:
+    minimumCoverage: 0.65
+    toleranceMultiplier: 1.09
+    releaseMargin: 0.04
+    evidenceMatch: 0.38
+    evidence:
+    - anyOf:
+      - L.Index.Flexion
+    - anyOf:
+      - L.Middle.Flexion
+    - anyOf:
+      - L.Ring.Curl
+      - L.Max.Curl
+    additionalRules: []

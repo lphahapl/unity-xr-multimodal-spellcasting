@@ -1,0 +1,534 @@
+--- a/Assets/scripts/logic/Locomotion/NavigationHandInput.cs
++++ b/Assets/scripts/logic/Locomotion/NavigationHandInput.cs
+@@ -16,6 +16,7 @@
+         public Vector3 leftFistDirection;
+         public bool leftPointing, rightOpen, bothHandsLow;
+         public bool leftNavigationPointing, leftPoseUnconfirmed, leftClosed, leftOpen;
++        public bool leftPartialEvidence;
+         // Preview only: a straight tracked index can aim before the other fingers settle.
+         public bool leftIndexAim;
+         public bool rightMotionOwnedBySpell;
+--- a/Assets/scripts/logic/Locomotion/OfficialHandPoseDetector.cs
++++ b/Assets/scripts/logic/Locomotion/OfficialHandPoseDetector.cs
+@@ -57,11 +57,15 @@
+                 prepared = true; last = double.NegativeInfinity; sequence = 0; clock = 0;
+                 cached = new Result(false, false, reason);
+             }
+-            public Result Update(HandSnapshot hand, IReadOnlyList<SealFeature> features, double now, double maxAge, double maxGap)
++            public Result Update(HandSnapshot hand, IReadOnlyList<SealFeature> features, double now, double maxAge, double maxGap, bool allowPartial)
+             {
+-                if (hand == null || !hand.connected || !hand.tracked || !hand.fresh || !hand.highConfidence || !hand.wristPosesValid ||
++                if (hand == null || !hand.connected || !hand.tracked || !hand.fresh || (!allowPartial && !hand.highConfidence) || !hand.wristPosesValid ||
+                     !double.IsFinite(now) || !double.IsFinite(hand.observedAt) || now < hand.observedAt || now - hand.observedAt > maxAge)
+                 { Reset("追踪无效或过期"); return cached; }
++                if (hand.observedAt < last) { Reset("观测时间倒退，重新确认"); return cached; }
++                if (hand.observedAt == last) return cached;
++                if (hand.observedAt - last > maxGap && double.IsFinite(last)) Reset("数据间隔过长，重新确认");
++                int evidence = 0;
+                 for (int i = 0; i < 4; i++)
+                 {
+                     bool found = false;
+@@ -71,17 +75,23 @@
+                             found = f.valid && f.highConfidence && float.IsFinite(f.value) && f.value >= 0 && f.value <= 360;
+                             curls[i] = f.value; break;
+                         }
+-                    if (!found) { Reset("特征失效：" + FingerName(i)); return cached; }
++                    if (found) evidence |= 1 << i;
++                    else if (!allowPartial) { Reset("特征失效：" + FingerName(i)); return cached; }
+                 }
+-                if (hand.observedAt < last) { Reset("观测时间倒退，重新确认"); return cached; }
+-                if (hand.observedAt == last) return cached; // Polling/render frames are not new tracking evidence.
+-                if (hand.observedAt - last > maxGap && double.IsFinite(last)) Reset("数据间隔过长，重新确认");
+                 if (!double.IsFinite(last)) epoch = hand.observedAt;
+                 clock = (float)(hand.observedAt - epoch); last = hand.observedAt; sequence++;
+                 bool pointing = true, open = true, closed = true, valid = true;
+                 int opened=0, folded=0;
+                 for (int i = 0; i < 4; i++)
+                 {
++                    if ((evidence & (1 << i)) == 0)
++                    {
++                        if (providers[i].LastUpdatedFrameId != 0) providers[i].InitializeThresholds(settings.ForFinger(i + 1));
++                        providers[i].LastUpdatedFrameId = 0;
++                        states[i] = null;
++                        pointing = open = closed = valid = false;
++                        continue;
++                    }
+                     providers[i].LastUpdatedFrameId = sequence;
+                     states[i] = providers[i].GetCurrentFeatureState(FingerFeature.Curl);
+                     open &= states[i] == "0";
+@@ -93,6 +103,13 @@
+                 }
+                 bool navigationPointing = valid && states[0] == "0" && states[1] != "0" &&
+                     (states[2] != "0" || states[3] != "0");
++                if (allowPartial && !valid)
++                {
++                    navigationPointing = states[0] == "0" && Bent(states[1]) && (Bent(states[2]) || Bent(states[3]));
++                    closed = states[0] == "2" && states[1] == "2" && folded >= 3 &&
++                        (states[2] == null || states[2] == "2") && (states[3] == null || states[3] == "2");
++                    valid = navigationPointing || closed || (opened >= 3 && folded == 0);
++                }
+                 cached = new Result(pointing, open, $"食{StateName(states[0])} 中{StateName(states[1])} 无{StateName(states[2])} 小{StateName(states[3])}", closed, valid, opened>=3 && folded==0, navigationPointing);
+                 return cached;
+             }
+@@ -115,13 +132,14 @@
+             Left = Right = new Result(false, false, "等待重新确认"); source = null;
+         }
+         public void Update(SealFrame frame, IReadOnlyList<SealFeature> features, double now, double maxAge, double maxGap,
+-            double acceptObservationsAfter = double.NegativeInfinity)
++            double acceptObservationsAfter = double.NegativeInfinity, bool leftPartialEvidence = false)
+         {
+             if (frame == null || !double.IsFinite(maxAge) || !double.IsFinite(maxGap) || maxAge <= 0 || maxGap <= 0) { Reset(); return; }
+             if (source != frame.source) { Reset(); source = frame.source; }
+-            Left = left.Update(frame.left?.observedAt > acceptObservationsAfter ? frame.left : null, features, now, maxAge, maxGap);
+-            Right = right.Update(frame.right?.observedAt > acceptObservationsAfter ? frame.right : null, features, now, maxAge, maxGap);
++            Left = left.Update(frame.left?.observedAt > acceptObservationsAfter ? frame.left : null, features, now, maxAge, maxGap, leftPartialEvidence);
++            Right = right.Update(frame.right?.observedAt > acceptObservationsAfter ? frame.right : null, features, now, maxAge, maxGap, false);
+         }
++        static bool Bent(string state) => state == "1" || state == "2";
+         static string FingerName(int i) => i == 0 ? "食指" : i == 1 ? "中指" : i == 2 ? "无名指" : "小指";
+         static string StateName(string state) => state == "0" ? "伸直" : state == "1" ? "半弯" : state == "2" ? "收拢" : "确认中";
+     }
+--- a/Assets/scripts/logic/Locomotion/RpgLocomotionController.Exploration.cs
++++ b/Assets/scripts/logic/Locomotion/RpgLocomotionController.Exploration.cs
+@@ -91,7 +91,7 @@
+             if (!sprint && !(hand.leftPointing && hand.leftRayValid && TryHorizontal(hand.leftRayDirection, out walkHeading)))
+             {
+                 // A partially curled hand may be between pointing and a fist. Pause until confirmed.
+-                if (!raised || hand.leftOpen || hand.leftPoseUnconfirmed || hand.leftPointing)
++                if (!raised || hand.leftOpen || (hand.leftPoseUnconfirmed && !hand.leftPartialEvidence) || hand.leftPointing)
+                     lastPointAt = double.NegativeInfinity;
+                 EndWalkStride();
+                 walking = false;
+--- a/Assets/scripts/logic/Rpg/PlayerInputController.cs
++++ b/Assets/scripts/logic/Rpg/PlayerInputController.cs
+@@ -168,18 +168,22 @@
+             var result = new NavigationHandInput();
+             if (frame == null) { handPoses?.Reset(); return result; }
+             if (handPoses == null) handPoses = new OfficialHandPoseDetector(player.handPoseSettings);
+-            handPoses.Update(frame, Tracking.Features, now, player.locomotion.gestures.sampleMaxAge, player.locomotion.gestures.sampleMaxGap, inputReadyAt);
++            bool picoLocalTracking = Tracking.PicoMatching;
++            handPoses.Update(frame, Tracking.Features, now, player.locomotion.gestures.sampleMaxAge,
++                player.locomotion.gestures.sampleMaxGap, inputReadyAt, picoLocalTracking);
++            result.leftPartialEvidence = picoLocalTracking;
+             result.leftObserved = frame.left.observedAt; result.rightObserved = frame.right.observedAt;
+-            result.leftValid = Wrist(frame.left, now, out result.leftWrist);
+-            result.rightValid = Wrist(frame.right, now, out result.rightWrist);
++            result.leftValid = Wrist(frame.left, now, picoLocalTracking, out result.leftWrist);
++            result.rightValid = Wrist(frame.right, now, picoLocalTracking, out result.rightWrist);
+             int index = (int)HandJointId.HandIndexTip;
+             if (result.leftValid && frame.left.jointValid[index]) result.leftIndex = World(frame.left.joints[index].position);
+-            bool leftPoseReady = result.leftValid && frame.left.jointValid[index] && handPoses.Left.valid;
+-            result.leftPointing = leftPoseReady && handPoses.Left.pointing;
+-            result.leftNavigationPointing = leftPoseReady && handPoses.Left.navigationPointing;
++            bool hasIndexTip = frame.left.jointValid[index];
++            bool leftPoseReady = result.leftValid && (hasIndexTip || picoLocalTracking) && handPoses.Left.valid;
++            result.leftPointing = leftPoseReady && hasIndexTip && handPoses.Left.pointing;
++            result.leftNavigationPointing = leftPoseReady && hasIndexTip && handPoses.Left.navigationPointing;
+             result.leftPoseUnconfirmed = !leftPoseReady;
+             result.leftClosed = leftPoseReady && handPoses.Left.closed;
+-            result.leftOpen = leftPoseReady && handPoses.Left.open;
++            result.leftOpen = leftPoseReady && (handPoses.Left.open || (picoLocalTracking && handPoses.Left.releaseOpen));
+             int indexBase = (int)HandJointId.HandIndex1;
+             int middleBase = (int)HandJointId.HandMiddle1;
+             if (result.leftClosed && frame.left.jointValid[indexBase] && frame.left.jointValid[middleBase])
+@@ -330,10 +334,10 @@
+             return ThrowGripSample.Read(left ? frame.left : frame.right, tracking.recordingOrigin, left ? handPoses.Left : handPoses.Right,
+                 settings, now, player.locomotion.gestures.sampleMaxAge, inputReadyAt);
+         }
+-        bool Wrist(HandSnapshot h, double now, out Vector3 position)
++        bool Wrist(HandSnapshot h, double now, bool allowLocalWrist, out Vector3 position)
+         {
+             position = default; int wrist = (int)HandJointId.HandWristRoot;
+-            if (h == null || !h.connected || !h.tracked || !h.fresh || !h.highConfidence || !h.jointValid[wrist] ||
++            if (h == null || !h.connected || !h.tracked || !h.fresh || (!allowLocalWrist && !h.highConfidence) || !h.jointValid[wrist] ||
+                 h.observedAt <= inputReadyAt || now - h.observedAt < 0 || now - h.observedAt > player.locomotion.gestures.sampleMaxAge) return false;
+             position = World(h.joints[wrist].position); return float.IsFinite(position.x) && float.IsFinite(position.y) && float.IsFinite(position.z);
+         }
+--- a/Assets/scripts/logic/SealLab/SealLab.cs
++++ b/Assets/scripts/logic/SealLab/SealLab.cs
+@@ -113,7 +113,7 @@
+         private static bool RawTrackingHand(MonoBehaviour source) => source && source.GetType() == typeof(Hand) &&
+             source.GetComponent<FromOVRHandDataSource>() != null;
+ 
+-        private bool PicoMatching => xrHandsSource && Application.platform == RuntimePlatform.Android &&
++        internal bool PicoMatching => xrHandsSource && Application.platform == RuntimePlatform.Android &&
+             OpenXRSettings.Instance?.GetFeature<PICOFeature>()?.enabled == true;
+ 
+         private void LateUpdate()
+--- a/Assets/scripts/logic/Skills/Effects/ThunderSwordCast.cs
++++ b/Assets/scripts/logic/Skills/Effects/ThunderSwordCast.cs
+@@ -1,5 +1,7 @@
+ using System;
+ using System.Collections.Generic;
++using System.IO;
++using NarutoVR.SealCombat.Rpg;
+ using UnityEngine;
+ using UnityEngine.SceneManagement;
+ using Object = UnityEngine.Object;
+@@ -29,6 +31,12 @@
+         Quaternion previousRigRotation;
+         double lastLocalPalmAt = double.NegativeInfinity, lastObservedAt = double.NegativeInfinity;
+         Pose localPalm;
++        PicoHandDisplay displayHand;
++        Renderer[] swordRenderers;
++        Pose logicSwordPose;
++        Vector3 logicBladeTip;
++        double logicSwordSampleAt;
++        int poseTraceRemaining;
+         float GripGrace => Mathf.Min(settings.picoGripGrace, settings.sampleGap);
+         bool needsRearm, released, cancelled, previousPalm, verticalWave;
+ 
+@@ -75,6 +83,7 @@
+                             if (!cast.sword) return;
+                             owner.SetActivationAudioAnchor(cast.sword.transform);
+                             cast.sword.SetActive(true);
++                            cast.BindRenderGrip();
+                         }
+                         catch { cast.Cancel(); throw; }
+                     }, cast.Cancel);
+@@ -91,6 +100,56 @@
+             catch (Exception e) { Debug.LogWarning("雷光剑瞄准提示创建失败：" + e.Message, owner); }
+             try { bladeTrail = new ThunderSwordBladeTrail(owner.gameObject.scene, settings.bladeTrailMaterial, settings.bladeTrailLifetime); }
+             catch (Exception e) { Debug.LogWarning("雷光剑刃轨创建失败：" + e.Message, owner); }
++        }
++
++        void BindRenderGrip()
++        {
++            if (!owner.lab || !owner.lab.PicoMatching || GripGrace <= 0 ||
++                sword.GetComponentInChildren<Collider>(true) || sword.GetComponentInChildren<Rigidbody>(true) ||
++                !owner.lab.xrHandsSource.TryGetComponent(out displayHand)) return;
++            swordRenderers = sword.GetComponentsInChildren<Renderer>(true);
++            Application.onBeforeRender += RenderGrip;
++            if (Debug.isDebugBuild && File.Exists(Path.Combine(Application.persistentDataPath, "pico-sword-pose.enable")))
++                poseTraceRemaining = 300;
++        }
++
++        // XR Hands updates through its default-order callback. Read the visible rig only
++        // after its XR Hands subscriber has applied that callback's joints.
++        [BeforeRenderOrder(100)]
++        void RenderGrip()
++        {
++            if (released || cancelled || !displayHand || !sword) return;
++            Pose palm = default;
++            bool visible = sword.activeSelf && owner.RightHandActionAllowed && displayHand.TryGetPalmPose(false, out palm);
++            double now = Time.realtimeSinceStartupAsDouble;
++            if (visible) PresentVisualPalm(palm, now);
++            else TraceRenderPose(now, false, default, default);
++            foreach (var renderer in swordRenderers)
++                if (renderer) renderer.forceRenderingOff = !visible;
++        }
++
++        static readonly Quaternion VisualPalmToBlade = Quaternion.LookRotation(Vector3.right, Vector3.down);
++
++        void PresentVisualPalm(Pose palm, double stamp)
++        {
++            // The display palm's +Z points along the fingers. The sword exits along its +X.
++            Pose model = SwordPose(new Pose(palm.position, palm.rotation * VisualPalmToBlade));
++            sword.transform.SetPositionAndRotation(model.position, model.rotation);
++            TraceRenderPose(stamp, true, palm, model);
++        }
++
++        void TraceRenderPose(double stamp, bool visible, Pose palm, Pose model)
++        {
++            if (poseTraceRemaining <= 0) return;
++            poseTraceRemaining--;
++            var render = visible
++                ? $"palm={palm.position.ToString("F4")} palmRotation={palm.rotation.ToString("F4")} " +
++                    $"renderGrip={model.position.ToString("F4")} renderTip={BladeTip(model).ToString("F4")}"
++                : "palm=unavailable";
++            Debug.Log($"[PICO Sword Pose] frame={Time.frameCount} time={stamp:F5} dtMs={Time.unscaledDeltaTime * 1000:F1} " +
++                $"logicAt={logicSwordSampleAt:F5} sampleAgeMs={(stamp - logicSwordSampleAt) * 1000:F1} " +
++                $"logicGrip={logicSwordPose.position.ToString("F4")} logicTip={logicBladeTip.ToString("F4")} " +
++                $"visible={visible} wholeGripMissing={double.IsFinite(unavailableSince)} swing={swingNumber} {render}", owner);
+         }
+ 
+         GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation)
+@@ -181,9 +240,13 @@
+ 
+         void Sample(Pose gripPose, double stamp, double now, bool hasPalm, bool estimated = false, bool shortResume = false)
+         {
+-            var grip = gripPose.position + gripPose.rotation * settings.gripOffset;
+-            var rotation = gripPose.rotation * Quaternion.Euler(settings.gripEuler);
++            Pose model = SwordPose(gripPose);
++            Vector3 grip = model.position;
++            Quaternion rotation = model.rotation;
+             sword.transform.SetPositionAndRotation(grip, rotation);
++            logicSwordPose = model;
++            logicSwordSampleAt = stamp;
++            logicBladeTip = BladeTip(model);
+             if (hasPalm != previousPalm) ResetSamples();
+             previousPalm = hasPalm;
+             Vector3 waveOrigin = grip + rotation * Vector3.forward * settings.waveOriginOffset;
+@@ -250,6 +313,11 @@
+                 LaunchWave(waveOrigin);
+             }
+         }
++
++        Pose SwordPose(Pose grip) => new Pose(grip.position + grip.rotation * settings.gripOffset,
++            grip.rotation * Quaternion.Euler(settings.gripEuler));
++        Vector3 BladeTip(Pose model) => melee && melee.bladeTip ? melee.bladeTip.position :
++            model.position + model.rotation * Vector3.forward * settings.bladeReach;
+ 
+         bool Recognize(Vector3 tip, Vector3 worldTip, Vector3 hand, Vector3 worldHand,
+             Quaternion rig, double stamp, double now, float dt)
+@@ -372,6 +440,7 @@
+         {
+             if (released) return;
+             released = true;
++            if (swordRenderers != null) Application.onBeforeRender -= RenderGrip;
+             ResetSamples();
+             if (melee)
+             {
+--- a/Assets/scripts/logic/Skills/SkillInputController.cs
++++ b/Assets/scripts/logic/Skills/SkillInputController.cs
+@@ -1,5 +1,6 @@
+ using System;
+ using System.Collections.Generic;
++using System.IO;
+ using System.Linq;
+ using NarutoVR.SealLab;
+ using NarutoVR.SealCombat.Events;
+@@ -57,6 +58,8 @@
+         [InspectorName("状态采样间隔（秒）"), Min(.2f)] public float castTraceInterval = .5f;
+         SkillCastTrace castTrace;
+         double nextCastSnapshot, nextVoiceSnapshot, nextThrowSnapshot;
++        int hengProbeRemaining;
++        double lastHengProbeAt = double.NegativeInfinity;
+         long castAttempt;
+         string activatingSkill;
+         public SkillMatchEngine Engine { get; private set; }
+@@ -224,6 +227,8 @@
+             TraceCast("controller_start","初始化技能目录与接线");
+             var errors=MatcherConfigurationErrors(catalog);
+             if(errors.Count>0)throw new InvalidOperationException(string.Join("；",errors));
++            if (Debug.isDebugBuild && lab.PicoMatching && File.Exists(Path.Combine(Application.persistentDataPath, "pico-heng-trace.enable")))
++                hengProbeRemaining = 160;
+             lab.recordOnStart=false;lab.SetTestMode(true);
+             effects.BindDefinitions(ConfiguredSkills);
+             BuildMatcher(SelectAvailableSkills());
+@@ -263,7 +268,7 @@
+             Engine.IsCastConditionMet = skill => effects && effects.IsMouthConditionMet(skill, false);
+             Engine.SealConfirmed += ForwardSeal;
+             Engine.Tick(InputNow);
+-            voicePhrases=Recipes.Where(r=>r.Mode!=SkillTriggerMode.GestureOnly).Select(r=>r.Phrase).Append(Engine.CancelPhrase).Distinct().ToArray();
++            voicePhrases=Engine.SpokenPhrases.Append(Engine.CancelPhrase).ToArray();
+         }
+ 
+         // 调用方先停用组件，OnDisable 已退订传输和表现。本次装配之后只接纳新输入。
+@@ -328,6 +333,7 @@
+             if(now>=nextCastSnapshot) {
+                 nextCastSnapshot=now+Math.Max(.2,castTraceInterval);
+                 TraceCast("match_snapshot",$"状态={Engine.Status}；截止={Engine.PendingDeadline:F3}；帧间隔={Time.unscaledDeltaTime:F4}；追踪={(lab?lab.TrackingSource:"无")}",Engine.PendingSkillId,lab.Frame?.time??0);
++                RecordHengProbe(frame);
+             }
+             sealHintView?.Refresh(now);
+             if(voice && now>=nextVoiceSnapshot) { nextVoiceSnapshot=now+2; TraceCast("voice_health",voice.BuildDebugDetails()); }
+@@ -347,6 +353,17 @@
+                 else Report($"等待 {expected}，但骨骼实验台中未找到该模板的评分，请检查印模板接线。");
+             }
+         }
++        void RecordHengProbe(SealFrame frame)
++        {
++            if (hengProbeRemaining <= 0 || frame?.left == null || !frame.left.fresh ||
++                !frame.left.tracked || frame.left.observedAt <= lastHengProbeAt) return;
++            var score = lab.Scores.FirstOrDefault(item => item.profile && item.profile.sealName == "衡印");
++            if (score == null) return;
++            lastHengProbeAt = frame.left.observedAt;
++            hengProbeRemaining--;
++            TraceCast("pico_heng_features", SealTestDiagnostics.Explain(score), "shield.left", frame.left.observedAt);
++        }
++
+         private bool OpenCancelPose()
+         {
+             var f=lab.Frame;
+--- a/Assets/AddressableAssetsData/AssetGroups/Default Local Group.asset
++++ b/Assets/AddressableAssetsData/AssetGroups/Default Local Group.asset
+@@ -20,7 +20,7 @@
+     m_ReadOnly: 0
+     m_SerializedLabels: []
+     FlaggedDuringContentUpdateRestriction: 0
+-  - m_GUID: 65044659bc913ee44b72e5a117a166e9
++  - m_GUID: bef477a9d333517438c85a225a0e0673
+     m_Address: skills/buff.voice
+     m_ReadOnly: 0
+     m_SerializedLabels: []
+--- a/Assets/ScriptableObjects/技能定义配置/衡印口令.asset
++++ b/Assets/ScriptableObjects/技能定义配置/衡印口令.asset
+@@ -17,6 +17,9 @@
+   triggerMode: 1
+   phrase: "\u8861\u5370"
+   phraseTokens: "h \u00E9ng y \u00ECn"
++  voiceAliases:
++  - phrase: "\u62A4\u4F53\u5492"
++    tokens: "h \xF9 t \u01D0 zh \xF2u"
+   sealName: 
+   matchWindow: 8
+   voiceDiscount: 0.05
+--- a/Assets/scripts/data/Skills/Core/SkillCatalog.cs
++++ b/Assets/scripts/data/Skills/Core/SkillCatalog.cs
+@@ -33,9 +33,9 @@
+         {
+             var phrases=new List<string>();
+             if(skills!=null)foreach(var skill in skills)
+-                if(skill&&skill.triggerMode!=SkillTriggerMode.GestureOnly)
++                if(skill) foreach (var word in skill.GetVoiceKeywords())
+                 {
+-                    string phrase=SkillPhrase.Normalize(skill.phrase);
++                    string phrase=SkillPhrase.Normalize(word.phrase);
+                     if(phrase.Length>0&&!phrases.Contains(phrase))phrases.Add(phrase);
+                 }
+             string cancel=SkillPhrase.Normalize(cancelPhrase);
+--- a/Assets/scripts/data/Skills/Core/SkillDefinition.cs
++++ b/Assets/scripts/data/Skills/Core/SkillDefinition.cs
+@@ -1,4 +1,5 @@
+ using System;
++using System.Collections.Generic;
+ using UnityEngine;
+ 
+ namespace NarutoVR.SealCombat
+@@ -32,6 +33,8 @@
+         public string phrase;
+         [InspectorName("口令声学拼音 tokens"), Tooltip("用于导出本机KWS词表；修改口令后一起更新。纯结印不需要填写。")]
+         public string phraseTokens;
++        [InspectorName("备用口令")]
++        public VoiceKeyword[] voiceAliases = Array.Empty<VoiceKeyword>();
+         [InspectorName("第一印"), Tooltip("填写模板的完整印名。")]
+         public string sealName;
+         [InspectorName("后续手印（按顺序）"), Tooltip("单印留空。重复同印需要先退出手势再结。")]
+@@ -65,6 +68,21 @@
+         public string cooldownGroup;
+         [InspectorName("效果持续时间（秒）"), Tooltip("自身加持等效果的生效时长；扩展武器可按此值定义持续时间。投射物未发射的储存超时由投射物效果单独配置。"), Min(0)]
+         public float durationSeconds = 10;
++
++        [Serializable]
++        public struct VoiceKeyword
++        {
++            public string phrase;
++            public string tokens;
++        }
++
++        public IEnumerable<VoiceKeyword> GetVoiceKeywords()
++        {
++            if (triggerMode == SkillTriggerMode.GestureOnly) yield break;
++            yield return new VoiceKeyword { phrase = phrase, tokens = phraseTokens };
++            if (voiceAliases == null) yield break;
++            foreach (var alias in voiceAliases) yield return alias;
++        }
+ 
+         public string[] GetSealSequence()
+         {
+--- a/Assets/scripts/logic/Skills/Core/SkillConfigurationValidator.cs
++++ b/Assets/scripts/logic/Skills/Core/SkillConfigurationValidator.cs
+@@ -1,5 +1,6 @@
+ using System;
+ using System.Collections.Generic;
++using System.Linq;
+ 
+ namespace NarutoVR.SealCombat
+ {
+@@ -11,16 +12,25 @@
+         {
+             if(skills==null)throw new ArgumentNullException(nameof(skills));
+             var errors=new string[skills.Count];
++            var phrases = new string[skills.Count][];
+             string cancel=SkillPhrase.Normalize(cancelPhrase);
+             for(int i=0;i<skills.Count;i++)
+             {
+                 var skill=skills[i];
++                phrases[i] = skill ? skill.GetVoiceKeywords().Select(word => SkillPhrase.Normalize(word.phrase)).ToArray() : Array.Empty<string>();
+                 if(!skill){errors[i]="缺少技能资产";continue;}
+                 errors[i]=skill.ValidateDefinition();
+                 if(errors[i]!=null)continue;
+-                string phrase=SkillPhrase.Normalize(skill.phrase);
+-                if(skill.triggerMode!=SkillTriggerMode.GestureOnly && (phrase.Length==0 || phrase.Contains(cancel) || cancel.Contains(phrase)))
+-                    errors[i]="口令为空或与取消口令冲突";
++                var commands = phrases[i];
++                for (int p = 0; p < commands.Length; p++)
++                {
++                    string phrase = commands[p];
++                    if (phrase.Length == 0 || Conflicts(phrase, cancel) || commands.Take(p).Any(other => Conflicts(other, phrase)))
++                    {
++                        errors[i] = "口令为空、重复、互相包含或与取消口令冲突";
++                        break;
++                    }
++                }
+                 if(skill.triggerMode==SkillTriggerMode.VoiceAndGesture && skill.matchWindow+settings.maximumVoiceLatency>settings.historySeconds+.000001f)
+                     errors[i]="组合窗口加语音延迟预算超过骨骼历史上限";
+             }
+@@ -30,15 +40,16 @@
+                     var a=skills[i];var b=skills[j];if(!a||!b)continue;
+                     string conflict=null;
+                     if(a.skillId==b.skillId)conflict="技能标识重复";
+-                    string ap=SkillPhrase.Normalize(a.phrase),bp=SkillPhrase.Normalize(b.phrase);
+-                    if(a.triggerMode!=SkillTriggerMode.GestureOnly && b.triggerMode!=SkillTriggerMode.GestureOnly &&
+-                        ap.Length>0&&bp.Length>0&&(ap.Contains(bp)||bp.Contains(ap)))conflict="完整口令重复或包含冲突";
++                    if (phrases[i].Any(ap => ap.Length > 0 && phrases[j].Any(bp => bp.Length > 0 && Conflicts(ap, bp))))
++                        conflict = "完整口令重复或包含冲突";
+                     if (Interferes(a, b) || Interferes(b, a))
+                         conflict = "纯结印配方会在另一印序内提前或同时触发";
+                     if(conflict!=null){errors[i]=conflict;errors[j]=conflict;}
+                 }
+             return errors;
+         }
++
++        static bool Conflicts(string a, string b) => a.Contains(b, StringComparison.Ordinal) || b.Contains(a, StringComparison.Ordinal);
+ 
+         // Only a proper prefix shared by two automatic spells has a hold-to-commit rule.
+         private static bool Interferes(SkillDefinition automatic, SkillDefinition other)
+--- a/Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs
++++ b/Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs
+@@ -65,6 +65,8 @@
+         private const double Epsilon = 0.000001;
+         private readonly float Margin;
+         private readonly Recipe[] recipes;
++        private readonly Dictionary<string, int> spokenRecipes = new(StringComparer.Ordinal);
++        internal IEnumerable<string> SpokenPhrases => spokenRecipes.Keys;
+         private readonly SealNode root = new(0);
+         private readonly double shortSealHold;
+         private const double BranchTrackingGrace = .150, BranchPoseDebounce = .050;
+@@ -165,7 +167,14 @@
+             }
+             if (configurationError != null) Status = configurationError;
+             var recipeInfo=new List<SkillRecipeInfo>();
+-            foreach(var recipe in recipes)if(recipe.Enabled)recipeInfo.Add(new SkillRecipeInfo(recipe.Definition));
++            for (int i = 0; i < recipes.Length; i++)
++            {
++                var recipe = recipes[i];
++                if (!recipe.Enabled) continue;
++                recipeInfo.Add(new SkillRecipeInfo(recipe.Definition));
++                foreach (var word in recipe.Definition.GetVoiceKeywords())
++                    spokenRecipes.Add(SkillPhrase.Normalize(word.phrase), i);
++            }
+             ActiveRecipes=recipeInfo.AsReadOnly();
+         }
+ 
+@@ -546,15 +555,14 @@
+             if (endedAt <= barrier) { RejectVoice("口令结束于取消或重置之前"); return; }
+             if (endedAt < lastVoiceEnd) { RejectVoice("口令时间戳早于已处理口令"); return; }
+             string normalized = SkillPhrase.Normalize(phrase);
++            bool matched = spokenRecipes.TryGetValue(normalized, out int selected);
++            if (matched) normalized = recipes[selected].Phrase;
+             // Energy segmentation may give different recognized words the same end time.
+             // Preserve capture time and reject only a replay of the same normalized word.
+             if (endedAt == lastVoiceEnd && voicePhrasesAtLastEnd.Contains(normalized))
+             { RejectVoice("相同口令时间戳重复"); return; }
+             if (normalized == CancelPhrase) { RecordVoiceEnd(normalized, endedAt); Cancel(now); return; }
+-            int selected = -1;
+-            for (int i = 0; i < recipes.Length; i++)
+-                if (recipes[i].Enabled && recipes[i].Mode != SkillTriggerMode.GestureOnly && recipes[i].Phrase == normalized) { selected = i; break; }
+-            if (selected < 0) { RejectVoice("未匹配完整技能口令" + (configurationError == null ? "" : "；" + configurationError)); return; }
++            if (!matched) { RejectVoice("未匹配完整技能口令" + (configurationError == null ? "" : "；" + configurationError)); return; }
+             RecordVoiceEnd(normalized, endedAt);
+             expiredPending = -1;
+             if (pending >= 0 && pending != selected) ClearContext(now, false);
+--- a/Assets/scripts/logic/Skills/Voice/Native/NativeVoiceConfiguration.cs
++++ b/Assets/scripts/logic/Skills/Voice/Native/NativeVoiceConfiguration.cs
+@@ -31,7 +31,7 @@
+                 words[phrase] = value;
+             }
+             foreach (var skill in catalog.skills)
+-                if (skill && skill.triggerMode != SkillTriggerMode.GestureOnly) Add(skill.phrase, skill.phraseTokens);
++                if (skill) foreach (var word in skill.GetVoiceKeywords()) Add(word.phrase, word.tokens);
+             Add(catalog.cancelPhrase, catalog.cancelTokens);
+             return string.Concat(words.Select(pair => pair.Value + " @" + pair.Key + "\n"));
+         }

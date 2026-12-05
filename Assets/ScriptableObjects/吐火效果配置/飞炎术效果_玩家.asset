@@ -10,20 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 68cf9d4dedd645ef910ea6b4786a0580, type: 3}
-  m_Name: 飞炎术效果_玩家
+  m_Name: "\u98DE\u708E\u672F\u6548\u679C_\u73A9\u5BB6"
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.BreathEffectDefinition
   audioProfile: {fileID: 0}
+  surfaceMark: {fileID: 11400000, guid: ffcad8a3c33646c887196c6c8e0dc09b, type: 2}
   mode: 2
-  pilotFlamePrefab: {fileID: 100100, guid: b38eb9f50e094ef29dabe3f8b1b1adb4, type: 3}
   visualPrefab: {fileID: 100100, guid: 6f81a414f5ce4021a071ad75333bc902, type: 3}
   impactPrefab: {fileID: 100100, guid: 94c4ee6745ac47e096d73646e330b279, type: 3}
+  pilotFlamePrefab: {fileID: 100100, guid: b38eb9f50e094ef29dabe3f8b1b1adb4, type: 3}
   mouthOffset: {x: 0, y: -0.09, z: 0.08}
-  manaPerSecond: 0
-  damage: 24
-  damageInterval: 0.2
-  radius: 0.3
-  range: 20
-  speed: 9
-  poiseDamage: 12
   visualScale: 0.7
-  surfaceMark: {fileID: 11400000, guid: ffcad8a3c33646c887196c6c8e0dc09b, type: 2}
+  range: 20
+  radius: 0.3
+  damage: 1000
+  poiseDamage: 12
+  speed: 9
+  manaPerSecond: 0
+  damageInterval: 0.2
+  minCooldownSeconds: 2
+  cooldownPerSecond: 1
+  maxCooldownSeconds: 8

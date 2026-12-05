@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: PassageEffect
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.PassageGlyphEffect
   maxSpan: 7
-  formationSeconds: 2.4
-  reach: 12
-  cancelBelowHead: 0.6
-  cancelHoldSeconds: 1
+  formationSeconds: 1.6
+  reach: 16
+  cancelBelowHead: 0.72
+  cancelHoldSeconds: 1.2
   deckWidth: 1.1
   handGold: {fileID: 2100000, guid: 0001909a71784de88c153b7b30f0fff4, type: 2}
   sigilGold: {fileID: 2100000, guid: 91a7d55efa65488094a584da4c1c15b9, type: 2}

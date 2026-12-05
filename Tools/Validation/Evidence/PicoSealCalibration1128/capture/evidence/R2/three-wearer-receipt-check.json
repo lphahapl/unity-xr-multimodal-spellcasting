@@ -1,0 +1,33 @@
+{
+  "scope": "Offline synthetic R2 data only",
+  "receiver": "COMPLETE",
+  "trials": 45,
+  "bindings": 3,
+  "protectedCases": [
+    "duplicate wearer",
+    "duplicate session"
+  ],
+  "sealedRoundsByWearer": {
+    "P01": [
+      3
+    ],
+    "P02": [
+      3
+    ],
+    "P03": [
+      1,
+      2,
+      3
+    ]
+  },
+  "secondarySession": {
+    "completedHoldWindows": 4,
+    "labels": [
+      "separated-fists",
+      "left-near-right-far",
+      "right-near-left-far",
+      "everyday-grasp"
+    ],
+    "physicalActionInferred": false
+  }
+}

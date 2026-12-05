@@ -13,10 +13,229 @@ MonoBehaviour:
   m_Name: "\u51C6\u5370"
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealLab.SealProfile
   sealName: "\u51C6\u5370"
+  handMode: 0
   confirmationPrefab: {fileID: 479509920300367230, guid: 57dd0107c51d4d5fab0599ebbbb69f90, type: 3}
-  calibrated: 0
+  calibrated: 1
   threshold: 0.8
   minimumCoverage: 0.8
   allowLowConfidence: 0
   holdSeconds: 0.07
-  rules: []
+  requireFourFingersTogether: 0
+  maximumFourFingerGap: 0.47
+  maximumFourFingerAxisSpread: 11
+  rules:
+  - featureId: L.Index.Curl
+    min: 165.42816
+    max: 180.12999
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Curl
+    min: 168.1303
+    max: 181.79688
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: R.Index.Curl
+    min: 173.60336
+    max: 189.06969
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: R.Middle.Curl
+    min: 175.03221
+    max: 189.65475
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: Both.WristDistance
+    min: 0.18046424
+    max: 0.20617232
+    tolerance: 0.024
+    weight: 2
+    required: 0
+  - featureId: Both.PalmAngle
+    min: 111.26863
+    max: 128.33891
+    tolerance: 18
+    weight: 5
+    required: 0
+  - featureId: Both.IndexDirectionAngle
+    min: 131.01373
+    max: 152.70981
+    tolerance: 22
+    weight: 6
+    required: 0
+  - featureId: Both.RightWristInLeft.X
+    min: 0.14179334
+    max: 0.16968359
+    tolerance: 0.025
+    weight: 1
+    required: 0
+  - featureId: Both.RightWristInLeft.Y
+    min: -0.030167637
+    max: 0.03458473
+    tolerance: 0.014
+    weight: 12
+    required: 0
+  - featureId: Both.RightWristInLeft.Z
+    min: 0.10155066
+    max: 0.1257681
+    tolerance: 0.015
+    weight: 8
+    required: 0
+  pico:
+    minimumCoverage: 0.65
+    toleranceMultiplier: 1.05
+    releaseMargin: 0.03
+    evidenceMatch: 0.45
+    evidence:
+    - anyOf:
+      - L.Index.Curl
+      - L.Middle.Curl
+    - anyOf:
+      - R.Index.Curl
+      - R.Middle.Curl
+    - anyOf:
+      - Both.IndexDirectionAngle
+      - Both.PalmAngle
+    - anyOf:
+      - Both.RightWristInLeft.Y
+    - anyOf:
+      - Both.RightWristInLeft.Z
+    - anyOf:
+      - Both.IndexDirectionAngle
+    additionalRules: []
+  picoRuleVariant: {fileID: 8071538526897191853}
+  picoVariantRequiresMeasurements: 1
+  teachingSprite: {fileID: 21300000, guid: c64fb921f46a5b2c91cc1f0b5f295ad2, type: 3}
+  extendedPoseContinuation: 0
+  enableDiagnosticProbe: 0
+--- !u!114 &8071538526897191853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ded8d36033895084d9c31d38f587f102, type: 3}
+  m_Name: "\u51C6\u5370 V3PICO"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealLab.SealProfile
+  sealName: "\u51C6\u5370"
+  handMode: 0
+  confirmationPrefab: {fileID: 479509920300367230, guid: 57dd0107c51d4d5fab0599ebbbb69f90, type: 3}
+  calibrated: 1
+  threshold: 0.8
+  minimumCoverage: 0.8
+  allowLowConfidence: 0
+  holdSeconds: 0.07
+  requireFourFingersTogether: 0
+  maximumFourFingerGap: 0.47
+  maximumFourFingerAxisSpread: 11
+  rules:
+  - featureId: Both.WristDistance
+    min: 0.15
+    max: 0.25
+    tolerance: 0.025
+    weight: 1.5
+    required: 1
+  - featureId: Both.PalmAngle
+    min: 95
+    max: 176
+    tolerance: 25
+    weight: 1.2
+    required: 0
+  - featureId: Both.IndexDirectionAngle
+    min: 110
+    max: 168
+    tolerance: 20
+    weight: 2
+    required: 1
+  - featureId: Both.RightWristInLeft.X
+    min: 0.12
+    max: 0.225
+    tolerance: 0.025
+    weight: 1.5
+    required: 1
+  - featureId: Both.RightWristInLeft.Y
+    min: -0.115
+    max: 0.035
+    tolerance: 0.02
+    weight: 1.5
+    required: 1
+  - featureId: Both.RightWristInLeft.Z
+    min: 0.02
+    max: 0.14
+    tolerance: 0.02
+    weight: 2
+    required: 1
+  - featureId: Both.ThumbTipDistance
+    min: 0
+    max: 0.095
+    tolerance: 0.025
+    weight: 1
+    required: 1
+  - featureId: Both.IndexTipDistance
+    min: 0.14
+    max: 0.295
+    tolerance: 0.025
+    weight: 1.5
+    required: 1
+  - featureId: L.Index.Curl
+    min: 162
+    max: 192
+    tolerance: 12
+    weight: 1
+    required: 1
+  - featureId: R.Index.Curl
+    min: 162
+    max: 192
+    tolerance: 12
+    weight: 1
+    required: 1
+  - featureId: L.ThumbIndexSpanM
+    min: 0.075
+    max: 1e+30
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: R.ThumbIndexSpanM
+    min: 0.075
+    max: 1e+30
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  pico:
+    minimumCoverage: 0.85
+    toleranceMultiplier: 1
+    releaseMargin: 0.015
+    evidenceMatch: 0.45
+    evidence:
+    - anyOf:
+      - Both.WristDistance
+    - anyOf:
+      - Both.IndexDirectionAngle
+    - anyOf:
+      - Both.RightWristInLeft.X
+    - anyOf:
+      - Both.RightWristInLeft.Y
+    - anyOf:
+      - Both.RightWristInLeft.Z
+    - anyOf:
+      - Both.IndexTipDistance
+    - anyOf:
+      - L.Index.Curl
+    - anyOf:
+      - R.Index.Curl
+    - anyOf:
+      - L.ThumbIndexSpanM
+    - anyOf:
+      - R.ThumbIndexSpanM
+    additionalRules: []
+  picoRuleVariant: {fileID: 0}
+  picoVariantRequiresMeasurements: 0
+  teachingSprite: {fileID: 21300000, guid: c64fb921f46a5b2c91cc1f0b5f295ad2, type: 3}
+  extendedPoseContinuation: 0
+  enableDiagnosticProbe: 0

@@ -1,0 +1,18 @@
+2026-11-28T14:07:11.3849266+08:00 Assets/Scene/Chapter02_SuspendedPath.unity 6000.3.10f1
+PASS drag does not place the card on first open after occlusion or from a different channel
+PASS confirmed same-channel open releases drag with the unrelated ray missing
+PASS long tracking loss cancels drag without a placement action
+PASS Passage validates two real physics-marker rays
+PASS after loss an open-hand/fist with no new second-ray target cannot commit a road
+PASS re-aim then valid fist commits the selected road once
+PASS new chapter has an authored tenon objective before activation
+PASS authored tenon held by existing interaction owner
+PASS first open from a different channel cannot seat or drop a held tenon
+PASS unconfirmed resume times out without socket insertion
+PASS authored B lever belongs to chapter player
+PASS lever cannot acquire on cross-source first close
+PASS same-source open and close acquires the real lever without departing
+PASS held lever moves a partial physical stroke
+PASS lost hand resets the lever without departure
+PASS Standalone init=false, configured loaders=0, active loader=null, running XR displays=0 in Play
+PASS END

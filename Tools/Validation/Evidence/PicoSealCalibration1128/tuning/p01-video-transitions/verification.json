@@ -1,0 +1,31 @@
+{
+  "attempts": 31,
+  "covered": 27,
+  "noVideo": 4,
+  "strictNoSeal": 6,
+  "strictNoSealTrials": [
+    4,
+    18,
+    20,
+    21,
+    23,
+    27
+  ],
+  "postReleaseTargetOnly": 21,
+  "bracketedEntries": 25,
+  "bracketedReleases": 27,
+  "windowIdsUnique": true,
+  "eachPostWindowStrictlyAfterOriginalHold": true,
+  "allBoundariesPresentInDecodedPTS": true,
+  "highestReviewedPhonePts": 310.0,
+  "newWindowsDisjoint": true,
+  "priorFineRefsPresent": 22,
+  "clockFormula": "head=(phone-plusSeconds)/phoneEqualsHeadsetTimes; session=(head-headPlusSeconds)/headSecondsEqualsLogMonotonicTimes",
+  "sha256": {
+    "attempts.json": "ab0d7dc407909aebd6d3df5247428b3a4cdd1499a4f1e587aff5cb2c238dadff",
+    "windows.json": "efd254643f664b686efc391b83f61db8a8847d376aec1a2c88457ff594d032b1",
+    "review-table.csv": "b73c819fdde8f8e8ac491b1a844ab382a74d5ac24c04842ddde44c52df99cd2b",
+    "sample-pts.json": "1be098e7bd34f802dde6aed756748110cc675cb73873409fcb78c11cb25e46a3",
+    "release-pts.json": "e6bdb5514651a04ec98a9976ada07f5efdfd3b7deae0fbbe3fe6fa7eec7c7cde"
+  }
+}

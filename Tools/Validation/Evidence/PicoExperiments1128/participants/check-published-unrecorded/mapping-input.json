@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "example": false,
+  "batchId": "PICO-PARTICIPANTS-1128",
+  "partitionPolicy": "p01-p02-last-round-and-p03-all-heldout",
+  "bindingAuthority": "wearer_session.py bind/finish",
+  "note": "采前占位：三位全体未录，尚无session或录像。00:16正式五印初标已按publication核对并另存冻结文件；这不是采集APK身份。现场仅用wearer_session.py绑定，采后derive自动派生新清单。",
+  "participants": [
+    {"id": "P01", "status": "not-recorded"},
+    {"id": "P02", "status": "not-recorded"},
+    {"id": "P03", "status": "not-recorded"}
+  ],
+  "templateVersions": [
+    {
+      "templateVersionId": "templates-ea9debc5f1c1f060298a6662a5f88b19b93afb73926bc9314eef5604fb726ef8",
+      "manifestPath": "published-five-1129/templates.json",
+      "manifestSha256": "d05479456a6f8c19e5d98f7703479e049adbb14f07c5f9c245f3dd71f2f766c2"
+    }
+  ],
+  "sessions": []
+}

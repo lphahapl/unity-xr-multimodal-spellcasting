@@ -32,6 +32,8 @@ namespace NarutoVR.SealCombat
         [InspectorName("推进方式")] public NarrationAdvanceMode advanceMode;
         [InspectorName("到下一句的间隔（秒）"), Min(0), Tooltip("本句条件满足后再等这些秒数。0 表示立即继续；使用游戏时间，最后一句忽略此项。")]
         public float delayAfter;
+        [InspectorName("下一句台词 ID（留空顺序推进，__END__提前结束）")]
+        public string nextLineId;
         [Header("三、本句事件")]
         [InspectorName("本句开始")] public UnityEvent onStarted = new UnityEvent();
         [InspectorName("本句音频自然播完"), Tooltip("保留原事件语义；被操作提前打断、停止或重启不会触发。")]
@@ -63,12 +65,17 @@ namespace NarutoVR.SealCombat
     [DisallowMultipleComponent, RequireComponent(typeof(AudioSource))]
     public sealed class NarrationController : MonoBehaviour
     {
+        public const string EndToken = "__END__";
+
         [Header("一、对话内容")]
         [InspectorName("逐句配置")] public List<NarrationLine> lines = new List<NarrationLine>();
         [Header("二、整段对话事件")]
         [InspectorName("对话开始（每轮一次）")] public UnityEvent onDialogueStarted = new UnityEvent();
         [InspectorName("对话全部完成"), Tooltip("最后一句条件通过后触发；主动停止不触发。")]
         public UnityEvent onDialogueCompleted = new UnityEvent();
+        [Header("三、可选台本 SO 数据源")]
+        [InspectorName("台本资产")] public NarrationScriptSO scriptAsset;
+        [InspectorName("台本段落 ID")] public string scriptSectionId;
         /// <summary>一次播放中的一句。操作启动时捕获这个实例，完成时交回创建它的控制器。</summary>
         public sealed class Step
         {
@@ -108,9 +115,12 @@ namespace NarutoVR.SealCombat
         public int CurrentLineIndex => step?.Id ?? -1;
         /// <summary>仅整段自然通过全部条件时为真，可据此重听最后一句。</summary>
         public bool DialogueCompleted { get; private set; }
+        public bool IsPlaying => step != null;
+        public AudioSource VoiceSource => voice ? voice : GetComponent<AudioSource>();
         public bool AudioCompleted => step != null && step.AudioDone;
         public bool OperationCompleted => step != null && step.OperationDone;
-        public bool IsWaitingForNextLine => step != null && step.Advanced && index + 1 < sequence.Length;
+        public bool IsWaitingForNextLine => step != null && step.Advanced && sequence != null &&
+            pendingNextIndex >= 0 && pendingNextIndex < sequence.Length;
         public float RemainingDelay => IsWaitingForNextLine ? (float)Math.Max(0, step.DelayUntil - Time.timeAsDouble) : 0;
         public string Status => step == null ? status : step.PlaybackError != null ? step.PlaybackError :
             IsWaitingForNextLine ? $"第 {index + 1} 句已通过；到下一句还剩 {RemainingDelay:F1} 秒" :
@@ -120,6 +130,7 @@ namespace NarutoVR.SealCombat
         IDisposable operationSubscription;
         AudioSource voice;
         int index;
+        int pendingNextIndex = -1;
         long generation;
         int callbackDepth;
         bool startPending;
@@ -136,14 +147,32 @@ namespace NarutoVR.SealCombat
             StopDialogue(); operationSubscription?.Dispose(); operationSubscription = null;
         }
 
+        /// <summary>从台本资产加载指定段落到 lines。</summary>
+        public bool LoadFromScript(NarrationScriptSO asset, string sectionId = null)
+        {
+            if (!asset) return false;
+            var section = asset.FindSection(sectionId);
+            if (section == null) return false;
+            var built = asset.BuildLines(sectionId);
+            if (built.Count == 0) return false;
+            if (lines == null) lines = new List<NarrationLine>();
+            else lines.Clear();
+            lines.AddRange(built);
+            return true;
+        }
+
         /// <summary>从第一句开始。已经播放时重复调用不重置；重新播放使用 RestartDialogue。</summary>
         public void StartDialogue()
         {
-            if (step != null || startPending || !isActiveAndEnabled || lines == null || lines.Count == 0) return;
+            if (step != null || startPending || !isActiveAndEnabled) return;
+            if ((lines == null || lines.Count == 0) && scriptAsset != null)
+                LoadFromScript(scriptAsset, scriptSectionId);
+            if (lines == null || lines.Count == 0) return;
             // 开始事件里要求重启时留到下一帧执行，避免开始事件递归调用自身。
             if (callbackDepth > 0) { startPending = true; return; }
             sequence = lines.ToArray();
             ++generation;
+            pendingNextIndex = -1;
             DialogueCompleted = false;
             voice = GetComponent<AudioSource>();
             voice.loop = false;
@@ -157,6 +186,57 @@ namespace NarutoVR.SealCombat
             StartDialogue();
         }
 
+        /// <summary>跳转到指定台词 ID 继续播放；传入 __END__ 时干净结束本轮对话。</summary>
+        public bool JumpToLine(string lineId)
+        {
+            if (!isActiveAndEnabled) return false;
+            string target = lineId?.Trim();
+            if (string.IsNullOrEmpty(target)) return false;
+
+            if (string.Equals(target, EndToken, StringComparison.Ordinal))
+            {
+                StopDialogue();
+                DialogueCompleted = true;
+                status = "对话全部完成";
+                Invoke(onDialogueCompleted, null);
+                return true;
+            }
+
+            NarrationLine[] targetSequence = sequence;
+            if (targetSequence == null || targetSequence.Length == 0)
+            {
+                if ((lines == null || lines.Count == 0) && scriptAsset != null)
+                    LoadFromScript(scriptAsset, scriptSectionId);
+                if (lines == null || lines.Count == 0) return false;
+                targetSequence = lines.ToArray();
+            }
+
+            int targetIndex = -1;
+            for (int i = 0; i < targetSequence.Length; i++)
+            {
+                var candidate = targetSequence[i];
+                if (candidate != null && string.Equals(candidate.EffectiveLineId, target, StringComparison.Ordinal))
+                {
+                    targetIndex = i;
+                    break;
+                }
+            }
+            if (targetIndex < 0) return false;
+
+            bool wasPlaying = step != null;
+            StopDialogue();
+            if (!this || !isActiveAndEnabled) return false;
+            sequence = targetSequence;
+            ++generation;
+            pendingNextIndex = -1;
+            DialogueCompleted = false;
+            voice = GetComponent<AudioSource>();
+            voice.loop = false;
+            index = targetIndex;
+            StartLine(!wasPlaying);
+            return true;
+        }
+
         public void StopDialogue()
         {
             // 句间等待属于这一轮对话；停止、重启或禁用时一并取消。
@@ -167,13 +247,14 @@ namespace NarutoVR.SealCombat
                 voice.Stop();
                 voice.clip = null;
             }
-            step = null; sequence = null; startPending = false; status = "对话已停止";
+            step = null; sequence = null; pendingNextIndex = -1; startPending = false; status = "对话已停止";
             DialogueCompleted = false;
             EndStep(previous);
         }
 
         void StartLine(bool dialogueStart = false)
         {
+            pendingNextIndex = -1;
             var line = sequence[index];
             if (line == null || !Enum.IsDefined(typeof(NarrationAdvanceMode), line.advanceMode))
             { Fail("本句配置为空或推进方式无效"); return; }
@@ -240,7 +321,12 @@ namespace NarutoVR.SealCombat
             EndStep(current);
             if (!IsCurrent(current)) return;
             if (!Invoke(current.Line.onAdvanced, current)) return;
-            if (index + 1 < sequence.Length) StartCoroutine(ContinueAfterDelay(current));
+            int nextIndex = ResolveNextIndex(current.Line);
+            if (nextIndex >= 0 && nextIndex < sequence.Length)
+            {
+                pendingNextIndex = nextIndex;
+                StartCoroutine(ContinueAfterDelay(current, nextIndex));
+            }
             else
             {
                 StopDialogue(); DialogueCompleted = true; status = "对话全部完成";
@@ -248,15 +334,37 @@ namespace NarutoVR.SealCombat
             }
         }
 
+        int ResolveNextIndex(NarrationLine currentLine)
+        {
+            if (sequence == null) return 0;
+            string target = currentLine?.nextLineId?.Trim();
+            if (string.IsNullOrEmpty(target)) return index + 1;
+            if (string.Equals(target, EndToken, StringComparison.Ordinal)) return sequence.Length;
+            for (int i = 0; i < sequence.Length; i++)
+            {
+                if (i == index) continue;
+                var candidate = sequence[i];
+                if (candidate != null && string.Equals(candidate.EffectiveLineId, target, StringComparison.Ordinal))
+                    return i;
+            }
+            if (index >= 0 && index < sequence.Length && sequence[index] != null &&
+                string.Equals(sequence[index].EffectiveLineId, target, StringComparison.Ordinal))
+                Debug.LogWarning($"旁白台词 {target} 的 nextLineId 指向自身，已结束本轮对话以避免死循环。", this);
+            else
+                Debug.LogWarning($"旁白未找到目标台词 ID：{target}，已结束本轮对话。", this);
+            return sequence.Length;
+        }
+
         /// <summary>本句条件通过后只开一次协程。等完间隔再开始下一句，不需要单独计时组件。</summary>
-        IEnumerator ContinueAfterDelay(Step current)
+        IEnumerator ContinueAfterDelay(Step current, int nextIndex)
         {
             // Inspector 限制非负；脚本传入非法数值时按 0 处理，避免永远等不到下一句。
             float delay = float.IsFinite(current.Line.delayAfter) ? Mathf.Max(0, current.Line.delayAfter) : 0;
             current.DelayUntil = Time.timeAsDouble + delay;
             if (delay > 0) yield return new WaitForSeconds(delay);
             if (!IsCurrent(current)) yield break;
-            ++index;
+            pendingNextIndex = -1;
+            index = nextIndex;
             StartLine();
         }
 

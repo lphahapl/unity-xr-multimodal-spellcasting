@@ -1,0 +1,26 @@
+{
+  "scope": "Readback of Unity writer probe only. No live headset trials or accuracy measurement.",
+  "report": "Tools\\Validation\\Evidence\\PicoSealCalibration1128\\capture\\evidence\\field-probe.json",
+  "reportSha256": "b812de5d4c5b066455c5ac740ac2d67b92c03b32d8c01895f3439e6e38cc65e9",
+  "verifierSha256": "c55fabb52d56eeab87c57f18f28d2451ef4fc42f471dcdff0b1174a15ffe8b1a",
+  "raw": "Library\\SealCalibration1128\\FieldProbe\\run-c892e206f49245c9b26e43092167c899\\hands-20261128-151840-12ac58cad8a64ae294e69be160322cdd.jsonl",
+  "rawSha256": "9874ca63119863a0ce703405608e676bdafc758986c185555a166a7cc38f8146",
+  "features": "Library\\SealCalibration1128\\FieldProbe\\run-c892e206f49245c9b26e43092167c899\\hands-20261128-151840-12ac58cad8a64ae294e69be160322cdd.features.jsonl",
+  "featureSha256": "ce4e0973395471d0257c8b2a27002004dd2cd743894a0188530864802f6c28af",
+  "protocol": 1,
+  "joinedRows": 7,
+  "uniqueCanonicalFeatureIdsPerRow": 50,
+  "originalAliasCounts": {
+    "L.Max.Curl": 7,
+    "L.Max.Flexion": 7,
+    "L.Max.Opposition": 7,
+    "R.Max.Curl": 7,
+    "R.Max.Flexion": 7,
+    "R.Max.Opposition": 7
+  },
+  "providerStates": {
+    "left": {},
+    "right": {}
+  },
+  "result": "PASS"
+}

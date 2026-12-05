@@ -1,0 +1,273 @@
+{
+  "result": "PASS",
+  "scope": "Offline execution of signed R2 Android build inputs; timing is the scheduled minimum with continuous tracking. Start latency, frame scheduling, instruction time, pauses, retries and player movements can add time. No player samples or XR runtime used.",
+  "apk": "Builds/Pico/PicoSealCalibration1128-R2.apk",
+  "apkSha256": "6b7353f788eadb481bbd7528127b4221dfe1c5bbe0c165cd94141926c89daaca",
+  "configPath": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/plans/五印三人.json",
+  "configSha256": "61d6692665c2d61a328391daaab1f0dab96a8598ab4cd50b410f0c78134db87e",
+  "sourceSha256": "eace4be8af052586b8ae6af93fa4efc28bf4e16bc5f8348902f866f8a717e9d5",
+  "assemblies": [
+    {
+      "dll": "Library/SealCalibration1128/CaptureProject/Library/Bee/PlayerScriptAssemblies/NarutoVR.Game.Runtime.dll",
+      "sha256": "e4ef9145a360ceb4bfb8a6aaec17a10cb00f57072b62b61bd2e825300aab234c",
+      "moduleVersionId": "d3cb1531-6511-49dc-b7c1-229cf16fb10b",
+      "seedsPerPlan": 64
+    },
+    {
+      "dll": "Library/SealCalibration1128/CaptureProject/Library/Bee/artifacts/Android/ManagedStripped/NarutoVR.Game.Runtime.dll",
+      "sha256": "adf8f1f562d4331c9b54b69913cb3cac2fcaf1b9add44ac4ea2875ef13de3245",
+      "moduleVersionId": "bb1ff923-2b80-4b65-b28b-cb6283cc5669",
+      "seedsPerPlan": 64
+    }
+  ],
+  "seeds": "0..63 per plan per assembly",
+  "readiness": {
+    "atRoundStartSeconds": 3,
+    "betweenTrialsSeconds": 0.45,
+    "bothHandsCurrentRequired": true
+  },
+  "plans": {
+    "defaultThree": {
+      "distinctTrialOrders": 64,
+      "result": {
+        "selected": [
+          "律印",
+          "规印",
+          "衡印"
+        ],
+        "seedsChecked": 64,
+        "rounds": [
+          {
+            "round": 1,
+            "split": "development",
+            "trials": 11,
+            "windows": 49,
+            "promptedSeconds": 108.2,
+            "readySeconds": 7.5,
+            "idealSeconds": 115.7
+          },
+          {
+            "round": 2,
+            "split": "development",
+            "trials": 11,
+            "windows": 49,
+            "promptedSeconds": 108.2,
+            "readySeconds": 7.5,
+            "idealSeconds": 115.7
+          },
+          {
+            "round": 3,
+            "split": "holdout",
+            "trials": 11,
+            "windows": 49,
+            "promptedSeconds": 108.2,
+            "readySeconds": 7.5,
+            "idealSeconds": 115.7
+          }
+        ],
+        "perTargetStandardAttempts": {
+          "律印": 6,
+          "规印": 6,
+          "衡印": 6,
+          "natural-open": 6,
+          "fist": 6
+        },
+        "perTargetStandardHoldSeconds": {
+          "律印": 14.4,
+          "规印": 14.4,
+          "衡印": 14.4,
+          "natural-open": 14.4,
+          "fist": 14.4
+        },
+        "perTargetFirstStandardExposures": 3,
+        "additionalCoveredEntryHeng": 3,
+        "windowsByPhase": {
+          "Neutral": 33,
+          "Enter": 30,
+          "Hold": 30,
+          "Exit": 33,
+          "Cover": 3,
+          "Reveal": 6,
+          "NearMiss": 3,
+          "PreCover": 3,
+          "CoveredEnter": 3,
+          "CoveredHold": 3
+        },
+        "windowsByIntent": {
+          "none": 33,
+          "entry/律印": 6,
+          "律印": 6,
+          "exit/律印": 6,
+          "entry/规印": 6,
+          "规印": 6,
+          "exit/规印": 6,
+          "entry/衡印": 6,
+          "衡印": 6,
+          "exit/衡印": 9,
+          "entry/fist": 6,
+          "none/fist": 6,
+          "exit/fist": 6,
+          "entry/natural-open": 6,
+          "none/natural-open": 6,
+          "exit/natural-open": 6,
+          "covered/衡印": 3,
+          "revealed/衡印": 6,
+          "near_miss/左食指指地": 3,
+          "covered-neutral/衡印": 3,
+          "covered-entry/衡印": 3,
+          "covered-hold/衡印": 3
+        },
+        "phaseSeconds": {
+          "Neutral": 2,
+          "Enter": 2.6,
+          "Hold": 2.4,
+          "Cover": 2,
+          "Reveal": 2,
+          "NearMiss": 2.4,
+          "Exit": 1.8,
+          "PreCover": 3,
+          "CoveredEnter": 2.6,
+          "CoveredHold": 2.4
+        },
+        "perPersonTrials": 33,
+        "perPersonWindows": 147,
+        "perPersonHoldoutTrials": 11,
+        "perPersonFirstStandardHoldoutExposures": 5,
+        "perPersonPromptedSeconds": 324.6,
+        "perPersonReadySeconds": 22.5,
+        "perPersonIdealSeconds": 347.1,
+        "threePeopleTrials": 99,
+        "threePeopleWindows": 441,
+        "threePeopleHoldoutTrials": 33,
+        "threePeopleIdealSeconds": 1041.3
+      }
+    },
+    "fiveSeals": {
+      "distinctTrialOrders": 64,
+      "result": {
+        "selected": [
+          "律印",
+          "规印",
+          "衡印",
+          "矩印",
+          "准印"
+        ],
+        "seedsChecked": 64,
+        "rounds": [
+          {
+            "round": 1,
+            "split": "development",
+            "trials": 15,
+            "windows": 65,
+            "promptedSeconds": 143.4,
+            "readySeconds": 9.3,
+            "idealSeconds": 152.7
+          },
+          {
+            "round": 2,
+            "split": "development",
+            "trials": 15,
+            "windows": 65,
+            "promptedSeconds": 143.4,
+            "readySeconds": 9.3,
+            "idealSeconds": 152.7
+          },
+          {
+            "round": 3,
+            "split": "holdout",
+            "trials": 15,
+            "windows": 65,
+            "promptedSeconds": 143.4,
+            "readySeconds": 9.3,
+            "idealSeconds": 152.7
+          }
+        ],
+        "perTargetStandardAttempts": {
+          "律印": 6,
+          "规印": 6,
+          "衡印": 6,
+          "矩印": 6,
+          "准印": 6,
+          "natural-open": 6,
+          "fist": 6
+        },
+        "perTargetStandardHoldSeconds": {
+          "律印": 14.4,
+          "规印": 14.4,
+          "衡印": 14.4,
+          "矩印": 14.4,
+          "准印": 14.4,
+          "natural-open": 14.4,
+          "fist": 14.4
+        },
+        "perTargetFirstStandardExposures": 3,
+        "additionalCoveredEntryHeng": 3,
+        "windowsByPhase": {
+          "Neutral": 45,
+          "Enter": 42,
+          "Hold": 42,
+          "Exit": 45,
+          "Cover": 3,
+          "Reveal": 6,
+          "NearMiss": 3,
+          "PreCover": 3,
+          "CoveredEnter": 3,
+          "CoveredHold": 3
+        },
+        "windowsByIntent": {
+          "none": 45,
+          "entry/fist": 6,
+          "none/fist": 6,
+          "exit/fist": 6,
+          "entry/规印": 6,
+          "规印": 6,
+          "exit/规印": 6,
+          "entry/律印": 6,
+          "律印": 6,
+          "exit/律印": 6,
+          "entry/衡印": 6,
+          "衡印": 6,
+          "exit/衡印": 9,
+          "entry/矩印": 6,
+          "矩印": 6,
+          "exit/矩印": 6,
+          "entry/准印": 6,
+          "准印": 6,
+          "exit/准印": 6,
+          "entry/natural-open": 6,
+          "none/natural-open": 6,
+          "exit/natural-open": 6,
+          "covered/衡印": 3,
+          "revealed/衡印": 6,
+          "near_miss/左食指指地": 3,
+          "covered-neutral/衡印": 3,
+          "covered-entry/衡印": 3,
+          "covered-hold/衡印": 3
+        },
+        "phaseSeconds": {
+          "Neutral": 2,
+          "Enter": 2.6,
+          "Hold": 2.4,
+          "Cover": 2,
+          "Reveal": 2,
+          "NearMiss": 2.4,
+          "Exit": 1.8,
+          "PreCover": 3,
+          "CoveredEnter": 2.6,
+          "CoveredHold": 2.4
+        },
+        "perPersonTrials": 45,
+        "perPersonWindows": 195,
+        "perPersonHoldoutTrials": 15,
+        "perPersonFirstStandardHoldoutExposures": 7,
+        "perPersonPromptedSeconds": 430.2,
+        "perPersonReadySeconds": 27.9,
+        "perPersonIdealSeconds": 458.1,
+        "threePeopleTrials": 135,
+        "threePeopleWindows": 585,
+        "threePeopleHoldoutTrials": 45,
+        "threePeopleIdealSeconds": 1374.3
+      }
+    }
+  }
+}

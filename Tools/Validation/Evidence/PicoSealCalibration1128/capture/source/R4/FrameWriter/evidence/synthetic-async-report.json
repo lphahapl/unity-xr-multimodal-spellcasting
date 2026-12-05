@@ -1,0 +1,91 @@
+{
+  "runs": [
+    {
+      "run": "run-20261128-175923-462-521814c3415b4e1eaf99562ba5b54bda",
+      "committed": 100,
+      "seconds": 9.914843099999999,
+      "targetHz": 10.0,
+      "fps": 9.985029415140216,
+      "JPEGBytes": 610695,
+      "medianJPEGBytes": 6106.5,
+      "maxBracketSeconds": 0.00020000000000042206,
+      "sources": [
+        "synthetic-0"
+      ],
+      "formats": [
+        "BGR24",
+        "BGRA32",
+        "RGB24",
+        "RGBA32"
+      ],
+      "distinctDecodedFrames": 100,
+      "blackFrames": 0,
+      "pendingIgnored": 0,
+      "finalStatus": {
+        "schema": 1,
+        "queueCapacity": 4,
+        "state": "closed",
+        "utc": "2026-11-28T17:59:33.4825977Z",
+        "lastError": "",
+        "targetHz": 10.0,
+        "accepted": 100,
+        "written": 100,
+        "dropped": 0,
+        "queueFull": 0,
+        "invalid": 0,
+        "writeFailed": 0,
+        "rateLimited": 190,
+        "duplicate": 100,
+        "inactive": 2,
+        "diskBytes": 610695
+      }
+    },
+    {
+      "run": "run-20261128-175933-494-a5c7454b81c146e38884f43c04b15ae1",
+      "committed": 1,
+      "seconds": null,
+      "targetHz": 120.0,
+      "fps": null,
+      "JPEGBytes": 17011,
+      "medianJPEGBytes": 17011,
+      "maxBracketSeconds": 0.0,
+      "sources": [
+        "pressure"
+      ],
+      "formats": [
+        "RGBA32"
+      ],
+      "distinctDecodedFrames": 1,
+      "blackFrames": 1,
+      "pendingIgnored": 0,
+      "finalStatus": {
+        "schema": 1,
+        "queueCapacity": 1,
+        "state": "closed",
+        "utc": "2026-11-28T17:59:33.5143249Z",
+        "lastError": "",
+        "targetHz": 120.0,
+        "accepted": 1,
+        "written": 1,
+        "dropped": 39,
+        "queueFull": 39,
+        "invalid": 0,
+        "writeFailed": 0,
+        "rateLimited": 0,
+        "duplicate": 0,
+        "inactive": 0,
+        "diskBytes": 17011
+      }
+    }
+  ],
+  "issues": [],
+  "synthetic": true,
+  "source": "Separate no-XR Unity 6000.3.10f1 Windows batch editor, 10 seconds on wall clock",
+  "writerSha256": "97cbaba51fc884e3f663a4247b8166a97cd019f64fe58aaf36b260b34be62b13",
+  "fixtureSourceSha256": "7f064cc7a0e06eb19bdcb29979ff685721d53ece5ff7632c6fca81795d9c7e01",
+  "clockMeaning": "Synthetic ns and known 2ms/3ms offsets; recovery compares the exact per-frame stamp. No on-device synchronization claim.",
+  "restart": "Same parent; second writer has a separate run; both decode",
+  "uncleanExit": "Three committed synthetic JPEG/index pairs recovered without final status; one pending directory ignored.",
+  "damagedTail": "Matching-length but EOI-truncated synthetic JPEG rejected; two prior frames recovered.",
+  "extent": "No actual PICO sample or hardware throughput measured."
+}

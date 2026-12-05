@@ -23,7 +23,7 @@ namespace NarutoVR.SealCombat.Editor
             var view=All<RpgSessionView>(scene).Single(v=>v.controller==controller);
             var effects=controller.skills.effects;
             var fire=controller.skills.catalog.skills.Single(s=>s&&s.skillId=="fireball").effectDefinition as ProjectileEffectDefinition;
-            if(!effects||!fire||fire.releaseMode!=ProjectileReleaseMode.GripThrow||fire.throwing==null||!fire.throwing.Valid)
+            if(!effects||!fire||fire.throwing==null||!fire.throwing.Valid)
                 throw new InvalidOperationException("火球投掷配置或接线无效");
             string backup=Path.GetFullPath("../NarutoVR_Backups/scored-throw-config-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));Directory.CreateDirectory(backup);
             File.Copy(scene.path,Path.Combine(backup,"LinearRpgTest.unity"));File.Copy(AssetDatabase.GetAssetPath(fire),Path.Combine(backup,"fireball.asset"));

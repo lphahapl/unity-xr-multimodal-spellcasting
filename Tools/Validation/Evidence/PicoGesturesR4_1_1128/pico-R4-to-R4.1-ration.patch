@@ -1,0 +1,56 @@
+--- a/Assets/scripts/logic/Interaction/Items/TravelRationInteraction.cs
++++ b/Assets/scripts/logic/Interaction/Items/TravelRationInteraction.cs
+@@ -118,7 +118,8 @@
+                 initialised = true;
+             }
+             double now = Time.realtimeSinceStartupAsDouble;
+-            Step(ReadHand(true, now), ReadHand(false, now), Time.deltaTime, LocalPickupInput);
++            var tracking = player.handTracking ? player.handTracking : player.skills ? player.skills.lab : null;
++            Step(ReadHand(true, now), ReadHand(false, now), Time.deltaTime, LocalPickupInput, tracking && tracking.PicoMatching);
+         }
+ 
+         protected virtual PinchSample ReadHand(bool left, double now)
+@@ -154,10 +155,11 @@
+             return new PinchSample((a + b) * .5f, Quaternion.LookRotation(axis, up), Vector3.Distance(a, b));
+         }
+ 
+-        internal void Step(PinchSample left, PinchSample right, float delta, bool allowLocalPickup = true)
++        internal void Step(PinchSample left, PinchSample right, float delta, bool allowLocalPickup = true, bool picoIndependentBite = false)
+         {
+             if (!pouch || !pouch.isActiveAndEnabled || !mouth || !player.CanAct || player.UiInputOwned || player.StateCommitInProgress ||
+                 (bagHand >= 0 && sharedBelt && !sharedBelt.OwnsHeldItem(pouch)) ||
++                (picoIndependentBite && bagHand >= 0 && !pouch.IsHeld) ||
+                 (claim != 0 && !player.Input.OwnsInteraction(this, claim)))
+             { Release(false); armed[0] = armed[1] = false; return; }
+ 
+@@ -165,9 +167,13 @@
+             bool rightDown = allowLocalPickup && Pressed(1, right);
+             var bag = bagHand == 0 ? left : right;
+             var free = bagHand == 0 ? right : left;
+-            // Re-confirm both pinches after a tracking gap before the last bite can commit.
+-            if (finishing && (!bag.Valid || !free.Valid || bag.Span >= .045f || free.Span >= .045f ||
+-                bag.Source != bagPinchSource || free.Source != servingPinchSource))
++            // Once the biscuit is out, PICO can finish on the serving hand alone.
++            // A known, same-source release of the pouch still cancels before settlement.
++            bool validBagSource = bag.Valid && bag.Source == bagPinchSource;
++            bool bagCancelsFinish = picoIndependentBite
++                ? validBagSource && !lostBag && bag.Span >= .045f
++                : !validBagSource || bag.Span >= .045f;
++            if (finishing && (bagCancelsFinish || !free.Valid || free.Span >= .045f || free.Source != servingPinchSource))
+             {
+                 FinishServing();
+                 armed[0] = armed[1] = false;
+@@ -217,9 +223,11 @@
+                 if (serving.Remaining == 0 || (finishing && !mouth.GetComponent<SnapZone>().SnappedObject))
+                 { FinishServing(); return; }
+                 if (finishing) return;
+-                lostServing = !free.Valid || ((lostServing || free.Source != servingPinchSource) && free.Span > .03f);
++                bool servingSourceChanged = free.Valid && free.Source != servingPinchSource;
++                lostServing = !free.Valid || ((lostServing || servingSourceChanged) && free.Span > .03f);
+                 if (!lostServing) servingPinchSource = free.Source;
+-                if (lostBag || lostServing) { mouth.Observe(serving, player.Player, false, 0); return; }
++                if (lostServing || (picoIndependentBite ? servingSourceChanged : lostBag))
++                { mouth.Observe(serving, player.Player, false, 0); return; }
+                 if (free.Span >= .045f) { FinishServing(); return; }
+                 serving.MoveHeld(free.Position, free.Rotation);
+                 finishing = mouth.Observe(serving, player.Player, true, delta);

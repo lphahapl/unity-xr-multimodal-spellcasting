@@ -14,8 +14,11 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>本阶段目标集合，采用全部满足的 AND 关系。</summary>
         [Tooltip("本阶段所有目标都满足后才推进。每个阶段至少配置一个目标。")]
         public ChapterObjective[] objectives = Array.Empty<ChapterObjective>();
+        /// <summary>本阶段可临时使用的技能（SO 引用），切换阶段后不继续授权。</summary>
+        [InspectorName("本阶段追加试用技能（SO 引用）")] public SkillDefinition[] trialSkillDefinitions = Array.Empty<SkillDefinition>();
         /// <summary>本阶段可临时使用的技能 ID，切换阶段后不继续授权。</summary>
-        [InspectorName("本阶段追加试用技能"), Tooltip("填写本阶段临时借给玩家的技能 ID。")] public string[] trialSkills = Array.Empty<string>();
+        [InspectorName("本阶段追加试用技能（兼容旧配置）"), Tooltip("填写本阶段临时借给玩家的技能 ID。")] public string[] trialSkills = Array.Empty<string>();
+        public string[] EffectiveTrialSkillIds => RpgStageDefinition.MergeSkillIds(trialSkillDefinitions, trialSkills);
         [InspectorName("本阶段高亮目标（可选）")] public GameObject guidanceTarget;
         [InspectorName("本段视觉引导")] public QuestVisualHints visuals = new();
     }
@@ -33,6 +36,8 @@ namespace NarutoVR.SealCombat.Rpg
         public ChapterObjectiveStage[] stages = Array.Empty<ChapterObjectiveStage>();
         /// <summary>可选通关检查点。</summary>
         public NavigationNode finalCheckpoint;
+        /// <summary>新档初始了解的技能（SO 引用），独立于教学目录。</summary>
+        [InspectorName("初始了解术法（SO 引用）")] public SkillDefinition[] initialDiscoveryDefinitions = Array.Empty<SkillDefinition>();
         /// <summary>新档初始了解的技能，独立于教学目录。</summary>
         public string[] initialDiscoveries = Array.Empty<string>();
         /// <summary>章节完成后的目标文字。</summary>
@@ -57,7 +62,7 @@ namespace NarutoVR.SealCombat.Rpg
         /// <inheritdoc/>
         public override NavigationNode FinalCheckpoint => finalCheckpoint;
         /// <inheritdoc/>
-        public override string[] InitialDiscoveries => initialDiscoveries;
+        public override string[] InitialDiscoveries => RpgStageDefinition.MergeSkillIds(initialDiscoveryDefinitions, initialDiscoveries);
         /// <inheritdoc/>
         public override bool RestoreVitalsOnStageComplete => restoreVitalsOnStageComplete;
         /// <inheritdoc/>
@@ -71,7 +76,7 @@ namespace NarutoVR.SealCombat.Rpg
             active != null && index == rpg.StageIndex && active.objectives.Length > 0 &&
             active.objectives.All(o => o && o.IsRunning && o.IsComplete);
         /// <inheritdoc/>
-        public override string[] StageSkillGrants(int index) => StageAt(index).trialSkills;
+        public override string[] StageSkillGrants(int index) => StageAt(index).EffectiveTrialSkillIds;
 
         ChapterObjectiveStage CurrentStage
         {
@@ -134,7 +139,9 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 var row = stages[i];
                 if (row.objectives == null || row.objectives.Length == 0 ||
-                    row.trialSkills == null || row.trialSkills.Any(id => !known.Contains(id)))
+                    row.trialSkills == null ||
+                    (row.trialSkillDefinitions != null && row.trialSkillDefinitions.Any(skill => !skill || string.IsNullOrWhiteSpace(skill.skillId))) ||
+                    row.EffectiveTrialSkillIds.Any(id => !known.Contains(id)))
                     throw new InvalidOperationException("目标章节配置无效：" + row.stage.stageId);
                 if (row.guidanceTarget && (!sceneGuidance || !sceneGuidance.targetHighlights.Any(cue => cue.target == row.guidanceTarget)))
                     throw new InvalidOperationException($"阶段 {row.stage.stageId} 的高亮目标 {row.guidanceTarget.name} 未绑定到章节场景提示");

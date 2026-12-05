@@ -1,0 +1,64 @@
+{
+  "scope": "isolated host mocks and compilation, no device",
+  "featureId": "narutovr.openxr.pico.rgb-capture",
+  "packageInputs": [
+    "PicoRgbFeature.cs",
+    "Plugins/Android/arm64-v8a/libpico_rgb_capture.so"
+  ],
+  "ndk": "27.2.12479018",
+  "minNativeApi": 29,
+  "abi": "arm64-v8a",
+  "rebuildSha256": "900e7fca813c0c229a7290ce1b2d111538984cc2565aa5a6e70e26766fb9b9dd",
+  "officialHeaderCommit": "85ad9be50bc822eb789d967bd24a7326457b5010",
+  "requiredProcOnUnityInstance": [
+    "xrEnumerateAvailableCamerasPICO",
+    "xrPollFutureEXT",
+    "xrCancelFutureEXT",
+    "xrCreateCameraDeviceAsyncPICO",
+    "xrCreateCameraDeviceCompletePICO",
+    "xrDestroyCameraDevicePICO",
+    "xrCreateCameraCaptureSessionAsyncPICO",
+    "xrCreateCameraCaptureSessionCompletePICO",
+    "xrDestroyCameraCaptureSessionPICO",
+    "xrBeginCameraCapturePICO",
+    "xrEndCameraCapturePICO",
+    "xrAcquireCameraImagePICO",
+    "xrGetCameraImageDataPICO",
+    "xrReleaseCameraImagePICO"
+  ],
+  "optionalProcOnUnityInstance": "xrConvertTimeToTimespecTimeKHR",
+  "exports": [
+    "rgb_poll",
+    "rgb_release",
+    "rgb_start",
+    "rgb_status",
+    "rgb_stop"
+  ],
+  "loadAlignment": [
+    "0x4000",
+    "0x4000",
+    "0x4000",
+    "0x4000"
+  ],
+  "needed": [
+    "libm.so",
+    "libdl.so",
+    "libc.so"
+  ],
+  "hostMockGroups": 11,
+  "managedChecks": [
+    "PASS Android managed feature compile (Unity OpenXR assemblies)",
+    "PASS Editor managed feature compile (Unity OpenXR assemblies)",
+    "PASS actual managed NativeFrame = 72 bytes; all 12 ABI field offsets match native ARM64 layout"
+  ],
+  "sha256": {
+    "PicoRgbFeature.cs": "06928a522aa2e0973215f8d89ee70af8718d830f90064dc49f48f40ddfbf51c1",
+    "Plugins/Android/arm64-v8a/libpico_rgb_capture.so": "900e7fca813c0c229a7290ce1b2d111538984cc2565aa5a6e70e26766fb9b9dd",
+    "Native~/pico_rgb_capture.cpp": "08c60bae51e4dcce379e58c9a82060595e216063164b63ec0b0d4db78b0202a6",
+    "Native~/include/openxr/openxr.h": "f6506b5b8b18c959c32057b116c4b35fdd6cd06726a951d72bc6df960008f071",
+    "Native~/include/openxr/openxr_platform.h": "9451a20e3089a3897c9f068c439a58c1fadc1b0b9cf40a0a53883c4e7bf8c258",
+    "Native~/include/openxr/openxr_platform_defines.h": "59a5369c34013beeea505aa0465768acad558ac016bab3320780e2a653a07bfb",
+    "Tests~/host-check.txt": "da29592faf57c495777704d99bda80f9bed4e19f92960cd63718dd02e7032893",
+    "Tests~/managed-check.txt": "05f1035ed6f394b0a2813e548c48dfe52689bb52f1889048a927589435674a8a"
+  }
+}

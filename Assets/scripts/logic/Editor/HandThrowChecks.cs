@@ -122,7 +122,7 @@ namespace NarutoVR.SealCombat.Editor
             var effect = root.AddComponent<SkillController>(); effect.head = head.transform; effect.playerRoot = root.transform; effect.hitLayers = 0;
             var trace = new System.Collections.Generic.List<HandThrowObservation>();
             effect.ThrowObserved += observation => trace.Add(observation);
-            var definition = ScriptableObject.CreateInstance<ProjectileEffectDefinition>(); definition.releaseMode = ProjectileReleaseMode.GripThrow;
+            var definition = ScriptableObject.CreateInstance<ProjectileEffectDefinition>();
             definition.throwLocalOffset = new Vector3(.03f,.04f,.06f);
             var skill = ScriptableObject.CreateInstance<SkillDefinition>(); skill.skillId = "fixture.handthrowchecks.skill"; skill.cooldownSeconds = 0; skill.effectDefinition = definition; skill.durationSeconds = 10; skill.displayName="投掷测试";
             Vector3 origin=head.transform.position + Vector3.down*.3f, hand=origin;

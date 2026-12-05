@@ -30,6 +30,7 @@ namespace NarutoVR.SealCombat.Rpg
         readonly Dictionary<string, int> levels = new(StringComparer.Ordinal);
         readonly Dictionary<string, bool> items = new(StringComparer.Ordinal);
         readonly List<string> rewards = new();
+        readonly List<string> completedFlows = new();
         public RpgPlayerState Vitals { get; }
         public ChapterModel Chapter { get; } = new();
         public int Currency { get; private set; }
@@ -38,12 +39,14 @@ namespace NarutoVR.SealCombat.Rpg
         public IReadOnlyList<string> DiscoveredSkills { get; }
         public IReadOnlyList<string> UnlockedSkills { get; }
         public IReadOnlyList<string> ClaimedRewards { get; }
+        public IReadOnlyList<string> CompletedFlows { get; }
         public PlayerModel(RpgPlayerState vitals)
         {
             Vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
             DiscoveredSkills = discovered.AsReadOnly();
             UnlockedSkills = unlocked.AsReadOnly();
             ClaimedRewards = rewards.AsReadOnly();
+            CompletedFlows = completedFlows.AsReadOnly();
         }
 
         public IEnumerable<string> AvailableSkills => unlocked.Union(stageSkills, StringComparer.Ordinal);
@@ -59,6 +62,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         public bool IsDiscovered(string id) => discovered.Contains(id) || IsUnlocked(id);
         public bool IsUnlocked(string id) => unlocked.Contains(id);
+        public bool IsFlowDone(string id) => !string.IsNullOrEmpty(id) && (completedFlows.Contains(id) || Chapter.IsComplete(id));
         public int SkillLevel(string id) => id != null && levels.TryGetValue(id, out int level) ? level : 0;
         public ProgressionItemState ItemState(string id) => id == null || !items.TryGetValue(id, out bool active)
             ? ProgressionItemState.Missing : active ? ProgressionItemState.Activated : ProgressionItemState.Collected;
@@ -80,6 +84,8 @@ namespace NarutoVR.SealCombat.Rpg
             unlocked.AddRange(source.unlocked);
             rewards.Clear();
             rewards.AddRange(source.rewards);
+            completedFlows.Clear();
+            completedFlows.AddRange(source.completedFlows);
             levels.Clear();
             foreach (var pair in source.levels) levels.Add(pair.Key, pair.Value);
             items.Clear();
@@ -172,12 +178,22 @@ namespace NarutoVR.SealCombat.Rpg
             return true;
         }
 
+        internal bool CompleteFlow(string id)
+        {
+            if (!RpgDataRules.ValidId(id)) return false;
+            if (completedFlows.Contains(id)) return true;
+            if (completedFlows.Count >= RpgDataRules.MaximumEntries) return false;
+            completedFlows.Add(id);
+            return true;
+        }
+
         internal IEnumerable<KeyValuePair<string, int>> SkillLevels => levels;
         internal IEnumerable<KeyValuePair<string, bool>> Inventory => items;
 
         internal void LoadGrowth(int currency, IEnumerable<string> discoveries, IEnumerable<string> grants,
             IEnumerable<KeyValuePair<string, int>> skillLevels, IEnumerable<KeyValuePair<string, bool>> inventory,
-            IEnumerable<string> claimedRewards, IEnumerable<string> completedStages)
+            IEnumerable<string> claimedRewards, IEnumerable<string> completedStages,
+            IEnumerable<string> completedFlowIds = null)
         {
             Currency = currency;
             discovered.Clear();
@@ -186,6 +202,8 @@ namespace NarutoVR.SealCombat.Rpg
             unlocked.AddRange(grants);
             rewards.Clear();
             rewards.AddRange(claimedRewards);
+            completedFlows.Clear();
+            if (completedFlowIds != null) completedFlows.AddRange(completedFlowIds);
             levels.Clear();
             foreach (var pair in skillLevels) levels.Add(pair.Key, pair.Value);
             items.Clear();

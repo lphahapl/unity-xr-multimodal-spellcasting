@@ -18,7 +18,9 @@
 | 中文口令与 Quest APK | [PC/Quest 离线接入、原生检查、构建与权限重试](guides/SKILL_VOICE_SETUP_ZH.md) · [测试录音](guides/AUDIO_TEST_RECORDING_ZH.md) |
 | P1 反馈试炼 | [启动和操作](guides/P1_TRIAL_ZH.md) · [敌人战斗](guides/ENEMY_COMBAT_ZH.md) · [敌人加载](guides/ENEMY_SPAWNING_ZH.md) · [旁白](guides/NARRATION_FLOW_ZH.md) · [吸附工具](guides/SNAP_TOOL_ZH.md) |
 | 常态音乐制作与循环验收 | [《一寸山河》v11复现与实测](guides/MUSIC_PRODUCTION_RUNTIME_ZH.md) |
+| 地编地形美化、世界观地貌与风格规范 | [简明 Word 版（地编直读）](美术需求/考工律度_地编地形美化与风格简明指南.docx) · [工程参数详解版](guides/TERRAIN_LEVEL_ART_STYLE_GUIDE_ZH.md) |
 | 检查与验收 | [命令、报告快照与真机边界](guides/VALIDATION_ZH.md) |
+| PICO 每次实验与原生采集归档 | [开始、试次、逐次摘要、视频锚点与导出](guides/PICO_EXPERIMENT_LOGGING_ZH.md) · [P01/P02/P03、模板版本及录像对应](guides/PICO_PARTICIPANT_MAPPING_ZH.md) |
 
 当前 RPG 使用战斗头向/手指融合选点、空手胸前快推后撤和探索食指行走／握拳快跑、选点自动行走或传送；火球按头向瞄准，手部动作触发发射。旧四个展示场景维持自己的前推/取消行为。参数以实际场景引用资产为准。
 
@@ -69,6 +71,8 @@
 
 - [VR 裸手追踪、结印与工具笔尖的稳定性](research/HAND_STABILITY_20261121_ZH.md)，含开发者实装案例、庭院输入接线、历史骨骼录制回放与 Quest 对照方法。
 
+- [PICO 手印模板识别与端侧深度学习](research/PICO_SEAL_TEMPLATE_LEARNING_20261128_ZH.md)，含装机版本回放、轻量模型方案和原生采样方法。
+
 - [PICO 与 Quest 手模变形和遮挡核查](research/PICO_QUEST_HAND_MESH_DEFORMATION_20261127_ZH.md)，含官方手模绑定方式、关节置信度对照和 PICO 现场日志。
 
 - [长短术共用印序时如何确认释放](research/SEAL_SHORT_CAST_20261121_ZH.md)，含《Arx Fatalis》的实际配方、裸手 VR 收招案例和 Quest 对照试验建议。
@@ -87,6 +91,7 @@
 - [首章山松低开销风动方案（2026-11-14）](research/CHAPTER01_PINE_WIND_20261114_ZH.md)：样板树、顶点风动、LOD 与阴影接线及 Quest/PICO 对照验收。
 - [首章草地的密度、风幅与三个预制体样板（2026-11-18）](research/CHAPTER01_GRASS_REFERENCES_20261118_ZH.md)，含移动端与 Quest 游戏参照、同机位风动对照和 Unity 重建入口。
 - [首章花草树木选材与 Quest 风动](research/CHAPTER01_FOLIAGE_ASSETS_AND_WIND_20261123_ZH.md)，含 13 个 CC0 模型或模型组、实物选材图、现有着色器接法与头显对照测量方法。
+- [春秋战国建筑形制与北方山地院落布局调研（图文版，2026-12-02）](research/春秋战国建筑与北方山地院落布局调研_20261202.docx)：整理凤雏村、秦雍城马家庄、战国《兆域图》、四龙四凤方案及北方山地院落“一进/二进/三进”规制，附 11 张考古实拍、规制平面/剖面图解及工程实景对比，明确“山间校院”三进学宫官署定位与重摆地形启示。
 - [中国古代毛笔全用途历史资料与实物考证指南（2026-11-21）](research/ANCIENT_CHINESE_BRUSHES_RESEARCH_ZH.md)：涵盖仰韶彩陶、战国楚笔、云梦秦笔、东汉白马作簪笔、唐代正仓院鸡距笔至明清宫廷笔，系统整理工匠界笔/墨规笔、朝堂簪笔、写经笔、题匾抓笔斗笔、御批朱笔等全用途分类与实物馆藏考据，供【墨规笔】建模与世界观设定参考。
 - [中国古代毛笔全用途考古实物图录调研报告（附真实文物图片，2026-11-21）](research/中国古代毛笔全用途考古实物图录调研报告.md) · [实物高清图册目录](visuals/20261121_ancient_brushes/)：包含西汉马王堆毛笔与竹笔套（湖南省博）、战国楚笔与竹筒（北京印刷博/长沙博）、汉代刀笔与簪发具组合（湖南省博）、晚明剔红雕漆龙纹毛笔（大都会艺术博）等真实高清出土文物摄影图录。
 - [VR 游戏字幕的摆放与阅读](research/VR_CAPTIONS_PLACEMENT_ZH.md)，含已发售游戏、研究边界和首章验收用例。
@@ -99,9 +104,12 @@
 
 ## 首章山间校院
 
+- [地编地形美化与风格指南（简明 Word 版）](美术需求/考工律度_地编地形美化与风格简明指南.docx) · [工程参数详解版](guides/TERRAIN_LEVEL_ART_STYLE_GUIDE_ZH.md)：面向地编的「界内稳 / 界外乱」地貌原则、先秦考工色板光照基线、三进水系/坡度/接地红线、`ExteriorTerrain` 与风动植被性能规范及防脚本覆盖流程。
+- [第一章 · 方案 Y 完整室外三进官署白盒说明与 7 视角渲染图](visuals/20261202_ch01_threejin_whitebox/README.md)：按战国秦汉三进官署制重建独立白盒场景 [Chapter01_ThreeJinWhitebox.unity](../Assets/Scene/Chapter01_ThreeJinWhitebox.unity)，沿用第一章外景群山雾效与现有建筑预制体，并划定预留外院 A/B/C。
 - [美术资产表与复用审查](美术需求/首章场景美术资产需求与缺口审查.xlsx) 收录首章所需资源、原工程中的对应资产、缺口与模型交付证据。
 - [山间校院场景、实拍与流程验证](visuals/20261119_courtyard_scene/场景验收.md) 提供独立 Unity 场景入口、初稿对照、玩家视角和测试记录。
 - [七区陈设定稿与物件特写](visuals/20261119_courtyard_furnishing_concepts/七区陈设.md) 收录每间房的定稿、陈设用途与选稿对照。[查看七区定稿总图](visuals/20261119_courtyard_furnishing_concepts/七区陈设定稿.jpg)。
+- **三进重制版旁白台本与多音色基线（待审核）**：[00_音色矩阵与工作台制作指南](architecture/首章三进重制旁白/00_音色矩阵与工作台制作指南.md) · [01_三进首章旁白总表_审核版](architecture/首章三进重制旁白/01_三进首章旁白总表_审核版.csv) · [02_Unity旁白导入_三进首章](architecture/首章三进重制旁白/02_Unity旁白导入_三进首章.csv)。
 
 ## 模型交接与维护
 

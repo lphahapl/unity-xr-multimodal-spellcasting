@@ -123,7 +123,7 @@ namespace NarutoVR.SealCombat.Editor
             {
                 var view = viewHost.AddComponent<WristMenuView>();
                 view.EnsureBuilt();
-                Check(view.Targets.Count == 14, $"WristMenuView 目标数应为 14，实际为 {view.Targets.Count}");
+                Check(view.Targets.Count == 16, $"WristMenuView 目标数应为 16，实际为 {view.Targets.Count}");
                 Check(view.OwnedRoot != null, "WristMenuView 应生成 OwnedRoot");
 
                 var scalers = view.OwnedRoot.GetComponentsInChildren<CanvasScaler>(true);
@@ -159,7 +159,7 @@ namespace NarutoVR.SealCombat.Editor
                 }
 
                 // 校验准望匣实物展示控件（ZhunwangWristDisplay）字体锐度与倒下玉牌底框
-                var zhunwangPrefab = AssetDatabase.LoadAssetAtPath<ZhunwangWristDisplay>("Assets/Art/Props/Zhunwang/ButtonSplit/Zhunwang_ButtonSplit.prefab");
+                var zhunwangPrefab = AssetDatabase.LoadAssetAtPath<ZhunwangWristDisplay>("Assets/Art/Prefabs/Props/Zhunwang/ButtonSplit/Zhunwang_ButtonSplit.prefab");
                 Check(zhunwangPrefab != null, "未找到 Zhunwang_ButtonSplit.prefab");
                 var zhunwangInstance = UnityEngine.Object.Instantiate(zhunwangPrefab);
                 try
@@ -303,7 +303,8 @@ namespace NarutoVR.SealCombat.Editor
                 Check(board.PointCount == 1, "实际落笔保持原采样行为");
 
                 var button = panel.Find("撤销").GetComponent<Image>();
-                var buttonTip = new Vector3(-GlyphBoard.ButtonSpacing, GlyphBoard.ButtonY, .014f);
+                var buttonTip = new Vector3(-GlyphBoard.ButtonSpacing, GlyphBoard.ButtonY,
+                    (board.contactDistance + board.releaseDistance) * .5f);
                 board.Sample(glyphHost.transform.TransformPoint(buttonTip), true, 1.1);
                 Check(button.sprite && button.sprite.name == "Button_Hover" && board.PointCount == 1,
                     "悬停高亮不触发撤销");

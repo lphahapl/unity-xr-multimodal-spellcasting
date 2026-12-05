@@ -21,9 +21,9 @@ namespace NarutoVR.SealCombat.Editor
     [InitializeOnLoad]
     public static class EnemySetupAndChecks
     {
-        public const string ControllerPath = "Assets/Art/Enemies/CanJiOu/Animations/CanJiOu.controller";
-        public const string PrefabPath = "Assets/Art/Enemies/CanJiOu/CanJiOu_Enemy.prefab";
-        const string ArtPrefab = "Assets/Art/Enemies/CanJiOu/CanJiOu_AutoLOD.prefab";
+        public const string ControllerPath = "Assets/Art/Models/Monsters/CanJiOu/Animations/CanJiOu.controller";
+        public const string PrefabPath = "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_Enemy.prefab";
+        const string ArtPrefab = "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_AutoLOD.prefab";
         const string TestScene = "Assets/Scene/EnemyNavigationTest.unity";
         const string TestKey = "NarutoVR.Enemy.CheckRunning", PreviousStart = "NarutoVR.Enemy.PreviousStartScene", PreviousPause = "NarutoVR.Enemy.PreviousPause";
         static double checkAt;

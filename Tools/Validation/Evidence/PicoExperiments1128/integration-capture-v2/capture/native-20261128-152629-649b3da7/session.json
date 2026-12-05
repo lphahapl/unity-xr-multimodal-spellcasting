@@ -1,0 +1,251 @@
+{
+    "utc": "2026-11-28T15:26:29.4611792Z",
+    "platform": "WindowsEditor",
+    "device": "P15 24 (COLORFUL)",
+    "package": "com.narutovr.pico.sealcapture",
+    "build": "00000000000000000000000000000000",
+    "appVersion": "1.1.0",
+    "engine": "6000.3.10f1",
+    "source": "OpenXR / XR Hands / 尚未初始化",
+    "inputMeaning": "prompt-clock intent; source on each raw frame; standard repetition 1 is first exposure that round; heng-covered-entry begins under cover",
+    "seed": -2112334281,
+    "protocolVersion": 2,
+    "requested": [
+        "律印",
+        "规印",
+        "衡印"
+    ],
+    "trials": [
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "衡印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "natural-open",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "fist",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "规印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "律印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "fist",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "规印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "律印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "衡印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "natural-open",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 1,
+            "repetition": 3,
+            "target": "衡印",
+            "split": "development",
+            "trialKind": "heng-covered-entry"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "fist",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "衡印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "律印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "natural-open",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "规印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "律印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "规印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "fist",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "衡印",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "natural-open",
+            "split": "development",
+            "trialKind": "standard"
+        },
+        {
+            "round": 2,
+            "repetition": 3,
+            "target": "衡印",
+            "split": "development",
+            "trialKind": "heng-covered-entry"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "规印",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "fist",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "natural-open",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "衡印",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "律印",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "衡印",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "fist",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "律印",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "规印",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "natural-open",
+            "split": "holdout",
+            "trialKind": "standard"
+        },
+        {
+            "round": 3,
+            "repetition": 3,
+            "target": "衡印",
+            "split": "holdout",
+            "trialKind": "heng-covered-entry"
+        }
+    ]
+}

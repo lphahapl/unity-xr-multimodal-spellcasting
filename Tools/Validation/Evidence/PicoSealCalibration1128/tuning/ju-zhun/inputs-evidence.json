@@ -1,0 +1,956 @@
+{
+  "hands-20261128-153414-132edf1fb75e4274ba22022bb62aa8ff.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-153414-132edf1fb75e4274ba22022bb62aa8ff.jsonl",
+    "sha256": "f9a963b58745851cf09012a76a0390996ed808539e9448816a14ea0598c5e362",
+    "frames": 407,
+    "labels": [
+      "矩印"
+    ],
+    "spanSeconds": 9.974142700011726,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 407,
+      "highConfidence": 407,
+      "full26": 407,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "fresh": 407,
+      "highConfidence": 407,
+      "full26": 407,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "kinematicsP10MedianP90": {
+      "wristDistCm": [
+        9.2419,
+        9.4559,
+        9.6478
+      ],
+      "leftMinusRightTrackingZCm": [
+        -0.8225,
+        -0.5798,
+        -0.3037
+      ],
+      "palmCentersCm": [
+        7.9659,
+        8.0487,
+        8.1533
+      ],
+      "left.indexUpComponent": [
+        0.0744,
+        0.1219,
+        0.1525
+      ],
+      "left.wristIndexPinkyNormalZ": [
+        0.1803,
+        0.2193,
+        0.2467
+      ],
+      "left.fourFingersTipToOppositePalmMedianCm": [
+        4.117,
+        4.3322,
+        4.7088
+      ],
+      "right.indexUpComponent": [
+        -0.159,
+        -0.1379,
+        -0.1214
+      ],
+      "right.wristIndexPinkyNormalZ": [
+        0.1079,
+        0.1285,
+        0.1506
+      ],
+      "right.fourFingersTipToOppositePalmMedianCm": [
+        5.1256,
+        5.3213,
+        5.5848
+      ]
+    }
+  },
+  "hands-20261128-153604-1f53cd0a041947cd88dd24d8efe7198a.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-153604-1f53cd0a041947cd88dd24d8efe7198a.jsonl",
+    "sha256": "5c4da85dd2a9475b07cd5d263431cc0a62fcc8e231f85a33db419bdfbce1f8f3",
+    "frames": 368,
+    "labels": [
+      "准印"
+    ],
+    "spanSeconds": 9.982413300007465,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 368,
+      "highConfidence": 368,
+      "full26": 368,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "fresh": 368,
+      "highConfidence": 368,
+      "full26": 368,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "kinematicsP10MedianP90": {
+      "wristDistCm": [
+        18.962,
+        19.4422,
+        19.7302
+      ],
+      "leftMinusRightTrackingZCm": [
+        -3.3134,
+        -2.9043,
+        -2.1816
+      ],
+      "palmCentersCm": [
+        14.578,
+        15.4411,
+        15.7609
+      ],
+      "left.indexUpComponent": [
+        0.9126,
+        0.9268,
+        0.981
+      ],
+      "left.wristIndexPinkyNormalZ": [
+        0.7845,
+        0.7983,
+        0.8821
+      ],
+      "left.fourFingersTipToOppositePalmMedianCm": [
+        19.4899,
+        19.9599,
+        20.4365
+      ],
+      "right.indexUpComponent": [
+        -0.9695,
+        -0.9547,
+        -0.9174
+      ],
+      "right.wristIndexPinkyNormalZ": [
+        -0.9291,
+        -0.908,
+        -0.8641
+      ],
+      "right.fourFingersTipToOppositePalmMedianCm": [
+        19.1445,
+        20.3144,
+        20.8163
+      ]
+    }
+  },
+  "hands-20261128-153116-03d0650e0687490abc0dd0be75bc2a7c.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-153116-03d0650e0687490abc0dd0be75bc2a7c.jsonl",
+    "sha256": "4d08b3d69b2526ddd286ca0c616437c2194b7fdd36770feadeb7eb6c48bbac8c",
+    "frames": 429,
+    "labels": [
+      "矩印"
+    ],
+    "spanSeconds": 9.971300299992436,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 429,
+      "highConfidence": 429,
+      "full26": 429,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "fresh": 429,
+      "highConfidence": 429,
+      "full26": 429,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "kinematicsP10MedianP90": {
+      "wristDistCm": [
+        9.9984,
+        10.0745,
+        10.152
+      ],
+      "leftMinusRightTrackingZCm": [
+        -0.1595,
+        0.0684,
+        0.247
+      ],
+      "palmCentersCm": [
+        8.039,
+        8.1337,
+        8.2396
+      ],
+      "left.indexUpComponent": [
+        0.0028,
+        0.0258,
+        0.0516
+      ],
+      "left.wristIndexPinkyNormalZ": [
+        0.3905,
+        0.4154,
+        0.4256
+      ],
+      "left.fourFingersTipToOppositePalmMedianCm": [
+        3.637,
+        3.8893,
+        4.0935
+      ],
+      "right.indexUpComponent": [
+        -0.2942,
+        -0.2716,
+        -0.2474
+      ],
+      "right.wristIndexPinkyNormalZ": [
+        0.0795,
+        0.1054,
+        0.1277
+      ],
+      "right.fourFingersTipToOppositePalmMedianCm": [
+        4.9512,
+        5.1688,
+        5.41
+      ]
+    }
+  },
+  "hands-20261128-153220-7c732784f10d4ecdb6f54b65530c54bd.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-153220-7c732784f10d4ecdb6f54b65530c54bd.jsonl",
+    "sha256": "dbdd91300cb43cd7349838f6679d95bfb94282871e4dcccef803b7fae5ee04fe",
+    "frames": 1,
+    "labels": [
+      "矩印"
+    ],
+    "spanSeconds": 0.0,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 0,
+      "highConfidence": 0,
+      "full26": 0,
+      "invalidByJoint": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "right": {
+      "fresh": 0,
+      "highConfidence": 0,
+      "full26": 0,
+      "invalidByJoint": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "kinematicsP10MedianP90": {}
+  },
+  "hands-20261128-091651-83eb203c8ff84303bd20b5ceac2c872f.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-091651-83eb203c8ff84303bd20b5ceac2c872f.jsonl",
+    "sha256": "a92c5a173bd1e5d795d9ec738eb0ed2391f26abd71a67ea27c92663a17295b91",
+    "frames": 197,
+    "labels": [
+      "规印"
+    ],
+    "spanSeconds": 4.9879961000042385,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 197,
+      "highConfidence": 197,
+      "full26": 197,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "fresh": 197,
+      "highConfidence": 197,
+      "full26": 197,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "kinematicsP10MedianP90": {
+      "wristDistCm": [
+        24.1231,
+        24.2229,
+        24.3275
+      ],
+      "leftMinusRightTrackingZCm": [
+        2.3339,
+        2.5293,
+        2.722
+      ],
+      "palmCentersCm": [
+        16.2789,
+        16.3657,
+        16.4838
+      ],
+      "left.indexUpComponent": [
+        0.6894,
+        0.6996,
+        0.7089
+      ],
+      "left.wristIndexPinkyNormalZ": [
+        0.893,
+        0.9012,
+        0.9194
+      ],
+      "left.fourFingersTipToOppositePalmMedianCm": [
+        13.4267,
+        13.6039,
+        13.7563
+      ],
+      "right.indexUpComponent": [
+        0.6413,
+        0.6543,
+        0.667
+      ],
+      "right.wristIndexPinkyNormalZ": [
+        0.8269,
+        0.8369,
+        0.8408
+      ],
+      "right.fourFingersTipToOppositePalmMedianCm": [
+        13.1804,
+        13.4667,
+        13.716
+      ]
+    }
+  },
+  "hands-20261128-101012-796469d7246d42b7a503c9979643c01c.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-101012-796469d7246d42b7a503c9979643c01c.jsonl",
+    "sha256": "94bd41191eecdb3a15844fc6fc3803d4bde7b79617d81ad2f4d4a8649262a15a",
+    "frames": 196,
+    "labels": [
+      "衡印"
+    ],
+    "spanSeconds": 4.991388199996436,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 196,
+      "highConfidence": 196,
+      "full26": 196,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "fresh": 196,
+      "highConfidence": 196,
+      "full26": 196,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "kinematicsP10MedianP90": {
+      "wristDistCm": [
+        80.3507,
+        80.6404,
+        80.9798
+      ],
+      "leftMinusRightTrackingZCm": [
+        17.8908,
+        18.2815,
+        18.3606
+      ],
+      "palmCentersCm": [
+        78.6558,
+        78.9994,
+        79.3324
+      ],
+      "left.indexUpComponent": [
+        0.9673,
+        0.9721,
+        0.9783
+      ],
+      "left.wristIndexPinkyNormalZ": [
+        -0.7629,
+        -0.7458,
+        -0.7353
+      ],
+      "left.fourFingersTipToOppositePalmMedianCm": [
+        77.0843,
+        77.5554,
+        78.0537
+      ],
+      "right.indexUpComponent": [
+        -0.525,
+        -0.525,
+        -0.525
+      ],
+      "right.wristIndexPinkyNormalZ": [
+        0.2852,
+        0.2852,
+        0.2852
+      ],
+      "right.fourFingersTipToOppositePalmMedianCm": [
+        78.9061,
+        79.1711,
+        79.5274
+      ]
+    }
+  },
+  "hands-20261029-111525-15c3311412d144d394b80739c969e095.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-111525-15c3311412d144d394b80739c969e095.jsonl",
+    "sha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+    "frames": 314,
+    "labels": [
+      "寅"
+    ],
+    "spanSeconds": 7.98656660000006,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 314,
+      "highConfidence": 314,
+      "full26": 314,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "fresh": 314,
+      "highConfidence": 314,
+      "full26": 314,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "kinematicsP10MedianP90": {
+      "wristDistCm": [
+        8.5439,
+        8.7912,
+        9.2173
+      ],
+      "leftMinusRightTrackingZCm": [
+        7.28,
+        7.5688,
+        8.3478
+      ],
+      "palmCentersCm": [
+        6.466,
+        6.6022,
+        6.6989
+      ],
+      "left.indexUpComponent": [
+        0.8505,
+        0.8591,
+        0.8677
+      ],
+      "left.wristIndexPinkyNormalZ": [
+        -0.8161,
+        -0.8063,
+        -0.7981
+      ],
+      "left.fourFingersTipToOppositePalmMedianCm": [
+        10.5741,
+        10.9323,
+        11.1501
+      ],
+      "right.indexUpComponent": [
+        0.7518,
+        0.7799,
+        0.7939
+      ],
+      "right.wristIndexPinkyNormalZ": [
+        0.7162,
+        0.7596,
+        0.7874
+      ],
+      "right.fourFingersTipToOppositePalmMedianCm": [
+        4.2379,
+        9.8067,
+        11.8126
+      ]
+    }
+  },
+  "hands-20261029-111313-32f70570cc12410aae878f193b7f5e6d.jsonl": {
+    "source": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-111313-32f70570cc12410aae878f193b7f5e6d.jsonl",
+    "sha256": "ec742ba0efbef7ba3749fecdb85e031bb17280f9354573039a94cc37d51be0e8",
+    "frames": 315,
+    "labels": [
+      "丑"
+    ],
+    "spanSeconds": 7.9926126000000295,
+    "runtime": [
+      "OpenXR / XR Hands / SteamVR/OpenXR"
+    ],
+    "left": {
+      "fresh": 315,
+      "highConfidence": 315,
+      "full26": 315,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "right": {
+      "fresh": 315,
+      "highConfidence": 315,
+      "full26": 315,
+      "invalidByJoint": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "kinematicsP10MedianP90": {
+      "wristDistCm": [
+        16.7883,
+        16.9032,
+        17.2071
+      ],
+      "leftMinusRightTrackingZCm": [
+        12.5494,
+        12.7189,
+        12.8613
+      ],
+      "palmCentersCm": [
+        7.0552,
+        7.2554,
+        7.4333
+      ],
+      "left.indexUpComponent": [
+        0.9085,
+        0.9357,
+        0.9504
+      ],
+      "left.wristIndexPinkyNormalZ": [
+        -0.868,
+        -0.8546,
+        -0.8362
+      ],
+      "left.fourFingersTipToOppositePalmMedianCm": [
+        8.0078,
+        8.2157,
+        8.5098
+      ],
+      "right.indexUpComponent": [
+        -0.4332,
+        -0.2603,
+        -0.1678
+      ],
+      "right.wristIndexPinkyNormalZ": [
+        -0.2042,
+        -0.1732,
+        -0.1513
+      ],
+      "right.fourFingersTipToOppositePalmMedianCm": [
+        7.693,
+        8.101,
+        8.4257
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+Unity 6000.3.10f1; Assets/Scene/Chapter02_SuspendedPath.unity; baseline=True
+banks (-9.121, 80.000, 57.160) -> (-9.121, 80.000, 52.840); room geometry Center: (-9.12, 81.00, 31.50), Extents: (11.00, 1.50, 9.50); head=(-9.121, 81.200, 63.700) spawn=(-9.121, 80.000, 63.700)
+PASS Fresh broken bridge and inactive altar at entrance
+TRACE PointWalk near approach feet=(-9.121, 80.000, 62.997), in=False, combat=False
+TRACE PointWalk near approach feet=(-9.121, 80.000, 61.990), in=False, combat=False
+TRACE PointWalk near approach feet=(-9.121, 80.000, 60.983), in=False, combat=False
+TRACE PointWalk near approach feet=(-9.121, 80.000, 59.995), in=False, combat=False
+SAMPLE PointWalk near approach goal=(-9.121, 80.000, 59.000) actual=(-9.121, 80.000, 59.045) reached=True in=False combat=False nav=沿食指方向行走
+PASS PointWalk approaches near bank using real navigation
+TRACE PointWalk broken crossing attempt feet=(-9.121, 80.000, 58.988), in=False, combat=False
+TRACE PointWalk broken crossing attempt feet=(-9.121, 80.000, 58.000), in=False, combat=False
+SAMPLE PointWalk broken crossing attempt goal=(-9.121, 80.000, 51.700) actual=(-9.121, 80.000, 57.231) reached=False in=False combat=False nav=移动停止：路径有障碍
+PASS PointWalk broken bridge prevents actual crossing
+RESTORE PointWalk CH02_ENTRANCE feet=(-9.121, 80.000, 63.700) road=通路符桥面
+TRACE PointWalk near approach feet=(-9.121, 80.000, 62.997), in=False, combat=False
+TRACE PointWalk near approach feet=(-9.121, 80.000, 61.990), in=False, combat=False
+TRACE PointWalk near approach feet=(-9.121, 80.000, 60.983), in=False, combat=False
+TRACE PointWalk near approach feet=(-9.121, 80.000, 59.995), in=False, combat=False
+SAMPLE PointWalk near approach goal=(-9.121, 80.000, 59.000) actual=(-9.121, 80.000, 59.045) reached=True in=False combat=False nav=沿食指方向行走
+PASS PointWalk repaired near-bank approach
+TRACE PointWalk bridge midpoint feet=(-9.121, 80.000, 58.988), in=False, combat=False
+TRACE PointWalk bridge midpoint feet=(-9.121, 80.000, 58.000), in=False, combat=False
+TRACE PointWalk bridge midpoint feet=(-9.121, 80.000, 56.993), in=False, combat=False
+TRACE PointWalk bridge midpoint feet=(-9.121, 80.000, 55.986), in=False, combat=False
+SAMPLE PointWalk bridge midpoint goal=(-9.121, 80.000, 55.000) actual=(-9.121, 80.000, 55.055) reached=True in=False combat=False nav=沿食指方向行走
+PASS PointWalk actual spell floor at z55, encounter still off
+TRACE PointWalk beyond far socket feet=(-9.121, 80.000, 54.998), in=False, combat=False
+TRACE PointWalk beyond far socket feet=(-9.121, 80.000, 53.990), in=False, combat=False
+TRACE PointWalk beyond far socket feet=(-9.121, 80.000, 52.983), in=False, combat=False
+SAMPLE PointWalk beyond far socket goal=(-9.121, 80.000, 52.000) actual=(-9.121, 80.000, 52.052) reached=True in=False combat=False nav=沿食指方向行走
+PASS PointWalk far side before altar entry
+TRACE PointWalk altar entry feet=(-9.121, 80.000, 51.995), in=False, combat=False
+TRACE PointWalk altar entry feet=(-9.121, 80.000, 50.988), in=False, combat=False
+TRACE PointWalk altar entry feet=(-9.121, 80.000, 49.981), in=False, combat=False
+SAMPLE PointWalk altar entry goal=(-9.121, 80.000, 49.800) actual=(-9.121, 80.000, 49.848) reached=True in=False combat=False nav=沿食指方向行走
+FAIL PointWalk first entry on the far bank around z50; actual=
+TRACE PointWalk old threshold approach feet=(-9.121, 80.000, 48.993), in=False, combat=False
+TRACE PointWalk old threshold approach feet=(-9.121, 80.000, 47.987), in=False, combat=False
+TRACE PointWalk old threshold approach feet=(-9.121, 80.000, 46.999), in=False, combat=False
+SAMPLE PointWalk old threshold approach goal=(-9.121, 80.000, 46.000) actual=(-9.121, 80.000, 46.049) reached=True in=False combat=False nav=沿食指方向行走
+TRACE PointWalk before old threshold feet=(-9.121, 80.000, 45.992), in=False, combat=False
+TRACE PointWalk before old threshold feet=(-9.121, 80.000, 44.985), in=False, combat=False
+TRACE PointWalk before old threshold feet=(-9.121, 80.000, 43.997), in=False, combat=False
+TRACE PointWalk before old threshold feet=(-9.121, 80.000, 42.990), in=False, combat=False
+TRACE PointWalk before old threshold feet=(-9.121, 80.000, 41.983), in=False, combat=False
+SAMPLE PointWalk before old threshold goal=(-9.121, 80.000, 41.400) actual=(-9.121, 80.000, 41.451) reached=True in=False combat=False nav=沿食指方向行走
+ENTRY PointWalk feet=(-9.121, 80.000, 40.995) head=(-9.121, 81.200, 40.995)
+TRACE PointWalk after old threshold feet=(-9.121, 80.000, 40.995), in=True, combat=True
+SAMPLE PointWalk after old threshold goal=(-9.121, 80.000, 40.800) actual=(-9.121, 80.000, 40.995) reached=True in=True combat=True nav=沿食指方向行走
+ACTUAL PointWalk firstInsideZ=40.99524 feet=(-9.121, 80.000, 40.995), in=True, started=True, combat=True, actors=3, navigationWarps=0
+PASS PointWalk three real altar enemies target the runtime head in combat
+PASS PointWalk movement event count 0
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 62.997), in=False, combat=False
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 61.990), in=False, combat=False
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 60.983), in=False, combat=False
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 59.995), in=False, combat=False
+SAMPLE AutoWalk near approach goal=(-9.121, 80.000, 59.000) actual=(-9.121, 80.000, 59.045) reached=True in=False combat=False nav=正在走向所选落点
+PASS AutoWalk approaches near bank using real navigation
+SAMPLE AutoWalk broken crossing attempt goal=(-9.121, 80.000, 51.700) actual=(-9.121, 80.000, 59.007) reached=False in=False combat=False nav=射线未命中可达落点
+PASS AutoWalk broken bridge prevents actual crossing
+RESTORE AutoWalk CH02_ENTRANCE feet=(-9.121, 80.000, 63.700) road=通路符桥面
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 62.997), in=False, combat=False
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 61.990), in=False, combat=False
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 60.983), in=False, combat=False
+TRACE AutoWalk near approach feet=(-9.121, 80.000, 59.995), in=False, combat=False
+SAMPLE AutoWalk near approach goal=(-9.121, 80.000, 59.000) actual=(-9.121, 80.000, 59.045) reached=True in=False combat=False nav=正在走向所选落点
+PASS AutoWalk repaired near-bank approach
+TRACE AutoWalk bridge midpoint feet=(-9.121, 80.000, 58.988), in=False, combat=False
+TRACE AutoWalk bridge midpoint feet=(-9.121, 80.000, 58.000), in=False, combat=False
+TRACE AutoWalk bridge midpoint feet=(-9.121, 80.000, 56.993), in=False, combat=False
+TRACE AutoWalk bridge midpoint feet=(-9.121, 80.000, 55.986), in=False, combat=False
+SAMPLE AutoWalk bridge midpoint goal=(-9.121, 80.000, 55.000) actual=(-9.121, 80.000, 55.055) reached=True in=False combat=False nav=正在走向所选落点
+PASS AutoWalk actual spell floor at z55, encounter still off
+TRACE AutoWalk beyond far socket feet=(-9.121, 80.000, 54.981), in=False, combat=False
+TRACE AutoWalk beyond far socket feet=(-9.121, 80.000, 53.993), in=False, combat=False
+TRACE AutoWalk beyond far socket feet=(-9.121, 80.000, 52.986), in=False, combat=False
+SAMPLE AutoWalk beyond far socket goal=(-9.121, 80.000, 52.000) actual=(-9.121, 80.000, 52.055) reached=True in=False combat=False nav=正在走向所选落点
+PASS AutoWalk far side before altar entry
+TRACE AutoWalk altar entry feet=(-9.121, 80.000, 50.993), in=False, combat=False
+TRACE AutoWalk altar entry feet=(-9.121, 80.000, 49.986), in=False, combat=False
+SAMPLE AutoWalk altar entry goal=(-9.121, 80.000, 49.800) actual=(-9.121, 80.000, 49.853) reached=True in=False combat=False nav=正在走向所选落点
+FAIL AutoWalk first entry on the far bank around z50; actual=
+TRACE AutoWalk old threshold approach feet=(-9.121, 80.000, 48.983), in=False, combat=False
+TRACE AutoWalk old threshold approach feet=(-9.121, 80.000, 47.995), in=False, combat=False
+TRACE AutoWalk old threshold approach feet=(-9.121, 80.000, 46.988), in=False, combat=False
+SAMPLE AutoWalk old threshold approach goal=(-9.121, 80.000, 46.000) actual=(-9.121, 80.000, 46.039) reached=True in=False combat=False nav=正在走向所选落点
+TRACE AutoWalk before old threshold feet=(-9.121, 80.000, 45.982), in=False, combat=False
+TRACE AutoWalk before old threshold feet=(-9.121, 80.000, 44.994), in=False, combat=False
+TRACE AutoWalk before old threshold feet=(-9.121, 80.000, 43.987), in=False, combat=False
+TRACE AutoWalk before old threshold feet=(-9.121, 80.000, 42.999), in=False, combat=False
+TRACE AutoWalk before old threshold feet=(-9.121, 80.000, 41.992), in=False, combat=False
+SAMPLE AutoWalk before old threshold goal=(-9.121, 80.000, 41.400) actual=(-9.121, 80.000, 41.441) reached=True in=False combat=False nav=正在走向所选落点
+ENTRY AutoWalk feet=(-9.121, 80.000, 40.985) head=(-9.121, 81.200, 40.985)
+TRACE AutoWalk after old threshold feet=(-9.121, 80.000, 40.985), in=True, combat=True
+SAMPLE AutoWalk after old threshold goal=(-9.121, 80.000, 40.800) actual=(-9.121, 80.000, 40.985) reached=True in=True combat=True nav=正在走向所选落点
+ACTUAL AutoWalk firstInsideZ=40.98496 feet=(-9.121, 80.000, 40.985), in=True, started=True, combat=True, actors=3, navigationWarps=0
+PASS AutoWalk three real altar enemies target the runtime head in combat
+PASS AutoWalk movement event count 0
+TRACE Teleport near approach feet=(-9.121, 80.000, 59.000), in=False, combat=False
+SAMPLE Teleport near approach goal=(-9.121, 80.000, 59.000) actual=(-9.121, 80.000, 59.000) reached=True in=False combat=False nav=已传送至所选落点
+PASS Teleport approaches near bank using real navigation
+SAMPLE Teleport broken crossing attempt goal=(-9.121, 80.000, 51.700) actual=(-9.121, 80.000, 59.000) reached=False in=False combat=False nav=射线未命中可达落点
+PASS Teleport broken bridge prevents actual crossing
+RESTORE Teleport CH02_ENTRANCE feet=(-9.121, 80.000, 63.700) road=通路符桥面
+TRACE Teleport near approach feet=(-9.121, 80.000, 59.000), in=False, combat=False
+SAMPLE Teleport near approach goal=(-9.121, 80.000, 59.000) actual=(-9.121, 80.000, 59.000) reached=True in=False combat=False nav=已传送至所选落点
+PASS Teleport repaired near-bank approach
+TRACE Teleport bridge midpoint feet=(-9.121, 80.000, 55.000), in=False, combat=False
+SAMPLE Teleport bridge midpoint goal=(-9.121, 80.000, 55.000) actual=(-9.121, 80.000, 55.000) reached=True in=False combat=False nav=已传送至所选落点
+PASS Teleport actual spell floor at z55, encounter still off
+TRACE Teleport beyond far socket feet=(-9.121, 80.000, 52.000), in=False, combat=False
+SAMPLE Teleport beyond far socket goal=(-9.121, 80.000, 52.000) actual=(-9.121, 80.000, 52.000) reached=True in=False combat=False nav=已传送至所选落点
+PASS Teleport far side before altar entry
+TRACE Teleport altar entry feet=(-9.121, 80.000, 49.800), in=False, combat=False
+SAMPLE Teleport altar entry goal=(-9.121, 80.000, 49.800) actual=(-9.121, 80.000, 49.800) reached=True in=False combat=False nav=已传送至所选落点
+FAIL Teleport first entry on the far bank around z50; actual=
+TRACE Teleport old threshold approach feet=(-9.121, 80.000, 46.000), in=False, combat=False
+SAMPLE Teleport old threshold approach goal=(-9.121, 80.000, 46.000) actual=(-9.121, 80.000, 46.000) reached=True in=False combat=False nav=已传送至所选落点
+TRACE Teleport before old threshold feet=(-9.121, 80.000, 41.400), in=False, combat=False
+SAMPLE Teleport before old threshold goal=(-9.121, 80.000, 41.400) actual=(-9.121, 80.000, 41.400) reached=True in=False combat=False nav=已传送至所选落点
+ENTRY Teleport feet=(-9.121, 80.000, 40.800) head=(-9.121, 81.200, 40.800)
+TRACE Teleport after old threshold feet=(-9.121, 80.000, 40.800), in=True, combat=True
+SAMPLE Teleport after old threshold goal=(-9.121, 80.000, 40.800) actual=(-9.121, 80.000, 40.800) reached=True in=True combat=True nav=已传送至所选落点
+ACTUAL Teleport firstInsideZ=40.8 feet=(-9.121, 80.000, 40.800), in=True, started=True, combat=True, actors=3, navigationWarps=7
+PASS Teleport three real altar enemies target the runtime head in combat
+PASS Teleport movement event count 7
+FAIL END 3

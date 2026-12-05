@@ -23,9 +23,9 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 var panel = canvas.transform;
                 panel.SetParent(head, true);
-                panel.SetLocalPositionAndRotation(new Vector3(0f, -.23f, 1.1f), Quaternion.identity);
+                panel.SetLocalPositionAndRotation(new Vector3(0f, -.34f, 1.15f), Quaternion.identity);
             }
-            label.rectTransform.sizeDelta = new Vector2(640f, 60f);
+            label.rectTransform.sizeDelta = new Vector2(760f, 68f);
             label.alignment = TextAnchor.MiddleCenter;
             label.fontSize = 28;
             label.resizeTextForBestFit = false;

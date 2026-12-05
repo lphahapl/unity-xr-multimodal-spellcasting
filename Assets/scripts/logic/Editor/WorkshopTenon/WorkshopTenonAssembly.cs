@@ -183,7 +183,7 @@ namespace NarutoVR.SealCombat.Editor
             // Independent proxy jaw sets carry real colliders and can be replaced by the approved stand art.
             GameObject Jaws(string name,float spread){
                 var pair=Child(root.transform,name,origin); pair.rotation=obj.holder.rotation;
-                var bronze=AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Props/Zhunwang/Materials/Zhunwang_PatinatedBronze.mat");
+                var bronze=AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Models/Props/Zhunwang/Materials/Zhunwang_PatinatedBronze.mat");
                 void Piece(string label,Vector3 offset,Vector3 size)
                 {
                     var go=GameObject.CreatePrimitive(PrimitiveType.Cube); go.name=label; go.transform.SetParent(pair,false);

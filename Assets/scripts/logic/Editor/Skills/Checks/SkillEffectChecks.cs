@@ -26,7 +26,7 @@ namespace NarutoVR.SealCombat.Editor
                 f.RefreshHands();
                 True(f.Effects.TryCast(f.Fire), "当前有效右手应能生成火球");
                 var ball = f.Held();
-                Vector3 expected = f.Origin.TransformPoint(f.RightPosition) + f.Head.rotation * ((ProjectileEffectDefinition)f.Fire.effectDefinition).heldOffset;
+                Vector3 expected = f.Origin.TransformPoint(f.RightPosition) + f.Origin.rotation * ((ProjectileEffectDefinition)f.Fire.effectDefinition).throwLocalOffset;
                 Near(expected, ball.transform.position, "右手火球必须使用录制原点转换后的当前腕部位置");
                 True(ball.GetComponent<SkillProjectile>() == null, "生成当帧不能进入飞行");
                 var collider = ball.GetComponent<Collider>();
@@ -44,8 +44,8 @@ namespace NarutoVR.SealCombat.Editor
                 f.RefreshHands();
                 True(f.Effects.TryCast(f.Fire), "配置左手时应使用有效左手");
                 ball = f.Held();
-                Vector3 leftOffset = ((ProjectileEffectDefinition)f.Fire.effectDefinition).heldOffset; leftOffset.x = -leftOffset.x;
-                Near(f.Origin.TransformPoint(f.LeftPosition) + f.Head.rotation * leftOffset,
+                Vector3 leftOffset = ((ProjectileEffectDefinition)f.Fire.effectDefinition).throwLocalOffset; leftOffset.x = -leftOffset.x;
+                Near(f.Origin.TransformPoint(f.LeftPosition) + f.Origin.rotation * leftOffset,
                     ball.transform.position, "左手火球位置不正确");
                 f.Effects.CancelLatest();
                 f.RefreshHands(leftTracked: false);
@@ -89,22 +89,19 @@ namespace NarutoVR.SealCombat.Editor
                 Near(0, f.Effects.ShieldPoints, "护盾取消后应清零");
                 passed++;
 
-                // The ForwardPush recipe still uses the original hand/head motion, including a left-handed shot.
+                // GripThrow single-path launch retains left-hand identity and separates in-flight instances from held cancellation.
                 f.Fire.leftHand = true;
                 var hand = f.Head.position + new Vector3(-.3f, -.2f, .4f);
                 f.Effects.HandInputClock = () => f.GameNow;
                 f.Effects.WristPoseOverride = left => left ? new Pose(hand, Quaternion.identity) : (Pose?)null;
+                f.Effects.ThrowGripProvider = (_, __) => new ThrowGripSample { observed = f.GameNow, fistValid = true, fistOpen = true };
                 bool leftHandLaunch = false;
                 f.Effects.ProjectileLaunched += () => leftHandLaunch = f.Effects.ProjectileHandIsLeft;
-                True(f.Effects.TryCast(f.Fire), "旧展示前推火球未能持握");
+                True(f.Effects.TryCast(f.Fire), "左手持握投射物未能生成");
                 var released = f.Held();
-                f.GameNow += .3;
-                Invoke(f.Effects, "LateUpdate");
-                hand += f.Head.forward * .2f;
-                f.GameNow += .21;
-                Invoke(f.Effects, "LateUpdate");
+                typeof(SkillController).GetMethod("Launch", PrivateInstance).Invoke(f.Effects, new object[] { f.Head.forward });
                 var flying = released.GetComponent<SkillProjectile>();
-                True(flying && !f.Effects.HasHeldObject && leftHandLaunch, "旧前推应发射并在释放手槽后保留左手反馈身份");
+                True(flying && !f.Effects.HasHeldObject && leftHandLaunch, "发射后应释放手槽并保留左手反馈身份");
                 True(!f.Effects.CancelUnreleased() && f.Effects.ActiveProjectileCount == 1, "取消持物不得回收在途火球");
                 var afterRelease = f.Target(released.transform.position, Vector3.one * .2f);
                 Physics.SyncTransforms();
@@ -193,6 +190,7 @@ namespace NarutoVR.SealCombat.Editor
                 Lab = Root.AddComponent<Lab>(); Lab.recordingOrigin = Origin;
                 Effects = Root.AddComponent<SkillController>(); Effects.lab = Lab; Effects.head = Head;
                 Effects.playerRoot = Root.transform; Effects.GameClock = () => GameNow;
+                Effects.ThrowGripProvider = (_, __) => default;
                 // Give the reflection-created lab no frame loop: this fixture is synchronous and
                 // destroys it before Unity can call its hardware-dependent Start method.
                 Fire = Own(ScriptableObject.CreateInstance<SkillDefinition>());
@@ -228,7 +226,7 @@ namespace NarutoVR.SealCombat.Editor
             }
             public void TrackBuff()
             {
-                var ring = (GameObject)Get(Effects, "buffObject");
+                var ring = Effects.ShieldRuntime.BuffObject;
                 if (ring && !objects.Contains(ring)) objects.Add(ring);
             }
             public GameObject Cube(string name, Vector3 position, Vector3 scale)

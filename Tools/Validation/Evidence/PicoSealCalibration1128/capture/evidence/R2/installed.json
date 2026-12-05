@@ -1,0 +1,52 @@
+{
+  "verifiedAt": "2026-11-28T23:47:08.8637696+08:00",
+  "serial": "PA9410MGK9080075G",
+  "package": "com.narutovr.pico.sealcapture",
+  "versionBefore": [
+    "versionCode=1 minSdk=32 targetSdk=36",
+    "versionName=1.0.0"
+  ],
+  "before": {
+    "time": "2026-11-28T23:47:02.9129204+08:00",
+    "power": [
+      "mWakefulness=Asleep"
+    ],
+    "foreground": [
+      "mCurrentFocus=null  mFocusedApp=ActivityRecord{3c0b8ac u0 com.pvr.appmanager/.AllAppActivity t5}",
+      "mCurrentFocus=null  mFocusedApp=null",
+      "mCurrentFocus=null  mFocusedApp=null",
+      "mCurrentFocus=null  mFocusedApp=null",
+      "mCurrentFocus=null  mFocusedApp=ActivityRecord{d6e5656 u0 com.pvr.tobhome/.RecActivity t4}",
+      "mCurrentFocus=null  mFocusedApp=ActivityRecord{74ac613 u0 com.valvesoftware.steamlinkvr/com.valvesoftware.steamlink.VRLink t7}"
+    ],
+    "relevantProcesses": []
+  },
+  "operation": "adb install -r; no launch or plan push",
+  "installOutput": [
+    "Performing Streamed Install",
+    "Success"
+  ],
+  "path": "/data/app/~~Ih7Y7KW922QTHdhrCTlbuw==/com.narutovr.pico.sealcapture-jRoEBqKQMiQiLyUSGl3eMg==/base.apk",
+  "onDeviceSha256": "6b7353f788eadb481bbd7528127b4221dfe1c5bbe0c165cd94141926c89daaca",
+  "localSha256": "6b7353f788eadb481bbd7528127b4221dfe1c5bbe0c165cd94141926c89daaca",
+  "versionAfter": [
+    "versionCode=2 minSdk=32 targetSdk=36",
+    "versionName=1.1.0"
+  ],
+  "after": {
+    "time": "2026-11-28T23:47:08.8636210+08:00",
+    "power": [
+      "mWakefulness=Asleep"
+    ],
+    "foreground": [
+      "mCurrentFocus=null  mFocusedApp=ActivityRecord{3c0b8ac u0 com.pvr.appmanager/.AllAppActivity t5}",
+      "mCurrentFocus=null  mFocusedApp=null",
+      "mCurrentFocus=null  mFocusedApp=null",
+      "mCurrentFocus=null  mFocusedApp=null",
+      "mCurrentFocus=null  mFocusedApp=ActivityRecord{d6e5656 u0 com.pvr.tobhome/.RecActivity t4}",
+      "mCurrentFocus=null  mFocusedApp=ActivityRecord{74ac613 u0 com.valvesoftware.steamlinkvr/com.valvesoftware.steamlink.VRLink t7}"
+    ],
+    "relevantProcesses": []
+  },
+  "isWearTest": false
+}

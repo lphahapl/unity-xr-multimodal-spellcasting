@@ -10,22 +10,23 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 68cf9d4dedd645ef910ea6b4786a0580, type: 3}
-  m_Name: 龙火之术效果
+  m_Name: "\u9F99\u706B\u4E4B\u672F\u6548\u679C"
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.BreathEffectDefinition
   audioProfile: {fileID: 0}
+  surfaceMark: {fileID: 11400000, guid: ffcad8a3c33646c887196c6c8e0dc09b, type: 2}
   mode: 1
   visualPrefab: {fileID: 7783603696140898861, guid: 7c0a4b8fe6c0409d90d97bce34d9832a, type: 3}
+  impactPrefab: {fileID: 0}
   pilotFlamePrefab: {fileID: 100100, guid: 7ea6b7cf933b480292c703bd927081fa, type: 3}
   mouthOffset: {x: 0, y: -0.09, z: 0.08}
+  visualScale: 0.1
+  range: 2.1
+  radius: 0.28
+  damage: 40
+  poiseDamage: 3
+  speed: 9
   manaPerSecond: 8
+  damageInterval: 0.2
   minCooldownSeconds: 2
   cooldownPerSecond: 1
   maxCooldownSeconds: 8
-  damage: 4
-  damageInterval: 0.2
-  radius: 0.28
-  range: 2.1
-  speed: 9
-  poiseDamage: 3
-  visualScale: 0.1
-  surfaceMark: {fileID: 11400000, guid: ffcad8a3c33646c887196c6c8e0dc09b, type: 2}

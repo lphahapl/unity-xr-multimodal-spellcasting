@@ -1,0 +1,84 @@
+{
+  "verifiedAt": "2026-11-29T00:51:03.0881753+08:00",
+  "wearer": "P01",
+  "sessionId": "native-20261128-164535-f1f2c1f6",
+  "version": "1.1.0 (2)",
+  "closed": [
+    1,
+    2,
+    3
+  ],
+  "last": {
+    "utc": "2026-11-28T16:46:10.379701Z",
+    "action": "aborted-pause",
+    "target": "natural-open",
+    "label": "entry/natural-open",
+    "phase": "Enter",
+    "file": "hands-20261128-164605-fad05b3f50424b639265d426ed714192.jsonl",
+    "featureFile": "hands-20261128-164605-fad05b3f50424b639265d426ed714192.features.jsonl",
+    "split": "development",
+    "trialKind": "standard",
+    "time": 39.83968728112706,
+    "trial": 4,
+    "round": 1,
+    "repetition": 1,
+    "attempt": 1,
+    "rows": 30,
+    "leftValid": 0,
+    "rightValid": 0,
+    "bothValid": 0
+  },
+  "snapshot": "Library/SealCalibration1128/ThreeWearers/UpgradeSnapshots/20261129-005102-176",
+  "files": [
+    {
+      "file": "session.json",
+      "bytes": 8658,
+      "sha256": "0138d4243821638cb0cb307a3f0158a8b66c1e691f0248d451a9e8e2d20511b9"
+    },
+    {
+      "file": "events.jsonl",
+      "bytes": 15723,
+      "sha256": "dcb79d2d8c6078abc24bba57670a49b89518e3e6cd5990f0c9088a801a6d32e6"
+    },
+    {
+      "file": "hands-20261128-164538-de69dba05bc94903819f93572d969b8d.features.jsonl",
+      "bytes": 1814139,
+      "sha256": "5367eea73ef4f19300edde063226e848c7cd396b68d99ecb6d95d3eb68383242"
+    },
+    {
+      "file": "hands-20261128-164538-de69dba05bc94903819f93572d969b8d.jsonl",
+      "bytes": 7292441,
+      "sha256": "20ef4ff84133ffa0723f60bf46344d6d2dcced0ad67d328260c6b41dc849d733"
+    },
+    {
+      "file": "hands-20261128-164547-f0f6bf2cef8f41d6ae9b1d35ad33599f.features.jsonl",
+      "bytes": 2047204,
+      "sha256": "d6f545a70125a4294239b7ddf4c2320d880e7a0e6e11f8fc215b5555747ec68e"
+    },
+    {
+      "file": "hands-20261128-164547-f0f6bf2cef8f41d6ae9b1d35ad33599f.jsonl",
+      "bytes": 8282129,
+      "sha256": "160f10c456aabdae7638618d81ba802a914463c0c3707ac97b91f7d8c0607747"
+    },
+    {
+      "file": "hands-20261128-164556-934da021fcfe4bb5892ee0b0fdd27ab7.features.jsonl",
+      "bytes": 1672243,
+      "sha256": "fce44c39c9bfad85894ed9a6b284cdc4caa9b9f2c1bbcc4ba88cf8f3d21691f1"
+    },
+    {
+      "file": "hands-20261128-164556-934da021fcfe4bb5892ee0b0fdd27ab7.jsonl",
+      "bytes": 6882622,
+      "sha256": "a67b9bf0b20b6ab36e5507e1292436554b49df6837ab5e2bf67f35e632bccbde"
+    },
+    {
+      "file": "hands-20261128-164605-fad05b3f50424b639265d426ed714192.features.jsonl",
+      "bytes": 152562,
+      "sha256": "b21e783507d7b858891da23bb8e05b1e17aaba0f27babe8de9d161bf5ce6d04b"
+    },
+    {
+      "file": "hands-20261128-164605-fad05b3f50424b639265d426ed714192.jsonl",
+      "bytes": 588686,
+      "sha256": "83ca71f3e419a69cedf884a8c42f0b8a3ce56b1cabf5a1d04977fc694dd3f08b"
+    }
+  ]
+}

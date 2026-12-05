@@ -9,8 +9,8 @@ namespace NarutoVR.SealCombat
     {
         [Header("缓存与输入时序")]
         [InspectorName("骨骼历史上限（秒）"), Range(5,10)] public float historySeconds = 10;
-        [InspectorName("骨骼缓存容量（帧）"), Range(64,4096), Tooltip("固定内存上限；默认640槽覆盖60Hz下10秒。容量不足时实际历史长度会缩短。")]
-        public int capacity = 640;
+        [InspectorName("骨骼缓存容量（帧）"), Range(64,4096), Tooltip("固定内存上限；默认1000槽覆盖最高90Hz下10秒。容量不足时实际历史长度会缩短。")]
+        public int capacity = 1000;
         [InspectorName("最大语音结果延迟（秒）"), Range(.1f,2)] public float maximumVoiceLatency = 2;
         [InspectorName("退出旧印后重置保持（秒）"), Range(.05f,1)] public float exitSeconds = .15f;
         [InspectorName("组合技能同印重新就绪（秒）"), Range(.1f,5), Tooltip("组合输入被消费或取消后，持续保持合格的同一印这么久可配合一道新口令再施法。持有手上物品时不计时；纯结印仍需退出原印。")]

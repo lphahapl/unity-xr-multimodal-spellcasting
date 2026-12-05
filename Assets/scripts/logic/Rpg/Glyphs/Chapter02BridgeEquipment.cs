@@ -6,7 +6,7 @@ namespace NarutoVR.SealCombat.Rpg
 {
     /// <summary>Runs the upper bridge lesson with the chapter's authored belt, pen, board and bridge states.</summary>
     [DefaultExecutionOrder(340), DisallowMultipleComponent]
-    public sealed class Chapter02BridgeEquipment : MonoBehaviour, IRpgCheckpointMigration, IRpgStageInteractionContinuity
+    public sealed class Chapter02BridgeEquipment : MonoBehaviour, IRpgCheckpointMigration, IRpgStageInteractionContinuity, IRpgCheckpointEquipment
     {
         public LinearRpgController player;
         public ChapterToolBelt equipment;
@@ -16,6 +16,7 @@ namespace NarutoVR.SealCombat.Rpg
         public SignalChapterObjective drawingObjective;
         public RpgStageDefinition approachStage, drawingStage, originalFirstStage;
         public GameObject brokenBarrier, repairedDeck;
+        public CombatRoomEncounter altarEncounter;
 
         Chapter02PassageCrossing crossing;
         bool checkpointRestored = true;
@@ -24,6 +25,7 @@ namespace NarutoVR.SealCombat.Rpg
         void OnEnable()
         {
             if (player) player.CheckpointRestored += OnCheckpointRestored;
+            if (altarEncounter) altarEncounter.Cleared += SaveAltarClear;
         }
 
         void Start()
@@ -49,6 +51,7 @@ namespace NarutoVR.SealCombat.Rpg
         void OnDisable()
         {
             if (player) player.CheckpointRestored -= OnCheckpointRestored;
+            if (altarEncounter) altarEncounter.Cleared -= SaveAltarClear;
             if (panel) panel.Cancel();
         }
 
@@ -56,6 +59,23 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (panel) panel.Cancel();
             checkpointRestored = true;
+        }
+
+        void SaveAltarClear() => player.SaveCheckpoint();
+
+        void IRpgCheckpointEquipment.CaptureEquipment(RpgCheckpointData checkpoint)
+        {
+            if (altarEncounter) checkpoint.chapter02AltarCleared = altarEncounter.IsComplete;
+        }
+
+        void IRpgCheckpointEquipment.RestoreEquipment(RpgCheckpointData checkpoint)
+        {
+            if (!altarEncounter) return;
+            bool continuedPastAltar = originalFirstStage && (
+                player.Model.Chapter.IsComplete(originalFirstStage.stageId) ||
+                player.CurrentStageCheckpoint?.nodeId == "CH02_A_MIDDLE");
+            altarEncounter.ReadCheckpointCompletion(checkpoint.chapter02AltarCleared ||
+                checkpoint.hearthFood?.offered == true || continuedPastAltar);
         }
 
         bool InDrawingStage => player && player.IsReady && !player.CampaignComplete &&

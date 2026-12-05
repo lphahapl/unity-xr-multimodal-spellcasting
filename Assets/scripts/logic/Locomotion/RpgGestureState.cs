@@ -20,6 +20,7 @@ namespace NarutoVR.SealCombat.Rpg
         double lowSince = double.NaN, lastLowLeft = double.NegativeInfinity, lastLowRight = double.NegativeInfinity;
         bool lowLatched;
         double sealSeparatedSince = double.NaN, lastSealLeft = double.NegativeInfinity, lastSealRight = double.NegativeInfinity;
+        double lastSealCloseAt = double.NegativeInfinity;
         Vector3 separatedLeftOrigin, separatedRightOrigin, ownershipOrigin;
         bool allRightOwned;
         double ownershipReleaseSince = double.NaN;
@@ -84,6 +85,16 @@ namespace NarutoVR.SealCombat.Rpg
 
         bool ProcessSealProtection(NavigationHandInput frame, bool left, bool right)
         {
+            // PICO only: if the right hand drops out of camera FOV while the left hand stays tracked,
+            // do not deadlock left-hand walking/sprinting forever after a prior seal.
+            // Losing the left hand while right is tracked still keeps protection (protects right dodge).
+            if (frame.leftPartialEvidence && SealProtectionActive && left && !right &&
+                double.IsFinite(lastSealCloseAt) && frame.leftObserved - lastSealCloseAt >= Math.Max(settings.sealReleaseSeconds * 2.0, .35))
+            {
+                SealProtectionActive = false;
+                sealSeparatedSince = double.NaN;
+                return true;
+            }
             // Loss during a seal must not expose a partially occluded hand as a new dodge.
             if (!left || !right || Math.Abs(frame.leftObserved - frame.rightObserved) > settings.sealMaximumSkew)
             { sealSeparatedSince = double.NaN; return false; }
@@ -92,13 +103,21 @@ namespace NarutoVR.SealCombat.Rpg
             lastSealLeft = frame.leftObserved; lastSealRight = frame.rightObserved;
             float distance = Vector3.Distance(frame.leftWrist, frame.rightWrist);
             if (distance <= settings.sealEnterDistance)
-            { SealProtectionActive = true; sealSeparatedSince = double.NaN; return false; }
+            {
+                SealProtectionActive = true;
+                sealSeparatedSince = double.NaN;
+                lastSealCloseAt = Math.Min(frame.leftObserved, frame.rightObserved);
+                return false;
+            }
             if (!SealProtectionActive) return false;
             if (gap || distance < Mathf.Max(settings.sealExitDistance, settings.sealEnterDistance + .01f))
             { sealSeparatedSince = double.NaN; return false; }
             double stamp = Math.Min(frame.leftObserved, frame.rightObserved);
-            if (double.IsNaN(sealSeparatedSince) || Vector3.Distance(frame.leftWrist, separatedLeftOrigin) > settings.readyStability ||
-                Vector3.Distance(frame.rightWrist, separatedRightOrigin) > settings.readyStability)
+            // On PICO, walking/fighting keeps wrists moving; require sustained separation without demanding a 3.5cm freeze.
+            bool requireStill = !frame.leftPartialEvidence;
+            if (double.IsNaN(sealSeparatedSince) || (requireStill &&
+                (Vector3.Distance(frame.leftWrist, separatedLeftOrigin) > settings.readyStability ||
+                 Vector3.Distance(frame.rightWrist, separatedRightOrigin) > settings.readyStability)))
             { sealSeparatedSince = stamp; separatedLeftOrigin = frame.leftWrist; separatedRightOrigin = frame.rightWrist; }
             if (stamp - sealSeparatedSince < settings.sealReleaseSeconds) return false;
             SealProtectionActive = false;
@@ -309,7 +328,7 @@ namespace NarutoVR.SealCombat.Rpg
             lowLatched = false;
             SealProtectionActive = false;
             sealSeparatedSince = double.NaN;
-            lastSealLeft = lastSealRight = double.NegativeInfinity;
+            lastSealLeft = lastSealRight = lastSealCloseAt = double.NegativeInfinity;
             allRightOwned = false; ownershipReleaseSince = double.NaN;
         }
 

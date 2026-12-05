@@ -1,0 +1,97 @@
+{
+  "version": "pico-experiments-v1",
+  "utc": "2026-11-28T15:43:00.748644+00:00",
+  "baseCommit": "2cf8e668a3f53cb1cd8e66391d50b969beea1993",
+  "workingTree": "uncommitted concurrent project; file hashes identify this delivery",
+  "files": [
+    {
+      "path": "Assets/scripts/logic/Diagnostics/Experiments/ExperimentCue.cs",
+      "sha256": "afc1c48c556084bf7b4a5a7ad534910cd045b187ebd0b18414a4ab9a0efd8e11"
+    },
+    {
+      "path": "Assets/scripts/logic/Diagnostics/Experiments/ExperimentCue.cs.meta",
+      "sha256": "1fe6c373462daadf43c872f2d66ef675fb7ec5462c589ecdc0c6cfd2599e5bba"
+    },
+    {
+      "path": "Assets/scripts/logic/Diagnostics/Experiments/ExperimentJournal.cs",
+      "sha256": "67ff6f1290ddf2e133243cf8fac5780ac7f5e1e58c45e03968eee34a8ccdc373"
+    },
+    {
+      "path": "Assets/scripts/logic/Diagnostics/Experiments/ExperimentJournal.cs.meta",
+      "sha256": "88181b09c488f0933a19053f2bf0791caf5ac9e9dcff96196c4f5226e2e35f4b"
+    },
+    {
+      "path": "Assets/scripts/logic/Diagnostics/Experiments/ExperimentObserver.cs",
+      "sha256": "5869f2042f4226b7879832310d61a96904e4b4ae24a3fc7888b000c990e3fce9"
+    },
+    {
+      "path": "Assets/scripts/logic/Diagnostics/Experiments/ExperimentObserver.cs.meta",
+      "sha256": "756444242424d66ee4110b2d5d1b3dc006034eac6776ed949c585c5c3129aa02"
+    },
+    {
+      "path": "Assets/scripts/logic/Editor/Diagnostics/ExperimentBuildStamp.cs",
+      "sha256": "5e041fb5dbf4fb1b654fae6c91a666618462aa31a15a1d7761ee938070cbd94a"
+    },
+    {
+      "path": "Assets/scripts/logic/Editor/Diagnostics/ExperimentBuildStamp.cs.meta",
+      "sha256": "073c12835863c8d21be7ade51ddad2d68257cbf8b8a8694cfd6528e1a29c2a84"
+    },
+    {
+      "path": "Assets/scripts/logic/Editor/Diagnostics/ExperimentWindow.cs",
+      "sha256": "bbfa7763cb395c3dce92589f01504ba836f0ed510bdacd969f1e2f7a5da02ce5"
+    },
+    {
+      "path": "Assets/scripts/logic/Editor/Diagnostics/ExperimentWindow.cs.meta",
+      "sha256": "7898ac96194b3ca44990b4f58530875da512ef733ff8b39fd9ead3f0b4e6b8fd"
+    },
+    {
+      "path": "Tools/Experiments/compile_checks.py",
+      "sha256": "682bf27dcbf98511ffe20e12379716bf3333b5cec6f3ef8394746daaac5f7fdd"
+    },
+    {
+      "path": "Tools/Experiments/experiment-plan.example.json",
+      "sha256": "c9b69b15b81afa5faf4dbac2528397e925c8d89af20ec2299548df13615e65d8"
+    },
+    {
+      "path": "Tools/Experiments/ExperimentContractChecks.cs",
+      "sha256": "f7969ff20a673c39fe07278300868f6f4d4a28cf1e32c7bf77ea5daeef1c6b53"
+    },
+    {
+      "path": "Tools/Experiments/export_experiment.py",
+      "sha256": "7019992fb3de799933f224e9394682c94d5bb1b7506dcbabe167649b25745044"
+    },
+    {
+      "path": "Tools/Experiments/make_evidence_index.py",
+      "sha256": "92562482dd23895024db847937c244140351de01683587737628ed2f74a7404d"
+    },
+    {
+      "path": "Tools/Experiments/run_contract_checks.py",
+      "sha256": "070ae7b5546c7454992729faf06393f77f402d54d1a9da7b0ce9bc8e2b48131d"
+    },
+    {
+      "path": "Tools/Experiments/test_export.py",
+      "sha256": "5736a800c23d82b290df61feab4e2cf2b05e633ccf4a4bc341fa4259807ba2f5"
+    }
+  ],
+  "examples": [
+    {
+      "mode": "pc",
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/example-pc-20261128-154300",
+      "evidence": "Unity serializer/file IO contract with synthetic events, NOT headset"
+    },
+    {
+      "mode": "native",
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/example-native-20261128-154300",
+      "evidence": "Unity serializer/file IO contract with synthetic events, NOT headset"
+    }
+  ],
+  "verification": {
+    "unityContracts": "21 passed",
+    "pythonExportGroups": "8 passed",
+    "managedCompile": "Android and Editor branches + new Editor entry passed",
+    "desktopGameplay": "not performed",
+    "nativePackage": "not built or installed by this task",
+    "wornHeadset": "not performed",
+    "adb": "not used"
+  }
+}

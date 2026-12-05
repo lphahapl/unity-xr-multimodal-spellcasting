@@ -1,0 +1,178 @@
+{
+  "shapes": [
+    {
+      "name": "规印",
+      "rules": [
+        {
+          "feature": "Both.WristDistance",
+          "min": 0.17,
+          "max": 0.3
+        },
+        {
+          "feature": "Both.IndexTipDistance",
+          "min": 0,
+          "max": 0.025
+        },
+        {
+          "feature": "Both.ThumbTipDistance",
+          "min": 0,
+          "max": 0.04
+        },
+        {
+          "feature": "Both.MiddleTipDistance",
+          "min": 0,
+          "max": 0.055
+        },
+        {
+          "feature": "Both.PalmAngle",
+          "min": 0,
+          "max": 40
+        },
+        {
+          "feature": "Both.IndexDirectionAngle",
+          "min": 50,
+          "max": 105
+        },
+        {
+          "feature": "L.Index.Curl",
+          "min": 153,
+          "max": 208
+        },
+        {
+          "feature": "R.Index.Curl",
+          "min": 153,
+          "max": 208
+        },
+        {
+          "feature": "L.ThumbIndexSpanM",
+          "min": 0.055,
+          "max": 3.4e+38
+        },
+        {
+          "feature": "R.ThumbIndexSpanM",
+          "min": 0.055,
+          "max": 3.4e+38
+        }
+      ],
+      "fourFinger": true,
+      "maxGap": 0.65,
+      "maxSpread": 18
+    },
+    {
+      "name": "矩印",
+      "rules": [
+        {
+          "feature": "Both.WristDistance",
+          "min": 0.038,
+          "max": 0.105
+        },
+        {
+          "feature": "Both.PalmAngle",
+          "min": 132,
+          "max": 180
+        },
+        {
+          "feature": "Both.IndexDirectionAngle",
+          "min": 120,
+          "max": 180
+        },
+        {
+          "feature": "Both.IndexTipDistance",
+          "min": 0.045,
+          "max": 0.135
+        },
+        {
+          "feature": "Both.MiddleTipDistance",
+          "min": 0.045,
+          "max": 0.135
+        },
+        {
+          "feature": "Both.ThumbTipDistance",
+          "min": 0,
+          "max": 0.08
+        },
+        {
+          "feature": "L.Index.Curl",
+          "min": 199,
+          "max": 280
+        },
+        {
+          "feature": "R.Index.Curl",
+          "min": 199,
+          "max": 280
+        },
+        {
+          "feature": "L.Middle.Curl",
+          "min": 204,
+          "max": 280
+        },
+        {
+          "feature": "R.Middle.Curl",
+          "min": 204,
+          "max": 280
+        }
+      ],
+      "fourFinger": false,
+      "maxGap": 0,
+      "maxSpread": 0
+    },
+    {
+      "name": "准印",
+      "rules": [
+        {
+          "feature": "Both.WristDistance",
+          "min": 0.15,
+          "max": 0.24
+        },
+        {
+          "feature": "Both.PalmAngle",
+          "min": 105,
+          "max": 165
+        },
+        {
+          "feature": "Both.IndexDirectionAngle",
+          "min": 110,
+          "max": 160
+        },
+        {
+          "feature": "Both.RightWristInLeft.X",
+          "min": 0.12,
+          "max": 0.21
+        },
+        {
+          "feature": "Both.RightWristInLeft.Y",
+          "min": -0.085,
+          "max": 0.025
+        },
+        {
+          "feature": "Both.RightWristInLeft.Z",
+          "min": 0.045,
+          "max": 0.14
+        },
+        {
+          "feature": "Both.ThumbTipDistance",
+          "min": 0,
+          "max": 0.085
+        },
+        {
+          "feature": "Both.IndexTipDistance",
+          "min": 0.19,
+          "max": 0.29
+        },
+        {
+          "feature": "L.Index.Curl",
+          "min": 158,
+          "max": 204
+        },
+        {
+          "feature": "R.Index.Curl",
+          "min": 158,
+          "max": 204
+        }
+      ],
+      "fourFinger": false,
+      "maxGap": 0,
+      "maxSpread": 0
+    }
+  ]
+}

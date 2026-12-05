@@ -122,6 +122,7 @@ namespace NarutoVR.SealCombat.Rpg
             reason = "进度字段缺失或超出合法范围";
             if (progress == null || progress.currency < 0 || progress.currency > RpgDataRules.MaximumCurrency ||
                 !ValidIds(progress.discoveredSkillIds, knownSkills, readOldWard) || !ValidIds(progress.unlockedSkillIds, knownSkills, readOldWard) || !ValidIds(progress.completedStageIds, null) ||
+                (progress.completedFlowIds != null && !ValidIds(progress.completedFlowIds, null)) ||
                 !ValidIds(progress.claimedRewardIds, null) ||
                 (!string.IsNullOrEmpty(progress.checkpointId) && !RpgDataRules.ValidId(progress.checkpointId)) ||
                 progress.skillLevels == null || progress.skillLevels.Count > RpgDataRules.MaximumEntries) return false;
@@ -177,6 +178,8 @@ namespace NarutoVR.SealCombat.Rpg
                 envelope = jsonCodec.Deserialize<SaveEnvelope>(json);
                 if (envelope == null) { reason = "JSON内容为空或无效"; return false; }
                 if (envelope.profileId != profileId) { reason = "存档档案ID不匹配"; return false; }
+                if (envelope.progress != null && envelope.progress.completedFlowIds == null)
+                    envelope.progress.completedFlowIds = new List<string>();
                 if (!ValidateLocation(envelope.progress, out reason)) return false;
                 if (routeInspection)
                 {
@@ -197,6 +200,14 @@ namespace NarutoVR.SealCombat.Rpg
         internal bool ValidateLoadedProgress(RpgProgressData progress, out string reason)
         {
             if (Validate(progress, out reason)) return true;
+            // Clamp finite over-cap health left by earlier test definitions so existing player saves still load.
+            if (progress?.checkpoint != null &&
+                RpgDataRules.InRange(progress.checkpoint.health, maxHealth, RpgDataRules.MaximumStat) &&
+                progress.checkpoint.health > maxHealth)
+            {
+                progress.checkpoint.health = maxHealth;
+                if (Validate(progress, out reason)) return true;
+            }
             if (!knownSkills.Contains(VoiceWard) || knownSkills.Contains(RetiredWard) ||
                 !Validate(progress, true, out reason)) return false;
 

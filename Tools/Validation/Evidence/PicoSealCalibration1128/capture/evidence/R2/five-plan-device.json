@@ -1,0 +1,25 @@
+{
+  "verifiedAt": "2026-11-29T00:22:18.8299058+08:00",
+  "serial": "PA9410MGK9080075G",
+  "package": "com.narutovr.pico.sealcapture",
+  "apkSha256": "6b7353f788eadb481bbd7528127b4221dfe1c5bbe0c165cd94141926c89daaca",
+  "devicePath": "/sdcard/Android/data/com.narutovr.pico.sealcapture/files/seal-capture-plan.json",
+  "localSha256": "61d6692665c2d61a328391daaab1f0dab96a8598ab4cd50b410f0c78134db87e",
+  "onDeviceSha256": "61d6692665c2d61a328391daaab1f0dab96a8598ab4cd50b410f0c78134db87e",
+  "readback": {
+    "seals": [
+      "律印",
+      "规印",
+      "衡印",
+      "矩印",
+      "准印"
+    ]
+  },
+  "powerBefore": "mWakefulness=Asleep",
+  "powerAfter": "mWakefulness=Asleep",
+  "pidAfter": null,
+  "previousPlanExisted": false,
+  "offlineReplayPublication": "Tools/Validation/Evidence/PicoSealCalibration1128/tuning/ju-zhun/publication.json",
+  "publicationSha256": "b4a2c243fb6f88034a6e85a6796e9bc70c9f763b2c135c180a9f3af0de405154",
+  "action": "deployed data only; no start, wake, timer or participant binding"
+}

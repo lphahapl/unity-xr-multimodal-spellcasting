@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "scope": "Development P01 and P02 rounds 1 and 2 only. Compare to five-baseline; no full-person external accuracy claim.",
+  "metrics": {
+    "strictFirst": "First physical attempt including aborts; first new recognition after cue before cover or exit; fail if any earlier recognition. Report early/pre-existing separately.",
+    "positiveHold": "Each completed standard positive trial 0.3 to 2.1 seconds after hold cue. Report observed target time, gaps >=150ms and returns, by person and seal. Same 1.8s span for covered-entry CoveredHold, reported separately.",
+    "wrong": "A new off-target edge or active wrong seal throughout fresh observable stable hold is checked; each trial counted once; supplemental annotated physical negatives independently.",
+    "repeat": "Among recognized trials, report all repeated new correct edges after first including short drops; inspect neutral and post-cue independently.",
+    "latency": "Cue-to-first strict and first observed passing-to-confirm times only for eligible episodes. Early/unknown left censored. No engineering latency claim from cue reaction.",
+    "labels": "Missing or partial image is unknown. Separately assess verified positive and negative windows; single timestamps are observations only. No use of UI 'NearMiss' as verified pointing by default."
+  },
+  "acceptance": [
+    "No new recognition of a wrong seal on completed stable holds or new false recognition on natural-open/fist Enter/Hold or directly confirmed negative intervals. Check correct-stable-to-wrong regressions per person and seal.",
+    "No increased count of wrong-window confirmations on completed ordinary target trials by wearer, including the Enter-to-hold segment; no newly triggered unrequested skill on negative windows.",
+    "Neither wearer's total standard positive stable target time nor fully passing holds may decrease, and no non-target seal may lose a previously stable hold. For selected modified seal(s), improvement must include >=1 gained fully stable hold or >=1 second extra sustained true-target time per wearer, with verified positive corroboration where available.",
+    "No increase in duplicate confirmations per changed seal/participant on completed standard trials. Preserve existing independent evidence on both hands for double-handed seals. Fallback: rank rejected candidates by new safety violations then stable holds; freeze unmodified baseline if none pass.",
+    "Scripted occlusion/stale source safety and prior meaningful legacy successes must survive for selection; positives/negatives are unique trial units, never inferred from counts of reruns. Operational game permission separate."
+  ],
+  "freeze": "Bind source, policies, human labels and analysis rules, full development inputs/journals, trial results, inspected retained templates, and independent held routes. Independent QA may open held only after explicit coordinator release."
+}

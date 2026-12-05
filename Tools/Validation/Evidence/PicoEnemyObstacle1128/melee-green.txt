@@ -1,0 +1,11 @@
+Play with zero running XR displays
+room=祭坛工奴 · 接敌区域 player=(-9.121, 80.000, 38.000) actor=(-9.121, 80.000, 36.600) eye=(-9.121, 81.200, 38.000) straight=1.400 attackRange=1.600 sight=False detour=(-9.121, 80.000, 36.600);(-7.921, 80.000, 36.725);(-7.921, 80.000, 37.875);(-9.121, 80.000, 38.000)
+step=0 melee=(-9.12, 80.00, 36.60) status=巡逻点 1 detected=True stop=0.30 carrier=(-9.12, 80.00, 35.00) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=100 melee=(-7.84, 80.00, 37.04) status=近距离转向目标 detected=True stop=1.36 carrier=(-8.66, 80.00, 34.34) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=200 melee=(-7.84, 80.00, 37.04) status=攻击动作 1 detected=True stop=1.36 carrier=(-8.22, 80.00, 33.69) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=300 melee=(-7.84, 80.00, 37.04) status=攻击冷却或视线被遮挡 detected=True stop=1.36 carrier=(-8.22, 80.00, 32.89) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=400 melee=(-7.84, 80.00, 37.04) status=攻击动作 0 detected=True stop=1.36 carrier=(-8.28, 80.00, 32.10) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=500 melee=(-7.84, 80.00, 37.04) status=攻击冷却或视线被遮挡 detected=True stop=1.36 carrier=(-8.49, 80.00, 31.33) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=600 melee=(-7.84, 80.00, 37.04) status=攻击动作 1 detected=True stop=1.36 carrier=(-8.70, 80.00, 30.55) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+meleeTravel=1.578 lateral=1.298 attacked=True wallHit=False bodyInCover=False carrierTravel=4.940 carrierSide=0.900 carrierBodyInCover=False rangedStarted=False
+PASS production chapter altar + actual leases with reachable injected covers

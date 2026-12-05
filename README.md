@@ -25,6 +25,7 @@ A Unity XR prototype combining skeletal hand gesture recognition and offline Chi
 | 腕饰教学卡 | 抬左腕＋右食指点腕饰开关，无需握拳；按钮高亮后轻捏即确认，松开重备；分页和独立放腕关闭策略。[操作与配置](docs/guides/WRIST_MENU_INTERACTION_DESIGN_ZH.md)。文字速查已实现，完整课程待制作 |
 | 墨规笔画符 | 上腹轻捏取笔，在板上描符。独立试验场可用千钧符推拉镇石、绘制方直之矩开启铜栅。[试验场操作](docs/architecture/GLYPH_DESIGN_ZH.md#运行试验场) |
 | 开发支持 | 中文 Inspector / HUD、模拟输入入口、配置冲突检查、场景生成与编辑/播放模式检查 |
+| PICO 实验记录 | 可选实验ID、试次结果、施法/画符/敌人状态关联，PC与APK本地日志及原生采集导出；[操作与验证边界](docs/guides/PICO_EXPERIMENT_LOGGING_ZH.md) |
 | 天空原型 | 青灰底色与两层缓慢薄云、中文材质参数、独立预览；[使用与性能边界](docs/guides/THIN_CLOUD_SKY_ZH.md)，正式首章未应用 |
 
 手势采用**特征与规则评分**；语音采用**关键词检测（KWS）**。本仓库没有训练通用手势分类模型，也不把关键词命中当作整句语义理解。

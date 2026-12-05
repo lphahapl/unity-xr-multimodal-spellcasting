@@ -1,0 +1,216 @@
+{
+  "generatedAt": "2026-11-28T23:34:56.8818570+08:00",
+  "scope": "Published R2 collection source, receiver, offline evidence, plans and APK. Index excludes itself and append-only project handoff journals.",
+  "files": [
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/README.md",
+      "bytes": 6613,
+      "sha256": "784fe327f094b2f7cfd002f6cf2b6907647e759ecd97abe1de47fe38406345cb"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/STATUS.md",
+      "bytes": 1871,
+      "sha256": "69447e2c559a60920a862b48330b5654f896ec1402c7c0d284596e541cb817c1"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/字段审计.md",
+      "bytes": 5885,
+      "sha256": "e0c78057e306c1775f0727cc20356a6daad96576d92c3ec99c664932c145f894"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/export-contract.json",
+      "bytes": 3354,
+      "sha256": "86e84cf09761162fe5ffe19cbdd9bf3af1a043120b467ec03b9c09866dbe2f02"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/peek_device.py",
+      "bytes": 4003,
+      "sha256": "23533a6e5e7e0ba21191e06c0b1198a54eaa5df43d1ebf2044d0c4808155234b"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/verify_capture.py",
+      "bytes": 36832,
+      "sha256": "c55fabb52d56eeab87c57f18f28d2451ef4fc42f471dcdff0b1174a15ffe8b1a"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/field-probe.json",
+      "bytes": 13107,
+      "sha256": "b812de5d4c5b066455c5ac740ac2d67b92c03b32d8c01895f3439e6e38cc65e9"
+    },
+    {
+      "path": "Builds/Pico/PicoSealCalibration1128-R2.apk",
+      "bytes": 106644433,
+      "sha256": "6b7353f788eadb481bbd7528127b4221dfe1c5bbe0c165cd94141926c89daaca"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/R2/SealCalibrationSession.cs",
+      "bytes": 18847,
+      "sha256": "eace4be8af052586b8ae6af93fa4efc28bf4e16bc5f8348902f866f8a717e9d5"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/provider/HandSnapshot.cs",
+      "bytes": 5850,
+      "sha256": "7869bb67b96daa764aacfe4026d2d241924b014ca01d25370bced2803958321d"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/provider/README.md",
+      "bytes": 3837,
+      "sha256": "68a4a541cba44dc621ed5be52776d275189bbb9048f564290d09db0a27a9822b"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/provider/SealXRHandsSource.cs",
+      "bytes": 9151,
+      "sha256": "b81d809e085801dfa4688ebb5be16262b679259cbc7f61d06b4d77375fdf2f12"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/provider/fixture/check.ps1",
+      "bytes": 1469,
+      "sha256": "35d978e558dc57f530598f12fd8b01a816fd467cc9117c5991318315746a000d"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/provider/fixture/ProviderSnapshotFixture.cs",
+      "bytes": 4847,
+      "sha256": "90474b8b1ae2e42125f8c8ada215f39c16fec6b5a2c4ef676212a313f6b6827a"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/provider/fixture/ProviderSnapshotFixture.exe",
+      "bytes": 17920,
+      "sha256": "c0d422fe566ea95b7ee99c1dbcaca4f47690bd114ae2eee747ad829436010a95"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/provider/fixture/results.txt",
+      "bytes": 645,
+      "sha256": "598468f16ddc81a02d2eed037b885296d4fe80afa4b3e549419b4a5745820a28"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/plans/矩准补测.json",
+      "bytes": 36,
+      "sha256": "b438c20824f4c6144a6a5c08b44b2b1ad7faac89cc6275a3217f205b2a65c856"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/plans/OptionalPlanCheck.cs",
+      "bytes": 1928,
+      "sha256": "3d3eea1e1a48c3f02b481cec9c2f6bfbc523c00174ca7bdd9b9729909d37a922"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/build/R2/build.ps1",
+      "bytes": 3420,
+      "sha256": "299043696e02cf8826ba1a4abffe5713b76097902c96b957d748441c930d2fb5"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/build/R2/CaptureDiskSmoke.cs",
+      "bytes": 8480,
+      "sha256": "bf32bc61c1f0335cbf45fcde1ac565a7cc36c5caf6b318c4f9383101e7157c17"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/build/R2/ExportSealCapture.cs",
+      "bytes": 5437,
+      "sha256": "879ee7438051849330ec724bd1b319f38de6012c79ba81f71d6cf832f02a11b2"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/build/R2/finish.py",
+      "bytes": 5849,
+      "sha256": "f79d0852c0ea51c7085fe214f51de5afdcd816ef03abde9f0270bf146bbf0c4b"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/build/R2/smoke.ps1",
+      "bytes": 3407,
+      "sha256": "25be01827f2669ed11d62ce0c044abd5239ff48b8dc1f3e375f570292488b9e0"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/build/R2/verify-apk.py",
+      "bytes": 4393,
+      "sha256": "6cfa9b60d90f924235f8b2dbfba720dff4e56dfcdace1df6a78811738ae32757"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/check_writer_probe.py",
+      "bytes": 3311,
+      "sha256": "1fa05b16c7346cfb2868d1af569a4c902d67bb7f5704fd99471eb6d6e062e484"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/result.json",
+      "bytes": 2816,
+      "sha256": "e9f27165f9c2fcba0ffc2087233da03b801b3038209144a863562d3bf3d9e36c"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/run_selftest.py",
+      "bytes": 18604,
+      "sha256": "5b62eb6c8d2e59f12289287d5f2e708646a119b1c9e4678cf5a2ba8554b19eee"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/source_loss_cases.py",
+      "bytes": 7830,
+      "sha256": "bcefbc3747e1dd1adb484a4261510e457d044568d27102ea1cd0f4398f922210"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/source-loss-baseline.json",
+      "bytes": 6612,
+      "sha256": "2c98253dba05429e18d2734f964d352344351cf9dabb8bd1206acfb7ac4bcf17"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/source-loss-result.json",
+      "bytes": 9097,
+      "sha256": "4989b192e803ad7173bf3e55e3f8156042b801fb221fc73e7e2ec2e9c25cca09"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/writer-schema-v1.json",
+      "bytes": 1228,
+      "sha256": "13f7df71faa923a2c2e8cd604ae201c3edd69081c814fb72d96580d8c3f7a1df"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/selftest/writer-schema-v2.json",
+      "bytes": 1387,
+      "sha256": "31fe8c4125fa4a2630ce49f5e95a0983d846c62467a8acfe4b47aa6468e8a3df"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/apk-badging.txt",
+      "bytes": 6761,
+      "sha256": "988b840218aeef35fe5cb4ea32be674b09764be8a05414ed21f771277b9ae65c"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/apk-manifest.txt",
+      "bytes": 15087,
+      "sha256": "13446fe0817dfe5b2e3fe9695dbc43ee991163f50aab27a56311b814f3f7e386"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/apk-readback.json",
+      "bytes": 1468,
+      "sha256": "03bb91212b73d17afe5eec573f538036a31bee614bbbbb53f3649f25e90da595"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/build-summary.json",
+      "bytes": 1406,
+      "sha256": "0c964dd99ae0c992dbffac6b9be055b01cefd97a9542b8b09bff7dd2a7500827"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/device-state.json",
+      "bytes": 418,
+      "sha256": "f91a737fb44947772af624ef13f8da6401b4178777d7b029d18be3bbc28ce84c"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/disk-smoke-summary.json",
+      "bytes": 1438,
+      "sha256": "5614988ecf51081233c3db7eed9711b33b3248cc7ca3a4422699f7d2304c4b9b"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/optional-plan.json",
+      "bytes": 528,
+      "sha256": "523a34170a815ec619db0b18c3300917548363e6ce8aa3e8eb2792e40e20f397"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/provider-wire.json",
+      "bytes": 2453,
+      "sha256": "3de5e5b4d623c41c32d17a96b4b3272ff1431a4b022040f98b30736f89d6d8ca"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/signature.txt",
+      "bytes": 989,
+      "sha256": "03e38cb41b13189e5e7b10387aeb2ca7b5bfed2397802605dc69db4cc24216fe"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/unity-checks.txt",
+      "bytes": 908,
+      "sha256": "640586f9051451d31d02165a1127a3d2bdcef38d562c25ab72d9b7865990bc50"
+    }
+  ]
+}

@@ -17,6 +17,7 @@ namespace NarutoVR.SealCombat.Rpg
                 items = model.Inventory.Select(pair => new RpgItemProgressData { itemId = pair.Key, activated = pair.Value }).ToList(),
                 claimedRewardIds = new List<string>(model.ClaimedRewards),
                 completedStageIds = new List<string>(model.Chapter.CompletedStages),
+                completedFlowIds = new List<string>(model.CompletedFlows),
                 checkpoint = checkpoint,
                 checkpointId = checkpointId
             };
@@ -27,7 +28,7 @@ namespace NarutoVR.SealCombat.Rpg
             model.LoadGrowth(data.currency, data.discoveredSkillIds, data.unlockedSkillIds,
                 data.skillLevels.Select(level => new KeyValuePair<string, int>(level.skillId, level.level)),
                 data.items.Select(item => new KeyValuePair<string, bool>(item.itemId, item.activated)),
-                data.claimedRewardIds, data.completedStageIds);
+                data.claimedRewardIds, data.completedStageIds, data.completedFlowIds);
         }
 
         public static RpgCheckpointData CaptureCheckpoint(this RpgPlayerState player, double now)
@@ -53,7 +54,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             bool valid = TryReadVitals(data, out var state) && state.IsValid(maxHealth, maxMana) &&
                 (data.ration == null || data.ration.IsValid()) && (data.stake == null || data.stake.IsValid()) &&
-                (data.hearthFood == null || data.hearthFood.IsValid());
+                (data.hearthFood == null || data.hearthFood.IsValid()) && (data.pineInk == null || data.pineInk.IsValid());
             reason = valid ? null : "检查点生命、能量或冷却无效";
             return valid;
         }

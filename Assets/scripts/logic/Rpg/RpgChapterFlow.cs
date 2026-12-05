@@ -19,6 +19,9 @@ namespace NarutoVR.SealCombat.Rpg
         [UnityEngine.Serialization.FormerlySerializedAs("interiorGuidance")]
         [InspectorName("章节场景提示（可选）")] public ChapterSceneGuidance sceneGuidance;
 
+        [InspectorName("本章入场即掌握的术法"), Tooltip("直开、跨章进入及恢复本章节旧档时补齐永久许可；由玩家按配方施放。")]
+        public SkillDefinition[] entrySkills = Array.Empty<SkillDefinition>();
+
         /// <summary>章节所属的 RPG；完成请求必须来自该控制器绑定的章节。</summary>
         public abstract LinearRpgController Owner { get; }
         /// <summary>当前运行阶段的全部完成条件是否满足，不在此属性内发奖励或写存档。</summary>

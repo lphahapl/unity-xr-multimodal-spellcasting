@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-12-02T19:37:00+08:00",
+  "source": "Tencent Hunyuan 3D Studio (3D生成 - V3.6, 高模生成, 图生3D 上传多视图, textured)",
+  "hunyuan_daily_quota_remaining": "2/5",
+  "cancelled_optional": [
+    {
+      "name": "Hero_BronzeHydroGear",
+      "reason": "Cancelled per coordinator directive #13 (GB08_HydroBronzeDriveShaft.fbx already exists; preserve remaining 2/5 quota)."
+    }
+  ],
+  "rejected_assets": [
+    {
+      "name": "Hero_BronzeWaterwheel_v1",
+      "reason": "Rejected per coordinator directive #13 (closed barrel drum + unwanted A-frame stand instead of open paddle blades). Raw GLB not retained."
+    }
+  ],
+  "heroes": [
+    {
+      "id": "Hero_BronzeWaterwheel",
+      "version": "v2",
+      "description": "Pre-Qin hydraulic open-bladed vertical bronze-and-oak undershot paddle waterwheel (敞开式拨水木叶水车; 12 open radial oak paddles, twin oak rims/spokes, aged verdigris bronze hub/axle/straps, coaxial bronze gear ring; no stand).",
+      "target_diameter_m": 3.2,
+      "format": "glb",
+      "raw_model_path": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_BronzeWaterwheel_v2\\Hero_BronzeWaterwheel.glb",
+      "file_size_bytes": 21232228,
+      "raw_faces": 500000,
+      "raw_vertices": 338578,
+      "views_dir": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_BronzeWaterwheel_v2\\views",
+      "turnaround_sheet_path": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_BronzeWaterwheel_v2\\sheet.png",
+      "preview_screenshot": "C:\\Users\\鲁迅\\.gemini\\antigravity\\brain\\db872161-8282-416e-8c6d-ae73d77aff32\\hero_bronze_waterwheel_preview.png"
+    },
+    {
+      "id": "Hero_TimberTransportCart",
+      "version": "v1",
+      "description": "Pre-Qin heavy timber transport cart (先秦运木重车; smoked oak two-wheeled freight cart with verdigris bronze hub caps/rim brackets, twin tow poles, loaded with bound timber logs lashed with hemp ropes).",
+      "target_length_m": 3.2,
+      "format": "glb",
+      "raw_model_path": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_TimberTransportCart\\Hero_TimberTransportCart.glb",
+      "file_size_bytes": 27329832,
+      "raw_faces": 495652,
+      "raw_vertices": 388588,
+      "views_dir": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_TimberTransportCart\\views",
+      "turnaround_sheet_path": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_TimberTransportCart\\sheet_2048.jpg",
+      "preview_screenshot": "C:\\Users\\鲁迅\\.gemini\\antigravity\\brain\\db872161-8282-416e-8c6d-ae73d77aff32\\hero_timber_transport_cart_preview.png"
+    }
+  ]
+}

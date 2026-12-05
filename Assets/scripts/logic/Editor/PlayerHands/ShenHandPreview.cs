@@ -154,7 +154,7 @@ namespace NarutoVR.Editor
 
             GameObject Attach(string side, string label, Oculus.Interaction.Input.Hand hand)
             {
-                string path = useV3 ? PlayerHandRig.Art + "V3/Player" + side + "Hand.prefab" : PlayerHandRig.Visual(side);
+                string path = useV3 ? PlayerHandRig.PrefabsArt + "V3/Player" + side + "Hand.prefab" : PlayerHandRig.Visual(side);
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (!prefab || !prefab.TryGetComponent<HandVisual>(out var template))
                     throw new FileNotFoundException("试戴手模缺少 HandVisual", path);

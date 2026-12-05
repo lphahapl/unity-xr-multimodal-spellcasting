@@ -132,7 +132,14 @@ namespace NarutoVR.SealCombat.Editor
             var errors = source.Validate();
             if (errors.Count != 0) throw new InvalidOperationException(string.Join("\n", errors));
             SkillDefinition fire = source.skills.Single(skill => skill.skillId == "fireball");
-            result.player = NewAsset<RpgPlayerDefinition>(TrainingPlayerPath, player => player.startingSkills = new[] { fire }, result);
+            result.player = NewAsset<RpgPlayerDefinition>(TrainingPlayerPath, player =>
+            {
+                player.startingSkills = new[] { fire };
+                var hit = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Imported/BattleSoundLibrary/_Combined Clips (Battle)/Fist/OnFlesh/FistOnFlesh_0.wav");
+                var shieldHit = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Imported/BattleSoundLibrary/_Combined Clips (Battle)/Shield/Impacts/Impact_0.wav");
+                if (hit) player.hitClip = hit;
+                if (shieldHit) player.shieldHitClip = shieldHit;
+            }, result);
             result.stages = new[]
             {
                 Stage("trial.01", "火球基础", "律印与“火球术”匹配后，抓握瞄准后松手投掷。击破本阶段训练靶，再前往下一阶段。", 40,

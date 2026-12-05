@@ -29,6 +29,8 @@ namespace NarutoVR.SealCombat.Rpg
         public virtual bool IsComplete => false;
         /// <summary>目标实际锁定期间，持笔会话可随玩家行走并容许短时追踪中断。</summary>
         public virtual bool IsTethered => false;
+        /// <summary>走动开始时是否保留当前效果（如千钧符尚未锁定前的瞄准阶段）。</summary>
+        public virtual bool SurvivesLocomotion => IsTethered;
         public virtual string Status => "";
         public abstract void Tick(GlyphEffectContext context, float deltaTime);
         public virtual void FixedTick(float deltaTime) { }

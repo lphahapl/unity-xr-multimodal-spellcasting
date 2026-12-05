@@ -1,0 +1,20 @@
+{
+  "utc": "2026-11-28T23:43:59.743322+08:00",
+  "contractPath": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/export-contract.json",
+  "sha256": "86e84cf09761162fe5ffe19cbdd9bf3af1a043120b467ec03b9c09866dbe2f02",
+  "contractVersion": 2,
+  "sourceReviewed": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/source/R2/SealCalibrationSession.cs",
+  "join": [
+    "sessionId",
+    "round",
+    "trial",
+    "attempt"
+  ],
+  "rawFeaturesJoin": [
+    "time",
+    "left.version/leftVersion",
+    "right.version/rightVersion"
+  ],
+  "preCaptureBlockingGap": "none found from source audit; not a real-device measurement",
+  "deviceOperations": "none"
+}

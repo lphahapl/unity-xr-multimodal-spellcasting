@@ -1,0 +1,26 @@
+{
+  "apk": "D:\\UnityProjects\\NarutoVR-PICO\\Builds\\Pico\\PicoSealCalibration1128-R3.apk",
+  "apk_sha256": "41119c9606d92168232accc7a9ef6ac63a2346efc65846fadb82bb5feb5c3b4a",
+  "versionCode": 3,
+  "versionName": "1.2.0",
+  "same_v1_signer": true,
+  "v1_apk_preserved_sha256": "235bcb3acb41d835593105441b4241d1e9215dc0b845b6a57d8b1b7af2d953a6",
+  "v2_apk_preserved_sha256": "6b7353f788eadb481bbd7528127b4221dfe1c5bbe0c165cd94141926c89daaca",
+  "Resources_Texture2D_objects": 6,
+  "unity": "6000.3.10f1",
+  "export": "Succeeded",
+  "gradle": "BUILD SUCCESSFUL in 2m 21s",
+  "capture_input_hashes": {
+    "Assets/scripts/logic/SealLab/SealCalibrationGuide.cs": "7ff27aabd71d21a1c261b1574acf52ed361c1037c2e2f60c93767d953435342f",
+    "Assets/scripts/logic/SealLab/CaptureContinuation.cs": "0d919ed8d36d0da1c1bd00b80b2c01e7cc3eb5cdaed13da14ed22e73f34200ed",
+    "Assets/scripts/logic/SealLab/SealCalibrationSession.cs": "d313fd417b7cd953e390e9cf1abf278b78300eb63474f38a21bea8935ed3e59f",
+    "Assets/scripts/data/SealLab/HandSnapshot.cs": "7869bb67b96daa764aacfe4026d2d241924b014ca01d25370bced2803958321d",
+    "Assets/scripts/logic/SealLab/SealXRHandsSource.cs": "b81d809e085801dfa4688ebb5be16262b679259cbc7f61d06b4d77375fdf2f12",
+    "Assets/scripts/logic/SealLab/SealLab.cs": "f358ff9a3d249bf5e8a07c46064c4e5f47c970683d9a91ce9f565139f8de9448",
+    "Assets/scripts/logic/SealLab/SealFeatureExtractor.cs": "a687ce5628b626e4a16ce0abe371d5efaf8bb94030debb1020cd611ac18ab2d4",
+    "Assets/scripts/data/SealLab/SealProfile.cs": "4f11fd1b82e82b3ce37baff74e46f43470f470039d184db34e72ae6ae2966d00"
+  },
+  "model_sources": "Tools\\Validation\\Evidence\\PicoSealCalibration1128\\capture\\source",
+  "raw_logs": "Library\\SealCalibration1128\\R3\\logs",
+  "no_physical_device": true
+}

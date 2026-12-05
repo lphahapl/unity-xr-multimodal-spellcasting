@@ -1,0 +1,34 @@
+{
+  "package": "com.narutovr.pico.sealcapture",
+  "version": "1.3.0",
+  "versionCode": 4,
+  "apk": "D:\\UnityProjects\\NarutoVR-PICO\\Builds\\Pico\\PicoSealCalibration1128-R4.apk",
+  "bytes": 108478151,
+  "sha256": "6a986b02c2263786ad070c0e26fd971b1ac2f3eb8e1fa215ca4347a21f099358",
+  "signatureV2": true,
+  "unchangedSigningCertificate": "62fae2fc687e176b2c2fbc9dd0bf10512fae13dd611b2a46b3b59149f845c6f0",
+  "r3Preserved": "41119c9606d92168232accc7a9ef6ac63a2346efc65846fadb82bb5feb5c3b4a",
+  "frozenInputs": {
+    "inputCount": 24,
+    "authorFreeze": {
+      "PicoRgbFeature.cs": "06928a522aa2e0973215f8d89ee70af8718d830f90064dc49f48f40ddfbf51c1",
+      "libpico_rgb_capture.so": "900e7fca813c0c229a7290ce1b2d111538984cc2565aa5a6e70e26766fb9b9dd",
+      "SealRgbFrameWriter.cs": "97cbaba51fc884e3f663a4247b8166a97cd019f64fe58aaf36b260b34be62b13"
+    },
+    "allReadBack": true
+  },
+  "handsAndOtherEnabledR3FeaturesPreserved": true,
+  "cameraManifestPermission": true,
+  "manualPermissionRequest": true,
+  "packagedGuideTextureCount": 6,
+  "packagedNativeBackends": [
+    "libpico_rgb_capture.so",
+    "libpvrcapturelib.so"
+  ],
+  "offlineHandoffCompatibility": "handoff-compat.json",
+  "mainUnityOrAdbTouched": false,
+  "deviceAcceptance": "requires physical camera permissions, actual live pixels and hand pairing",
+  "detailedPrivateLogs": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\R4\\logs",
+  "desktopFivePlan": "CAPTURE_DISK_SMOKE_PASS synthetic Editor frames=195 trials=45 aborted=1 no_active_XR=1 folder=D:/UnityProjects/NarutoVR-PICO/Library/SealCalibration1128/R4/synthetic-disk-smoke\\native-20261128-180446-3eb22379",
+  "desktopQuickMode": "CAPTURE_SHORT_SMOKE_PASS 12s scheduled, 4 accelerated phases, no XR and zero camera images folder=D:/UnityProjects/NarutoVR-PICO/Library/SealCalibration1128/R4/short-config\\RgbChecks\\rgb-check-20261128-180130-54d41fa9"
+}

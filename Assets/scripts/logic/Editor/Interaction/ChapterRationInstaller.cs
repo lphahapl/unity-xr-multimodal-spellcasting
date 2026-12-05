@@ -13,7 +13,7 @@ namespace NarutoVR.SealCombat.Editor
     public static class ChapterRationInstaller
     {
         const string ScenePath = "Assets/Scene/Chapter02_SuspendedPath.unity";
-        const string PouchPath = "Assets/Art/Props/TravelRation/TravelRationPouch.prefab";
+        const string PouchPath = "Assets/Art/Prefabs/Props/TravelRation/TravelRationPouch.prefab";
 
         public static void Install()
         {

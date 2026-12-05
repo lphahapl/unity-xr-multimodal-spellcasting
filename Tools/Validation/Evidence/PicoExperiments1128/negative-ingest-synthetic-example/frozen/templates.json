@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+  "utc": "2026-11-28T16:32:55.796520+00:00",
+  "files": [
+    {
+      "seal": "衡印",
+      "role": "template",
+      "path": "00-template.asset",
+      "sha256": "f239fbe9b94b65f503ea8cb880f85d34ee70547535012ad86e6ee1cb38e13e94"
+    }
+  ],
+  "meaning": "frozen file bytes, not proof of deployed/runtime template; default for offline replay",
+  "publication": {
+    "path": "publication.json",
+    "sha256": "6af3c20af1a382e48e5e2c851a00ed5c4755ea903ca292f558f7b2e091437db3"
+  }
+}

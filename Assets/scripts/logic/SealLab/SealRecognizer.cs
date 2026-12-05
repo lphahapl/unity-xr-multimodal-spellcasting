@@ -8,6 +8,14 @@ namespace NarutoVR.SealLab
 
     public sealed class SealRecognizer
     {
+        private readonly SealPoseContinuation continuation;
+        public SealRecognizer(double continuationSeconds = 0.240, bool lawOnly = false,
+            float wristOffset = 0.024f, float tipOffset = 0.030f, float tipRms = 0.016f,
+            double nonLawContinuationSeconds = 0.150)
+        {
+            continuation = new SealPoseContinuation(continuationSeconds, lawOnly, wristOffset, tipOffset, tipRms, nonLawContinuationSeconds);
+        }
+
         public readonly List<SealScore> Scores = new();
         public SealProfile Candidate { get; private set; }
         public SealProfile Recognized { get; private set; }
@@ -22,7 +30,7 @@ namespace NarutoVR.SealLab
         {
             Candidate = Recognized = null; HoldProgress = 0; State = SealRecognitionState.NoTracking;
             lastLeftTime = lastPicoPairAt = double.NegativeInfinity;
-            Scores.Clear();
+            Scores.Clear(); continuation.Clear();
         }
         public void Update(IReadOnlyList<SealProfile> profiles, IReadOnlyList<SealFeature> features,
             double now, bool bothHandsAvailable, float minimumMargin, HandSnapshot left = null, double staleAfterSeconds = SealLab.DefaultStaleAfterSeconds,
@@ -63,6 +71,7 @@ namespace NarutoVR.SealLab
                     : bothHandsAvailable && (!score.picoApplied || double.IsFinite(pairedAt) && now - pairedAt <= staleAfterSeconds);
                 trackingAvailable |= available;
                 if (available && score.picoApplied && Candidate == profile && !score.picoEvidenceMissing &&
+                    !score.fourFingerShapeRejected && score.reason != "Required feature missing" &&
                     score.coverage >= score.picoMinimumCoverage && score.details.TrueForAll(detail => !detail.rule.required || detail.available) &&
                     score.score >= profile.threshold - score.picoReleaseMargin)
                     score.passes = true;
@@ -83,7 +92,22 @@ namespace NarutoVR.SealLab
                 if (best == null) best = score;
                 else { second = score; break; }
             }
-            if (best == null) { Reject(SealRecognitionState.Unknown); return; }
+            if (best == null)
+            {
+                if (pico && Recognized && Recognized.handMode == SealHandMode.BothHands && pairFrame != null)
+                {
+                    bool one = Recognized.handMode == SealHandMode.LeftOnly;
+                    double time = one ? lastLeftTime : pairedAt;
+                    bool current = one ? leftReady : bothHandsAvailable && leftReady && SealLab.IsCurrentHand(pairFrame.right, now, staleAfterSeconds);
+                    if (current && continuation.Matches(Recognized, pairFrame, now, time))
+                    {
+                        foreach (var prior in Scores)
+                            if (prior.profile == Recognized) { prior.picoContinuingPose = true; break; }
+                        return;
+                    }
+                }
+                Reject(SealRecognitionState.Unknown); return;
+            }
             if (second != null && best.score - second.score < Mathf.Clamp01(minimumMargin))
             { Reject(SealRecognitionState.Ambiguous); return; }
             if (best.profile.handMode == SealHandMode.LeftOnly && !newLeft && Candidate != best.profile)
@@ -92,12 +116,18 @@ namespace NarutoVR.SealLab
             double observed = best.profile.handMode == SealHandMode.LeftOnly ? lastLeftTime : best.picoApplied ? pairedAt : now;
             if (Candidate != best.profile || observed < candidateSince)
             { Candidate = best.profile; candidateSince = observed; Recognized = null; }
-            HoldProgress = Candidate.holdSeconds <= 0 ? 1 : Mathf.Clamp01((float)((observed - candidateSince) / Candidate.holdSeconds));
-            if (HoldProgress >= 1) { Recognized = Candidate; State = SealRecognitionState.Recognized; }
+            float holdSeconds = best.holdSeconds >= 0 ? best.holdSeconds : Candidate.holdSeconds;
+            HoldProgress = holdSeconds <= 0 ? 1 : Mathf.Clamp01((float)((observed - candidateSince) / holdSeconds));
+            if (HoldProgress >= 1)
+            {
+                Recognized = Candidate; State = SealRecognitionState.Recognized;
+                if (pico && (best.profile.handMode == SealHandMode.LeftOnly ? newLeft : newPair))
+                    continuation.Remember(Candidate, pairFrame, observed);
+            }
             else { Recognized = null; State = SealRecognitionState.Holding; }
         }
         private void Reject(SealRecognitionState state)
-        { Candidate = Recognized = null; HoldProgress = 0; State = state; }
+        { continuation.Clear(); Candidate = Recognized = null; HoldProgress = 0; State = state; }
 
         public static string StateText(SealRecognitionState state) => state switch
         {

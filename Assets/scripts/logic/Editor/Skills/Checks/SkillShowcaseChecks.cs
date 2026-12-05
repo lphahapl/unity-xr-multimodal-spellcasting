@@ -90,7 +90,7 @@ namespace NarutoVR.SealCombat.Editor
                 motion.SetFlying(true);Require(motion.flightTrails.All(t=>t.emitting),"飞行视觉没有开启尾迹");motion.SetFlying(false);
                 Require(!effects.TryCast(fire),"真实预置体路径未限制手槽");
                 Require(effects.TryCast(buff),"真实护盾预置体未生成");
-                shield=(GameObject)typeof(SkillController).GetField("buffObject",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(effects);
+                shield = effects.ShieldRuntime.BuffObject;
                 Require(shield&&shield.GetComponentsInChildren<Renderer>(true).Length>0,"护盾预置体缺少表现");
                 Require(effects.AbsorbPracticeDamage(30)==0&&Mathf.Abs(effects.ShieldPoints-70)<.01f,"预置体改变了护盾数值行为");
                 effects.CancelLatest();Require(!effects.HasHeldObject&&effects.ShieldPoints==70,"取消持握错误地清掉护盾");

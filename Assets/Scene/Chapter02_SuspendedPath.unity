@@ -1569,7 +1569,7 @@ Transform:
   m_GameObject: {fileID: 152612256}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.08333333, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2066,6 +2066,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.ObjectiveChapterFlow
   sceneGuidance: {fileID: 0}
+  entrySkills:
+  - {fileID: 11400000, guid: 98f1aad44df71c44a9fbb723d4552174, type: 2}
   rpg: {fileID: 206717574}
   stages:
   - stage: {fileID: 11400000, guid: 30a3a457d260fc843acfd7af0303c481, type: 2}
@@ -2291,9 +2293,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e477ca66e4aedd840a31a724b397ee75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.PlayerObj
-  hitClip: {fileID: 0}
-  shieldHitClip: {fileID: 0}
-  hitVolume: 0.85
 --- !u!114 &206717581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2317,6 +2316,7 @@ MonoBehaviour:
   originalFirstStage: {fileID: 11400000, guid: ba09de7a4aa95364e90e5af9e99015f5, type: 2}
   brokenBarrier: {fileID: 1956395830}
   repairedDeck: {fileID: 626980097}
+  altarEncounter: {fileID: 1486636670}
 --- !u!114 &206717582
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8524,6 +8524,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.Chapter02BasketMotion
   player: {fileID: 206717574}
+  altarEncounter: {fileID: 1486636670}
+  upperStoneRecovery: {fileID: 1783182540}
   ballast: {fileID: 2112925905}
   beam: {fileID: 790622551}
   tipA: {fileID: 1703141755}
@@ -12467,7 +12469,7 @@ Transform:
   m_GameObject: {fileID: 1134560530}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1, y: 0, z: 0}
+  m_LocalPosition: {x: 2.2, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -14957,7 +14959,7 @@ Transform:
   m_GameObject: {fileID: 1427387110}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -9.121365, y: 80, z: 40.15}
+  m_LocalPosition: {x: -9.121365, y: 80, z: 49.6}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15515,6 +15517,7 @@ MonoBehaviour:
   area: {fileID: 1486636671}
   enemies: []
   exitHysteresis: 0.3
+  entryPrerequisite: {fileID: 11400000, guid: fefae22926d70f24290c8f1a786909e0, type: 2}
   status: "\u7B49\u5F85\u63A5\u7EBF"
   enemyManager: {fileID: 206717573}
   spawnPoints:
@@ -15528,6 +15531,7 @@ MonoBehaviour:
     point: {fileID: 1595391172}
     isSummoned: 0
   showEnemiesBeforeEngagement: 1
+  alertGuardsOnEntry: 1
   previewDistance: 32
 --- !u!65 &1486636671
 BoxCollider:
@@ -15548,8 +15552,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 19, y: 3, z: 22}
-  m_Center: {x: 9.5, y: 1, z: 0}
+  m_Size: {x: 27.95, y: 3, z: 22}
+  m_Center: {x: 13.975, y: 1, z: 0}
 --- !u!1 &1488635816
 GameObject:
   m_ObjectHideFlags: 0
@@ -22293,7 +22297,7 @@ Transform:
   m_GameObject: {fileID: 2072776158}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 9, y: 0, z: 11}
+  m_LocalPosition: {x: 0.05, y: 0, z: 11}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -22890,7 +22894,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 1.25, y: 0.16, z: 0.875}
-  m_Center: {x: 1, y: -0.08, z: 1.0625}
+  m_Center: {x: 2.2, y: -0.08, z: 1.0625}
 --- !u!65 &2112925898
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22911,7 +22915,7 @@ BoxCollider:
   m_Enabled: 1
   serializedVersion: 3
   m_Size: {x: 1.25, y: 0.16, z: 0.875}
-  m_Center: {x: 1, y: -0.08, z: -1.0625}
+  m_Center: {x: 2.2, y: -0.08, z: -1.0625}
 --- !u!65 &2112925899
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22931,8 +22935,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.575, y: 0.16, z: 3}
-  m_Center: {x: 2.4125, y: -0.08, z: 0}
+  m_Size: {x: 0.375, y: 0.16, z: 3}
+  m_Center: {x: 3.0125, y: -0.08, z: 0}
 --- !u!65 &2112925900
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -22952,8 +22956,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.375, y: 0.16, z: 3}
-  m_Center: {x: 0.1875, y: -0.08, z: 0}
+  m_Size: {x: 1.575, y: 0.16, z: 3}
+  m_Center: {x: 0.7875, y: -0.08, z: 0}
 --- !u!23 &2112925901
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -23066,7 +23070,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Enemies.BallastBasket
   passengerVolume: {fileID: 2112925904}
   slot: {fileID: 1243672470}
-  captureRadius: 0.65
+  captureRadius: 1.05
   onDocked:
     m_PersistentCalls:
       m_Calls: []
@@ -23741,7 +23745,7 @@ MonoBehaviour:
   - lineId: AL02
     audioFileName: "Chapter02/AL02.wav"
     speaker: "\u7533\u5c60\uff08\u8001\u8003\u5de5\u5b98\uff09"
-    text: "\u76ef\u7d27\u6b63\u4e2d\u80cc\u7740\u5341\u5b57\u94dc\u5e26\u5927\u77f3\u5757\u7684\u5de5\u5974\uff0c\u53d7\u4e86\u8f7b\u4f24\u5b83\u4f1a\u62b1\u77f3\u907f\u8d70\u3002\u65c1\u8fb9\u4e00\u5177\u4f1a\u8d34\u8eab\u8fd1\u780d\uff0c\u540e\u5934\u90a3\u5177\u4f1a\u8fdc\u629b\u706b\u6838\uff0c\u8bb0\u7740\u7528\u5de6\u624b\u8861\u5370\u6321\u5f00\u6216\u9707\u56de\u53bb\u3002"
+    text: "\u76ef\u7d27\u6b63\u4e2d\u80cc\u7740\u5341\u5b57\u94dc\u5e26\u5927\u77f3\u5757\u7684\u5de5\u5974\uff0c\u53d7\u4e86\u8f7b\u4f24\u5b83\u4f1a\u62b1\u77f3\u907f\u8d70\u3002\u65c1\u8fb9\u4e00\u5177\u4f1a\u8d34\u8eab\u8fd1\u780d\uff0c\u540e\u5934\u90a3\u5177\u4f1a\u8fdc\u629b\u706b\u6838\uff0c\u8bb0\u7740\u7528\u89c4\u5370\u6321\u5f00\u6216\u5f39\u56de\u53bb\u3002"
     advanceMode: 0
     delayAfter: 0.7
     onStarted:
@@ -23816,7 +23820,7 @@ MonoBehaviour:
   - lineId: AB02
     audioFileName: "Chapter02/AB02.wav"
     speaker: "\u7533\u5c60\uff08\u8001\u8003\u5de5\u5b98\uff09"
-    text: "\u53cc\u811a\u7ad9\u5728\u7bee\u91cc\u4fbf\u6210\u3002\u4ece\u8170\u53f3\u7b14\u5957\u53d6\u51fa\u58a8\u89c4\u7b14\uff0c\u51cc\u7a7a\u753b\u51fa\u5343\u94a7\u7b26\uff0c\u518d\u7528\u7b14\u5c16\u5bf9\u51c6\u5916\u5934\u7684\u9547\u77f3\u628a\u5b83\u7275\u8fdb\u7bee\u5fc3\u65b9\u69fd\u3002\u4f60\u82e5\u6b63\u8e29\u5728\u69fd\u6cbf\uff0c\u8bb0\u5f97\u5f80\u65c1\u8ba9\u5f00\u534a\u6b65\u3002"
+    text: "\u53cc\u811a\u7ad9\u5728\u7bee\u91cc\u4fbf\u6210\u3002\u4ece\u8170\u53f3\u7b14\u5957\u53d6\u51fa\u58a8\u89c4\u7b14\uff0c\u51cc\u7a7a\u753b\u51fa\u5343\u94a7\u7b26\uff0c\u518d\u7528\u7b14\u5c16\u5bf9\u51c6\u5916\u5934\u7684\u9547\u77f3\u628a\u5b83\u7275\u8fdb\u7bee\u540e\u65b9\u69fd\u5373\u53ef\u3002"
     advanceMode: 2
     delayAfter: 0.6
     onStarted:
@@ -23906,7 +23910,7 @@ MonoBehaviour:
   - lineId: WS02
     audioFileName: "Chapter02/WS02.wav"
     speaker: "\u7533\u5c60\uff08\u8001\u8003\u5de5\u5b98\uff09"
-    text: "\u89c1\u90a3\u5927\u6b8b\u673a\u62ac\u624b\u84c4\u529b\u62db\u5175\u65f6\u62a2\u5148\u6253\u65ad\u5b83\uff0c\u5c4b\u9876\u98de\u6765\u7684\u706b\u6838\u8fce\u9762\u7528\u8861\u5370\u5f39\u6563\u3002\u53d6\u7528\u53f0\u4e0a\u7684\u4e3b\u69ab\u88ab\u4e24\u679a\u94dc\u9500\u9501\u6b7b\u7740\uff0c\u975e\u5f97\u628a\u5c4b\u4e0a\u9662\u91cc\u4e00\u5e76\u6e05\u5e72\u51c0\u624d\u4f1a\u677e\u6263\u3002"
+    text: "\u89c1\u90a3\u5927\u6b8b\u673a\u62ac\u624b\u84c4\u529b\u62db\u5175\u65f6\u62a2\u5148\u6253\u65ad\u5b83\uff0c\u5c4b\u9876\u98de\u6765\u7684\u706b\u6838\u8fce\u9762\u7528\u89c4\u5370\u5f39\u56de\u3002\u53d6\u7528\u53f0\u4e0a\u7684\u4e3b\u69ab\u88ab\u4e24\u679a\u94dc\u9500\u9501\u6b7b\u7740\uff0c\u975e\u5f97\u628a\u5c4b\u4e0a\u9662\u91cc\u4e00\u5e76\u6e05\u5e72\u51c0\u624d\u4f1a\u677e\u6263\u3002"
     advanceMode: 0
     delayAfter: 0.7
     onStarted:
@@ -23936,7 +23940,7 @@ MonoBehaviour:
   - lineId: WS04
     audioFileName: "Chapter02/WS04.wav"
     speaker: "\u7533\u5c60\uff08\u8001\u8003\u5de5\u5b98\uff09"
-    text: "\u4e3b\u69ab\u5728\u624b\uff0c\u8ddf\u7740\u6d6e\u5149\u539f\u8def\u8fc7\u62f1\u6865\u56de\u4e2d\u63a7\u53f0\u3002\u5bf9\u51c6\u90a3\u4e2a\u65b9\u69ab\u5b54\u7684\u68f1\u7ebf\u7a33\u7a33\u5750\u5b9e\u4e0b\u53bb\uff0c\u522b\u659c\u7740\u8131\u4e86\u624b\u3002"
+    text: "\u4e3b\u69ab\u5728\u624b\uff0c\u8ddf\u7740\u6d6e\u5149\u539f\u8def\u8fc7\u62f1\u6865\u56de\u4e2d\u63a7\u53f0\uff0c\u62ff\u8fd1\u65b9\u69ab\u5b54\u4fbf\u4f1a\u81ea\u52a8\u5bf9\u4f4d\u5750\u5b9e\u3002"
     advanceMode: 2
     delayAfter: 0.6
     onStarted:
@@ -24086,7 +24090,7 @@ MonoBehaviour:
   - lineId: HT03
     audioFileName: "Chapter02/HT03.wav"
     speaker: "\u7533\u5c60\uff08\u8001\u8003\u5de5\u5b98\uff09"
-    text: "\u4eba\u5148\u53cc\u811a\u8e29\u8fdb\u897f\u8fb9\u914d\u91cd\u540a\u7bee\uff0c\u518d\u62d4\u7b14\u753b\u5343\u94a7\u7b26\uff0c\u7b14\u5c16\u5bf9\u51c6\u5730\u4e0a\u7684\u9547\u77f3\u7275\u56de\u69fd\u5fc3\u3002\u522b\u7ad9\u5360\u7740\u69fd\u6cbf\u3002"
+    text: "\u4eba\u5148\u53cc\u811a\u8e29\u8fdb\u897f\u8fb9\u914d\u91cd\u540a\u7bee\uff0c\u518d\u62d4\u7b14\u753b\u5343\u94a7\u7b26\uff0c\u7b14\u5c16\u5bf9\u51c6\u5730\u4e0a\u7684\u9547\u77f3\u7275\u8fdb\u7bee\u540e\u65b9\u69fd\u5373\u53ef\u3002"
     advanceMode: 0
     delayAfter: 0
     onStarted:

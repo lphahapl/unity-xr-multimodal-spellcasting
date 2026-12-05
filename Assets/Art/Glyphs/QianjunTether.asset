@@ -12,13 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f704ca4760d145609297495c0068d4ee, type: 3}
   m_Name: QianjunTether
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.QianjunEffectDefinition
-  reach: 8
+  reach: 24
   aimMask:
     serializedVersion: 2
     m_Bits: 4294967291
-  forceGain: 180
-  maxForce: 140
-  deadSpeed: 0.045
+  forceGain: 130
+  maxForce: 120
+  deadSpeed: 0.06
+  lateralForceGain: 190
+  lateralDeadSpeed: 0.04
+  lateralActivationTravel: 0.015
+  tetherHorizontalDamping: 16
+  maxTetherSpeed: 3.2
   ropeSlack: 0.035
   ropeStiffness: 240
   ropeDamping: 22

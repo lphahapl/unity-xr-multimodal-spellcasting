@@ -31704,7 +31704,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &421051631
 RectTransform:
   m_ObjectHideFlags: 0
@@ -51233,7 +51233,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u5DE6\u624B\u7ED3\u8861\u5370 \xB7 \u5FF5\u8861\u5370"
+  m_Text: "\u53cc\u624b\u7ed3\u89c4\u5370\u5f00\u76fe"
 --- !u!222 &676263374
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -85754,9 +85754,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e477ca66e4aedd840a31a724b397ee75, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.PlayerObj
-  hitClip: {fileID: 8300000, guid: 88399684de17b4ea982e17f0643aabac, type: 3}
-  shieldHitClip: {fileID: 8300000, guid: 7c897e2b7813447998a7ce0dcd7a5b6d, type: 3}
-  hitVolume: 0.85
 --- !u!1 &1150303954
 GameObject:
   m_ObjectHideFlags: 0
@@ -94810,7 +94807,7 @@ MonoBehaviour:
   - lineId: SH01
     audioFileName: Chapter01/SH01.wav
     speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
-    text: "\u51FA\u624B\u4F1A\u4E86\uFF0C\u8FD8\u5F97\u5B66\u4F1A\u62A4\u7740\u81EA\u5DF1\u3002\u7167\u56FE\u7528\u5DE6\u624B\u7ED3\u8861\u5370\uFF0C\u6216\u662F\u5FF5\u4E00\u58F0\u8861\u5370\uFF0C\u90FD\u80FD\u8D77\u76FE\u3002"
+    text: "\u51fa\u624b\u4f1a\u4e86\uff0c\u8fd8\u5f97\u5b66\u4f1a\u62a4\u7740\u81ea\u5df1\u3002\u7167\u56fe\u7528\u53cc\u624b\u7ed3\u89c4\u5370\uff0c\u5c31\u80fd\u8d77\u76fe\u3002"
     advanceMode: 0
     delayAfter: 0.5
     onStarted:
@@ -98018,7 +98015,7 @@ GameObject:
   - component: {fileID: 1305562045}
   - component: {fileID: 1305562044}
   m_Layer: 0
-  m_Name: "\u5DE6\u624B\u7ED3\u8861\u5370 \xB7 \u5FF5\u8861\u5370"
+  m_Name: "\u53cc\u624b\u7ed3\u89c4\u5370\u5f00\u76fe"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126138,12 +126135,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bc1dffa0c2d583f9b63a699bdecbcd6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.Audio.FootstepPlayer
-  clip: {fileID: 8300000, guid: 4fd91fa58fc750e88147b00a1d317940, type: 3}
-  variations:
-  - {fileID: 8300000, guid: bacb1d7bc62c5d7599811e0eba0bc525, type: 3}
-  - {fileID: 8300000, guid: 2e393a25c6df5a538b12b4b6b7e86710, type: 3}
-  volume: 0.22
-  stepDistance: 0.55
+  profile: {fileID: 11400000, guid: 019db5a8a7a041839acaa339da9bfcf1, type: 2}
   includeParentMotion: 0
 --- !u!1 &1615447156
 GameObject:
@@ -143888,8 +143880,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u5F8B\u5370 \xB7 \u706B\u7403\u672F     \u5DE6\u624B\u7ED3\u8861\u5370
-    \xB7 \u5FF5\u8861\u5370"
+  m_Text: "\u5F8B\u5370 \xB7 \u706B\u7403\u672F     \u53cc\u624b\u7ed3\u89c4\u5370\u5f00\u76fe"
 --- !u!222 &1847240908
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -149816,7 +149807,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -149857,7 +149848,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -149898,7 +149889,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -149940,7 +149931,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -149973,7 +149964,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150015,7 +150006,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150029,7 +150020,7 @@ MonoBehaviour:
     narration: {fileID: 1273284387}
     lines:
     - id: SH01
-      subtitle: "\u51FA\u624B\u4F1A\u4E86\uFF0C\u8FD8\u5F97\u5B66\u4F1A\u62A4\u7740\u81EA\u5DF1\u3002\u7167\u56FE\u7528\u5DE6\u624B\u7ED3\u8861\u5370\uFF0C\u6216\u662F\u5FF5\u4E00\u58F0\u8861\u5370\uFF0C\u90FD\u80FD\u8D77\u76FE\u3002"
+      subtitle: "\u51fa\u624b\u4f1a\u4e86\uff0c\u8fd8\u5f97\u5b66\u4f1a\u62a4\u7740\u81ea\u5df1\u3002\u7167\u56fe\u7528\u53cc\u624b\u7ed3\u89c4\u5370\uff0c\u5c31\u80fd\u8d77\u76fe\u3002"
       action: 0
       area: {fileID: 0}
       target: {fileID: 0}
@@ -150055,11 +150046,9 @@ MonoBehaviour:
     trialSkills:
     - fireball
     - buff.zi
-    - buff.voice
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150099,11 +150088,9 @@ MonoBehaviour:
     trialSkills:
     - fireball
     - buff.zi
-    - buff.voice
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
     doorOpenedOnCompletion: {fileID: 1439885473}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150146,11 +150133,9 @@ MonoBehaviour:
     trialSkills:
     - fireball
     - buff.zi
-    - buff.voice
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
     doorOpenedOnCompletion: {fileID: 1488639143}
     startCondition: {fileID: 1977402602}
     alignDiscs: 0
@@ -150193,11 +150178,9 @@ MonoBehaviour:
     trialSkills:
     - fireball
     - buff.zi
-    - buff.voice
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150226,7 +150209,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150255,7 +150238,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 1977402604}
     alignDiscs: 0
@@ -150284,7 +150267,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 1977402605}
     alignDiscs: 1
@@ -150342,7 +150325,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150381,7 +150364,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150430,7 +150413,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150462,7 +150445,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 303298069}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150491,7 +150474,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 0}
     alignDiscs: 0
@@ -150520,7 +150503,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 1977402606}
     alignDiscs: 0
@@ -150549,7 +150532,7 @@ MonoBehaviour:
     - thunder.sword
     - breath.burst
     - breath.stream
-    - shield.left
+    - buff.zi
     doorOpenedOnCompletion: {fileID: 0}
     startCondition: {fileID: 1977402607}
     alignDiscs: 0
@@ -150565,8 +150548,7 @@ MonoBehaviour:
   targetGroup: {fileID: 900010000}
   initialDiscoveries:
   - fireball
-  - shield.left
-  - buff.voice
+  - buff.zi
   - thunder.sword
   - breath.burst
   - breath.stream

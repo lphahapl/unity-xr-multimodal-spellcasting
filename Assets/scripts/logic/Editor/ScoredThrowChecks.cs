@@ -185,7 +185,7 @@ namespace NarutoVR.SealCombat.Editor
             var root=new GameObject("辅助发射真实执行检查");var head=new GameObject("头");head.transform.SetParent(root.transform);
             head.transform.position=new Vector3(12000,1.7f,12000);
             var effect=root.AddComponent<SkillController>();effect.head=head.transform;effect.playerRoot=root.transform;effect.hitLayers=0;
-            var definition=ScriptableObject.CreateInstance<ProjectileEffectDefinition>();definition.releaseMode=ProjectileReleaseMode.GripThrow;definition.throwing=Settings();definition.throwLocalOffset=Vector3.zero;
+            var definition=ScriptableObject.CreateInstance<ProjectileEffectDefinition>();definition.throwing=Settings();definition.throwLocalOffset=Vector3.zero;
             var skill=ScriptableObject.CreateInstance<SkillDefinition>(); skill.skillId = "fixture.scoredthrowchecks.skill"; skill.cooldownSeconds = 0;skill.effectDefinition=definition;skill.durationSeconds=10;
             double t=200;float z=.35f;bool valid=true,neutral=false; Vector3 hand=head.transform.position+new Vector3(.18f,-.22f,z);
             effect.GameClock=()=>t;effect.HandInputClock=()=>t;effect.WristPoseOverride=left=>!left&&valid?new Pose(hand,Quaternion.identity):(Pose?)null;

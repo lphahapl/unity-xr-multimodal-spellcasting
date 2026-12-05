@@ -27,8 +27,8 @@ namespace NarutoVR.SealCombat.Editor
             if (cap.parent != button.transform || button.transform.parent != fixture)
                 throw new InvalidOperationException("现场已经编辑原扣或画板挂接，请核对。");
 
-            var patina = Load("Assets/Art/Props/Zhunwang/Materials/Zhunwang_PatinatedBronze.mat");
-            var brass = Load("Assets/Art/Props/Zhunwang/Materials/Zhunwang_BurnishedBronze.mat");
+            var patina = Load("Assets/Art/Models/Props/Zhunwang/Materials/Zhunwang_PatinatedBronze.mat");
+            var brass = Load("Assets/Art/Models/Props/Zhunwang/Materials/Zhunwang_BurnishedBronze.mat");
             var faceBronze = Load("Assets/Materials/Chapter01/旧铜.mat");
             var checkpoint = lesson.player.CheckpointAt(1);
             if (checkpoint.nodeId != "CH02_BRIDGE_DRAW") throw new InvalidOperationException("画符检查点已变更。");

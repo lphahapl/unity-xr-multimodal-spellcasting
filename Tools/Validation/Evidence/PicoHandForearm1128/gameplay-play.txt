@@ -1,0 +1,45 @@
+PICO_HIGH_FREQUENCY_MANIFEST_PASS
+PICO_COMBAT_LOCOMOTION_CHECKS=28
+PICO_COMBAT_SUITE_PASS LOCOMOTION
+PICO_SWORD_OK same utterance time across two shield phrases still activates only once
+PICO_SWORD_OK legacy shield phrase still activates the same skill on a later utterance
+PICO_COMBAT_SUITE_PASS HENG_COMMANDS
+PICO_COMBAT_SUITE_FAIL VOICE System.InvalidOperationException: Native voice checks failed; see unity-native-checks.json ---> System.InvalidOperationException: Actual C API inference on synthetic TTS WAV: joined_no_gap
+PICO_SWORD_OK no active XR display
+PICO_SWORD_OK equip on anatomical grip, all fingers=False
+PICO_SWORD_POSE dynamic=93.2mm render=0.0mm travel=70mm
+PICO_SWORD_OK latest display-phase translation and rotation render without a new swing
+PICO_SWORD_OK repeated gameplay observation restores logic pose without another swing
+PICO_SWORD_POSE dynamic=47.6mm render=0.0mm travel=-70mm
+PICO_SWORD_OK latest display-phase translation and rotation render without a new swing
+PICO_SWORD_OK repeated gameplay observation restores logic pose without another swing
+PICO_SWORD_OK 3 mm alternating wrist jitter does not fire
+PICO_SWORD_OK single physical stroke emits at most one swing
+PICO_SWORD_OK fresh fast swipe fires once
+PICO_SWORD_OK equip on anatomical grip, all fingers=False
+PICO_SWORD_OK fresh wrist drives visible sword during partial gap without emitting a swing
+PICO_SWORD_OK fresh wrist drives visible sword during partial gap without emitting a swing
+PICO_SWORD_OK single physical stroke emits at most one swing
+PICO_SWORD_OK two missing pinky-root frames keep swipe latency bounded
+PICO_SWORD_TIMING clean=133ms partial=133ms (synthetic 60 Hz)
+PICO_SWORD_OK equip on anatomical grip, all fingers=True
+PICO_SWORD_OK single physical stroke emits at most one swing
+PICO_SWORD_OK same occluded swipe is dropped by former grip path
+PICO_SWORD_OK equip on anatomical grip, all fingers=False
+PICO_SWORD_OK complete loss and repeated older timestamp cannot fire
+PICO_SWORD_OK short loss reseeds at new grip without an extra 250 ms
+PICO_SWORD_OK long loss retains 250 ms rearm and produces no teleport sweep
+PICO_SWORD_GRIP_PASS
+PICO_SWORD_OK visible index/middle/ring allow PICO pointing with a missing pinky
+PICO_SWORD_OK three measured folded fingers including index and middle allow the PICO fist
+PICO_SWORD_OK missing middle finger cannot establish a PICO fist
+PICO_SWORD_OK visible straight ring finger rejects a PICO fist
+PICO_SWORD_OK whole wrist tracking loss cannot sustain the PICO fist
+PICO_COMBAT_SUITE_PASS BASIC_HAND
+PICO_COMBAT_EFFECTS_CHECKS=10
+PICO_COMBAT_SUITE_PASS EFFECTS
+PICO_COMBAT_EFFECT_CONFIG_CHECKS=23
+PICO_COMBAT_SUITE_PASS EFFECT_CONFIGS
+PICO_COMBAT_THROW_CHECKS=24
+PICO_COMBAT_SUITE_PASS THROW
+PICO_COMBAT_SUITE_PASS BREATH

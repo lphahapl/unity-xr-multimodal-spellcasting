@@ -1,0 +1,126 @@
+{
+  "r3ApkSha256": "c84cee254fe22f01d9d0bc10b64d3f819e17fa59fb188bd91c0131059f58de88",
+  "r4Project": "D:\\Temp\\PicoGesturesFull1128\\R4\\Project",
+  "files": [
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Locomotion/OfficialHandPoseDetector.cs",
+      "baseSha256": "cd74621b8a8e0300e0d22c546d19a484c0afcf864fead8ca18c1814f5005d50b",
+      "candidateSha256": "415c441562231e8fef893f3e465021773cd4ea0059a91bc5f280f7be42348409"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Rpg/PlayerInputController.cs",
+      "baseSha256": "91b7c407624505d11a9478fd9c236ef1680ab6311c156bf5f5efcf1c380237ea",
+      "candidateSha256": "be7b79666eb6981f24a2f04b97f4e2f0e2f64c340360fb5b81e732d215f866b1"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/SealLab/SealFeatureExtractor.cs",
+      "baseSha256": "a538e2b34a2703864a7b7a214f9901c5f54dd7ee5da2d6cb0420424c66b8ac13",
+      "candidateSha256": "4dad7335df29cba9f543df011463298fb356c35f03bac5bdb5a0512f58b75bdc"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs",
+      "baseSha256": "a8ae1e92e738960565b1c0c419a14bc930018e1e9595e36b27d1cb4bb6aea304",
+      "candidateSha256": "0e3566e5a5772fae047b1467a0675bf681f27da13eb81ac5ea1d9deee8532e4f"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Skills/Effects/HandThrowIntentState.cs",
+      "baseSha256": "444e5b2de7739e000a189df84a0f9ec3599bbcd00df5ef29859d281d074c4e8e",
+      "candidateSha256": "cdf544199ab7d7c83f279c53abf102f488d242f460b5975e52d989326d460579"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Skills/Effects/HandThrowState.cs",
+      "baseSha256": "10fb2ad5a96ed684f3f440370d5a8f20a481332b5029ddf35ec2ef706bf80a15",
+      "candidateSha256": "4291a020931f5a27b811988e08581c23dc8ce86c5bb1e48ed256e0fca63f5dd0"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Skills/Effects/SkillController.Aim.cs",
+      "baseSha256": "0da0a93375e0a31c2b16a30cb94df01307c7ab642feadd530da2cce4b00ce798",
+      "candidateSha256": "c0f71d52581dd789f3c34c6f8002241808047fc5a71f9175b2cf9a8c2f20a0eb"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Skills/Effects/SkillController.cs",
+      "baseSha256": "0d2c9591a3506843d8d5eb66cbe17f00b123be982f40af09fbf25a2e1c596f62",
+      "candidateSha256": "c7a472b089108dbde34f3ce8b5e742d2f4e165b8deae3b01b90c5769139a060c"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Skills/Effects/SkillController.ThunderSword.cs",
+      "baseSha256": "7fef886cd39dd2b61173056b4e81d35d9135629851d21418041830d32301de90",
+      "candidateSha256": "b56032a4dff99268711f2af6106df8ba2a420ddd4a024f6e096edd6c822fbdcc"
+    },
+    {
+      "owner": "A",
+      "target": "Assets/scripts/logic/Skills/Effects/ThunderSwordCast.cs",
+      "baseSha256": "da785510e03fbce5b5cf8613d5bd9f5528190da0b08b587d8301b8d1300c3eec",
+      "candidateSha256": "f4f66cc257e9b86ea079d112d2967f7533075cb07c1ffadee7f7337fb11a2c47"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Interaction/Items/HandPickupQuery.cs",
+      "baseSha256": "d9993162a83f42ec6371fb187b378151db9eb1c4814d5a2e0bca2594bedc7142",
+      "candidateSha256": "21b91d29d163bc2b1f38b8077b6c3980ba4c1f2f37792c607b4ef9b074a6818e"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Interaction/Items/ToolBeltInteraction.cs",
+      "baseSha256": "3931e60258d38e023a9c68bc381c524aad3ff66ca07a7ca930a5ba96f42baf0b",
+      "candidateSha256": "016c2dd34a6c38d2acc09277e3aa5d1ec5cf344f00b09adb54e079c72624c843"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Interaction/Items/TravelRationInteraction.cs",
+      "baseSha256": "8042def41b7f3c98a57b993c3739859c24e2c38e8c7dab170009d9fbd7e5e75d",
+      "candidateSha256": "74a66860317f9f8cb41a3059aa43cfb818fc0368f8a449badb60befe44df75f0"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Rpg/OpeningLeafPuzzle.cs",
+      "baseSha256": "95f0ad51f79124523338bfa70d1b1373aa5931d14c1abe1a1c1b6c7a521db84c",
+      "candidateSha256": "ea76713f595780aea80165032df07582cd4437f03cd2d18507361d831b194661"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Rpg/WristHandChannels.cs",
+      "baseSha256": "06adb4f80a747ea762ee3dbdd569a367dac0681e1ab34bd0215ea7d1cd256829",
+      "candidateSha256": "4b23818afa40fa62b58dba8956e7ca82dbdca95b74f21930daaa5cee4bf8f320"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Rpg/WristMenuController.cs",
+      "baseSha256": "5b5410b843894c5710186ccc3491a867543d506e0e9d0e8cb6d028a3fbf7dc84",
+      "candidateSha256": "10dd74d9b1b23ae3884cabbc753a72d2d794d174b9b121169ff92cec340daa8d"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Rpg/Chapter02Transport/Chapter02BasketBControl.cs",
+      "baseSha256": "007da2cf3ad2e4dd189243bd70bc5ac0244e5f9ffc16eb1a4317098516506c53",
+      "candidateSha256": "332d72c85a9a3ca59b146493622143697aba750a6e46718a10c27c25df8e0754"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Rpg/Glyphs/GlyphPenController.cs",
+      "baseSha256": "be649c9a5c985887d6ee89aaf7ced28092920b21afb34121bcdbd4d3539b0552",
+      "candidateSha256": "f44bac79c0aadddacb57fc6e622d0e04a58e2ca6a0781879b322c21d34b2c17e"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Rpg/Glyphs/PassageGlyphEffect.cs",
+      "baseSha256": "a311cab9a2594938712311e7439036b518883bb1ed7f3f65d3d7f1a017568ae1",
+      "candidateSha256": "c377a6e1fcd5f8e8c93dd62ceee2a4dcdb6ab6b299eda947ee9af56972cdbb35"
+    },
+    {
+      "owner": "B",
+      "target": "Assets/scripts/logic/Rpg/WorkshopTenon/WorkshopTenonObjective.cs",
+      "baseSha256": "1f77fd81cd40c8d36f62cf9e2c0ad42972d52c90bf07c39b83dd9a69c6a38cb6",
+      "candidateSha256": "c95f39ba87ad63c06f342674969a9fcf20bddec00e567d828850795e88cba558"
+    }
+  ]
+}

@@ -25,7 +25,7 @@ namespace NarutoVR.SealCombat
             { Report($"{(skill.leftHand ? "左" : "右")}手当前追踪无效，无法生成火球"); return null; }
 
             var parameters = new ProjectileParameters(definition);
-            if (parameters.ReleaseMode == ProjectileReleaseMode.GripThrow && ThrowGripProvider == null)
+            if (ThrowGripProvider == null)
             { Report("投掷模式未连接握拳/捏合输入，无法生成"); return null; }
             GameObject ball = null;
             try
@@ -114,11 +114,8 @@ namespace NarutoVR.SealCombat
             readonly string displayName;
             public GameObject Visual { get; private set; }
             public double ExpiresAt { get; private set; }
-            private double lastObserved = double.NegativeInfinity;
             private double previewWristStamp = double.NegativeInfinity;
             private Vector3 previewWrist;
-            private Vector3 lastHandPosition, lastHeadPosition;
-            private bool hasPreviousSample;
             private HandThrowState throwState;
             private HandThrowIntentState throwIntent;
             private string shotId;
@@ -129,7 +126,6 @@ namespace NarutoVR.SealCombat
             private long releasePoseCandidate;
             private string throwBlockReason;
             private double armAt, lostAt = -1;
-            private readonly List<PushSample> pushSamples = new();
 
             Pose wrist;
             double observed;
@@ -190,28 +186,27 @@ namespace NarutoVR.SealCombat
                 var parameters = Parameters;
                 ball.transform.SetParent(null, true);
                 owner.SetActivationAudioAnchor(Visual.transform);
-                throwState = parameters.ReleaseMode == ProjectileReleaseMode.GripThrow ? new HandThrowState(parameters.Throwing) : null;
+                throwState = new HandThrowState(parameters.Throwing);
                 Visual.name = "技能火球_持握";
                 Visual.transform.localScale = Vector3.one * parameters.Radius * 2;
                 DisableVisualColliders(Visual);
 
                 if (Visual.TryGetComponent<SkillVisualMotion>(out var motion)) motion.SetFlying(false);
-                throwIntent = throwState != null && parameters.Throwing.assisted.enabled ? new HandThrowIntentState(parameters.Throwing,LeftHand) : null;
+                throwIntent = parameters.Throwing.assisted.enabled ? new HandThrowIntentState(parameters.Throwing,LeftHand) : null;
                 shotId = Guid.NewGuid().ToString("N");
                 heldSource=owner.ThrowSource;
                 lostAt = -1;
                 ResetMotion(owner.Now);
                 UpdateHeldPosition(wrist);
                 previewWrist=wrist.position; previewWristStamp=observed;
-                if (throwState != null) { safeHeldPoint = Visual.transform.position; hasSafeHeldPoint = owner.ThrowPathClear(safeHeldPoint,safeHeldPoint); }
+                safeHeldPoint = Visual.transform.position; hasSafeHeldPoint = owner.ThrowPathClear(safeHeldPoint,safeHeldPoint);
                 ball.SetActive(true);
                 if (!ball || owner.currentFireball != this || !Visual) return;
                 owner.PublishProjectileStage(ProjectileStage.Formed, ball.transform.position);
                 if (owner.currentFireball != this || !Visual) return;
                 ObserveThrow("spawn", "持球已生成，等待准备及握持", wrist, default, 0, false);
                 if (owner.currentFireball != this || !Visual) return;
-                owner.Report($"{displayName}已在{(LeftHand ? "左" : "右")}手生成，" +
-                    (throwState != null ? "抬起持球手，看向目标；握住后甩手松开、后拉前送或伸手保持发射" : "看向目标，准备后向前轻推发射"));
+                owner.Report($"{displayName}已在{(LeftHand ? "左" : "右")}手生成，抬起持球手，看向目标；握住后甩手松开、后拉前送或伸手保持发射");
             }
 
             public void Tick(double now)
@@ -246,14 +241,13 @@ namespace NarutoVR.SealCombat
                     heldSource=owner.ThrowSource;ResetMotion(now);
                     ObserveThrow("source_changed","手部来源已改变，请重新握住",wrist,default,observed,false);return;
                 }
-                if (owner.PushInputSuppressed || (throwState != null && owner.ThrowInputSuppressed))
+                if (owner.PushInputSuppressed || owner.ThrowInputSuppressed)
                 {
                     ResetMotion(now);
                     ObserveThrow("suppressed","界面、角色状态或其他输入仲裁阻止投掷",wrist,default,observed,false);
                     return;
                 }
                 previewWrist=wrist.position; previewWristStamp=observed;
-                if (throwState == null) { TrackPush(wrist.position,observed,now); return; }
                 ThrowGripSample grip = owner.ThrowGripProvider != null ? owner.ThrowGripProvider(LeftHand,Parameters.Throwing) : default;
                 if (now < armAt) { ObserveThrow("warming_up","生成或恢复追踪后的准备时间",wrist,grip,observed,true); return; }
                 if (!double.IsFinite(grip.observed) || Math.Abs(grip.observed-observed) > .01)
@@ -350,46 +344,15 @@ namespace NarutoVR.SealCombat
             {
                 Vector3 offset = Parameters.Offset;
                 if (LeftHand) offset.x = -offset.x;
-                Quaternion basis = Parameters.ReleaseMode == ProjectileReleaseMode.GripThrow ? wrist.rotation : owner.head.rotation;
-                Visual.transform.SetPositionAndRotation(wrist.position + basis * offset, wrist.rotation);
+                Visual.transform.SetPositionAndRotation(wrist.position + wrist.rotation * offset, wrist.rotation);
             }
 
             public void ResetMotion(double now)
             {
                 throwInputValid = releasePoseValid = hasSafeHeldPoint = false; throwBlockReason = null;
-                pushSamples.Clear();
-                lastObserved = double.NegativeInfinity;
-                hasPreviousSample = false;
                 throwState?.Reset();
                 throwIntent?.Reset();
                 armAt = now + Parameters.ArmDelay;
-            }
-
-            private void TrackPush(Vector3 handPosition, double observed, double now)
-            {
-                // 重复读取的骨骼快照不累计为新的手部运动。
-                if (observed <= lastObserved) return;
-                Vector3 headPosition = owner.head.position;
-                if (hasPreviousSample && ((handPosition - lastHandPosition).sqrMagnitude > 0.35f * 0.35f ||
-                    (headPosition - lastHeadPosition).sqrMagnitude > 0.35f * 0.35f)) ResetMotion(now);
-                lastObserved = observed;
-                lastHandPosition = handPosition;
-                lastHeadPosition = headPosition;
-                hasPreviousSample = true;
-                if (now < armAt) return;
-
-                float minSeconds = Parameters.PushMinimum;
-                float maxSeconds = Parameters.PushMaximum;
-                while (pushSamples.Count > 0 && observed - pushSamples[0].Time > maxSeconds)
-                    pushSamples.RemoveAt(0);
-                foreach (PushSample start in pushSamples)
-                {
-                    if (!IsForwardPush(start.Hand, handPosition, start.Head, headPosition, start.Forward,
-                        (float)(observed - start.Time), Parameters.PushDistance, minSeconds, maxSeconds)) continue;
-                    if (owner.TryResolveAim(Visual.transform.position, out var aim)) owner.Launch(aim.direction);
-                    return;
-                }
-                pushSamples.Add(new PushSample(handPosition, headPosition, owner.head.forward, observed));
             }
 
             public bool TryGetThrowPreview(out FireballAim aim)

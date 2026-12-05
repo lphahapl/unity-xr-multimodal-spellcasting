@@ -1,0 +1,15 @@
+2026-11-28T23:07:34.8874020+08:00 Unity 6000.3.10f1
+PASS fresh chapter keeps the pen locked
+PASS entered the real stone-table objective
+PASS stone lesson reveals docked pen and original story board
+PASS left ray identified the actual holstered pen
+PASS pointing alone leaves the pen in its holster
+PASS left ray took the actual pen
+PASS one belt claim drives the chapter pen in the left hand
+PASS left pickup opens the board and retains the exclusive cast gate
+PASS left-hand writing actually completed the chapter story passage symbol
+PASS left belt release transferred the live spell
+FAIL System.InvalidOperationException: after holstering left pen the right hand drives passage ray and palm
+  at NarutoVR.SealCombat.Editor.PicoPassageHandChecks.Require (System.Boolean pass, System.String label) [0x00024] in D:\UnityProjects\NarutoVR-PICO\Library\GlyphExperience1128\Project\Assets\scripts\logic\Editor\PicoPassageHandChecks.cs:89 
+  at NarutoVR.SealCombat.Editor.PicoPassageHandChecks.CheckDrawing (NarutoVR.SealCombat.Rpg.LinearRpgController player, NarutoVR.SealCombat.Rpg.GlyphPenController pen, NarutoVR.SealCombat.Rpg.Chapter02BridgeEquipment lesson) [0x005db] in D:\UnityProjects\NarutoVR-PICO\Library\GlyphExperience1128\Project\Assets\scripts\logic\Editor\PicoPassageHandChecks.cs:158 
+  at NarutoVR.SealCombat.Editor.PicoPassageHandChecks.RunWhenReady () [0x00081] in D:\UnityProjects\NarutoVR-PICO\Library\GlyphExperience1128\Project\Assets\scripts\logic\Editor\PicoPassageHandChecks.cs:58 

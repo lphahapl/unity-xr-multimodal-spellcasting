@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "id": "templates-baba58dc3e9603d671cc0c6afa5fe30824aabe5578a49b2f60805c29fba22b29",
+  "utc": "2026-11-28T16:26:13.852005+00:00",
+  "files": [
+    {
+      "seal": "律印",
+      "role": "template",
+      "path": "00-律印.asset",
+      "sha256": "47fe5a5d13d39a15811eb86cf2ae662f2aea23c366ce03657065e13becbefc73"
+    },
+    {
+      "seal": "律印",
+      "role": "meta",
+      "path": "00-律印.asset.meta",
+      "sha256": "d738410bab3dc9522bd258d1824041bb2b988f99550d52220ab5fd7a1774255e"
+    },
+    {
+      "seal": "规印",
+      "role": "template",
+      "path": "01-规印.asset",
+      "sha256": "fc24841b82c0311b454470904c8e16f1498e82b74e0b8cd66f592b32d008c2da"
+    },
+    {
+      "seal": "规印",
+      "role": "meta",
+      "path": "01-规印.asset.meta",
+      "sha256": "3d4bec738f35dd17c29c0de855b7ea097dffd820a50797c7b08399261d7f3df1"
+    },
+    {
+      "seal": "衡印",
+      "role": "template",
+      "path": "02-衡印.asset",
+      "sha256": "f9aca9838622e0f291751f8a318a25d347a4cfdbca742f0bedab6ee6bd88aa4a"
+    },
+    {
+      "seal": "衡印",
+      "role": "meta",
+      "path": "02-衡印.asset.meta",
+      "sha256": "f2a24e52c5b25c79bf55db4e9f11273263a306a14d9a6dd3986df09a4deaf9b6"
+    },
+    {
+      "seal": "矩印",
+      "role": "template",
+      "path": "03-矩印.asset",
+      "sha256": "1255b87090de337b898b61e8e81727d0bf2587485463294c0eb4ed44c1e9b6e1"
+    },
+    {
+      "seal": "矩印",
+      "role": "meta",
+      "path": "03-矩印.asset.meta",
+      "sha256": "f56a4d349bfb7451bb570b252642da840a748e1cb95edf73b50e1ce39f78f933"
+    },
+    {
+      "seal": "准印",
+      "role": "template",
+      "path": "04-准印.asset",
+      "sha256": "a8d4ab5fe24a6f9c4f75aaba5dd907ef09a10ea3ad34cffdad1d4664d6a6aea3"
+    },
+    {
+      "seal": "准印",
+      "role": "meta",
+      "path": "04-准印.asset.meta",
+      "sha256": "2d50bc924a30b2dfaa0978c15c49e559200e594b57eb4ec3ec251163c71dd011"
+    },
+    {
+      "seal": "绳印",
+      "role": "template",
+      "path": "05-绳印.asset",
+      "sha256": "9cb129505bfb8d23e7524e75ea4bc6ae14140954967a730fdda4242251b8fb8c"
+    },
+    {
+      "seal": "绳印",
+      "role": "meta",
+      "path": "05-绳印.asset.meta",
+      "sha256": "844f9a836adbff6d24624381c4bffcef4ee2499ca0ea57674b0ab21e48817a0b"
+    }
+  ],
+  "meaning": "frozen file bytes, not proof of deployed/runtime template; default for offline replay"
+}

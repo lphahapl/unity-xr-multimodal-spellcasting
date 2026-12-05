@@ -15,20 +15,14 @@ namespace NarutoVR.SealCombat
         [InspectorName("基础削韧值"), Tooltip("对敌人的削韧；弱点倍率由命中区域配置，不改变玩家技能消耗。"), Min(0)] public float poiseDamage = 20;
         [InspectorName("飞行速度（米/秒）"), Min(.1f)] public float speed = 9;
         [InspectorName("飞行寿命（秒）"), Min(.1f)] public float flightLifetime = 4;
-        [Header("二、持握与生成")]
-        [InspectorName("释放方式")] public ProjectileReleaseMode releaseMode;
+        [Header("二、持握与投掷")]
         [InspectorName("投掷参数")] public HandThrowSettings throwing = new();
         [InspectorName("投掷模式骨骼局部偏移（米）"), Tooltip("相对于手腕骨骼旋转；零表示精确跟随腕关节。")]
         public Vector3 throwLocalOffset = new(0, .025f, .065f);
         [InspectorName("未发射储存超时（秒）"), Tooltip("生成后开始计时；超时消散。独立于技能效果持续时间和发射后的飞行寿命。每个执行器最多储存一发。"), Min(.1f)] public float heldLifetime = 60;
         [InspectorName("持握偏移（头显朝向坐标）")] public Vector3 heldOffset = new(0, .05f, .08f);
         [InspectorName("生成及追踪恢复准备时间（秒）"), Min(.25f)] public float armDelay = .25f;
-        [HideInInspector] public float trackingLossGrace = .5f; // Retained for old assets; tracking loss never cancels.
-        [Header("三、轻推发射")]
-        [InspectorName("前推最小位移（米）"), Min(.05f)] public float pushDistance = .12f;
-        [InspectorName("前推最短时长（秒）"), Min(.05f)] public float pushMinimumSeconds = .15f;
-        [InspectorName("前推最长时长（秒）"), Min(.1f)] public float pushMaximumSeconds = .6f;
-        [Header("四、纯视觉资源")]
+        [Header("三、纯视觉资源")]
         [InspectorName("持握与飞行预置体"), Tooltip("根节点约一单位直径；留空使用基础球体。")]
         public GameObject visualPrefab;
         [InspectorName("命中爆散预置体"), Tooltip("短生命周期表现，不负责再次造成伤害。")]
@@ -50,10 +44,8 @@ namespace NarutoVR.SealCombat
             if (!AtLeast(radius,.01f) || !AtLeast(damage,0) || !AtLeast(poiseDamage,0) || poiseDamage > 100000 || !AtLeast(speed,.1f) || !AtLeast(flightLifetime,.1f)) return "投射物半径、伤害、削韧、速度或飞行寿命无效";
             if (!AtLeast(heldLifetime,.1f) || !AtLeast(armDelay,.25f)) return "持握时间或准备时间无效";
             if (!float.IsFinite(heldOffset.x) || !float.IsFinite(heldOffset.y) || !float.IsFinite(heldOffset.z)) return "持握偏移包含非有限数值";
-            if (!AtLeast(pushDistance,.05f) || !AtLeast(pushMinimumSeconds,.05f) || !AtLeast(pushMaximumSeconds,.1f) || pushMaximumSeconds < pushMinimumSeconds) return "轻推距离或时间区间无效";
-            if (!System.Enum.IsDefined(typeof(ProjectileReleaseMode), releaseMode)) return "未知释放方式";
-            if (releaseMode == ProjectileReleaseMode.GripThrow && (throwing == null || !throwing.Valid ||
-                !float.IsFinite(throwLocalOffset.x) || !float.IsFinite(throwLocalOffset.y) || !float.IsFinite(throwLocalOffset.z))) return "投掷参数或骨骼偏移无效";
+            if (throwing == null || !throwing.Valid ||
+                !float.IsFinite(throwLocalOffset.x) || !float.IsFinite(throwLocalOffset.y) || !float.IsFinite(throwLocalOffset.z)) return "投掷参数或骨骼偏移无效";
             return null;
         }
         private static bool AtLeast(float value,float minimum) => float.IsFinite(value) && value >= minimum;

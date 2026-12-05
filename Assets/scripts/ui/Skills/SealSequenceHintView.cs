@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using NarutoVR.SealLab;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat
@@ -56,9 +57,21 @@ namespace NarutoVR.SealCombat
                     panel = UnityEngine.Object.Instantiate(prefab, head, false);
                     panel.name = "结印候选";
                 }
-                if (panel && (hints.Count != 0 || panel.gameObject.activeSelf)) panel.Present(hints, now);
+                if (panel && (hints.Count != 0 || panel.gameObject.activeSelf))
+                    panel.Present(hints, ResolveNextSealProfile, now);
             }
             if (panel && panel.gameObject.activeSelf) panel.Animate(now);
+        }
+
+        SealProfile ResolveNextSealProfile(SkillSealHint hint)
+        {
+            if (hint.Skill)
+            {
+                var profiles = hint.Skill.GetSealProfiles();
+                if (hint.Matched >= 0 && hint.Matched < profiles.Length && profiles[hint.Matched])
+                    return profiles[hint.Matched];
+            }
+            return source ? source.ResolveSealProfile(hint.NextSeal) : null;
         }
 
         public void Dismiss() => awakeUntil = double.NegativeInfinity;

@@ -1,0 +1,28 @@
+{
+  "package": "com.narutovr.pico.sealcapture",
+  "apk": "D:\\UnityProjects\\NarutoVR-PICO\\Builds\\Pico\\PicoSealCalibration1128.apk",
+  "sha256": "235bcb3acb41d835593105441b4241d1e9215dc0b845b6a57d8b1b7af2d953a6",
+  "size": 106643745,
+  "signature_v2": true,
+  "signer_sha256": "62fae2fc687e176b2c2fbc9dd0bf10512fae13dd611b2a46b3b59149f845c6f0",
+  "native": "arm64-v8a",
+  "package_scene": "Assets/Scene/PicoSealCapture.unity",
+  "runtime_symbols": [
+    "SealCalibrationSession",
+    "SealXRHandsSource",
+    "PICO_SEAL_CAPTURE_WAIT ",
+    "PICO_SEAL_CAPTURE_TRIAL ",
+    "PICO_SEAL_CAPTURE_COMPLETE ",
+    "seal-capture-plan.json",
+    "near_miss/左食指指地",
+    "covered/衡印",
+    "revealed/衡印",
+    "natural-open",
+    "Both.FourFingerLateralGap",
+    "Both.FourFingerAxisSpread"
+  ],
+  "source_sha256": "455e42db67d51a8e8f15af061695098f9823dbc9dfb8e3661c6df857373ee406",
+  "android_xr_settings_sha256": "587b5c29bec0536d644a475a99e24447322e9e787e9324a39970973717905445",
+  "input_source_sha256": "575418251da123043a0cd94e6e51946daa85d4b1fbac13dc3912d7e29bb333da",
+  "device_actions": "none (offline build)"
+}

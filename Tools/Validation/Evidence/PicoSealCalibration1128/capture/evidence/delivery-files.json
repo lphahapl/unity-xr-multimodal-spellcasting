@@ -1,0 +1,335 @@
+{
+  "snapshot": "2026-11-28T23:07:09.3959224+08:00",
+  "entries": [
+    {
+      "file": "build\\build.ps1",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 3132,
+      "sha256": "b445fc7445ae15fae37b8d44dec32b95ffe786e2ab114034922bd8ffafcda788"
+    },
+    {
+      "file": "build\\CaptureDiskSmoke.cs",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 5404,
+      "sha256": "78c6d67c127094f11bf490f10f4a04d8e9b235c3496cc5a950c3020967779669"
+    },
+    {
+      "file": "build\\disk-smoke.ps1",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 3079,
+      "sha256": "49cab5e9579968dbdac9d07f4fd85f89a67c5589674696779d23935d4df81815"
+    },
+    {
+      "file": "build\\empty-device-endpoint.py",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 933,
+      "sha256": "fcc08fa83755ac579a9cd3d40c80ed469ae7d08fea81046372551a73c6478a2c"
+    },
+    {
+      "file": "build\\ExportSealCapture.cs",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 5437,
+      "sha256": "6c499ee5c9a060e275c442938669b9bdd1476af9dfd3e0843ac13f10e68d8328"
+    },
+    {
+      "file": "build\\finish.py",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 4098,
+      "sha256": "c7d58bcaaf36e0ff9c6082d38466b00248fd01fc2274b550d3d97638aea4bb77"
+    },
+    {
+      "file": "build\\pin-offline.py",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 1180,
+      "sha256": "e4a9dbd9879e9167890d067694e5e26f3d72f763f74c499d0efaa5d53d940807"
+    },
+    {
+      "file": "build\\verify-apk.py",
+      "role": "单场构建、离线包解析、签名与无设备写盘QA",
+      "bytes": 4073,
+      "sha256": "d87ce752ac26f28a8c6e0db881b9aed2eeddc6de63e8e758f5059a1a3904f12f"
+    },
+    {
+      "file": "evidence\\adb-before.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 374,
+      "sha256": "71aa85da0391378d4e707b5a4c59c19eb3e6dc1646d28c727e846e23fe5e3aaf"
+    },
+    {
+      "file": "evidence\\apk-badging.txt",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 6761,
+      "sha256": "ad1c92404313fe9567ea708648801e15b4d06a82062adc660e98aa6a8215844e"
+    },
+    {
+      "file": "evidence\\apk-manifest.txt",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 15087,
+      "sha256": "bd4d70abb8c6279548aa5b5419c3e35c4b98237b1d8ac900ab6b5492ddc4409c"
+    },
+    {
+      "file": "evidence\\apk-readback.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 1155,
+      "sha256": "de86ddcf742414215f50e6df47c0df522d7b94ff624dd93dfcb967df430c997c"
+    },
+    {
+      "file": "evidence\\build-exit.txt",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 90,
+      "sha256": "a7663f6206de81ebc9671b0c38e0f45d0c61393677cad27b34b0b7c5f49857b0"
+    },
+    {
+      "file": "evidence\\build-inputs.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 6358,
+      "sha256": "b9413de4d9569d666fd68853b0af029ccae355d3a28e7cf5f3c44fb89870c69d"
+    },
+    {
+      "file": "evidence\\build-summary.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 569,
+      "sha256": "d2fa9fe8b2032a331f9ae8d74ca264748e90ce2645d4859c0b6ebffa0cd81c3b"
+    },
+    {
+      "file": "evidence\\capture-source-parity.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 738,
+      "sha256": "7712d8fdadd09e37fbc3f5a552d34bab9dabcabd6461d522f48e98ee04e07752"
+    },
+    {
+      "file": "evidence\\disk-smoke-summary.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 650,
+      "sha256": "9473c81dff09a27bc4557f466c38a532452d641ceb99d85681687753201f58ef"
+    },
+    {
+      "file": "evidence\\installed.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 600,
+      "sha256": "fefeab6695c629aa45bf4986867aa37a25a44c5db2141b70d5dcb336014e1b85"
+    },
+    {
+      "file": "evidence\\launch.txt",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 348,
+      "sha256": "49fe568f7c0e9b31cdd812e47675eab378990ff90caadfa3b2d1972c8f44b58d"
+    },
+    {
+      "file": "evidence\\private-endpoint.log",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 7,
+      "sha256": "83e24203f3532a5d379e2dfcab2a0bffa0b0d059eddc22ab04155ed229343ef3"
+    },
+    {
+      "file": "evidence\\qa-empty-endpoint.log",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 314,
+      "sha256": "a7062d59d37892323517a4cb7608db5bbf39fb57eced1bec5cd0a3e4fc11a56e"
+    },
+    {
+      "file": "evidence\\R41-capability.json",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 1496,
+      "sha256": "b0b162badaed0c6511c8258fb69bb7e28e180986c9deccf59ef3f0ff499cdbeb"
+    },
+    {
+      "file": "evidence\\signature.txt",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 989,
+      "sha256": "03e38cb41b13189e5e7b10387aeb2ca7b5bfed2397802605dc69db4cc24216fe"
+    },
+    {
+      "file": "evidence\\unity-checks.txt",
+      "role": "构建输入、APK 解包/验签及实际安装只读回执",
+      "bytes": 901,
+      "sha256": "2551f4b71f21332fe865a9d9c03b5132926572333ed069ea83a84f3910625ab3"
+    },
+    {
+      "file": "export-contract.json",
+      "role": "通用日志系统对接约定",
+      "bytes": 1640,
+      "sha256": "4d1888790b47ff61553f561bd67cc1aeb4c2ca37730f59434b65db890057f632"
+    },
+    {
+      "file": "inventory\\archive-members.json",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 162,
+      "sha256": "0bbf0fd3d7ba4496e7dd06ce3a405f0ce233f1643d18d9783234dc4ba8010cd4"
+    },
+    {
+      "file": "inventory\\headset-time-correlation.json",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 1959,
+      "sha256": "1e85042e03877dd743e997d9472cba6b35408a6f038930573ed4fc7bb1d42d58"
+    },
+    {
+      "file": "inventory\\other-signatures.json",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 2023,
+      "sha256": "2fccf89c067732f66e6483967ae47579d0d82d7d4af6dbd947f24c161c73bbe5"
+    },
+    {
+      "file": "inventory\\provenance.py",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 5214,
+      "sha256": "78fb9f5d261bacc5e252a255d6598ca224d8a0dabc331c86c4601a6fc3132a2f"
+    },
+    {
+      "file": "inventory\\README.md",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 3680,
+      "sha256": "08f6cf0bd2868162b688841753e1fd0a135831acc770f73c6e80e0552256524a"
+    },
+    {
+      "file": "inventory\\recording-provenance.json",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 49422,
+      "sha256": "61437c63ef4b33fc20ca1ccc57c6912f1a3ab21f1fd24ab6132cebebee6b52a5"
+    },
+    {
+      "file": "inventory\\scan-limits.json",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 632,
+      "sha256": "f0e18300260ee77e696daf4199db38b33028db807ee99f07f55c761882c38140"
+    },
+    {
+      "file": "inventory\\scan.py",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 4584,
+      "sha256": "91ef2de892bf150387b0dcc75af65e0c2ed01824e56dc096f3d2955eae5c891d"
+    },
+    {
+      "file": "inventory\\signature-candidates.json",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 9893,
+      "sha256": "a59ebff94ea3ba65f18fff2298114e38a3b777134e8b58e473f4a31d6a82094d"
+    },
+    {
+      "file": "inventory\\skeletal-content-sha.json",
+      "role": "只读历史扫描、逐文件去重与 HMD 同刻关联",
+      "bytes": 31043,
+      "sha256": "e68430a72078d393f3e0d39de7a992e15179f8190b627a09b16f566a0d6dbed6"
+    },
+    {
+      "file": "peek_device.py",
+      "role": "只读核对进行中同帧关节与特征",
+      "bytes": 3355,
+      "sha256": "80480a09d74405ea23e88e88aee7b2ea7b4fa0b8652bec66430c3de4d4cfb495"
+    },
+    {
+      "file": "prior\\check_raw.py",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 2294,
+      "sha256": "940e82c1c3e48caf7922f5d00ff0f97cf52c3607bc4201a160823ec2455bfcce"
+    },
+    {
+      "file": "prior\\desktop-quality.json",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 13138,
+      "sha256": "b5a42a5429a6b45fd4da4325b392ff4d4defbe3515f0c77eded21788b6a6b4b2"
+    },
+    {
+      "file": "prior\\device-baseline\\device-state.txt",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 142,
+      "sha256": "faf789a5801766f6620bed99bb22d568f314a9f4f129b168b0276be1bcb12b80"
+    },
+    {
+      "file": "prior\\device-baseline\\inventory.json",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 4269,
+      "sha256": "e57239dc3f531457388a1ab9933031d7be1e5b1a6e6cac07fd77039037495f23"
+    },
+    {
+      "file": "prior\\device-baseline\\raw-check.json",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 4,
+      "sha256": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f"
+    },
+    {
+      "file": "prior\\device-baseline\\skill-casts\\20261127-115400-282797cd97e54ddc9deeb62f9f52ad64.jsonl",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 643587,
+      "sha256": "a1a245b8ef4df277699d2a5c9dff9bdc30322364f470223eae4bd6daabca4419"
+    },
+    {
+      "file": "prior\\device-baseline\\skill-casts\\20261127-120741-97efb3a0f8d34398993669e90916d197.jsonl",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 205412,
+      "sha256": "3f09d57a5072fde632163e442a3f06f7a7bb0e8627b094395ee8560a55b5bd66"
+    },
+    {
+      "file": "prior\\device-baseline\\skill-casts\\20261127-141851-21319828ea764b56801a5358b7b10c83.jsonl",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 2252440,
+      "sha256": "77992c96ea4a4e6836f7b7247589003a944add69430540da195bdbf6bf68300b"
+    },
+    {
+      "file": "prior\\device-baseline\\skill-casts\\20261127-181403-168c062625ba484895f275c3df52417b.jsonl",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 1273012,
+      "sha256": "8152ce0f8da6f5b13fb1e0aea04755cdc65073f8b4802c95cad93272224dc1cd"
+    },
+    {
+      "file": "prior\\device-baseline\\skill-casts\\20261127-212447-4e75dec87c1a469fbc7d7501556678f4.jsonl",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 8009,
+      "sha256": "3b82b6cb5ab3ae91c5e018fa16d9445f41377bfbc8890dcaa5870e830e6762fa"
+    },
+    {
+      "file": "prior\\device-baseline\\skill-casts\\20261127-214724-9c3c926da8cc4fe6b21b2a92e254c8a1.jsonl",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 252147,
+      "sha256": "e7d5b4231131fa3edadd4d60c202e384cf86cdbf4b74b11b4d3028f017e44166"
+    },
+    {
+      "file": "prior\\device-baseline\\skill-casts\\20261128-081933-1587a09046bb46d7a6043ac7b0c87f1f.jsonl",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 1473374,
+      "sha256": "9b7cad8a1b3b804e0b97fa7a06f8157b095d8d7d349504421d58f3797af7422b"
+    },
+    {
+      "file": "prior\\transfer.json",
+      "role": "历史设备七份事件、原质量筛查和逐件迁移校验",
+      "bytes": 2292,
+      "sha256": "bc6fb7ded5de9d3fe72b7e6375a03f932d2fe5accdb195ffc6b0065be7e6ab84"
+    },
+    {
+      "file": "README.md",
+      "role": "佩戴、现场起动和回收说明",
+      "bytes": 4772,
+      "sha256": "2569d461ff69b3dd614d4b12104ba9ad954b537c09427a371c3d6a43e346e5dd"
+    },
+    {
+      "file": "selftest\\result.json",
+      "role": "接收器合成正反例与结果",
+      "bytes": 2030,
+      "sha256": "45280c038f6e6b3403310257222c908eb2cc623ec3f8f503bcb8f4fda3a2d29a"
+    },
+    {
+      "file": "selftest\\run_selftest.py",
+      "role": "接收器合成正反例与结果",
+      "bytes": 13090,
+      "sha256": "2047c144db45379affdeed7213364a5e7461137fa47c7088b5d586163defafdf"
+    },
+    {
+      "file": "source\\SealCalibrationSession.cs",
+      "role": "分段与按时钟标注、中文提示及相同观测时钟的骨骼/特征写盘",
+      "bytes": 15561,
+      "sha256": "455e42db67d51a8e8f15af061695098f9823dbc9dfb8e3661c6df857373ee406"
+    },
+    {
+      "file": "STATUS.md",
+      "role": "最近现场状态",
+      "bytes": 895,
+      "sha256": "75d0a3ba8546d490c20c7286fd469d058436dfc214d1035bc1426ecfe5de9909"
+    },
+    {
+      "file": "verify_capture.py",
+      "role": "三轮完成与有效样本检查",
+      "bytes": 27798,
+      "sha256": "e31b985c6d3be81dd560680a95627efd9129d30c64b4c47d7042dceaa3c5c66b"
+    }
+  ]
+}

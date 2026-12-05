@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ded8d36033895084d9c31d38f587f102, type: 3}
+  m_Name: "\u51C6\u5370"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealLab.SealProfile
+  sealName: "\u51C6\u5370"
+  confirmationPrefab: {fileID: 479509920300367230, guid: 57dd0107c51d4d5fab0599ebbbb69f90, type: 3}
+  calibrated: 1
+  threshold: 0.8
+  minimumCoverage: 0.8
+  allowLowConfidence: 0
+  holdSeconds: 0.07
+  rules:
+  - featureId: L.Index.Curl
+    min: 165.42816
+    max: 180.12999
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Curl
+    min: 168.1303
+    max: 181.79688
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: R.Index.Curl
+    min: 173.60336
+    max: 189.06969
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: R.Middle.Curl
+    min: 175.03221
+    max: 189.65475
+    tolerance: 22
+    weight: 1
+    required: 0
+  - featureId: Both.WristDistance
+    min: 0.18046424
+    max: 0.20617232
+    tolerance: 0.024
+    weight: 2
+    required: 0
+  - featureId: Both.PalmAngle
+    min: 111.26863
+    max: 128.33891
+    tolerance: 18
+    weight: 5
+    required: 0
+  - featureId: Both.IndexDirectionAngle
+    min: 131.01373
+    max: 152.70981
+    tolerance: 22
+    weight: 6
+    required: 0
+  - featureId: Both.RightWristInLeft.X
+    min: 0.14179334
+    max: 0.16968359
+    tolerance: 0.025
+    weight: 1
+    required: 0
+  - featureId: Both.RightWristInLeft.Y
+    min: -0.030167637
+    max: 0.03458473
+    tolerance: 0.014
+    weight: 12
+    required: 0
+  - featureId: Both.RightWristInLeft.Z
+    min: 0.10155066
+    max: 0.1257681
+    tolerance: 0.015
+    weight: 8
+    required: 0
+  pico:
+    minimumCoverage: 0.65
+    toleranceMultiplier: 1.05
+    releaseMargin: 0.03
+    evidenceMatch: 0.45
+    evidence:
+    - anyOf:
+      - L.Index.Curl
+      - L.Middle.Curl
+    - anyOf:
+      - R.Index.Curl
+      - R.Middle.Curl
+    - anyOf:
+      - Both.IndexDirectionAngle
+      - Both.PalmAngle
+    - anyOf:
+      - Both.RightWristInLeft.Y
+    - anyOf:
+      - Both.RightWristInLeft.Z
+    - anyOf:
+      - Both.IndexDirectionAngle
+    additionalRules: []

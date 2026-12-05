@@ -92,6 +92,7 @@ namespace NarutoVR.SealCombat
         struct Point { public double time; public Vector3 relative,world; }
         readonly List<Point> points=new(48);
         double last=double.NegativeInfinity,gripSince=-1,windupAt=-1,holdSince=-1,epoch;
+        bool? localFistGrip;
         Vector3 previousHand,previousHead,baseline,baselineWorld,forward,headStart,trough,troughWorld,stable,stableAim;
         Vector3 reachBase,reachWorldBase,lastWindupYaw;
         double yawTime;
@@ -104,6 +105,7 @@ namespace NarutoVR.SealCombat
         public void Reset(string reason="等待握持确认")
         {
             last=double.NegativeInfinity; gripSince=windupAt=holdSince=-1;
+            localFistGrip = null;
             yawTime=double.NegativeInfinity;lastWindupYaw=Vector3.zero;
             armed=windup=extension=consumed=nearBaseline=false; backDistance=0; points.Clear(); epoch++;
             Score=new ThrowActionScore{threshold=s.scoreThreshold,reachRequired=s.comfortableReach*s.reachRatio,phase=reason,reason=reason,actionEpoch=epoch};
@@ -128,6 +130,13 @@ namespace NarutoVR.SealCombat
             Vector3 relative=hand-head;
             var report=Score; report.observed=time; report.headWristDistance=relative.magnitude; report.candidate=AssistedThrowKind.None;
             bool closed=(input.fistValid&&input.fistClosed)||(input.pinchValid&&input.pinchClosed);
+            if (input.localEvidence)
+            {
+                bool? grip = input.fistValid && input.fistClosed ? true : input.pinchValid && input.pinchClosed ? false : null;
+                if (!armed && localFistGrip != grip) { localFistGrip = grip; gripSince = -1; }
+                if (armed && (!localFistGrip.HasValue || (localFistGrip.Value ? !input.fistValid : !input.pinchValid)))
+                { Reset("原握持通道缺测，恢复后重新握住"); return default; }
+            }
             if(!armed)
             {
                 if(!closed) gripSince=-1;

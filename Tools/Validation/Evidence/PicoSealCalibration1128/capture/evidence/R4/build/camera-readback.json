@@ -1,0 +1,63 @@
+{
+  "packageSettingsBinding": {
+    "asset": "assets/bin/Data/globalgamemanagers.assets",
+    "androidSettingsPathId": 4034,
+    "referencedEnabledFeaturePathIds": {
+      "com.unity.openxr.feature.input.handinteraction": 3992,
+      "com.unity.openxr.feature.input.handtracking": 3994,
+      "narutovr.openxr.pico.rgb-capture": 4015,
+      "com.unity.openxr.feature.pico": 4048,
+      "com.unity.openxr.pico.features": 4049,
+      "com.unity.openxr.feature.input.PICO4Ultratouch": 4050
+    }
+  },
+  "previousEnabled": [
+    "com.unity.openxr.feature.input.PICO4Ultratouch",
+    "com.unity.openxr.feature.input.handinteraction",
+    "com.unity.openxr.feature.input.handtracking",
+    "com.unity.openxr.feature.pico",
+    "com.unity.openxr.pico.features"
+  ],
+  "unchangedPreviousEnabled": [
+    "com.unity.openxr.feature.input.PICO4Ultratouch",
+    "com.unity.openxr.feature.input.handinteraction",
+    "com.unity.openxr.feature.input.handtracking",
+    "com.unity.openxr.feature.pico",
+    "com.unity.openxr.pico.features"
+  ],
+  "addedEnabled": [
+    "narutovr.openxr.pico.rgb-capture"
+  ],
+  "cameraFeature": {
+    "objectName": "PicoRgbFeature Android",
+    "enabled": true,
+    "ui": "PICO RGB Camera Capture",
+    "version": "1.0.0",
+    "extensions": [
+      "XR_PICO_camera_image",
+      "XR_EXT_future",
+      "XR_KHR_convert_timespec_time"
+    ],
+    "serializedPathId": 4015
+  },
+  "packagedNativeArm64": {
+    "libpico_rgb_capture.so": {
+      "sha256": "411dfa8442b5ebb15a36553e0b642476f0d79b74809699796430cd04de3bcc08",
+      "size": 400880,
+      "entryPoints": [
+        "rgb_poll",
+        "rgb_release",
+        "rgb_start",
+        "rgb_status",
+        "rgb_stop"
+      ]
+    },
+    "libpvrcapturelib.so": {
+      "sha256": "cca8620c7155e5232237d59c1ba05d909a992278b7a67f2cbfc130d987a42974",
+      "size": 402560,
+      "vendorAar": "Library/SealCalibration1128/pkgs/com.unity.xr.openxr.picoxr/Enterprise/android/capturelib-0.0.7.aar",
+      "sourceElfSha256": "cca8620c7155e5232237d59c1ba05d909a992278b7a67f2cbfc130d987a42974",
+      "matchingDynamicFunctionExports": 475
+    }
+  }
+}

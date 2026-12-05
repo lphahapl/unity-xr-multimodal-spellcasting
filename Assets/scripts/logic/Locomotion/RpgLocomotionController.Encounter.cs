@@ -11,9 +11,9 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("启用遭遇移动规则")] public bool encounterModesEnabled;
         [InspectorName("探索步速（米／秒）"),Min(.05f)] public float exploreSpeed=.95f;
         [InspectorName("启用头部俯仰减速")] public bool pitchSlowsWalk;
-        [InspectorName("开始减速俯仰角"),Range(0,80)] public float pitchSlowStart=35;
-        [InspectorName("充分减速俯仰角"),Range(1,89)] public float pitchSlowEnd=70;
-        [InspectorName("最低步速倍率"),Range(0,1)] public float minimumPitchFactor=.55f;
+        [InspectorName("开始减速俯仰角"),Range(0,80)] public float pitchSlowStart=45;
+        [InspectorName("充分减速俯仰角"),Range(1,89)] public float pitchSlowEnd=80;
+        [InspectorName("最低步速倍率"),Range(0,1)] public float minimumPitchFactor=.78f;
         [Header("战斗：右手快推滑退")]
         [InspectorName("胸前准备区域半径（米）"),Min(.05f)] public float chestRadius=.28f;
         [InspectorName("胸口低于头部（米）"),Min(.05f)] public float chestBelowHead=.32f;
@@ -136,7 +136,24 @@ namespace NarutoVR.SealCombat.Rpg
             RefreshAuthoredMarkers();
             bool canCarry = carryDrawingWrist && !SealProtectionActive && !rawInput.bothHandsLow &&
                 !rawInput.rightMotionOwnedBySpell && Fresh(rawInput.rightValid, rawInput.rightObserved, inputNow);
-            ResetInput(); needNeutral=switching;
+            bool keepContinuousWalk = rawInput.leftPartialEvidence && !PickingGround && !UsingCombatNodes;
+            bool preserveWalk = switching && keepContinuousWalk && !SealProtectionActive && !rawInput.bothHandsLow;
+            double savedLastPointAt = lastPointAt;
+            double savedWalkStartedAt = walkStartedAt;
+            double savedLastProcess = lastProcess;
+            bool savedWalking = walking;
+            bool savedLastWalkWasSprint = lastWalkWasSprint;
+            Vector3 savedWalkHeading = walkHeading;
+            ResetInput(); needNeutral = switching && !keepContinuousWalk;
+            if (preserveWalk)
+            {
+                lastPointAt = savedLastPointAt;
+                walkStartedAt = savedWalkStartedAt;
+                lastProcess = savedLastProcess;
+                walking = savedWalking;
+                lastWalkWasSprint = savedLastWalkWasSprint;
+                walkHeading = savedWalkHeading;
+            }
             // Carry only the last chest pose. A second, continuous combat sample must
             // still pass the normal speed, distance, protection and cooldown checks.
             if (canCarry && head && TryHorizontal(head.forward, out var heading))
@@ -173,12 +190,12 @@ namespace NarutoVR.SealCombat.Rpg
             if (!walking || !movedThisAction) return;
             movedThisAction = false;
             ReportMovement(PlayerMovementKind.Walk, Vector3.zero);
-            ExplorationTravelled?.Invoke(0f);
+            if (!EncounterCombat) ExplorationTravelled?.Invoke(0f);
         }
         static bool TryHorizontal(Vector3 forward,out Vector3 heading)
         {
             heading=Vector3.ProjectOnPlane(forward,Vector3.up);
-            if(!RpgGestureState.Finite(heading) || heading.sqrMagnitude<.01f)return false;
+            if(!RpgGestureState.Finite(heading) || heading.sqrMagnitude<.0025f)return false;
             heading.Normalize();return true;
         }
         bool Fresh(bool valid,double stamp,double now)=>valid && double.IsFinite(stamp) && now>=stamp && now-stamp<=gestures.sampleMaxAge;
@@ -203,11 +220,14 @@ namespace NarutoVR.SealCombat.Rpg
                 motionReason=Status=blocked?"输入被占用或取消":"模式切换，等待有效收指";
                 return true;
             }
-            if(!EncounterCombat)
-            {
-                ProcessExploration(f, left, dt, now);
-                return true;
-            }
+            if (EncounterCombat && (ProcessCombatDodge(f, held, now, dt, drawingDodge) || drawingDodge)) return true;
+            if (UsingCombatNodes) return false;
+            ProcessWalkingInput(f, left, dt, now);
+            return true;
+        }
+
+        bool ProcessCombatDodge(NavigationHandInput f, bool held, double now, float dt, bool drawingDodge)
+        {
             if(sliding)
             {
                 rayState.Suspend(); CandidateNode=null;
@@ -259,6 +279,7 @@ namespace NarutoVR.SealCombat.Rpg
         bool StartSlide(Vector3 heading,double now)
         {
             if(sliding || shotGuard || lastNow<nextDodgeAt)return false;
+            StopExploration();
             sliding=true;slideRemaining=Mathf.Max(.05f,slideDuration);slideDirection=-heading;slideDelta=Vector3.zero;
             lastProcess=now;movedThisAction=false;rayState.Suspend();State.InterruptDwell();CandidateNode=null;
             motionReason=Status="滑退开始";return true;
@@ -285,24 +306,73 @@ namespace NarutoVR.SealCombat.Rpg
         // Continuous walking samples physics each frame. Reuse bounded query buffers; saturation fails closed.
         readonly RaycastHit[] smoothHits=new RaycastHit[32];
         readonly Collider[] smoothOverlaps=new Collider[32];
-        bool SmoothFloor(Vector3 position,out RaycastHit floor,out string reason)
+        bool SmoothFloor(Vector3 position, out RaycastHit floor, out string reason) =>
+            SmoothFloor(position, EffectiveStepOffset, out floor, out reason);
+
+        bool SmoothFloor(Vector3 position, float maxStepUp, out RaycastHit floor, out string reason)
         {
-            floor=default;reason="未找到合法地面";float best=float.PositiveInfinity;
-            int count=Physics.RaycastNonAlloc(position+Vector3.up*floorSearchUp,Vector3.down,smoothHits,floorSearchUp+floorSearchDown,floorLayers,QueryTriggerInteraction.Ignore);
-            if(count==smoothHits.Length){reason="地面碰撞密集";return false;}
-            for(int i=0;i<count;i++){
-                var hit=smoothHits[i];float gap=Mathf.Abs(hit.point.y-position.y);
-                if(Ignored(hit.collider) || Vector3.Angle(hit.normal,Vector3.up)>maximumSlope || gap>maximumFloorStep || gap>=best)continue;
-                floor=hit;best=gap;
+            floor = default;
+            reason = "未找到合法地面";
+            if (!RpgGestureState.Finite(position)) return false;
+
+            float upLimit = Mathf.Clamp(maxStepUp, 0f, maximumFloorStep);
+            float searchOriginOffset = Mathf.Max(floorSearchUp, upLimit + 0.05f);
+            float searchLength = searchOriginOffset + floorSearchDown;
+            Vector3 rayOrigin = position + Vector3.up * searchOriginOffset;
+
+            int count = Physics.RaycastNonAlloc(rayOrigin, Vector3.down, smoothHits, searchLength, floorLayers, QueryTriggerInteraction.Ignore);
+            if (count == smoothHits.Length) { reason = "地面碰撞密集"; return false; }
+
+            if (TrySelectWalkableFloorHit(count, position.y, upLimit, out floor))
+            {
+                reason = null;
+                return true;
             }
-            if(!floor.collider)return false;
-            reason=null;return true;
+
+            // Fallback narrow spherecast bridges tiny hairline seam cracks between adjacent floor slabs/ramps.
+            float seamProbeRadius = Mathf.Clamp(bodyRadius * 0.25f, 0.03f, 0.07f);
+            count = Physics.SphereCastNonAlloc(rayOrigin, seamProbeRadius, Vector3.down, smoothHits, searchLength, floorLayers, QueryTriggerInteraction.Ignore);
+            if (count == smoothHits.Length) { reason = "地面碰撞密集"; return false; }
+
+            if (TrySelectWalkableFloorHit(count, position.y, upLimit, out floor))
+            {
+                // Preserve requested XZ when spherecast catches the adjacent edge of a seam.
+                floor.point = new Vector3(position.x, floor.point.y, position.z);
+                reason = null;
+                return true;
+            }
+            return false;
         }
+
+        bool TrySelectWalkableFloorHit(int count, float referenceY, float maxStepUp, out RaycastHit bestHit)
+        {
+            bestHit = default;
+            float bestY = float.NegativeInfinity;
+            for (int i = 0; i < count; i++)
+            {
+                var hit = smoothHits[i];
+                if (Ignored(hit.collider) || Vector3.Angle(hit.normal, Vector3.up) > maximumSlope) continue;
+                float dy = hit.point.y - referenceY;
+                if (dy < -maximumFloorStep || dy > maxStepUp) continue;
+                // Prefer the highest walkable surface within step range so ramps/stairs sitting over
+                // a base courtyard slab are always climbed rather than staying pinned to the lower slab.
+                if (hit.point.y > bestY)
+                {
+                    bestY = hit.point.y;
+                    bestHit = hit;
+                }
+            }
+            return bestHit.collider != null;
+        }
+
         void SmoothCapsule(RaycastHit floor, Vector3 current, float inset, out Vector3 bottom, out Vector3 top, out float radius)
         {
             Capsule(floor, current, out bottom, out top, out radius);
-            // Preserve foot and head clearance when a room-scale offset starts against an edge.
-            bottom -= Vector3.up * inset;
+            // Lift the lower hemisphere by stepOffset so stairs, ramp entries, and floor seam lips
+            // clear the feet cleanly while torso/head-height obstacles remain blocked.
+            float maxLift = Mathf.Max(0f, top.y - bottom.y);
+            float stepLift = Mathf.Clamp(EffectiveStepOffset - Mathf.Max(0.005f, skin), 0f, maxLift * 0.65f);
+            bottom += Vector3.up * (stepLift - inset);
             top += Vector3.up * inset;
             radius -= inset;
         }
@@ -327,10 +397,10 @@ namespace NarutoVR.SealCombat.Rpg
             reason=null;return true;
         }
         bool TrySmoothLeg(RaycastHit from, Vector3 initialFloor, Vector3 delta, float inset,
-            out RaycastHit target, out RaycastHit obstacle, out string reason, int contacts = 0)
+            out RaycastHit target, out RaycastHit obstacle, out string reason, int contacts = 0, float? stepUpLimit = null)
         {
             obstacle = default;
-            if (!SmoothFloor(from.point + delta, out target, out reason)) return false;
+            if (!SmoothFloor(from.point + delta, stepUpLimit ?? EffectiveStepOffset, out target, out reason)) return false;
             if (Mathf.Abs(target.point.y - initialFloor.y) > maximumFloorStep) { reason = "楼层高度差过大"; return false; }
             Vector3 travel = target.point - from.point;
             SmoothCapsule(from,initialFloor,inset,out var bottom,out var top,out var radius);
@@ -412,7 +482,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             contacts = 0;
             reason = null;
-            Capsule(from, from.point, out var bottom, out var top, out float radius);
+            SmoothCapsule(from, from.point, 0f, out var bottom, out var top, out float radius);
             int count = Physics.OverlapCapsuleNonAlloc(bottom, top, radius + WalkGap, smoothOverlaps, obstacleLayers, QueryTriggerInteraction.Ignore);
             if (count == smoothOverlaps.Length) { reason = "身体附近碰撞密集"; return false; }
             for (int i = 0; i < count; i++)
@@ -491,7 +561,7 @@ namespace NarutoVR.SealCombat.Rpg
         bool TrySmoothStep(Vector3 delta,out Vector3 moved,out string reason)
         {
             moved = Vector3.zero;
-            if (!SmoothFloor(ExpectedFloor, out var from, out reason)) return false;
+            if (!SmoothFloor(ExpectedFloor, Mathf.Max(0.06f, skin * 2f), out var from, out reason)) return false;
             RaycastHit target;
             if (walking)
             {

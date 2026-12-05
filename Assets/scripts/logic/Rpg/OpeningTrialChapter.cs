@@ -73,9 +73,15 @@ namespace NarutoVR.SealCombat.Rpg
         /// </summary>
         public OpeningLesson[] lines;
         /// <summary>
+        /// 仅在本阶段授权的练习技能（SO 引用）；临时授权本身不写入永久解锁存档。
+        /// </summary>
+        [InspectorName("本阶段追加试用技能（SO 引用）")]
+        public SkillDefinition[] trialSkillDefinitions = Array.Empty<SkillDefinition>();
+        /// <summary>
         /// 仅在本阶段授权的练习技能 ID；临时授权本身不写入永久解锁存档。
         /// </summary>
-        [InspectorName("本阶段追加试用技能"), Tooltip("填写技能 ID。进入本段时加入玩家可用技能，退出本段时收回试用。")] public string[] trialSkills = Array.Empty<string>();
+        [InspectorName("本阶段追加试用技能（兼容旧配置）"), Tooltip("填写技能 ID。进入本段时加入玩家可用技能，退出本段时收回试用。")] public string[] trialSkills = Array.Empty<string>();
+        public string[] EffectiveTrialSkillIds => RpgStageDefinition.MergeSkillIds(trialSkillDefinitions, trialSkills);
         /// <summary>
         /// 阶段通过后关闭的门体或阻挡对象：当前及后续阶段保持激活，已完成阶段设为不激活。
         /// 这里通过 SetActive 实现放行，不负责门扇开启动画。
@@ -128,6 +134,9 @@ namespace NarutoVR.SealCombat.Rpg
         public RpgItemInventory inventory;
         /// <summary>教学使用的训练设施，生命与复位由该组件配置。</summary>
         public TrainingTargetGroup targetGroup;
+        /// <summary>新角色初始了解的基础术式（SO 引用）；临时施放由各教学阶段授权。</summary>
+        [InspectorName("初始了解术法（SO 引用）")]
+        public SkillDefinition[] initialDiscoveryDefinitions = Array.Empty<SkillDefinition>();
         /// <summary>新角色了解的基础术式；临时施放由各教学阶段授权。</summary>
         public string[] initialDiscoveries = Array.Empty<string>();
         /// <summary>
@@ -163,7 +172,7 @@ namespace NarutoVR.SealCombat.Rpg
         NarrationController.Step boundStep, failedPlayback;
         bool AwaitingPlaybackRetry => failedPlayback?.PlaybackError != null && failedPlayback == section?.narration.CurrentStep;
         long dialogueGeneration;
-        Action onOperation, onCollected;
+        Action onOperation, onCollected, onWristVerified;
         Action<ChapterObjective> onObjectiveChanged, onEntryChanged;
         Action onPuzzleSolved;
         UnityAction onDialogueCompleted;
@@ -219,7 +228,7 @@ namespace NarutoVR.SealCombat.Rpg
             line?.id == "MV01" && rpg.locomotion ? rpg.locomotion.ExplorationHint :
             line != null ? LineText(section?.narration?.CurrentLine, line) : section?.stage.instructions ?? "";
         /// <inheritdoc/>
-        public override string[] StageSkillGrants(int index) => sectionsByStage[rpg.StageAt(index).stageId].trialSkills;
+        public override string[] StageSkillGrants(int index) => sectionsByStage[rpg.StageAt(index).stageId].EffectiveTrialSkillIds;
 
         /// <inheritdoc/>
         public override LinearRpgController Owner => rpg;
@@ -238,7 +247,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
         }
         /// <inheritdoc/>
-        public override string[] InitialDiscoveries => initialDiscoveries;
+        public override string[] InitialDiscoveries => RpgStageDefinition.MergeSkillIds(initialDiscoveryDefinitions, initialDiscoveries);
         /// <inheritdoc/>
         public override NavigationNode FinalCheckpoint => finalCheckpoint;
         /// <inheritdoc/>
@@ -300,8 +309,10 @@ namespace NarutoVR.SealCombat.Rpg
                 }
             }
             foreach (var section in sections)
-                if (section.trialSkills == null || Array.Exists(section.trialSkills, id =>
-                    !owner.skills.catalog.skills.Exists(skill => skill.skillId == id)))
+                if (section.trialSkills == null ||
+                    (section.trialSkillDefinitions != null && Array.Exists(section.trialSkillDefinitions, skill => !skill || string.IsNullOrWhiteSpace(skill.skillId))) ||
+                    Array.Exists(section.EffectiveTrialSkillIds, id =>
+                        !owner.skills.catalog.skills.Exists(skill => skill.skillId == id)))
                     throw new InvalidOperationException("首章试用技能必须属于已配置的技能目录");
         }
 
@@ -370,10 +381,14 @@ namespace NarutoVR.SealCombat.Rpg
                         if (stopped >= .5f) Accept(boundStep);
                         break;
                     case OpeningAction.RecoverMana: if (rpg.Player.Mana >= recoveredManaRatio * rpg.Player.MaxMana) Accept(boundStep); break;
-                    case OpeningAction.VerifyWrist: if (puzzle.VerifiesWrist) Accept(boundStep); break;
                 }
             TickHints();
-            if (ObjectiveMet && rpg.CompleteChapterObjective(this))
+            TryAdvanceSection();
+        }
+
+        void TryAdvanceSection()
+        {
+            if (ObjectiveMet && rpg && rpg.CanAct && rpg.CompleteChapterObjective(this))
                 EnterSection(rpg.CampaignComplete ? sections.Length : rpg.StageIndex);
         }
 
@@ -511,9 +526,23 @@ namespace NarutoVR.SealCombat.Rpg
             section.narration.StepEnded += EndStep;
             var binding = sectionBinding = new object();
             var expected = section;
-            onDialogueCompleted = () => { if (sectionBinding == binding && expected.narration.DialogueCompleted) dialogueFinished = true; };
+            onDialogueCompleted = () =>
+            {
+                if (sectionBinding == binding && expected.narration.DialogueCompleted)
+                {
+                    dialogueFinished = true;
+                    TryAdvanceSection();
+                }
+            };
             section.narration.onDialogueCompleted.AddListener(onDialogueCompleted);
-            onPuzzleSolved = () => { if (sectionBinding == binding && started) puzzleAligned = true; };
+            onPuzzleSolved = () =>
+            {
+                if (sectionBinding == binding && started)
+                {
+                    puzzleAligned = true;
+                    TryAdvanceSection();
+                }
+            };
             if (section.startCondition)
             {
                 onEntryChanged = source => { if (sectionBinding == binding && source == expected.startCondition) TryStartSection(expected); };
@@ -680,6 +709,11 @@ namespace NarutoVR.SealCombat.Rpg
                     puzzle.EnableInsertion();
                     if (puzzle.IsSeated) onInserted(puzzle.leaf);
                     break;
+                case OpeningAction.VerifyWrist:
+                    onWristVerified = () => Accept(step);
+                    puzzle.Verified += onWristVerified;
+                    if (puzzle.VerifiesWrist) onWristVerified();
+                    break;
             }
         }
 
@@ -709,11 +743,15 @@ namespace NarutoVR.SealCombat.Rpg
                 encounter.Cleared -= onOperation;
                 if (!refreshingBinding) encounter.enabled = false;
             }
-            if (puzzle) puzzle.Collected -= onCollected;
+            if (puzzle)
+            {
+                puzzle.Collected -= onCollected;
+                puzzle.Verified -= onWristVerified;
+            }
             if (wristSlot) wristSlot.OnSnapCompleted -= onInserted;
             // 句内操作在此解绑。靶命中观察延续到本句的句间等待，直到下句、重播或离开本段。
             if (old == null || !old.Target || !old.Target.IsWaitingForNextLine) RemoveHitObserver();
-            onWrist = null; onObjectiveChanged = null; onCollected = onOperation = null; onInserted = null;
+            onWrist = null; onObjectiveChanged = null; onCollected = onOperation = onWristVerified = null; onInserted = null;
             line = null;
         }
 

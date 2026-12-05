@@ -1,0 +1,136 @@
+{
+  "formalGitHead": "2cf8e668a3f53cb1cd8e66391d50b969beea1993",
+  "formalFiles": 21563,
+  "formalTreeHash": "55c5acce9223c8abc050b91277ffc303363e84493bc4aa62cf9f5765dc0ebb8f",
+  "fetchedGameProject": "D:/UnityProjects/NarutoVR-PICO",
+  "changedFiles": {
+    "Assets/AddressableAssetsData/Android.meta": {
+      "formal": null,
+      "testAB": "1860e442073a4c6ae12dff2c14db2f670da673769cbe561ca3f31298355f75e5"
+    },
+    "Assets/AddressableAssetsData/Android/addressables_content_state.bin": {
+      "formal": null,
+      "testAB": "a351a931fc363049e06cce304f647d7295c63df4a8940cccc4d68c77db7fc9dd"
+    },
+    "Assets/AddressableAssetsData/Android/addressables_content_state.bin.meta": {
+      "formal": null,
+      "testAB": "3cc07e69a9f3f73a727eaca663377e0dc4ec879b8d1267c596f81f57e6a4c33a"
+    },
+    "Assets/AddressableAssetsData/ProfileDataSourceSettings.asset": {
+      "formal": null,
+      "testAB": "f8de3d32f69bdd89cd640986e03089048c2254d92b7067f6d649e084d360fdfb"
+    },
+    "Assets/AddressableAssetsData/ProfileDataSourceSettings.asset.meta": {
+      "formal": null,
+      "testAB": "f830e9986014319690f52712e07ad6393fd0452493c61fd490b72a870b920c42"
+    },
+    "Assets/AddressableAssetsData/link.xml": {
+      "formal": null,
+      "testAB": "b488bcf7f1e8ba58dd7ea9652bbf76384220f180e83126dca4d33a0793bb0479"
+    },
+    "Assets/AddressableAssetsData/link.xml.meta": {
+      "formal": null,
+      "testAB": "aa58b8ce342da8df100c64e5eff09e60dc21c5425c08d755b85fa574311339a2"
+    },
+    "Assets/ScriptableObjects/手印识别配置/衡印.asset": {
+      "formal": "f9aca9838622e0f291751f8a318a25d347a4cfdbca742f0bedab6ee6bd88aa4a",
+      "testAB": "5970aeb38f292e69fcbbb6af1cf5b155e0849a1a8c1c2131fbffc1a16d650771"
+    },
+    "Assets/ScriptableObjects/手印识别配置/规印.asset": {
+      "formal": "fc24841b82c0311b454470904c8e16f1498e82b74e0b8cd66f592b32d008c2da",
+      "testAB": "56e5e623cf6fbd908b0487c43cb6ea0ab3078d1af0d0a10e8ef0308d078a8da4"
+    },
+    "Assets/scripts/data/SealLab/SealProfile.cs": {
+      "formal": "4f11fd1b82e82b3ce37baff74e46f43470f470039d184db34e72ae6ae2966d00",
+      "testAB": "b7a6fe226a9b782056c9da5ae90683fc80e0f425429028d4d41898e9bd9e7437"
+    },
+    "Assets/scripts/logic/Editor/RuleABGameBuild.cs": {
+      "formal": null,
+      "testAB": "56db52f79ed7fd05a502972025a3cda147226f8f2160a08182fa2f00d6368930"
+    },
+    "Assets/scripts/logic/Editor/RuleABGameBuild.cs.meta": {
+      "formal": null,
+      "testAB": "28380710cc374dae4e3a3a70452b0a07f2f5e1887894b34b6936f4da7fbce28f"
+    },
+    "Assets/scripts/logic/SealLab/CurrentSealFeatureExtractor.cs": {
+      "formal": null,
+      "testAB": "b74b1b3709d350e710a5ed1f4cb4d321fb7965921abe3b3400dc4e336ee5b376"
+    },
+    "Assets/scripts/logic/SealLab/CurrentSealFeatureExtractor.cs.meta": {
+      "formal": null,
+      "testAB": "1e38609b6b505cc98123daa2e4853ce55bb0fe3c09adb92cad1b123327e59154"
+    },
+    "Assets/scripts/logic/SealLab/CurrentSealProfile.cs": {
+      "formal": null,
+      "testAB": "206a859f2839a359618af483ba9e895f921deffd6ebe889efe149bfb6d7220d8"
+    },
+    "Assets/scripts/logic/SealLab/CurrentSealProfile.cs.meta": {
+      "formal": null,
+      "testAB": "bf4b1ec91e446efc20adda2b329eba9ddce159914793545884d9a0655b7e3936"
+    },
+    "Assets/scripts/logic/SealLab/CurrentSealRecognizer.cs": {
+      "formal": null,
+      "testAB": "b45acebaf847bd31d879b0e713f8e3e3f71ee877cf98439f19fb85d51026a5cd"
+    },
+    "Assets/scripts/logic/SealLab/CurrentSealRecognizer.cs.meta": {
+      "formal": null,
+      "testAB": "5771699ca21d63f76e95ee7ef223db1a0093c6c568cebfbeb42320669d4354d6"
+    },
+    "Assets/scripts/logic/SealLab/FrozenSealFeatureExtractor.cs": {
+      "formal": null,
+      "testAB": "73e670dde6ef4bbb4adf699ee24a878f966bddd31a6f537222ac3d31c827da27"
+    },
+    "Assets/scripts/logic/SealLab/FrozenSealFeatureExtractor.cs.meta": {
+      "formal": null,
+      "testAB": "e8b4486ab95b3428ffd4a995e99a5f3cd00880c3e88c7f2c2838548547270890"
+    },
+    "Assets/scripts/logic/SealLab/FrozenSealProfile.cs": {
+      "formal": null,
+      "testAB": "f4bf95c0f7c51d72e32fa6217dab6fccf7fe35fd6ebee9d15364c73cb4ac29ef"
+    },
+    "Assets/scripts/logic/SealLab/FrozenSealProfile.cs.meta": {
+      "formal": null,
+      "testAB": "6b1c75032eda6786f3edbc4aa5a6e865c93da67ebd9f32b34307079ebe186271"
+    },
+    "Assets/scripts/logic/SealLab/FrozenSealRecognizer.cs": {
+      "formal": null,
+      "testAB": "0db5c23ab7aca66d4029a1579a4461052ec7f6622dc4384cfcec59e51cb50a3f"
+    },
+    "Assets/scripts/logic/SealLab/FrozenSealRecognizer.cs.meta": {
+      "formal": null,
+      "testAB": "ef31aa4d9381a25aea5b52ae9a7ead6c73021ea2aeb1f17584037a8f044828bd"
+    },
+    "Assets/scripts/logic/SealLab/SealFeatureExtractor.cs": {
+      "formal": "a687ce5628b626e4a16ce0abe371d5efaf8bb94030debb1020cd611ac18ab2d4",
+      "testAB": "b9a7b612e7472be9949b2c0ad24c743dc823ac3d5fabf4d24f0e94fb94742d2b"
+    },
+    "Assets/scripts/logic/SealLab/SealPoseContinuation.cs": {
+      "formal": null,
+      "testAB": "b1473ee5df3c0f55009d4699c7bc0aef4cec174ef053735bc60c07167c188916"
+    },
+    "Assets/scripts/logic/SealLab/SealPoseContinuation.cs.meta": {
+      "formal": null,
+      "testAB": "81985636391ab4eedd7f39fb78d63d92f0001f9e3712c9b2ce21dcfa2f2f1c78"
+    },
+    "Assets/scripts/logic/SealLab/SealRecognizer.cs": {
+      "formal": "d45c2bf4aba8ab8fea7dc12071db481ab43aaca2a7aaf3be0cdb0331ab07b281",
+      "testAB": "e1a29454889de003c13f4b3d47442d4ef9ae259e32c6647c3e9b4be245d1b3be"
+    },
+    "Assets/scripts/logic/SealLab/SealRuleAB.cs": {
+      "formal": null,
+      "testAB": "0e973a4e8a4bb0a249686b62ea7f4014fe296a466d77944885d90220184455b9"
+    },
+    "Assets/scripts/logic/SealLab/SealRuleAB.cs.meta": {
+      "formal": null,
+      "testAB": "4e768a5d6464cb3c510b3c2164b83c897bf6cbe0baa604797a866072db04631c"
+    },
+    "Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs": {
+      "formal": "31d9d65f3f2b5ec1cd353a41d82a74f64067aba36b4d74c0c2f187cc9a122324",
+      "testAB": "2e257b2ee18cd55e427deafeb057da895c93a736a822ebd827033d8e1bd73c4d"
+    },
+    "ProjectSettings/ProjectSettings.asset": {
+      "formal": "19b798842b3d401d914363708c50e17ea6b73df4fb8d546687227bd73913f7b7",
+      "testAB": "ef3d36bbdd26dbae11cc2e4a106d5b484f3a3080b5a0361a13665877cbbe28eb"
+    }
+  }
+}

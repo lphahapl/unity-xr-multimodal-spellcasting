@@ -24,6 +24,7 @@ namespace NarutoVR.SealCombat.Rpg
         bool heldInLeft, picked, needsPinch, permitInsertion, initializedWorld;
         float recoverAt;
         double lostAt = double.NaN;
+        string heldPinchSource;
 
         void Start()
         {
@@ -122,6 +123,11 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (!initializedWorld && player && player.IsReady && !IsRunning) RestoreWorld();
             if (!IsRunning || !IsUnlocked || IsSeated) return;
+            if (!tenon.IsHeld && !socket.SnappedObject && picked && socket.IsWithinInsertionZone(tenon))
+            {
+                TryDirectInsert();
+                if (IsSeated || socket.SnappedObject) return;
+            }
             if (!tenon.IsHeld && !socket.SnappedObject && recoverAt > 0 &&
                 (tenon.transform.position.y < holder.position.y - 2 || Time.time >= recoverAt)) Park(holder);
             UpdateHold(heldInLeft ? player.Input.LeftPickupHand : player.Input.LatestHand, Time.realtimeSinceStartupAsDouble);
@@ -133,12 +139,12 @@ namespace NarutoVR.SealCombat.Rpg
         public void CollectPickups(HandPickupQuery query)
         {
             if (query.Player == player && TenonAvailable)
-                query.Offer(this, tenon.transform, tenon.GripPosition, .09f);
+                query.Offer(this, tenon.transform, tenon.GripPosition, .16f);
         }
 
         public bool TryPickup(Transform target, bool left, PlayerHandObservation hand)
         {
-            if (!TenonAvailable || target != tenon.transform || !hand.gripPoseValid || !hand.PinchDown(.03f) ||
+            if (!TenonAvailable || target != tenon.transform || !hand.gripPoseValid || !hand.PinchDown(.04f) ||
                 !player.Input.TryAcquireInteraction(this, out var newClaim)) return false;
             if (!tenon.Take())
             {
@@ -148,6 +154,7 @@ namespace NarutoVR.SealCombat.Rpg
             claim = newClaim;
             heldInLeft = left;
             picked = true;
+            heldPinchSource = hand.pinchSource;
             needsPinch = false; lostAt = double.NaN; recoverAt = 0;
             tenon.MoveHeld(hand.gripPosition, hand.gripRotation);
             player.skills.InvalidateEarlierVoice();
@@ -166,33 +173,33 @@ namespace NarutoVR.SealCombat.Rpg
             if (!IsRunning || !IsUnlocked || IsSeated || socket.SnappedObject || !tenon.IsHeld) return;
             if (!player.CanAct || player.UiInputOwned || (claim != 0 && !player.Input.OwnsInteraction(this,claim)))
             { Release(false); return; }
-            bool fresh = hand.gripPoseValid && hand.pinchValid && !hand.tipUnavailable && !hand.pinchTransition &&
-                PlayerHandObservation.Fresh(hand.rightValid,hand.rightObserved,now,player.handSampleMaxAge);
-            if (!fresh)
+            bool fresh = hand.gripPoseValid && hand.pinchValid && !hand.tipUnavailable &&
+                PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved, now, player.handSampleMaxAge);
+            if (!fresh || ((needsPinch || heldPinchSource != hand.pinchSource) && !hand.PinchDown(.04f)))
             {
                 needsPinch = true;
                 if (double.IsNaN(lostAt)) lostAt = now;
-                if (now - lostAt > .35) Release(false);
+                double grace = player.Input.TurnGuard.IsTurnOrEdgeProtected(heldInLeft, now) ? 1.5 : 1.2;
+                if (now - lostAt > grace) Release(false);
                 return;
             }
-            if (needsPinch && !hand.PinchDown(.03f)) return;
+            heldPinchSource = hand.pinchSource;
             lostAt = double.NaN; needsPinch = false;
-            if (hand.PinchUp(.045f))
+            tenon.MoveHeld(hand.gripPosition, hand.gripRotation);
+            if (socket.IsWithinInsertionZone(tenon))
             {
-                tenon.MoveHeld(hand.gripPosition, hand.gripRotation);
                 Release(true);
                 return;
             }
-            tenon.MoveHeld(hand.gripPosition,hand.gripRotation);
+            if (hand.PinchUp(.055f))
+            {
+                Release(true);
+                return;
+            }
         }
-        void Release(bool insert)
+
+        void TryDirectInsert()
         {
-            if (claim != 0 && player) player.Input.ReleaseInteraction(this,claim);
-            claim = 0; heldInLeft = false; needsPinch = false; lostAt = double.NaN;
-            if (!tenon || !tenon.IsHeld) return;
-            tenon.Drop();
-            recoverAt = Time.time + 12;
-            if (!insert) return;
             permitInsertion = true;
             try
             {
@@ -205,6 +212,17 @@ namespace NarutoVR.SealCombat.Rpg
             }
             finally { permitInsertion = false; }
         }
+
+        void Release(bool insert)
+        {
+            if (claim != 0 && player) player.Input.ReleaseInteraction(this,claim);
+            claim = 0; heldInLeft = false; needsPinch = false; lostAt = double.NaN;
+            if (!tenon || !tenon.IsHeld) return;
+            tenon.Drop();
+            recoverAt = Time.time + 3f;
+            if (!insert) return;
+            TryDirectInsert();
+        }
         public bool Accepts(GameItemBase item) => permitInsertion && IsRunning && IsUnlocked && picked && !IsSeated &&
             item && item == tenon && !item.IsHeld && player.CanAct;
         void ReleasedFromSocket(GameObject obj, bool completed)
@@ -212,7 +230,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (!completed && IsRunning && !IsSeated && obj == tenon.gameObject)
             {
                 tenon.SetUseSize();
-                recoverAt = Time.time + 12;
+                recoverAt = Time.time + 3f;
             }
         }
         void Finish(GameObject obj)

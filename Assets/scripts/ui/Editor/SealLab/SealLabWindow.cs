@@ -198,7 +198,8 @@ namespace NarutoVR.Editor
                 EditorGUILayout.LabelField(feature.valid ? feature.highConfidence ? "高" : "低" : "—", GUILayout.Width(45));
                 if (rule == null)
                 {
-                    if (profile && GUILayout.Button("添加规则", GUILayout.Width(90)))
+                    if (profile && SealProfile.AcceptsFeature(profile.handMode, feature.id) &&
+                        GUILayout.Button("添加规则", GUILayout.Width(90)))
                     { Undo.RecordObject(profile, "Add feature"); profile.rules.Add(NewRule(feature)); EditorUtility.SetDirty(profile); }
                     return;
                 }

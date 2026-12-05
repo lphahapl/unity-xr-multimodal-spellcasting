@@ -1,0 +1,51 @@
+﻿=== Chapter 01 · Plan Y Three-Jin Whitebox Metrics (Playable + Narration + Colliders) ===
+GB01 Retaining Wall @ (0,0,-7.5), highZ=2.25, lowZ=-2.45, rotY=180
+Plateau Step 1->2: rise=0.90m, rampRun=6.50m, slope=7.88 deg (VR limit <= 12 deg)
+Plateau Step 2->3: rise=0.90m, rampRun=6.50m, slope=7.88 deg
+Hero_TimberTransportCart_Abandoned placed: center=(-25.20, 3.30, 21.80), size=(3.21, 2.40, 3.92), minY=2.10
+BackMountain Broken Supply Road: GB09 @ (-26.5,1.15,19.0) + StrataRock boulders + Abandoned Hero_TimberTransportCart @ (-25.2,2.10,21.8)
+Zone 0 Interior Timber Framing: Room1(6 golden cols X=±3.55, Z=0/4/8) + Room2(8 golden cols X=±3.90, Z=20/24/28/32), DaFu+ShuZhu+ChaShou trusses.
+Zone 0 Sleeping Alcove: Woven reed mat (X=-6.02..-3.22, Z=-2.72..-0.45) + 3-fold Pre-Qin screen (X=-5.68..-3.77, Z=0.48..0.76, H=1.65m).
+Zone 0 Floor Differentiation: Timber side-bay micro-decks (top +0.035m) + stone curbs + central bronze Kaogong rule inlay (+0.0245m).
+Zone 0 Dividers & Textiles: Alcove gathered hemp half-curtain, 4 gate Kaogong banners, 7 XunZhang balustrade bays + R1 East open curio shelf (zero jail bars).
+Zone 0 Side-Bay Accents: 4 bronze bean lamps (warm 3.2m/0.55 lights) + R1 East Kaogong scroll/rule rack.
+Zone 0 Perimeter Enclosure: Room1(X=±6.36, 4 bays, 2 clerestories), Corridor frieze, Room2(X=±7.26, 5 bays, 3 clerestories), Roof gables sealed.
+Zone 0 AwakeningHall transplanted from Assets/Scene/Chapter01_Courtyard.unity: 9 subtrees, offset=(0,+0.05,-0.20), North Exit Z=34.00
+Empty1_Hero_PlumbScalePlinth placed: center=(0.00, 1.07, 40.50), size=(1.54, 1.53, 0.99), minY=0.31
+InteractiveLecternBook assembled @ (-22.20, 0.40, 48.00): stand=Assets/Art/Models/Buildings/ThreeCourtV2Hero/Hero_LecternStand.fbx, module=Assets/Prefabs/LoreBook/LoreBookModule.prefab, frontIsPosZ=True
+Hero_TimberTransportCart_Yard placed: center=(-15.50, 0.80, 41.50), size=(3.26, 1.57, 3.69), minY=0.01
+RewardChest_EastA_Rations placed: center=(26.50, 0.61, 53.80), size=(1.53, 0.89, 0.94), minY=0.16
+1st Jin: Empty1 GB13 @ (0,0.31,40.5) [ergonomic 1.54x1.00m, tabletop~0.85m], Empty2 West Library + stairs @ (-22.2,0.4,48), Empty3 East Melee Pad A + stairs @ (+26.5,0,48)
+SearchContainer_West_DrawerChest placed: center=(-27.80, 1.73, 83.20), size=(0.80, 0.76, 1.30), minY=1.35
+SearchContainer_East_BronzeBox placed: center=(29.00, 1.73, 83.50), size=(0.80, 0.76, 1.30), minY=1.35
+SearchContainer_North_ToolChest placed: center=(-24.80, 1.61, 93.60), size=(1.25, 0.73, 0.77), minY=1.25
+2nd Jin: Empty4 Searchable Workshop Chests + GB07b 6.2m Portal Walk-through + Empty5 Ranged Pad B (+27,0.9,93.4)
+Hero_BronzeWaterwheel placed: center=(15.80, 4.53, 19.05), size=(1.44, 3.20, 3.20)
+East Gravity Hydraulic Spine (X=+15.8): Refined GB07/GB07b/GB16/GB17/GB18/GB14 + Transparent CanalFlow (庭院碧水.mat)
+Empty7_Hero_BronzeSightingScope placed: center=(28.40, 2.79, 119.20), size=(0.50, 1.65, 0.50), minY=1.96
+3rd Jin: GB11 Top=3.26m, Empty6 West Scenic @ (-24,1.8,115), Empty7 Vista C + GB15 Sighting Scope + VoiceTrigger @ (+26,1.8,115)
+Cliff Terminus: Bridge 6x7m + GB05 @ (0,1.81,143.5) + Empty8 Ch2 Distant Balance Beam Silhouette @ (+54,-34,246)
+Beautify Pass2: replacedPlaceholders=115, boxUvFixedMeshes=540, upgradedTrees=20, addedProps=55, addedRuins=10, addedLod0Tris=276179
+PICO Scene Budget Snapshot: activeRenderers=2340, uniqueMaterials=92, approxLod0Tris=890508, maxBeautifyTex=1024
+Shader Verification (PASS): renderers=2730, slots=2944, nullMaterials=0, Hidden/InternalErrorShader=0, Standard=0
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\01_topdown_plan.png | pos=(0.00, 180.00, 70.00) -> look=(0.00, 0.00, 70.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\02_birdseye_34.png | pos=(-54.00, 72.00, 10.00) -> look=(2.00, 4.00, 78.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\03_1st_jin_gate_view.png | pos=(4.20, 3.00, 35.80) -> look=(-4.50, 1.40, 47.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\04_2nd_jin_courtyard.png | pos=(0.00, 3.00, 64.50) -> look=(0.00, 3.80, 96.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\05_3rd_jin_tianyi_canal.png | pos=(-18.00, 8.00, 99.00) -> look=(7.00, 4.00, 118.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\06_cliff_portal_vista.png | pos=(0.00, 4.20, 129.00) -> look=(6.00, 3.50, 175.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\07_east_elevation_profile.png | pos=(56.00, 20.00, 72.00) -> look=(8.00, 4.00, 72.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\08_closeup_hero_waterwheel.png | pos=(23.20, 5.80, 24.50) -> look=(15.80, 4.20, 18.80)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\09_closeup_hero_timber_cart.png | pos=(-11.00, 2.15, 44.50) -> look=(-16.00, 1.00, 40.50)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\10_closeup_workshop_hoist_gear.png | pos=(-11.20, 2.55, 81.80) -> look=(-11.20, 2.15, 87.50)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\11_2ndjin_aqueduct_east_passage.png | pos=(4.00, 2.50, 79.00) -> look=(24.00, 2.40, 79.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\12_3rdjin_canal_flat_bridge_and_vista.png | pos=(8.50, 4.20, 108.50) -> look=(25.00, 2.40, 117.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\13_closeup_hero_plumb_plinth.png | pos=(-1.75, 1.65, 38.30) -> look=(0.00, 1.02, 40.50)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\14_closeup_hero_lectern_book.png | pos=(-20.85, 1.95, 48.95) -> look=(-22.20, 1.48, 48.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\15_closeup_transparent_canal_weir.png | pos=(11.40, 4.60, 104.20) -> look=(15.80, 1.80, 100.40)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\16_closeup_2ndjin_puzzle_altar.png | pos=(-3.20, 3.30, 73.60) -> look=(0.00, 1.90, 79.20)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\17_closeup_east_workshop_bench.png | pos=(23.80, 2.55, 81.20) -> look=(29.80, 2.05, 76.80)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\18_cliff_mountains_grounded.png | pos=(-12.00, 14.00, 128.00) -> look=(10.00, -2.00, 195.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\19_zone0_wake_room_interior.png | pos=(2.25, 2.40, -2.45) -> look=(-0.45, 1.40, 4.20)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\20_zone0_trial_room_interior.png | pos=(2.40, 2.45, 18.25) -> look=(-0.25, 1.50, 29.00)
+Rendered: docs/visuals/20261202_ch01_threejin_whitebox\21_zone0_wake_alcove_closeup.png | pos=(-1.20, 1.55, 2.80) -> look=(-4.40, 1.00, -1.20)

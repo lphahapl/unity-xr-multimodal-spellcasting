@@ -1,0 +1,12 @@
+PICO_HAND_DISPLAY_PASS scene=Chapter01_Courtyard XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.50->45.40mm
+PICO_HAND_DISPLAY_PASS scene=Chapter01_Awakening XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.50->45.40mm
+PICO_HAND_DISPLAY_PASS scene=Chapter02_SuspendedPath XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.51->45.41mm
+PICO_HAND_BUILD_SCENE Assets/Scene/Chapter01_Courtyard.unity
+PICO_HAND_BUILD_SCENE Assets/Scene/Chapter01_Awakening.unity
+PICO_HAND_BUILD_SCENE Assets/Scene/Chapter02_SuspendedPath.unity
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/LeftHand.fbx
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/LeftHandForearm.asset
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/RightHand.fbx
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/RightHandForearm.asset
+PICO_HAND_DISPLAY_EXPORT_PASS
+Isolated inputs verified: 55. Gameplay overlays: 14.

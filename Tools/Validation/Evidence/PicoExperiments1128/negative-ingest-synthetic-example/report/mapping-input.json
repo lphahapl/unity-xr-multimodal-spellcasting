@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "example": true,
+  "batchId": "PICO-PARTICIPANTS-1128",
+  "partitionPolicy": "p01-p02-last-round-and-p03-all-heldout",
+  "bindingAuthority": "wearer_session.py bind/finish",
+  "participants": [
+    {
+      "id": "P01",
+      "status": "recorded"
+    },
+    {
+      "id": "P02",
+      "status": "not-recorded"
+    },
+    {
+      "id": "P03",
+      "status": "not-recorded"
+    }
+  ],
+  "templateVersions": [
+    {
+      "templateVersionId": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+      "manifestPath": "D:\\UnityProjects\\NarutoVR-PICO\\Tools\\Validation\\Evidence\\PicoExperiments1128\\negative-ingest-synthetic-example\\frozen\\templates.json",
+      "manifestSha256": "5159c0c44ea34f27a12c2d23af9f86b6636b550ae343b585d7b7f313869e1066"
+    }
+  ],
+  "sessions": [
+    {
+      "participantId": "P01",
+      "sessionId": "native-20000101-000000-00000099",
+      "receiptPath": "D:\\UnityProjects\\NarutoVR-PICO\\Tools\\Validation\\Evidence\\PicoExperiments1128\\negative-ingest-synthetic-example\\Index\\receipts\\native-20000101-000000-00000099.json",
+      "receiptSha256": "bf277bde6693823592cc64bf3f3319769d6953e7f1fd7147d7e5d935e0f9aa09",
+      "bindingPath": "D:\\UnityProjects\\NarutoVR-PICO\\Tools\\Validation\\Evidence\\PicoExperiments1128\\negative-ingest-synthetic-example\\Index\\native-20000101-000000-00000099.json",
+      "bindingSha256": "37a140854f2ae3322040d48fcd5817ae3509f6503b5b80653d1eb95ee6762532",
+      "templateVersionId": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+      "templateUse": "offline-replay",
+      "dataRole": "evaluation-candidate",
+      "exportPath": "D:\\UnityProjects\\NarutoVR-PICO\\Tools\\Validation\\Evidence\\PicoExperiments1128\\negative-ingest-synthetic-example\\export\\export.json",
+      "exportSha256": "482b4f2a435a580e29b0697cebe6dafaa8c358b76f30d97a8f2b7b0ee8ebfe9f",
+      "sha256IndexPath": "D:\\UnityProjects\\NarutoVR-PICO\\Tools\\Validation\\Evidence\\PicoExperiments1128\\negative-ingest-synthetic-example\\export\\sha256.json",
+      "sha256IndexSha256": "b536e57799e97d6867f45c07f6a7c50a5a70ce5875985898962a49a0b6da852e",
+      "videos": [],
+      "negativeReview": {
+        "reviewedPath": "D:\\UnityProjects\\NarutoVR-PICO\\Tools\\Validation\\Evidence\\PicoExperiments1128\\negative-ingest-synthetic-example\\Index\\reviewed\\native-20000101-000000-00000099-631169ca1c0e3e89cef37ea15e2b00f3cdee9d2c7c82286c060b2cc5b504c855.json",
+        "reviewedSha256": "3208146ae8e851dc5dcd462a33e70c7ea7025d659b9b5f72d50e6e8ff32c140f",
+        "observationsPath": "D:\\UnityProjects\\NarutoVR-PICO\\Tools\\Validation\\Evidence\\PicoExperiments1128\\negative-ingest-synthetic-example\\observations.json",
+        "observationsSha256": "631169ca1c0e3e89cef37ea15e2b00f3cdee9d2c7c82286c060b2cc5b504c855"
+      }
+    }
+  ]
+}

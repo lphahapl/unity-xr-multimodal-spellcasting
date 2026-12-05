@@ -1,0 +1,38 @@
+{
+  "scope": "Offline synthetic R2 data only",
+  "receiver": "COMPLETE",
+  "trials": 45,
+  "bindings": 3,
+  "protectedCases": [
+    "duplicate wearer",
+    "duplicate session"
+  ],
+  "sealedRoundsByWearer": {
+    "P01": [
+      3
+    ],
+    "P02": [
+      3
+    ],
+    "P03": [
+      1,
+      2,
+      3
+    ]
+  },
+  "secondarySession": {
+    "externalPlanVersion": 2,
+    "completedHoldWindows": 4,
+    "labels": [
+      "separated-fists",
+      "adjacent-fists-fingers-not-interlocked",
+      "zhun-swap-depth-only-left-front-to-back",
+      "everyday-grasp"
+    ],
+    "physicalActionInferred": false,
+    "standardZhunExcluded": true,
+    "occludedExcluded": true,
+    "onlyVerifiedReversedWindow": true,
+    "legacyUnchanged": true
+  }
+}

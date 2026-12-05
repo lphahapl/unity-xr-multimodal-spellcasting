@@ -1,0 +1,199 @@
+{
+    "utc": "2026-11-28T14:51:18.5415577Z",
+    "platform": "WindowsEditor",
+    "device": "P15 24 (COLORFUL)",
+    "package": "com.narutovr.pico.sealcapture",
+    "build": "00000000000000000000000000000000",
+    "appVersion": "1.0.0",
+    "engine": "6000.3.10f1",
+    "source": "OpenXR / XR Hands / 尚未初始化",
+    "inputMeaning": "prompt-clock intent; source on each raw frame; repeat 1 is first attempt for that target in that round",
+    "seed": -1935622208,
+    "requested": [
+        "律印",
+        "规印",
+        "衡印"
+    ],
+    "trials": [
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "natural-open",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "衡印",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "律印",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "规印",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 1,
+            "target": "fist",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "规印",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "fist",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "律印",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "衡印",
+            "split": "development"
+        },
+        {
+            "round": 1,
+            "repetition": 2,
+            "target": "natural-open",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "fist",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "衡印",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "规印",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "律印",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 1,
+            "target": "natural-open",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "衡印",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "natural-open",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "fist",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "规印",
+            "split": "development"
+        },
+        {
+            "round": 2,
+            "repetition": 2,
+            "target": "律印",
+            "split": "development"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "natural-open",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "律印",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "衡印",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "fist",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 1,
+            "target": "规印",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "fist",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "衡印",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "natural-open",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "律印",
+            "split": "holdout"
+        },
+        {
+            "round": 3,
+            "repetition": 2,
+            "target": "规印",
+            "split": "holdout"
+        }
+    ]
+}

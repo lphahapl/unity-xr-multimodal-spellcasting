@@ -34,8 +34,14 @@ namespace NarutoVR.SealCombat.Editor
             var projectile = UnityEngine.Object.Instantiate(original.skills.Single(skill => skill.skillId == "fireball"));
             try
             {
-                Configure(shield, "trial.seal.short", "试练护盾", new[] { "律印" });
-                Configure(projectile, "trial.seal.long", "试练火球", new[] { "律印", "矩印" });
+                SealProfile ProfileOf(string name) =>
+                    input.lab && input.lab.profiles != null
+                        ? input.lab.profiles.Find(p => p && p.sealName == name)
+                        : AssetDatabase.LoadAssetAtPath<SealProfile>("Assets/ScriptableObjects/手印识别配置/" + name + ".asset");
+                var ju = ProfileOf("矩印");
+                var lv = ProfileOf("律印");
+                Configure(shield, "trial.seal.short", "试练护盾", ju, lv);
+                Configure(projectile, "trial.seal.long", "试练火球", ju, lv, ju);
                 catalog.skills.Add(shield);
                 catalog.skills.Add(projectile);
                 input.catalog = catalog;
@@ -52,11 +58,11 @@ namespace NarutoVR.SealCombat.Editor
                 input.InitializeMatcher();
                 throw;
             }
-            static void Configure(SkillDefinition skill, string id, string title, string[] tail)
+            static void Configure(SkillDefinition skill, string id, string title, params SealProfile[] sequence)
             {
                 skill.skillId = id; skill.displayName = title;
                 skill.triggerMode = SkillTriggerMode.GestureOnly; skill.castCondition = SkillCastCondition.None;
-                skill.sealName = "矩印"; skill.followingSeals = tail;
+                skill.sealSequence = sequence;
                 skill.phrase = skill.phraseTokens = ""; skill.cooldownGroup = id;
             }
         }
@@ -178,20 +184,13 @@ namespace NarutoVR.SealCombat.Editor
                 }
                 SkillConfigurationSetup.ValidateController(controller);
                 if(!controller.lab || !controller.effects || !controller.voice || !controller.statusText || controller.ConfiguredSkills.Count==0) throw new Exception("技能场景配置不完整。");
-                NarutoVR.Editor.SealLabChecks.Run();int count=SkillCoreChecks.Run(); CheckPush();
+                NarutoVR.Editor.SealLabChecks.Run();int count=SkillCoreChecks.Run();
                 Write(new Report{passed=true,action="build",coreChecks=count});
                 Debug.Log($"[技能测试] 场景创建完成；核心检查{count}项及既有骨骼检查通过。");
             }
             finally {if(!opened) EditorSceneManager.CloseScene(scene,true);if(previous.IsValid()&&previous.isLoaded)SceneManager.SetActiveScene(previous);}
         }
         private static void Stretch(RectTransform r,float pad){r.anchorMin=Vector2.zero;r.anchorMax=Vector2.one;r.offsetMin=Vector2.one*pad;r.offsetMax=Vector2.one*(-pad);}
-        private static void CheckPush()
-        {
-            if(!SkillController.IsForwardPush(Vector3.zero,Vector3.forward*.15f,Vector3.zero,Vector3.zero,Vector3.forward,.3f))throw new Exception("有效前推被拒绝");
-            if(SkillController.IsForwardPush(Vector3.zero,Vector3.zero,Vector3.zero,Vector3.back*.2f,Vector3.forward,.3f))throw new Exception("后仰误触发前推");
-            if(SkillController.IsForwardPush(Vector3.zero,Vector3.forward*.2f,Vector3.zero,Vector3.forward*.2f,Vector3.forward,.3f))throw new Exception("整体走动误触发前推");
-            if(SkillController.IsForwardPush(Vector3.zero,Vector3.forward*.2f,Vector3.zero,Vector3.zero,Vector3.forward,.02f))throw new Exception("瞬时跳变误触发前推");
-        }
         private static Material Material(string name,Color color)
         {
             string path="Assets/Materials/"+name+".mat";var m=AssetDatabase.LoadAssetAtPath<Material>(path);if(m)return m;

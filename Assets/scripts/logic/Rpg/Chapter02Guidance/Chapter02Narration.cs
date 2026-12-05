@@ -107,7 +107,7 @@ namespace NarutoVR.SealCombat.Rpg
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.transform.SetParent(Player.locomotion.head, false);
             canvas.transform.localScale = Vector3.one * .0012f;
-            canvas.GetComponent<RectTransform>().sizeDelta = new Vector2(640, 60);
+            canvas.GetComponent<RectTransform>().sizeDelta = new Vector2(760, 68);
             canvas.sortingOrder = 8;
             var label = new GameObject("申屠字幕", typeof(RectTransform), typeof(Text), typeof(Shadow)).GetComponent<Text>();
             label.transform.SetParent(canvas.transform, false);

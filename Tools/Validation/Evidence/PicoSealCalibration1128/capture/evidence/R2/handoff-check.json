@@ -1,0 +1,116 @@
+{
+  "result": "PASS",
+  "origin": "offline simulated device, no real ADB calls or participant observations",
+  "runnerSha256": "ee0b8f95935fe3620d7235b8d19cf47227cf18848931b6bc7f617347d19260b9",
+  "fixtureSha256": "cde8e9ef2e1a1f7b7e56f6c97967ece86050733f69456036d3b4b1c189b368b9",
+  "checks": [
+    "full journal",
+    "45 unique closures alone",
+    "terminal marker without closures",
+    "missing 45 despite terminal marker",
+    "duplicate closure cannot replace missing trial",
+    "first WAIT bound to P01 once",
+    "waiting for hands indefinitely does not launch or close",
+    "completion from a different folder cannot advance bound session",
+    "all 45 trials without same-session terminal marker still waits",
+    "incomplete bound process disappearing does not cause automatic replacement",
+    "same-session completion begins 30-second handoff",
+    "same-boot restart and forward wall-clock jump cannot shorten 30 seconds",
+    "previous completed session closed only after 30 monotonic seconds",
+    "next wearer launches once after close",
+    "process alive before new WAIT appears does not trigger a duplicate launch",
+    "distinct new WAIT bound to P02",
+    "offline observations never issue control commands",
+    "reconnected WAIT without a hand or completion does not advance",
+    "P02 has its own fresh handoff interval",
+    "third distinct WAIT binds to P03",
+    "P03 completion is terminal across polls and restart",
+    "one successful launch per subsequent wearer, no fourth wearer",
+    "three final bindings are one-to-one",
+    "new host boot restarts the 30-second monotonic interval conservatively",
+    "failed close waits for readback and retry interval; no launch while old process alive",
+    "failed launch retries only after retry interval; successful live process suppresses repeats",
+    "unknown live process/invalid WAIT is neither killed nor rebound",
+    "real supervise replays a persisted bind after crash before external index write",
+    "actual immutable wearer bindings contain exactly three distinct WAIT IDs after restart",
+    "real supervise persists close/launch intent before issuing either command",
+    "lost command acknowledgements with observed side effects do not duplicate close/launch",
+    "two durable supervisor starts, two independent 30-second delays, one terminal journal",
+    "early manually opened new WAIT with five trials is never silently assigned to P02",
+    "previously rejected early WAIT remains excluded after restart and a genuine new launch"
+  ],
+  "count": 34,
+  "earlyManualWait": {
+    "atSecondsAfterPreviousCompletion": 30,
+    "earlyWaitAppearedAtSeconds": 5,
+    "existingCompletedTrials": 5,
+    "launchWasIssued": false,
+    "actualCommand": null,
+    "preservedOriginalBindings": true
+  },
+  "previousEarlyWaitRegression": {
+    "runnerSha256": "4acebeab570d75b658e043a4806af7f5e95eae13c43d53e29e25f0a3bc9db637",
+    "source": "Direct pre-fix invocation of advance with the same 5s/30s FakeDevice observations",
+    "actualCommand": [
+      "bind",
+      "P02",
+      "native-20261129-010002-00000002"
+    ],
+    "launchWasIssued": false,
+    "wronglyBoundTrialCount": 5
+  },
+  "normalActions": [
+    {
+      "command": [
+        "bind",
+        "P01",
+        "native-20261129-010001-00000001"
+      ],
+      "monotonic": 100000.0
+    },
+    {
+      "command": [
+        "close",
+        "native-20261129-010001-00000001"
+      ],
+      "monotonic": 100762.0
+    },
+    {
+      "command": [
+        "launch",
+        "P02"
+      ],
+      "monotonic": 100762.0
+    },
+    {
+      "command": [
+        "bind",
+        "P02",
+        "native-20261129-010002-00000002"
+      ],
+      "monotonic": 100807.0
+    },
+    {
+      "command": [
+        "close",
+        "native-20261129-010002-00000002"
+      ],
+      "monotonic": 100972.00099999999
+    },
+    {
+      "command": [
+        "launch",
+        "P03"
+      ],
+      "monotonic": 100972.00099999999
+    },
+    {
+      "command": [
+        "bind",
+        "P03",
+        "native-20261129-010003-00000003"
+      ],
+      "monotonic": 100972.00099999999
+    }
+  ]
+}

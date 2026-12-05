@@ -1,0 +1,31 @@
+PICO_R3_LOCOMOTION_CHECKS=28
+[PICO Sprint Check] OK 原地握拳不启动快跑
+[PICO Sprint Check] OK 食指确实通过移动入口走过地面
+[PICO Sprint Check] OK 迅速握拳进入加速
+[PICO Sprint Check] OK 240ms 收指过渡保持静止
+[PICO Sprint Check] 240ms transition measured 0.2250m in 100ms. 探索：握拳快跑
+[PICO Sprint Check] OK 连续有腕证据的 240ms 收指后可快跑
+[PICO Sprint Check] OK 收指过渡时短暂无有效射线不会丢掉已建立的跑步资格
+[PICO Sprint Check] OK 过长的收指过渡不能迟到起跑
+[PICO Sprint Check] OK 整手失追恢复后拳头不能自行起跑
+[PICO Sprint Check] OK 张手后需要重新走再握拳
+[PICO Sprint Check] OK 放腕后需要重新走再握拳
+[PICO Sprint Check] OK 界面持有期间及其刚关闭时拳头不自行起跑
+[PICO Sprint Check] OK 双手结印保护盖过快跑
+[PICO Sprint Check] OK 腕高足够时竖拳沿已确定的行走方向
+[PICO Sprint Check] OK Quest 的原过渡时间保持有效
+[PICO Sprint Check] OK 缺地面时有握拳也不产生位移
+[PICO Sprint Check] OK 真实碰撞墙遮住跑线，已确认握拳也不能穿墙
+[PICO Sprint Check] PASS
+PICO_HAND_DISPLAY_PASS scene=Chapter01_Courtyard XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.50->45.40mm
+PICO_HAND_DISPLAY_PASS scene=Chapter01_Awakening XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.50->45.40mm
+PICO_HAND_DISPLAY_PASS scene=Chapter02_SuspendedPath XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.51->45.41mm
+PICO_HAND_BUILD_SCENE Assets/Scene/Chapter01_Courtyard.unity
+PICO_HAND_BUILD_SCENE Assets/Scene/Chapter01_Awakening.unity
+PICO_HAND_BUILD_SCENE Assets/Scene/Chapter02_SuspendedPath.unity
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/LeftHand.fbx
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/LeftHandForearm.asset
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/RightHand.fbx
+PICO_HAND_PACKED Assets/Resources/PicoHandDisplay/RightHandForearm.asset
+PICO_HAND_DISPLAY_EXPORT_PASS
+Isolated R4.1 input hashes verified: 70.

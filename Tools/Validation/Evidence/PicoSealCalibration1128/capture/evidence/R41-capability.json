@@ -1,0 +1,34 @@
+{
+  "apk": "NarutoVR-PICO-Gestures-R4.1-Combined-2cf8e66.apk",
+  "sha256": "194a62afd5468e3322dbff52a75f6cf65fadb44a71c2f3b67769bcde0bd5f9a0",
+  "globalgamemanagersSha256": "4e571ef04d560eac4f105dcf1679168f4cf037080a109e8b9134176adb3ff0a9",
+  "scenesFromApk": {
+    "Assets/Scene/Chapter01_Awakening.unity": {
+      "r41SourceSha256": "6140a1717d0b8f9cb96289cda7dfa14d686a6984ac4c29d83a68deffe2d48de2",
+      "recordOnStart": false,
+      "testMode": true
+    },
+    "Assets/Scene/Chapter01_Courtyard.unity": {
+      "r41SourceSha256": "9777ca1297c31695e9896e164de270013d1b843ef27fac89848e3f8fb33d7c17",
+      "recordOnStart": false,
+      "testMode": true
+    },
+    "Assets/Scene/Chapter02_SuspendedPath.unity": {
+      "r41SourceSha256": "6b2c255e8b50157699169af372dbe5d0ec8727f37c52c438073700f12810c980",
+      "recordOnStart": false,
+      "testMode": true
+    }
+  },
+  "il2cppMetadataMarkers": {
+    "pico_heng_features": true,
+    "pico-heng-trace.enable": true,
+    "SealRecordings": true,
+    "SealGuidedCapture": false,
+    "SealCalibrationSession": false
+  },
+  "skillInputControllerR41": "a441ff85df0772ef94e4f9e5f3a6282c37fc61c08236f051a91e805953fc37b8",
+  "probeRequirements": "Debug.isDebugBuild && lab.PicoMatching && flag present before InitializeMatcher; limits hengProbeRemaining to 160. Event logs do not define user intent.",
+  "nativeHistoricalSkillCastFiles": 7,
+  "nativeHistoricalRows": 5929,
+  "nativeHistoricalHengDiagnosticRows": 171
+}

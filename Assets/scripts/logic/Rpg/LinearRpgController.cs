@@ -40,16 +40,12 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("腕饰菜单与教学卡")] public WristMenuController wristMenu;
         [InspectorName("玩家基础定义")] public RpgPlayerDefinition playerDefinition;
         [InspectorName("阶段路线与检查点")] public StageCheckpoint[] route = Array.Empty<StageCheckpoint>();
-        [SerializeField, HideInInspector, UnityEngine.Serialization.FormerlySerializedAs("stages")]
-        RpgStageDefinition[] legacyStages = Array.Empty<RpgStageDefinition>();
-        [SerializeField, HideInInspector, UnityEngine.Serialization.FormerlySerializedAs("checkpointNodes")]
-        NavigationNode[] legacyCheckpoints = Array.Empty<NavigationNode>();
 
-        public int StageCount => route.Length > 0 ? route.Length : legacyStages.Length;
-        public RpgStageDefinition StageAt(int i) => route.Length > 0 ? route[i].stage : legacyStages[i];
-        public NavigationNode CheckpointAt(int i) => route.Length > 0 ? route[i].checkpoint : legacyCheckpoints[i];
-        public RpgStageDefinition[] stages => route.Length > 0 ? Array.ConvertAll(route, row => row.stage) : legacyStages;
-        public NavigationNode[] checkpointNodes => route.Length > 0 ? Array.ConvertAll(route, row => row.checkpoint) : legacyCheckpoints;
+        public int StageCount => route.Length;
+        public RpgStageDefinition StageAt(int i) => route[i].stage;
+        public NavigationNode CheckpointAt(int i) => route[i].checkpoint;
+        public RpgStageDefinition[] stages => Array.ConvertAll(route, row => row.stage);
+        public NavigationNode[] checkpointNodes => Array.ConvertAll(route, row => row.checkpoint);
 
         public void ConfigureRoute(RpgStageDefinition[] definitions, NavigationNode[] nodes)
         {
@@ -58,8 +54,6 @@ namespace NarutoVR.SealCombat.Rpg
             route = new StageCheckpoint[definitions.Length];
             for (int i = 0; i < route.Length; i++)
                 route[i] = new StageCheckpoint { stage = definitions[i], checkpoint = nodes[i] };
-            legacyStages = Array.Empty<RpgStageDefinition>();
-            legacyCheckpoints = Array.Empty<NavigationNode>();
         }
         [Header("二、操作阈值")]
         [InspectorName("放下双手：低于头部（米）"), Range(.3f, 1)] public float lowHandsBelowHead = .55f;
@@ -100,10 +94,56 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>是否永久解锁该技能。</summary>
         public bool IsSkillUnlocked(string id) => Model?.IsUnlocked(id) == true;
         /// <summary>玩家目录中的技能，永久解锁或获得当前临时授权即可施放；度力和冷却在提交时检查。</summary>
-        public bool IsSkillAvailable(string id) => Model != null && runtimeSkills != null && runtimeSkills.TryGet(id, out _) &&
-            Model.CanUseSkill(id);
+        public bool IsSkillAvailable(string id) => Model != null && runtimeSkills != null && runtimeSkills.TryGet(id, out var skill) &&
+            skill.castEnabled && Model.CanUseSkill(id);
         /// <summary>技能或章节许可变化时使教学界面的缓存失效。</summary>
         internal void RefreshProgress() => ProgressRevision++;
+
+        /// <summary>完成可选流程节点时触发，参数为规范化后的流程节点 ID。</summary>
+        public event Action<string> FlowCompleted;
+
+        public bool IsFlowDone(string id) => !string.IsNullOrWhiteSpace(id) && Model != null && Model.IsFlowDone(id.Trim());
+        public bool IsFlowDone(FlowNodeSO node) => node && IsFlowDone(node.EffectiveId);
+        public bool IsFlowDone(RpgStageDefinition stage) => stage && IsFlowDone(stage.stageId);
+
+        public ProgressCommitResult MarkFlowCompleted(FlowNodeSO node) =>
+            node ? MarkFlowCompleted(node.EffectiveId) : ProgressCommitResult.Rejected;
+
+        public ProgressCommitResult MarkFlowCompleted(string flowId)
+        {
+            if (string.IsNullOrWhiteSpace(flowId)) return ProgressCommitResult.Rejected;
+            string normalized = flowId.Trim();
+            bool wasDone = IsFlowDone(normalized);
+            var result = ApplyGrowthChange(
+                candidate => candidate.CompleteFlow(normalized),
+                current => current.IsFlowDone(normalized));
+            if (!wasDone && result != ProgressCommitResult.Rejected && FlowCompleted != null)
+            {
+                foreach (Action<string> listener in FlowCompleted.GetInvocationList())
+                {
+                    try { listener(normalized); }
+                    catch (Exception error) { Debug.LogWarning("流程完成监听异常：" + error.Message, this); }
+                }
+            }
+            return result;
+        }
+
+        internal bool LastInteractionAudioHandled { get; private set; }
+
+        internal void PublishInteractionFeedback(bool succeeded, string message, bool audioHandled = false)
+        {
+            if (!string.IsNullOrWhiteSpace(message))
+                Status = message;
+            LastInteractionAudioHandled = audioHandled;
+            try
+            {
+                RpgFeedbackSignals.Raise(Feedback, succeeded ? RpgActionCue.Progress : RpgActionCue.Blocked, this);
+            }
+            finally
+            {
+                LastInteractionAudioHandled = false;
+            }
+        }
 
         ProgressCommitResult ApplyGrowthChange(Func<PlayerModel, bool> change, Func<PlayerModel, bool> alreadyApplied)
         {
@@ -184,6 +224,10 @@ namespace NarutoVR.SealCombat.Rpg
         internal bool GlyphBlocksCombat => GlyphPen && GlyphPen.BlocksCombat;
         public string MovementBlockReason => Input.MovementBlockReason;
         string lastMovementGate;
+        int sprintProbeRemaining;
+        double nextSprintProbeAt;
+        bool lastSprintProbeClosed;
+        string lastSprintProbeStatus;
         public string LastDebugMove { get; private set; }
         long activationSequence, damageSequence;
         readonly string sessionId = Guid.NewGuid().ToString("N");
@@ -437,6 +481,8 @@ namespace NarutoVR.SealCombat.Rpg
 
         void Start()
         {
+            if (Debug.isDebugBuild && File.Exists(Path.Combine(Application.persistentDataPath, "pico-sprint-trace.enable")))
+                sprintProbeRemaining = 320;
             startCalled = true;
             if (CanEnterInitialStage) EnterInitialStage();
         }
@@ -472,7 +518,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (!IsReady)
             {
-                if (GlyphPen) GlyphPen.Finish();
+                if (GlyphPen) { GlyphPen.CancelIndexControl(); GlyphPen.Finish(); }
                 if (wristMenu && (wristMenu.RightHandStatusVisible ||
                     (wristMenu.PanelOpen && wristMenu.PanelKind == WristPanelKind.SkillStatus)))
                     wristMenu.ResetForWorldChange();
@@ -496,7 +542,11 @@ namespace NarutoVR.SealCombat.Rpg
                 lastMovementGate = gate;
             }
             // Skip the whole locomotion recognizer: its low-hands cancellation runs before blockActions.
-            if (!UiInputOwned && !Input.PassengerTransitActive) ProcessMovementFrame(frame, gate != null, Time.realtimeSinceStartupAsDouble);
+            bool movementProcessed = !UiInputOwned && !Input.PassengerTransitActive;
+            double movementAt = Time.realtimeSinceStartupAsDouble;
+            var movementOrigin = sprintProbeRemaining > 0 && locomotion.rigRoot ? locomotion.rigRoot.position : Vector3.zero;
+            if (movementProcessed) ProcessMovementFrame(frame, gate != null, movementAt);
+            if (sprintProbeRemaining > 0) TraceSprintProbe(frame, movementAt, movementProcessed, gate, movementOrigin);
             if (GlyphPen) GlyphPen.Advance(sampleTime);
             bool navigating = locomotion.NavigationActive;
             if (navigating != wasNavigation) { Input.InvalidateRequests(); skills.CancelInputOnly(); }
@@ -507,6 +557,28 @@ namespace NarutoVR.SealCombat.Rpg
             // must not clear its trajectory while hands separate (or the left hand goes out of view).
             skills.effects.ThrowInputSuppressed = !CanAct || Input.PassengerTransitActive || UiInputOwned || GlyphBlocksCombat || (locomotion.SealProtectionActive && !skills.effects.HasHeldObject);
 
+        }
+
+        void TraceSprintProbe(NavigationHandInput frame, double now, bool processed, string gate, Vector3 origin)
+        {
+            string status = gate ?? locomotion.Status;
+            bool changed = status != lastSprintProbeStatus || frame.leftClosed != lastSprintProbeClosed;
+            if (!changed && now < nextSprintProbeAt) return;
+            // Don't burn the entire 320-entry budget sitting idle at spawn; sample idle every 2s, transitions immediately.
+            nextSprintProbeAt = now + (status.StartsWith("移动停止：手部追踪中断", StringComparison.Ordinal) ? 2.0 : .15);
+            lastSprintProbeStatus = status;
+            lastSprintProbeClosed = frame.leftClosed;
+            sprintProbeRemaining--;
+            float distance = locomotion.rigRoot ? Vector3.Distance(origin, locomotion.rigRoot.position) : 0;
+            float wristHeight = locomotion.head ? frame.leftWrist.y - locomotion.head.position.y : 0;
+            skills.TraceCast("pico_sprint_probe", $"状态={status}；战斗={locomotion.EncounterCombat}；探索方式={locomotion.ExplorationModeName}；" +
+                $"采纳移动={processed}；腕匣={UiInputOwned}；结印保护={locomotion.SealProtectionActive}；" +
+                $"腕有效={frame.leftValid}；左腕相对头高={wristHeight:F3}m；腕观测年龄={(now - frame.leftObserved) * 1000:F1}ms；" +
+                $"指向={frame.leftPointing || frame.leftNavigationPointing}；射线有效={frame.leftRayValid}；" +
+                $"闭拳={frame.leftClosed}；张手={frame.leftOpen}；未确认={frame.leftPoseUnconfirmed}；" +
+                $"拳水平量={Vector3.ProjectOnPlane(frame.leftFistDirection, Vector3.up).magnitude:F2}；" +
+                $"距上次行走姿态={(now - locomotion.LastPointWalkAt) * 1000:F1}ms；位移={distance:F4}m；{Input.HandPoseStatus}",
+                inputTime: frame.leftObserved);
         }
 
         internal void ProcessMovementFrame(NavigationHandInput frame, bool blocked, double now)
@@ -761,9 +833,17 @@ namespace NarutoVR.SealCombat.Rpg
                 Status = reason + "；等待落点可用";
                 return false;
             }
+            // Entry grants also apply to checkpoints written before a chapter introduced a skill.
+            var unlocked = restored.unlockedSkillIds;
+            if (chapter.entrySkills.Length > 0)
+            {
+                unlocked = unlocked.Union(chapter.entrySkills.Select(skill => skill.skillId)).ToList();
+                if (unlocked.Count > RpgDataRules.MaximumEntries) return Reject("本章入场术法超过存档上限");
+            }
             if (!Player.RestoreCheckpoint(restored.checkpoint, GameTime, out string error)) return Reject(error);
             confirmedCastCommands.Clear();
             Input.Invalidate();
+            restored.unlockedSkillIds = unlocked;
             Model.RestoreGrowth(restored);
             activeAlternateCheckpoint = !CampaignComplete && node == AlternateCheckpointAt(StageIndex) ? node : null;
             checkpoints.SetRestored(restored); ApplyUpgrades();
@@ -812,7 +892,7 @@ namespace NarutoVR.SealCombat.Rpg
         bool CommitStage(RpgStageDefinition stage, NavigationNode travelTo)
         {
             var next = Model.ForkGrowth();
-            if (!next.ClaimStage(stage.stageId, stage.rewardCurrency, stage.unlockSkillIds)) return Reject("此阶段奖励已领取或进度已达上限");
+            if (!next.ClaimStage(stage.stageId, stage.rewardCurrency, stage.EffectiveUnlockSkillIds)) return Reject("此阶段奖励已领取或进度已达上限");
             if (!ValidateGrowth(next)) return Reject("阶段奖励或检查点不符合当前章节");
             if (travelTo && !locomotion.TryRestoreCheckpoint(travelTo))
                 return Reject("下一检查点被阻挡，阶段与奖励保持原样：" + locomotion.Status);
@@ -949,7 +1029,7 @@ namespace NarutoVR.SealCombat.Rpg
             bool IsUnknown(string id) => !runtimeSkills.TryGet(id, out _);
             if (candidate.DiscoveredSkills.Any(IsUnknown) || candidate.UnlockedSkills.Any(IsUnknown)) return false;
             for (int i = 0; i < candidate.Chapter.CompletedStages.Count; ++i)
-                if (StageAt(i).unlockSkillIds.Any(id => !candidate.IsUnlocked(id))) return false;
+                if (StageAt(i).EffectiveUnlockSkillIds.Any(id => !candidate.IsUnlocked(id))) return false;
             return progressConstraints.All(module => module.ValidateProgress(candidate));
         }
 
@@ -970,7 +1050,9 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 if (!stage || string.IsNullOrWhiteSpace(stage.stageId)) throw new InvalidOperationException("路线缺少有效的阶段资产或 ID");
                 if (!ids.Add(stage.stageId)) throw new InvalidOperationException("路线阶段 ID 重复：" + stage.stageId);
-                if (stage.rewardCurrency < 0 || stage.unlockSkillIds == null || stage.unlockSkillIds.Any(id => !skills.catalog.skills.Any(s => s.skillId == id)))
+                if (stage.rewardCurrency < 0 || stage.unlockSkillIds == null ||
+                    (stage.unlockSkills != null && stage.unlockSkills.Any(s => !s || string.IsNullOrWhiteSpace(s.skillId))) ||
+                    stage.EffectiveUnlockSkillIds.Any(id => !skills.catalog.skills.Any(s => s.skillId == id)))
                     throw new InvalidOperationException("阶段奖励无效或含未知技能：" + stage.stageId);
             }
             for (int i = 0; i < StageCount; i++)
@@ -981,6 +1063,10 @@ namespace NarutoVR.SealCombat.Rpg
             foreach (var id in StartingSkills)
                 if (!startingIds.Add(id) || !skills.catalog.skills.Any(skill => skill.skillId == id))
                     throw new InvalidOperationException("玩家起始永久技能含空引用、重复技能或目录未收录的技能：" + id);
+            var entryIds = new HashSet<string>(StringComparer.Ordinal);
+            if (chapter.entrySkills == null || chapter.entrySkills.Any(skill => !skill || !skill.castEnabled || !entryIds.Add(skill.skillId) ||
+                !skills.catalog.skills.Any(known => known.skillId == skill.skillId)))
+                throw new InvalidOperationException("章节入场术法含空引用、重复或目录未收录的技能");
             if (chapter.InitialDiscoveries == null || chapter.InitialDiscoveries.Distinct().Count() != chapter.InitialDiscoveries.Length ||
                 chapter.InitialDiscoveries.Any(id => !skills.catalog.skills.Any(skill => skill.skillId == id)))
                 throw new InvalidOperationException("章节初始知识包含未知或重复技能 ID");
@@ -1016,7 +1102,7 @@ namespace NarutoVR.SealCombat.Rpg
         void OnDisable()
         {
             input?.Pickups.Reset();
-            if (GlyphPen) GlyphPen.Finish();
+            if (GlyphPen) { GlyphPen.CancelIndexControl(); GlyphPen.Finish(); }
             ExitSkillStage();
             confirmedCastCommands.Clear();
             Input.Invalidate();

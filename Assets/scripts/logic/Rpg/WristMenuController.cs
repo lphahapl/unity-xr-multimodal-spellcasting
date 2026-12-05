@@ -37,6 +37,11 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("腕骨至匣原点（米）")] public Vector3 deviceOffset = new(-.003f,-.020f,-.052f);
         [InspectorName("匣体佩戴角度")] public Vector3 deviceEuler;
         bool deviceToggle, waitForWithdrawal, recoveryFailed;
+        GameObject defeatBanner;
+        UnityEngine.UI.Text defeatBody;
+        AudioSource defeatSpeaker;
+        AudioClip defeatClip;
+        bool wasDeadBannerShown;
         bool TogglePressed => wornDevice ? deviceToggle : tap.Toggle;
         public WristMenuState State { get; } = new();
         public event Action<bool> WristTapConfirmed;
@@ -49,8 +54,8 @@ namespace NarutoVR.SealCombat.Rpg
         public bool RightHandStatusEnabled { get; private set; } = true;
         public bool RightHandStatusVisible => view && view.RightHandStatusVisible;
         double readPoseSince = -1, lastReadSample = -1, nextGlanceRefresh;
-        bool dragging, dragPaused;
-        double dragLastGood;
+        bool dragging, dragPaused, dragPinchLost;
+        double dragLastGood, dragLastPinch;
         string dragRaySource,dragPinchSource,lastRayCommand;
         public string DragStatus {get;private set;}="未拖动";
         Vector3 dragOffset;
@@ -224,9 +229,11 @@ namespace NarutoVR.SealCombat.Rpg
             preparedAt=-1;
             if (PanelOpen && PanelKind == WristPanelKind.SkillStatus && !controller.CanAct)
                 ClosePanel();
+            var currentPlayer = controller.PlayerView;
+            UpdateDefeatBanner(currentPlayer, sample);
             if (wornDevice)
             {
-                var player=controller.PlayerView;
+                var player=currentPlayer;
                 if (player!=null && player.Alive) recoveryFailed=false;
                 if (wornDevice.display) wornDevice.display.Present(player,left && sample.mountValid && WatchAwake,recoveryFailed);
                 if (player!=null && !player.Alive)
@@ -282,7 +289,7 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 Vector3 f = Horizontal(sample.headForward);
                 Vector3 position = wornDevice && wornDevice.display && wornDevice.display.menuAnchor
-                    ? wornDevice.display.menuAnchor.position
+                    ? wornDevice.display.menuAnchor.position + Vector3.up * .038f
                     : sample.leftWrist + Quaternion.LookRotation(f)*launcherOffset;
                 view.ShowLauncher(Facing(position,sample.headPosition));
                 RefreshLauncherReadout();
@@ -311,7 +318,17 @@ namespace NarutoVR.SealCombat.Rpg
             pointerRightFresh=right;
             pointerGate=gameplayBlockReason??(busy?"其他操作占用":"无");
             if (wasOpen && !State.LauncherOpen) pointer.Reset();
-            if (PanelOpen && now >= nextContent) { nextContent = now+.15; RefreshPanel(false); }
+            if (PanelOpen && now >= nextContent)
+            {
+                nextContent = now + .15;
+                if (!FollowPlayer && !dragging && PlayerHandObservation.Finite(sample.headPosition))
+                {
+                    Vector3 delta = panelPose.position - sample.headPosition;
+                    delta.y = 0f;
+                    if (delta.sqrMagnitude > 6.25f) ClosePanel(); // Auto-dismiss if player walks >2.5m away.
+                }
+                if (PanelOpen) RefreshPanel(false);
+            }
             UpdateGlance(sample, right, busy, now);
         }
 
@@ -337,7 +354,12 @@ namespace NarutoVR.SealCombat.Rpg
             lastReadSample = hand.rightObserved;
             if (lastReadSample - readPoseSince < .18) return;
 
-            Vector3 position = hand.rightWrist + Vector3.up * .078f;
+            Vector3 toEye = (hand.headPosition - hand.rightWrist).sqrMagnitude > .0001f
+                ? (hand.headPosition - hand.rightWrist).normalized : -Vector3.forward;
+            Vector3 palmOut = Vector3.Dot(hand.rightPalmNormal, toEye) > .15f ? hand.rightPalmNormal.normalized : toEye;
+            float tipLift = !hand.tipUnavailable && PlayerHandObservation.Finite(hand.rightTip)
+                ? Mathf.Clamp(hand.rightTip.y - hand.rightWrist.y, 0f, .16f) : .10f;
+            Vector3 position = hand.rightWrist + Vector3.up * Mathf.Max(.135f, tipLift * .65f + .065f) + palmOut * .095f;
             bool refresh = now >= nextGlanceRefresh;
             if (refresh) nextGlanceRefresh = now + .10;
             view.ShowRightHandStatus(Facing(position, hand.headPosition), owner, refresh);
@@ -368,7 +390,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (view) view.HideRightHandStatus();
         }
 
-        static bool IsLauncherTarget(string id) => id is "seal" or "glyph" or "voice" or "status" or "exploration";
+        static bool IsLauncherTarget(string id) => id is "seal" or "glyph" or "voice" or "status" or "exploration" or "aim-assist" or "combat-movement";
 
         bool RayTargetAvailable(string id,PlayerHandObservation f,bool launcherClickable,bool lowered,Vector3 point)
         {
@@ -456,8 +478,16 @@ namespace NarutoVR.SealCombat.Rpg
                     OpenPanel(WristPanelKind.Seal);
                     if (owner && owner.chapter) owner.chapter.ReplayGuidance();
                     break;
+                case "aim-assist":
+                    SkillAimProfile.AssistEnabled = !SkillAimProfile.AssistEnabled;
+                    RefreshLauncherReadout();
+                    break;
                 case "exploration":
                     if (owner && owner.locomotion) owner.locomotion.CycleExplorationMode();
+                    RefreshLauncherReadout();
+                    break;
+                case "combat-movement":
+                    if (owner && owner.locomotion) owner.locomotion.CycleCombatMode();
                     RefreshLauncherReadout();
                     break;
                 case "glyph": OpenPanel(WristPanelKind.Glyph); break;
@@ -488,7 +518,7 @@ namespace NarutoVR.SealCombat.Rpg
                 case "relocate": panelPose = NewPanelPose(); CachePanelLocal(); RefreshPanel(true); break;
                 case "follow": FollowPlayer=!FollowPlayer; CachePanelLocal(); RefreshPanel(true); break;
                 case "drag":
-                    dragging=true;dragPaused=false;dragLastGood=input.rightObserved;
+                    dragging=true;dragPaused=dragPinchLost=false;dragLastGood=dragLastPinch=input.rightObserved;
                     dragRaySource=input.raySource;dragPinchSource=input.pinchSource;DragStatus="已抓住拖动条";
                     dragDistance=Mathf.Clamp(Vector3.Dot(ray.Point-input.rayOrigin,input.rayDirection.normalized),.05f,settings.rayDistance);
                     dragOffset=panelPose.position-(input.rayOrigin+input.rayDirection.normalized*dragDistance);
@@ -503,6 +533,58 @@ namespace NarutoVR.SealCombat.Rpg
             return PanelOpen && PanelKind == WristPanelKind.Seal;
         }
 
+        /// <summary>在教学阶段直接展开或翻页到指定术式/手印的教学图（不占用玩家施法与移动输入）。</summary>
+        internal bool ShowTeachingForSkill(string skillIdOrSealName)
+        {
+            if (!isActiveAndEnabled || !owner) return false;
+            if (owner.skills) teaching.Sync(owner);
+            int total = Mathf.Max(1, PageCountFor(WristPanelKind.Seal));
+            int targetPage = 0;
+            if (!string.IsNullOrWhiteSpace(skillIdOrSealName) && owner.skills)
+            {
+                for (int i = 0; i < total; i++)
+                {
+                    var lesson = teaching.PageAt(i, false, out _);
+                    if (lesson == null) continue;
+                    bool matchId = lesson.Reference &&
+                        string.Equals(lesson.Reference.skillId, skillIdOrSealName, StringComparison.OrdinalIgnoreCase);
+                    bool matchName = string.Equals(lesson.Name, skillIdOrSealName, StringComparison.OrdinalIgnoreCase);
+                    bool matchSeal = false;
+                    if (lesson.Seals != null)
+                    {
+                        for (int s = 0; s < lesson.Seals.Count; s++)
+                        {
+                            if (string.Equals(lesson.Seals[s], skillIdOrSealName, StringComparison.OrdinalIgnoreCase))
+                            {
+                                matchSeal = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (matchId || matchName || matchSeal)
+                    {
+                        targetPage = i;
+                        break;
+                    }
+                }
+            }
+
+            PanelKind = WristPanelKind.Seal;
+            Page = targetPage;
+            PanelOpen = true;
+            panelPose = NewPanelPose();
+            CachePanelLocal();
+            RefreshPanel(true);
+            return PanelOpen;
+        }
+
+        int PageCountFor(WristPanelKind kind)
+        {
+            if (kind == WristPanelKind.Seal && owner && owner.skills)
+                return Mathf.Max(1, teaching.PageCount(false));
+            return PageCount();
+        }
+
         void OpenPanel(WristPanelKind kind)
         {
             bool same = PanelOpen && PanelKind == kind;
@@ -512,23 +594,27 @@ namespace NarutoVR.SealCombat.Rpg
         void UpdateDrag(PlayerHandObservation f,bool right,bool busy,double now)
         {
             if(busy){EndDrag("其他操作占用");return;}
-            if(right && f.PinchUp(settings.pinchOpen)){ReleaseDraggedPanel("明确松手");return;}
-            if(now-dragLastGood>settings.dragLossGrace){ReleaseDraggedPanel("追踪中断超时");return;}
-            bool valid=right && f.pinchValid && f.rayValid && PlayerHandObservation.Finite(f.rayOrigin)
+            if(now-dragLastGood>settings.dragLossGrace){EndDrag("追踪中断，已停在当前位置");return;}
+            bool validPinch=right && f.pinchValid;
+            if(!validPinch || f.pinchSource!=dragPinchSource || f.rightObserved<dragLastPinch ||
+               f.rightObserved-dragLastPinch>settings.maxGap) dragPinchLost=true;
+            if(validPinch) dragLastPinch=f.rightObserved;
+            if(!dragPinchLost && f.PinchUp(settings.pinchOpen)){ReleaseDraggedPanel("明确松手");return;}
+            bool valid=validPinch && f.rayValid && PlayerHandObservation.Finite(f.rayOrigin)
                 && PlayerHandObservation.Finite(f.rayDirection) && f.rayDirection.sqrMagnitude>=.5f;
             if(!valid){dragPaused=true;DragStatus="遮挡，保持原位";return;}
             var anchor=f.rayOrigin+f.rayDirection.normalized*dragDistance;
-            if(dragPaused || f.raySource!=dragRaySource || f.pinchSource!=dragPinchSource || f.rightObserved-dragLastGood>settings.maxGap){
+            if(dragPaused || dragPinchLost || f.raySource!=dragRaySource || f.pinchSource!=dragPinchSource || f.rightObserved-dragLastGood>settings.maxGap){
                 if(!f.PinchDown(settings.pinchClose)){dragPaused=true;DragStatus="等待重新确认捏住";return;}
                 dragOffset=panelPose.position-anchor;
-                dragRaySource=f.raySource;dragPinchSource=f.pinchSource;dragPaused=false;
+                dragRaySource=f.raySource;dragPinchSource=f.pinchSource;dragPaused=dragPinchLost=false;
             }
             dragLastGood=f.rightObserved;
             panelPose=Facing(anchor+dragOffset,f.headPosition);
             CachePanelLocal();
             DragStatus="拖动中";
         }
-        void EndDrag(string reason){dragging=dragPaused=false;DragStatus=reason;}
+        void EndDrag(string reason){dragging=dragPaused=dragPinchLost=false;DragStatus=reason;}
         void ReleaseDraggedPanel(string reason)
         {
             EndDrag(reason);
@@ -563,8 +649,10 @@ namespace NarutoVR.SealCombat.Rpg
         };
         void RefreshLauncherReadout()
         {
-            view.SetExplorationChoice(owner ? owner.locomotion : null);
-            if (owner && wornDevice && owner.PlayerView!=null) view.SetLauncherVitals(owner.PlayerView.Health,owner.PlayerView.Mana);
+            view.SetMovementChoices(owner ? owner.locomotion : null);
+            view.SetAimAssist(SkillAimProfile.AssistEnabled);
+            if (owner && wornDevice && owner.PlayerView!=null)
+                view.SetLauncherVitals(owner.PlayerView.Health,owner.PlayerView.Mana,owner.PlayerView.MaxHealth,owner.PlayerView.MaxMana);
             if (!owner || owner.PlayerView==null) { view.SetLauncherProgress(null); return; }
             if (launcherOwner!=owner || launcherRevision!=owner.ProgressRevision)
             {
@@ -640,20 +728,160 @@ namespace NarutoVR.SealCombat.Rpg
                 return content.ToString();
             }
             if (Page == 0)
-                return PanelKind == WristPanelKind.Seal ? "结印与施法\n按右侧箭头查看当前技能配方。\n按各课手图结印，衡印仅用左手。参考卡保留时可正常施法。\n双手低位保持可取消未发射火球。\n移动：左食指指向落点，短暂停留确认。\n投掷：握住火球，甩手后松开。" :
+                return PanelKind == WristPanelKind.Seal ? "结印与施法\n按下方「下一页」查看当前技能配方。\n按各课手图结印，护盾需双手结规印。参考卡保留时可正常施法。\n可随时念「取消施法」取消待施放术式。\n移动：左食指指向行走，握拳快跑并转动拳头转向，张手即停。\n投掷：握住火球，向前甩手并松开。" :
                     "中文咒语\n按下一页查看当前目录中的完整口令。\n组合技允许先结印或先念咒。\n取消口令：" + (owner && owner.skills ? owner.skills.CancelPhrase : "取消施法") +
                     "\n当前没有示范语音播放；不会自动念出技能。\n本页是实战速查，不是无伤害练习模式。";
             return "当前目录没有对应配方";
         }
+        void UpdateDefeatBanner(IPlayerReadModel player, PlayerHandObservation sample)
+        {
+            if (!Application.isPlaying) return;
+            bool dead = player != null && !player.Alive;
+            if (!dead)
+            {
+                wasDeadBannerShown = false;
+                if (defeatBanner && defeatBanner.activeSelf) defeatBanner.SetActive(false);
+                return;
+            }
+            EnsureDefeatBanner();
+            if (!defeatBanner) return;
+            Vector3 forward = Horizontal(sample.headForward);
+            if (forward.sqrMagnitude < .01f) forward = Vector3.forward;
+            Vector3 targetPos = sample.headPosition + forward * 1.25f - Vector3.up * .08f;
+            Quaternion targetRot = Quaternion.LookRotation(targetPos - sample.headPosition, Vector3.up);
+            if (!defeatBanner.activeSelf)
+            {
+                defeatBanner.transform.SetPositionAndRotation(targetPos, targetRot);
+                defeatBanner.SetActive(true);
+            }
+            else
+            {
+                float blend = 1f - Mathf.Exp(-6f * Time.unscaledDeltaTime);
+                defeatBanner.transform.SetPositionAndRotation(
+                    Vector3.Lerp(defeatBanner.transform.position, targetPos, blend),
+                    Quaternion.Slerp(defeatBanner.transform.rotation, targetRot, blend));
+            }
+            if (defeatBody)
+            {
+                defeatBody.text = wornDevice
+                    ? (recoveryFailed
+                        ? "恢复检查点失败\n请再次抬起左手轻点腕匣「朱砂扣」重试"
+                        : "请抬起左手，轻点腕匣「朱砂扣」恢复检查点")
+                    : "请打开腕部菜单点击「恢复检查点」重新挑战";
+            }
+            if (!wasDeadBannerShown)
+            {
+                wasDeadBannerShown = true;
+                if (defeatSpeaker && defeatClip) defeatSpeaker.PlayOneShot(defeatClip, .28f);
+            }
+        }
+
+        void EnsureDefeatBanner()
+        {
+            if (defeatBanner) return;
+            defeatBanner = new GameObject("气血归零提示_运行时", typeof(RectTransform), typeof(Canvas));
+            var rect = (RectTransform)defeatBanner.transform;
+            rect.sizeDelta = new Vector2(760f, 230f);
+            rect.localScale = Vector3.one * .00125f;
+            var canvas = defeatBanner.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 60;
+
+            var bg = new GameObject("底板", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(UnityEngine.UI.Outline));
+            var bgRect = (RectTransform)bg.transform;
+            bgRect.SetParent(rect, false);
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.one;
+            bgRect.offsetMin = Vector2.zero;
+            bgRect.offsetMax = Vector2.zero;
+            var bgImage = bg.GetComponent<UnityEngine.UI.Image>();
+            bgImage.color = new Color(.11f, .035f, .035f, .92f);
+            bgImage.raycastTarget = false;
+            var outline = bg.GetComponent<UnityEngine.UI.Outline>();
+            outline.effectColor = new Color(.86f, .64f, .28f, .95f);
+            outline.effectDistance = new Vector2(3f, -3f);
+
+            var font = Resources.Load<Font>("Fonts/NotoSansCJKsc-Regular");
+            if (!font) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+
+            var titleGo = new GameObject("标题", typeof(RectTransform), typeof(UnityEngine.UI.Text), typeof(UnityEngine.UI.Shadow));
+            var titleRect = (RectTransform)titleGo.transform;
+            titleRect.SetParent(bgRect, false);
+            titleRect.anchorMin = new Vector2(.05f, .52f);
+            titleRect.anchorMax = new Vector2(.95f, .92f);
+            titleRect.offsetMin = Vector2.zero;
+            titleRect.offsetMax = Vector2.zero;
+            var titleText = titleGo.GetComponent<UnityEngine.UI.Text>();
+            titleText.font = font;
+            titleText.fontSize = 54;
+            titleText.fontStyle = FontStyle.Bold;
+            titleText.alignment = TextAnchor.MiddleCenter;
+            titleText.color = new Color(1f, .38f, .28f, 1f);
+            titleText.text = "气血归零 · 已倒下";
+            titleText.raycastTarget = false;
+            var titleShadow = titleGo.GetComponent<UnityEngine.UI.Shadow>();
+            titleShadow.effectColor = new Color(0f, 0f, 0f, .85f);
+            titleShadow.effectDistance = new Vector2(2f, -2f);
+
+            var bodyGo = new GameObject("恢复指引", typeof(RectTransform), typeof(UnityEngine.UI.Text), typeof(UnityEngine.UI.Shadow));
+            var bodyRect = (RectTransform)bodyGo.transform;
+            bodyRect.SetParent(bgRect, false);
+            bodyRect.anchorMin = new Vector2(.05f, .08f);
+            bodyRect.anchorMax = new Vector2(.95f, .52f);
+            bodyRect.offsetMin = Vector2.zero;
+            bodyRect.offsetMax = Vector2.zero;
+            defeatBody = bodyGo.GetComponent<UnityEngine.UI.Text>();
+            defeatBody.font = font;
+            defeatBody.fontSize = 32;
+            defeatBody.alignment = TextAnchor.MiddleCenter;
+            defeatBody.color = new Color(.98f, .90f, .70f, 1f);
+            defeatBody.raycastTarget = false;
+            var bodyShadow = bodyGo.GetComponent<UnityEngine.UI.Shadow>();
+            bodyShadow.effectColor = new Color(0f, 0f, 0f, .85f);
+            bodyShadow.effectDistance = new Vector2(1.5f, -1.5f);
+
+            defeatSpeaker = defeatBanner.AddComponent<AudioSource>();
+            defeatSpeaker.playOnAwake = false;
+            defeatSpeaker.spatialBlend = 0f;
+            defeatSpeaker.loop = false;
+            defeatClip = CreateDefeatTone();
+            defeatBanner.SetActive(false);
+        }
+
+        static AudioClip CreateDefeatTone()
+        {
+            const int rate = 22050;
+            const float duration = .42f;
+            var samples = new float[Mathf.CeilToInt(duration * rate)];
+            double phase = 0;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float t = i / (float)samples.Length;
+                float hz = Mathf.Lerp(330f, 130f, t);
+                phase += hz / rate * Math.PI * 2;
+                samples[i] = (float)Math.Sin(phase) * Mathf.Sin(Mathf.PI * t) * .45f;
+            }
+            var clip = AudioClip.Create("玩家倒下提示音", samples.Length, 1, rate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
         void OnOriginChanged(XRInputSubsystem subsystem) => ResetForWorldChange();
         void OnDisable()
         {
+            wasDeadBannerShown = false;
+            if (defeatBanner) defeatBanner.SetActive(false);
             if (playerWatchMount && playerWatchMount.gaze) playerWatchMount.gaze.ResetGaze();
             foreach (var subsystem in originSources) subsystem.trackingOriginUpdated -= OnOriginChanged;
             originSources.Clear(); nextOriginScan = 0;
             ResetForWorldChange();
             if (wornDevice) { wornDevice.ResetContact(); wornDevice.gameObject.SetActive(false); }
             if (view) view.SetDecoration(Pose.identity,false);
+        }
+        void OnDestroy()
+        {
+            if (defeatBanner) Destroy(defeatBanner);
+            if (defeatClip) Destroy(defeatClip);
         }
     }
 }

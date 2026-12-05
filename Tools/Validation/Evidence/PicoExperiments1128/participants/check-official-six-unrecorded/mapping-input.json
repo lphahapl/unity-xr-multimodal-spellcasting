@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "example": false,
+  "batchId": "PICO-PARTICIPANTS-1128",
+  "partitionPolicy": "p01-p02-last-round-and-p03-all-heldout",
+  "bindingAuthority": "wearer_session.py bind/finish",
+  "note": "采前占位，未绑定真实session。复用采集方00:26发布的六候选冻结清单：五个采集目标，另含绳印竞争候选。模板/采集APK独立记账，关联回执为capture/evidence/R2/five-replay-version.json；仅wearer_session.py现场绑人，采后derive派生。",
+  "participants": [
+    {
+      "id": "P01",
+      "status": "not-recorded"
+    },
+    {
+      "id": "P02",
+      "status": "not-recorded"
+    },
+    {
+      "id": "P03",
+      "status": "not-recorded"
+    }
+  ],
+  "templateVersions": [
+    {
+      "templateVersionId": "templates-baba58dc3e9603d671cc0c6afa5fe30824aabe5578a49b2f60805c29fba22b29",
+      "manifestPath": "../../PicoSealCalibration1128/capture/evidence/R2/replay-templates/templates.json",
+      "manifestSha256": "aa6632203c6628cef9a99f83b2c043fb2a451e6427109f3c0ed26b95cf629d40"
+    }
+  ],
+  "sessions": []
+}

@@ -1,0 +1,20 @@
+{
+  "enabled": false,
+  "showCue": true,
+  "dataRole": "evaluation-candidate",
+  "batchId": "PICO-1128-填写批次",
+  "operatorNote": "先运行空手对照，再按提示测试；这不是标定包的33试次协议",
+  "declaredTransport": "unknown",
+  "provenanceEvidence": "",
+  "sampleInterval": 0.5,
+  "maxMegabytes": 8,
+  "maxMinutes": 30,
+  "trials": [
+    {"prompt": "摆出衡印", "expectedKind": "seal-confirmed", "expectedId": "衡印", "preparationSeconds": 5, "durationSeconds": 15},
+    {"prompt": "松手后摆出律印", "expectedKind": "seal-confirmed", "expectedId": "律印", "preparationSeconds": 5, "durationSeconds": 15},
+    {"prompt": "松手后摆出规印", "expectedKind": "seal-confirmed", "expectedId": "规印", "preparationSeconds": 5, "durationSeconds": 15},
+    {"prompt": "拿笔完成当前剧情要求的符", "expectedKind": "glyph-success-visible", "expectedId": "", "preparationSeconds": 10, "durationSeconds": 60},
+    {"prompt": "确认通路，观察道路生长完成", "expectedKind": "passage-grown", "expectedId": "", "preparationSeconds": 10, "durationSeconds": 40},
+    {"prompt": "进入第二章敌人探测范围", "expectedKind": "enemy-first-detected", "expectedId": "", "preparationSeconds": 15, "durationSeconds": 40}
+  ]
+}

@@ -34,6 +34,12 @@ namespace NarutoVR.SealCombat.Editor
             Check(!discs.TrySettle(true, 5, .6f, 1), "超过角度公差");
             discs.Restore(true, 45, 20);
             Check(discs.Solved && discs.OuterDegrees == 0 && discs.InnerDegrees == 0, "旧档恢复已解盘面");
+            discs.Restore(false, 8, -8);
+            Check(discs.TrySnapOuter(10) && discs.OuterDegrees == 0, "外盘在磁吸范围内吸附至最近刻度");
+            Check(discs.TrySnapInner(10) && discs.InnerDegrees == 0, "内盘在磁吸范围内吸附至最近刻度");
+            discs.Restore(false, 15, 15);
+            Check(!discs.TrySnapOuter(10) && discs.OuterDegrees == 15, "外盘超出磁吸范围不误吸");
+            Check(!discs.TrySnapInner(10) && discs.InnerDegrees == 15, "内盘超出磁吸范围不误吸");
             return count;
         }
     }

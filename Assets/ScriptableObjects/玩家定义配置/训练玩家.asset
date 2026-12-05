@@ -18,3 +18,7 @@ MonoBehaviour:
   maxMana: 100
   manaRegen: 5
   regenDelay: 2
+  hitVignetteIntensity: 1
+  hitClip: {fileID: 8300000, guid: 88399684de17b4ea982e17f0643aabac, type: 3}
+  shieldHitClip: {fileID: 8300000, guid: 7c897e2b7813447998a7ce0dcd7a5b6d, type: 3}
+  hitVolume: 0.85

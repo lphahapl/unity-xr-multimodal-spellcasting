@@ -29,6 +29,22 @@ namespace NarutoVR.SealCombat.Items
             return false;
         }
 
+        /// <summary>在世界补给箱内生成行旅干粮袋；开启箱盖后停留在箱内供玩家伸手取走并收入腰间软袋。</summary>
+        public bool TryGrantInContainer(Transform containerAnchor)
+        {
+            if (!Ready || HasPouch || pending != null || !pouchPrefab || !centralPocket)
+                return false;
+            Transform anchor = containerAnchor ? containerAnchor : transform;
+            var pouch = Spawn(anchor.position, anchor.rotation);
+            pouch.transform.SetParent(null, true);
+            if (pouch.TryGetComponent<Rigidbody>(out var rb) && rb)
+            {
+                rb.isKinematic = true;
+                rb.useGravity = false;
+            }
+            return true;
+        }
+
         TravelRationPouch Spawn(Vector3 position, Quaternion rotation)
         {
             var pouch = Instantiate(pouchPrefab, position, rotation);

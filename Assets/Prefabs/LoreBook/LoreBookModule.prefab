@@ -1,0 +1,110 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8608529845803087368
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1450132146256413174}
+  - component: {fileID: 3774772424978784183}
+  - component: {fileID: 3531966191178368494}
+  - component: {fileID: 495334458213436955}
+  - component: {fileID: 3153436253214064179}
+  m_Layer: 0
+  m_Name: LoreBookModule
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1450132146256413174
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8608529845803087368}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3774772424978784183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8608529845803087368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35b364d726a33d24a85c8a916a64d753, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.LoreBook.LoreBookController
+  bookData: {fileID: 11400000, guid: 210d394cf9fa4c4418d83c28dc87c6ff, type: 2}
+  gestureConfig: {fileID: 11400000, guid: 24abd138b64008640ab40be160020388, type: 2}
+  pageThickness: 0.003
+  leftSheetCount: 1
+  rightSheetCount: 7
+  openBookClip: {fileID: 8300000, guid: 54d886fd2e2b0ac4cb2ca1fc831900d3, type: 3}
+  closeBookClip: {fileID: 8300000, guid: eeab7ab836a10764b84963436c2a65e1, type: 3}
+  pageTurnClip: {fileID: 8300000, guid: bf5cc81ea09cc004984a6182bc6b04be, type: 3}
+  snapArmClip: {fileID: 8300000, guid: bdceac2d37c183444a1c7c10560dc9dd, type: 3}
+  pageRenderer: {fileID: 0}
+  leftGrabber: {fileID: 0}
+  rightGrabber: {fileID: 0}
+  turningSheetMesh: {fileID: 0}
+  audioSource: {fileID: 0}
+--- !u!114 &3531966191178368494
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8608529845803087368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 615c2c0bfa6541e47b8763fe1099dd26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.LoreBook.LoreBookGestureRecorder
+--- !u!114 &495334458213436955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8608529845803087368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c4b642c48fc552148aa6e4b25f015c7f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.LoreBook.LoreBookHandInputBridge
+  rpgController: {fileID: 0}
+  sealLab: {fileID: 0}
+  headTransform: {fileID: 0}
+  showRayVisuals: 1
+  allowDesktopMouseFallback: 1
+--- !u!114 &3153436253214064179
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8608529845803087368}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0f022114f40efe4faac45689b0c4b44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.LoreBook.LoreBookReadingSession
+  book: {fileID: 3774772424978784183}
+  inputBridge: {fileID: 495334458213436955}
+  recorder: {fileID: 3531966191178368494}
+  playerRootOverride: {fileID: 0}
+  headTransformOverride: {fileID: 0}
+  lecternTiltPivot: {fileID: 0}

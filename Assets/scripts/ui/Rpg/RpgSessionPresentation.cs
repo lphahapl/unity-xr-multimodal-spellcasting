@@ -114,7 +114,7 @@ namespace NarutoVR.SealCombat.Rpg
                 if (!locomotion.PickingGround) builder.AppendLine(locomotion.OnNode ? "位置：预设点内（" + locomotion.CurrentNodeId + "）" : "位置：预设点外");
                 builder.AppendLine("移动：" + locomotion.Status);
                 if (locomotion.CandidateNode != null) builder.AppendLine(locomotion.SelectionDetail);
-                builder.AppendLine(locomotion.SealProtectionActive ? "【结印保护】分开双手后重新划动" : "右掌张开＋四向划动＝闪避（无需左手指向）");
+                builder.AppendLine(locomotion.SealProtectionActive ? "【结印保护】分开双手后重新划动" : "空着的右手收到胸前，向前快推滑退闪避");
             }
             else builder.AppendLine("导航：尚未绑定移动控制器");
             builder.AppendLine("当前目标：" + controller.ObjectiveStatus);

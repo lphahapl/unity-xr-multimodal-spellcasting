@@ -10,6 +10,7 @@ namespace NarutoVR.SealCombat.Rpg
     public sealed partial class PlayerObj : MonoBehaviour
     {
         public PlayerModel Model { get; private set; }
+        public RpgPlayerDefinition Definition { get; private set; }
         public RpgPlayerState State => Model?.Vitals;
         public bool IsInitialized => Model != null;
         public int ReceivedHitCount => State?.ReceivedHitCount ?? 0;
@@ -20,6 +21,7 @@ namespace NarutoVR.SealCombat.Rpg
         public RpgPlayerState Initialize(RpgPlayerDefinition definition)
         {
             if (State != null) return State;
+            Definition = definition;
             var state = definition ? definition.CreateState() : new RpgPlayerState();
             state.Tick(0);
             var model = new PlayerModel(state);

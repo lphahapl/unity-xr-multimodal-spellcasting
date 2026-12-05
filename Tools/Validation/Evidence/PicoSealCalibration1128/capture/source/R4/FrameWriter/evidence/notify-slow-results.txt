@@ -1,0 +1,14 @@
+PASS worker holds staged JPEG stream with a single byte written
+PASS full slot and pending disk write emit no notification
+PASS Pause/early Resume return in 0.267 ms; intake remains closed
+PASS held real FileStream publishes neither checkpoint nor callback
+PASS pause checkpoint commits then requested resume reopens intake
+PASS second subscriber reads JPEG/index and incremented count despite first subscriber throwing
+PASS injected failed-frame attempt fully drains
+PASS both attempts fail: one write failure, zero extra callbacks
+PASS subsequent write can start after failed frame
+PASS Stop/Dispose/reentrant Resume return in 0.111 ms; closing writer refuses new work
+PASS while slow frame is unfinished final status does not exist
+PASS writer alone publishes final receipt after drainage
+PASS two successful stamped commits, one capacity drop, one write failure, exactly two notifications per subscriber
+PASS repeated Dispose keeps one final receipt

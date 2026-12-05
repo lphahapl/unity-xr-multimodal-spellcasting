@@ -1,0 +1,98 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Threading;
+using UnityEngine;
+using UnityEngine.XR;
+
+public static class SealCommittedSlowFixture
+{
+    [Serializable] sealed class Index { public SealFrameStamp stamp; public int sequence; }
+    public static void Run()
+    {
+        var displays=new List<XRDisplaySubsystem>(); SubsystemManager.GetSubsystems(displays);
+        if(displays.Exists(d=>d.running)) throw new Exception("XR unexpectedly active");
+        string root=Environment.GetEnvironmentVariable("SEAL_RGB_SYNTHETIC_DIR");
+        var log=new List<string>();
+        void Check(bool ok,string msg){ if(!ok) throw new Exception(msg); log.Add("PASS "+msg); }
+        var blocked=new ManualResetEventSlim(false);
+        var release=new ManualResetEventSlim(false);
+        int failAttempts=0, observerCalls=0, afterThrowCalls=0;
+        string observerError=null;
+        Action<string,byte[]> disk=(path,bytes)=>{
+            using(var stream=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+            {
+                stream.Write(bytes,0,1);
+                if(path.EndsWith("frame.jpg"))
+                {
+                    if(path.Contains(".pending-00000002-"))
+                    {
+                        Interlocked.Increment(ref failAttempts);
+                        throw new IOException("Injected disk write error before commit");
+                    }
+                    blocked.Set();
+                    if(!release.Wait(10000)) throw new IOException("Test failed to release storage gate");
+                }
+                stream.Write(bytes,1,bytes.Length-1);stream.Flush(true);
+            }
+        };
+        var ctor=typeof(SealRgbFrameWriter).GetConstructor(BindingFlags.Instance|BindingFlags.NonPublic,null,
+            new[]{typeof(string),typeof(double),typeof(int),typeof(int),typeof(Action<string,byte[]>)},null);
+        var writer=(SealRgbFrameWriter)ctor.Invoke(new object[]{root,10d,1,78,disk});
+        writer.FrameWritten+=stamp=>{Interlocked.Increment(ref observerCalls); throw new InvalidOperationException("injected bad observer");};
+        writer.FrameWritten+=stamp=>{
+            try
+            {
+                string dir=Path.Combine(writer.RunDirectory,"frames",stamp.trial.ToString("D8"));
+                var i=JsonUtility.FromJson<Index>(File.ReadAllText(Path.Combine(dir,"index.json")));
+                var image=File.ReadAllBytes(Path.Combine(dir,"frame.jpg"));
+                if(i.sequence!=stamp.trial || i.stamp.sourceFrameId!=stamp.sourceFrameId ||
+                   image.Length<4 || image[image.Length-2]!=255 || image[image.Length-1]!=217 ||
+                   writer.WrittenCount!=Volatile.Read(ref afterThrowCalls)+1)
+                    throw new Exception("Callback before durable pair/counter");
+                Interlocked.Increment(ref afterThrowCalls);
+            }
+            catch(Exception e){observerError=e.ToString();}
+        };
+        byte[] rgba=new byte[64*48*4];
+        bool Offer(int trial) => writer.TrySubmit(rgba,rgba.Length,64,48,256,SealPixelFormat.RGBA32,
+            new SealFrameStamp { trial=trial, sessionTimeBefore=trial,sessionTimeAfter=trial,sourceFrameId="test-"+trial });
+        string final=Path.Combine(writer.RunDirectory,"status-final.json");
+        Check(Offer(1)&&blocked.Wait(2000),"worker holds staged JPEG stream with a single byte written");
+        Check(!Offer(9)&&writer.DroppedCount==1 && writer.WrittenCount==0 && observerCalls==0,"full slot and pending disk write emit no notification");
+        var sw=Stopwatch.StartNew();
+        writer.Pause(); writer.Resume();
+        double pauseMs=sw.Elapsed.TotalMilliseconds;
+        Check(pauseMs<100 && writer.LifecycleState=="pausing" && writer.PendingCount==1 && !Offer(10),
+            "Pause/early Resume return in "+pauseMs.ToString("F3")+" ms; intake remains closed");
+        Thread.Sleep(350);
+        Check(!File.Exists(Path.Combine(writer.RunDirectory,"status-pause-0001.json")) && !File.Exists(final) && observerCalls==0,
+            "held real FileStream publishes neither checkpoint nor callback");
+        release.Set();
+        Check(SpinWait.SpinUntil(()=>writer.LifecycleState=="recording",3000),"pause checkpoint commits then requested resume reopens intake");
+        Check(afterThrowCalls==1 && observerCalls==1 && observerError==null && writer.LastError=="",
+            "second subscriber reads JPEG/index and incremented count despite first subscriber throwing");
+        Check(Offer(2) && SpinWait.SpinUntil(()=>writer.PendingCount==0,3000),"injected failed-frame attempt fully drains");
+        Check(failAttempts==2 && writer.DroppedCount==2 && writer.WrittenCount==1 && afterThrowCalls==1 && observerCalls==1,
+            "both attempts fail: one write failure, zero extra callbacks");
+        blocked.Reset(); release.Reset();
+        Check(Offer(3)&&blocked.Wait(2000),"subsequent write can start after failed frame");
+        sw.Restart(); writer.Stop(); writer.Resume(); writer.Dispose();
+        double closeMs=sw.Elapsed.TotalMilliseconds;
+        Check(closeMs<100 && writer.LifecycleState=="closing" && !writer.IsClosed && !Offer(11),
+            "Stop/Dispose/reentrant Resume return in "+closeMs.ToString("F3")+" ms; closing writer refuses new work");
+        Thread.Sleep(350);
+        Check(!File.Exists(final) && afterThrowCalls==1,"while slow frame is unfinished final status does not exist");
+        release.Set();
+        Check(SpinWait.SpinUntil(()=>writer.IsClosed,3000) && writer.LifecycleState=="closed" && File.Exists(final),
+            "writer alone publishes final receipt after drainage");
+        Check(writer.WrittenCount==2 && writer.DroppedCount==2 && afterThrowCalls==2 && observerCalls==2 && observerError==null,
+            "two successful stamped commits, one capacity drop, one write failure, exactly two notifications per subscriber");
+        writer.Dispose();
+        Check(Directory.GetFiles(writer.RunDirectory,"status-final.json").Length==1,"repeated Dispose keeps one final receipt");
+        File.WriteAllLines(Path.Combine(root,"notify-slow-results.txt"),log);
+        UnityEngine.Debug.Log("SEAL_COMMIT_SLOW_PASS "+string.Join(" | ",log));
+    }
+}

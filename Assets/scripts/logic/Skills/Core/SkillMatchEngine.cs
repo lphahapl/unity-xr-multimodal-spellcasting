@@ -19,6 +19,8 @@ namespace NarutoVR.SealCombat
         readonly SealHistory feedbackHistory;
         readonly SealHistory leftFeedback = new();
         double lastLeftObservation = double.NegativeInfinity;
+        double lastSequencePairAt = double.NegativeInfinity;
+        private const double PicoSequenceTrackingGrace = .15;
         public string Status { get; private set; } = "等待技能输入";
         // 日志与界面按需获取诊断文字，
         // 避免在每次骨骼 Observe 调用中反复分配格式化字符串。
@@ -65,6 +67,8 @@ namespace NarutoVR.SealCombat
         private const double Epsilon = 0.000001;
         private readonly float Margin;
         private readonly Recipe[] recipes;
+        private readonly Dictionary<string, int> spokenRecipes = new(StringComparer.Ordinal);
+        internal IEnumerable<string> SpokenPhrases => spokenRecipes.Keys;
         private readonly SealNode root = new(0);
         private readonly double shortSealHold;
         private const double BranchTrackingGrace = .150, BranchPoseDebounce = .050;
@@ -78,7 +82,7 @@ namespace NarutoVR.SealCombat
         private readonly List<Candidate> candidates = new();
         private readonly Slot[] slots;
         private readonly Slot currentScores = new();
-        private bool waitingForCondition;
+        private bool waitingForCondition, picoMouthWait;
         private readonly HashSet<string> validationIds = new(StringComparer.Ordinal);
         private readonly HashSet<string> voicePhrasesAtLastEnd = new(StringComparer.Ordinal);
         private int bufferHead, bufferCount, pending = -1, expiredPending = -1, previousLeft, previousRight, previousFlags;
@@ -165,7 +169,14 @@ namespace NarutoVR.SealCombat
             }
             if (configurationError != null) Status = configurationError;
             var recipeInfo=new List<SkillRecipeInfo>();
-            foreach(var recipe in recipes)if(recipe.Enabled)recipeInfo.Add(new SkillRecipeInfo(recipe.Definition));
+            for (int i = 0; i < recipes.Length; i++)
+            {
+                var recipe = recipes[i];
+                if (!recipe.Enabled) continue;
+                recipeInfo.Add(new SkillRecipeInfo(recipe.Definition));
+                foreach (var word in recipe.Definition.GetVoiceKeywords())
+                    spokenRecipes.Add(SkillPhrase.Normalize(word.phrase), i);
+            }
             ActiveRecipes=recipeInfo.AsReadOnly();
         }
 
@@ -176,7 +187,9 @@ namespace NarutoVR.SealCombat
             if (initialized && time + Epsilon < now) { Reset(time); SetStatus("输入时钟回退，已清除匹配上下文"); return; }
             now = time; initialized = true; Prune();
             ExpireBranch(now);
-            if (waitingForCondition && (now > PendingDeadline + Epsilon || now - lastSample > MaximumSampleGap + Epsilon))
+            double conditionSample = picoMouthWait ? lastSequencePairAt : lastSample;
+            double conditionGap = picoMouthWait ? PicoSequenceTrackingGrace : MaximumSampleGap;
+            if (waitingForCondition && (now > PendingDeadline + Epsilon || now - conditionSample > conditionGap + Epsilon))
                 StopWaitingForCondition();
             if (pending >= 0 && now > PendingDeadline + Epsilon)
             {
@@ -258,6 +271,9 @@ namespace NarutoVR.SealCombat
             slot.LeftContiguous = leftContiguous;
             bool fresh = valid && FreshHands(frame, now);
             double observed = Math.Min(frame.left.observedAt, frame.right?.observedAt ?? double.NegativeInfinity);
+            double previousPairAt = lastSequencePairAt;
+            bool newPair = fresh && observed > previousPairAt + Epsilon;
+            if (newPair) lastSequencePairAt = observed;
             ExpireBranch(now);
             bool branchSampleAdvanced = branchTerminal == null || observed > lastBranchFrameAt + Epsilon;
             bool branchGap = branchTerminal != null && observed - lastBranchFrameAt > BranchPoseDebounce + Epsilon;
@@ -294,7 +310,7 @@ namespace NarutoVR.SealCombat
                 bool quality = found && target.Quality;
                 float minimum = 1;
                 foreach (var tracker in state.Trackers) minimum = Math.Min(minimum, Threshold(recipes[tracker.Recipe], target));
-                bool shapePresent = quality && target.Score + Epsilon >= minimum - target.ReleaseMargin;
+                bool shapePresent = target.ContinuingPose || quality && target.Score + Epsilon >= minimum - target.ReleaseMargin;
                 if (found && target.TrackingQuality && !shapePresent)
                 {
                     if (!continuous || double.IsNaN(state.ExitSince)) state.ExitSince = sampleAt;
@@ -347,6 +363,21 @@ namespace NarutoVR.SealCombat
                 foreach (var history in histories)
                 {
                     bool branch = history == branchHistory;
+                    var command = pending >= 0 ? recipes[pending] : null;
+                    if (command?.Sequence == history)
+                    {
+                        int prefix = history.PrefixLength(command, now);
+                        if (prefix > 0 && TryGetScore(slot, command.Order[prefix], out var next) && next.Pico && !next.LeftOnly)
+                        {
+                            bool samePair = fresh && !newPair;
+                            bool expired = now - previousPairAt > PicoSequenceTrackingGrace + Epsilon;
+                            if (!samePair && (!fresh || !contiguous || observed - previousPairAt > MaximumSampleGap + Epsilon))
+                                history.Interrupt(preserve: expired ? null : command.Path[prefix - 1]);
+                            else if (samePair && expired) history.Interrupt();
+                            if (newPair) history.Observe(this, slot, frame.time);
+                            continue;
+                        }
+                    }
                     bool usable = branch ? fresh && branchSampleAdvanced : valid;
                     if (!usable || !contiguous || (branch && branchGap))
                         history.Interrupt(preserve: branch ? branchTerminal : null);
@@ -367,9 +398,15 @@ namespace NarutoVR.SealCombat
             if (waitingForCondition)
             {
                 var recipe = recipes[pending];
-                if (!contiguous || !RecognizedSealStillHeld(recipe, slot, now))
+                if (picoMouthWait && !fresh)
+                {
+                    if (now - previousPairAt > PicoSequenceTrackingGrace + Epsilon) StopWaitingForCondition();
+                }
+                else if ((!picoMouthWait && !contiguous) ||
+                    (picoMouthWait && now - previousPairAt > PicoSequenceTrackingGrace + Epsilon) ||
+                    !RecognizedSealStillHeld(recipe, slot, now))
                     StopWaitingForCondition();
-                else if (IsCastConditionMet?.Invoke(recipe.Definition) == true)
+                else if ((!picoMouthWait || newPair) && IsCastConditionMet?.Invoke(recipe.Definition) == true)
                     candidates.Add(new Candidate(pending, null));
             }
             else if (!suppressActivation && pending >= 0 && FindEvidence(pending, voiceEnd, out var match)) candidates.Add(new Candidate(pending, match));
@@ -546,15 +583,14 @@ namespace NarutoVR.SealCombat
             if (endedAt <= barrier) { RejectVoice("口令结束于取消或重置之前"); return; }
             if (endedAt < lastVoiceEnd) { RejectVoice("口令时间戳早于已处理口令"); return; }
             string normalized = SkillPhrase.Normalize(phrase);
+            bool matched = spokenRecipes.TryGetValue(normalized, out int selected);
+            if (matched) normalized = recipes[selected].Phrase;
             // Energy segmentation may give different recognized words the same end time.
             // Preserve capture time and reject only a replay of the same normalized word.
             if (endedAt == lastVoiceEnd && voicePhrasesAtLastEnd.Contains(normalized))
             { RejectVoice("相同口令时间戳重复"); return; }
             if (normalized == CancelPhrase) { RecordVoiceEnd(normalized, endedAt); Cancel(now); return; }
-            int selected = -1;
-            for (int i = 0; i < recipes.Length; i++)
-                if (recipes[i].Enabled && recipes[i].Mode != SkillTriggerMode.GestureOnly && recipes[i].Phrase == normalized) { selected = i; break; }
-            if (selected < 0) { RejectVoice("未匹配完整技能口令" + (configurationError == null ? "" : "；" + configurationError)); return; }
+            if (!matched) { RejectVoice("未匹配完整技能口令" + (configurationError == null ? "" : "；" + configurationError)); return; }
             RecordVoiceEnd(normalized, endedAt);
             expiredPending = -1;
             if (pending >= 0 && pending != selected) ClearContext(now, false);
@@ -619,6 +655,7 @@ namespace NarutoVR.SealCombat
             foreach (var history in histories) history.Interrupt(resetClock);
             leftFeedback.Interrupt(resetClock);
             lastLeftObservation = double.NegativeInfinity;
+            lastSequencePairAt = double.NegativeInfinity;
             foreach (var item in evidence) item.Buffered = false;
             evidence.Clear(); bufferHead = bufferCount = 0; hasPrevious = false; lastSample = double.NegativeInfinity;
             nextObservationDiagnostic = double.NegativeInfinity;
@@ -663,7 +700,9 @@ namespace NarutoVR.SealCombat
                 StopWaitingForCondition();
                 return;
             }
-            SetCastConditionWait(recipe.Definition);
+            bool pico = recipe.Definition.sealReleaseWristDistance > 0 && bufferCount > 0 &&
+                TryGetScore(slots[(bufferHead + bufferCount - 1) % Capacity], recipe.Order[^1], out var target) && target.Pico;
+            SetCastConditionWait(recipe.Definition, pico);
             if (observedThisFrame && IsCastConditionMet?.Invoke(recipe.Definition) == true)
                 Attempt(index, null);
             else
@@ -704,9 +743,10 @@ namespace NarutoVR.SealCombat
             return separation.sqrMagnitude < releaseDistance * releaseDistance;
         }
 
-        private void SetCastConditionWait(SkillDefinition skill)
+        private void SetCastConditionWait(SkillDefinition skill, bool keepPicoContinuity = false)
         {
             waitingForCondition = skill != null;
+            picoMouthWait = waitingForCondition && keepPicoContinuity;
             CastConditionWaitChanged?.Invoke(skill);
         }
 
@@ -723,6 +763,7 @@ namespace NarutoVR.SealCombat
             EndBranch();
             // Stop matching before activation, but keep the prepared pose available until it is consumed.
             waitingForCondition = false;
+            picoMouthWait = false;
             pending = expiredPending = -1; if (item != null) Consume(item);
             var recipe = recipes[index];
             bool sameFrame = Application.isPlaying ? lastAttemptFrame == Time.frameCount : Math.Abs(now - lastAttemptTime) <= Epsilon;
@@ -1083,7 +1124,7 @@ namespace NarutoVR.SealCombat
                 Confirmed = null;
                 if (held != null)
                 {
-                    bool released = TryGetScore(slot, held, out var prior) && prior.TrackingQuality &&
+                    bool released = TryGetScore(slot, held, out var prior) && prior.TrackingQuality && !prior.ContinuingPose &&
                         (!prior.Quality || prior.Score + Epsilon < Required(prior) - prior.ReleaseMargin);
                     double releasedAt = prior.LeftOnly ? slot.Frame.left.observedAt :
                         prior.Pico ? Math.Min(slot.Frame.left.observedAt, slot.Frame.right.observedAt) : time;
@@ -1189,22 +1230,25 @@ namespace NarutoVR.SealCombat
         {
             public readonly string Seal;
             public readonly float Score, Coverage, Threshold, MinimumCoverage, Hold, ReleaseMargin;
-            public readonly bool ValidProfile, MissingRequired, LeftOnly, Pico, EvidenceMissing, EvidenceUnobserved;
+            public readonly bool ContinuingPose;
+            public readonly bool ValidProfile, MissingRequired, LeftOnly, Pico, EvidenceMissing, EvidenceUnobserved, FourFingerShapeRejected;
             public bool TrackingQuality => ValidProfile && !MissingRequired && !EvidenceUnobserved &&
                 float.IsFinite(Score) && float.IsFinite(Coverage) && Coverage + Epsilon >= MinimumCoverage;
-            public bool Quality => TrackingQuality && !EvidenceMissing;
+            public bool Quality => TrackingQuality && !EvidenceMissing && !FourFingerShapeRejected;
             public ScoreFact(SealScore source, bool validProfile)
             {
                 var profile = source?.profile;
                 LeftOnly = profile && profile.handMode == SealHandMode.LeftOnly;
                 Seal = profile ? profile.sealName : ""; Score = source?.score ?? 0; Coverage = source?.coverage ?? 0;
                 Pico = source?.picoApplied == true;
+                ContinuingPose = Pico && !LeftOnly && source.picoContinuingPose;
                 EvidenceMissing = Pico && source.picoEvidenceMissing;
                 EvidenceUnobserved = Pico && source.picoEvidenceUnobserved;
+                FourFingerShapeRejected = source?.fourFingerShapeRejected == true;
                 ReleaseMargin = Pico ? source.picoReleaseMargin : 0;
                 Threshold = profile ? profile.threshold : 1;
                 MinimumCoverage = Pico ? source.picoMinimumCoverage : profile ? profile.minimumCoverage : 1;
-                Hold = profile ? profile.holdSeconds : 0;
+                Hold = source != null && source.holdSeconds >= 0 ? source.holdSeconds : (profile ? profile.holdSeconds : 0);
                 ValidProfile = validProfile;
                 bool missing = source?.reason == "Required feature missing";
                 if (source != null) foreach (var detail in source.details)

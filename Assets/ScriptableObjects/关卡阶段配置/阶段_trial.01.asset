@@ -17,6 +17,7 @@ MonoBehaviour:
   instructions: "\u5F8B\u5370\u4E0E\u201C\u706B\u7403\u672F\u201D\u5339\u914D\u540E\uFF0C\u53F3\u624B\u63E1\u62F3\u6216\u634F\u4F4F\u706B\u7403\uFF0C\u7529\u624B\u5E76\u677E\u5F00\u3002\u51FB\u7834\u672C\u9636\u6BB5\u8BAD\u7EC3\u9776\uFF0C\u518D\u524D\u5F80\u4E0B\u4E00\u9636\u6BB5\u3002"
   enableHazards: 0
   rewardCurrency: 40
-  unlockSkillIds:
-  - buff.zi
-  - buff.voice
+  unlockSkills:
+  - {fileID: 11400000, guid: 98f1aad44df71c44a9fbb723d4552174, type: 2}
+  - {fileID: 11400000, guid: 65044659bc913ee44b72e5a117a166e9, type: 2}
+  unlockSkillIds: []

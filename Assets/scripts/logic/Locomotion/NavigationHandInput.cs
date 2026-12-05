@@ -16,6 +16,8 @@ namespace NarutoVR.SealCombat.Rpg
         public Vector3 leftFistDirection;
         public bool leftPointing, rightOpen, bothHandsLow;
         public bool leftNavigationPointing, leftPoseUnconfirmed, leftClosed, leftOpen;
+        public bool leftPartialEvidence, leftClenching, leftArmedFist;
+        internal bool steamVrSprintTransition;
         // Preview only: a straight tracked index can aim before the other fingers settle.
         public bool leftIndexAim;
         public bool rightMotionOwnedBySpell;

@@ -19,6 +19,8 @@ namespace NarutoVR.SealCombat.Rpg
         public GameObject comfortCurtain;
         public NavigationNode middleCheckpoint;
         public StoneCarrierProfile carrierProfile;
+        public CombatRoomEncounter altarEncounter;
+        public Transform upperStoneRecovery;
 
         enum State { Upper, MovingA, Middle, MovingB, Bottom }
         State state;
@@ -100,7 +102,7 @@ namespace NarutoVR.SealCombat.Rpg
             var local = volume.transform.InverseTransformPoint(feet) - volume.center;
             var half = volume.size * .5f;
             var scale = volume.transform.lossyScale;
-            float inset = Mathf.Max(.30f, loc.bodyRadius + loc.skin);
+            float inset = Mathf.Max(.26f, loc.bodyRadius + loc.skin);
             float deckTolerance = Mathf.Max(.06f, 2f * loc.skin);
             if ((half.x - Mathf.Abs(local.x)) * Mathf.Abs(scale.x) < inset ||
                 (half.z - Mathf.Abs(local.z)) * Mathf.Abs(scale.z) < inset ||
@@ -220,7 +222,10 @@ namespace NarutoVR.SealCombat.Rpg
             // Room checkpoint listeners release the old run's enemy and stone before this reconstruction.
             if (!restoreStone) return;
             restoreStone = false;
-            ballast.RestoreCheckpointStone(carrierProfile.stone, AtMiddle || AtBottom);
+            if (!AtMiddle && !AtBottom && altarEncounter && altarEncounter.IsComplete && upperStoneRecovery)
+                ballast.RestoreUpperCheckpointStone(carrierProfile.stone, upperStoneRecovery, player.locomotion.head, altarEncounter);
+            else
+                ballast.RestoreCheckpointStone(carrierProfile.stone, AtMiddle || AtBottom);
         }
     }
 }

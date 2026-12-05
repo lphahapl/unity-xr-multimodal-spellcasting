@@ -17,7 +17,8 @@ MonoBehaviour:
   triggerMode: 2
   phrase: "\u706B\u7403\u672F"
   phraseTokens: "h u\u01D2 q i\xFA sh \xF9"
-  sealName: "\u5F8B\u5370"
+  sealSequence:
+  - {fileID: 11400000, guid: b0d19c69885729744adc10f17598df2c, type: 2}
   matchWindow: 8
   voiceDiscount: 0.05
   thresholdFloor: 0.65

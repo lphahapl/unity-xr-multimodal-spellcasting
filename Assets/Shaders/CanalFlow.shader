@@ -104,11 +104,15 @@ Shader "NarutoVR/Canal Flow"
                 float secondary=sin(travelled*8.10-across*4.6);
                 input.positionOS+=input.normalOS*amplitude*(0.68*primary+0.32*secondary);
 
+                float3 fallbackAxis=abs(input.normalOS.x)<0.9?float3(1.,0.,0.):float3(0.,0.,1.);
+                float4 safeTangentOS=dot(input.tangentOS.xyz,input.tangentOS.xyz)>1e-6
+                    ?input.tangentOS
+                    :float4(normalize(cross(fallbackAxis,input.normalOS)),-1.);
                 VertexPositionInputs p=GetVertexPositionInputs(input.positionOS);
-                VertexNormalInputs n=GetVertexNormalInputs(input.normalOS,input.tangentOS);
+                VertexNormalInputs n=GetVertexNormalInputs(input.normalOS,safeTangentOS);
                 output.positionCS=p.positionCS;
-                output.normalAndAir=half4(n.normalWS,air);
-                output.tangentAndSign=half4(n.tangentWS,input.tangentOS.w*GetOddNegativeScale());
+                output.normalAndAir=half4(SafeNormalize(n.normalWS),air);
+                output.tangentAndSign=half4(SafeNormalize(n.tangentWS),safeTangentOS.w*GetOddNegativeScale());
                 output.viewAndFoam=half4(GetWorldSpaceViewDir(p.positionWS),input.channel.z);
                 // World-metre scale across both widths keeps individual bubbles a consistent size.
                 // Keep V continuous across vertices: implicit derivatives then select the correct mip in VR.
@@ -127,11 +131,11 @@ Shader "NarutoVR/Canal Flow"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
                 half4 pattern=SAMPLE_TEXTURE2D(_FlowMap,sampler_FlowMap,input.flowUV);
                 half air=input.normalAndAir.w;
-                half3 n=normalize(input.normalAndAir.xyz);
+                half3 n=SafeNormalize(input.normalAndAir.xyz);
                 half3 tangent=input.tangentAndSign.xyz;
                 half3 bitangent=cross(n,tangent)*input.tangentAndSign.w;
                 half2 slope=(pattern.rg*2.0h-1.0h)*lerp(.24h,.33h,air);
-                n=normalize(n+tangent*slope.x+bitangent*slope.y);
+                n=SafeNormalize(n+tangent*slope.x+bitangent*slope.y);
                 half3 view=SafeNormalize(input.viewAndFoam.xyz);
                 half grazing=1.0h-abs(dot(n,view));
                 half sky=grazing*grazing;
@@ -157,9 +161,10 @@ Shader "NarutoVR/Canal Flow"
                     half4 detail=SAMPLE_TEXTURE2D(_FlowMap,sampler_FlowMap,
                         input.flowUV*float2(2.35,.72)+float2(.27,.41));
                     half2 fine=(detail.rg-.5h)*.10h;
-                    half3 ripple=normalize(n+tangent*fine.x+bitangent*fine.y);
+                    half3 ripple=SafeNormalize(n+tangent*fine.x+bitangent*fine.y);
                     half facing=saturate(abs(dot(ripple,view)));
-                    half fresnel=.06h+.85h*pow(1.h-facing,3.h);
+                    half oneMinusFacing=saturate(1.h-facing);
+                    half fresnel=.06h+.85h*(oneMinusFacing*oneMinusFacing*oneMinusFacing);
                     half3 reflected=SAMPLE_TEXTURECUBE_LOD(_Courtyard,sampler_Courtyard,reflect(-view,ripple),1.5h).rgb;
                     half3 body=_WaterColor.rgb*half3(.67h,.81h,.84h);
                     half3 surface=lerp(body,reflected,fresnel)+_SkyWaterColor.rgb*glint*.13h;

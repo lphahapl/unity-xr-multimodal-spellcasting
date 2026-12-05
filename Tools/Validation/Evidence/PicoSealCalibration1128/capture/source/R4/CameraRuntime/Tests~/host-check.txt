@@ -1,0 +1,13 @@
+camera_mock.cpp
+  正在创建库 camera_mock.lib 和对象 camera_mock.exp
+PASS poll once; cancel pending device; idempotent stop
+PASS cancel pending session before camera destruction
+PASS right fallback; padded layout; owned copy; mapped clock; reused ID; stale and no-update; release/teardown
+PASS left discovery; optional extension absent leaves raw clock
+PASS optional clock call failure; close with held frame
+PASS unavailable camera or required dispatch, no camera session
+PASS future timeout cancels and reports
+PASS truncated runtime buffer rejected and released
+PASS revoked camera permission after acquire; held image and both handles cleaned
+PASS camera occupied at begin, partial creation cleanup
+PASS failed release invalidates frame, destroys owning session

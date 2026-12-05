@@ -113,7 +113,11 @@ namespace NarutoVR.SealCombat
             pose = new Pose(head.TransformPoint(breath ? breath.mouthOffset : DefaultMouthOffset), head.rotation);
             bool nearMouth = skill.castCondition == SkillCastCondition.SealNearMouth;
             bool aimWithSeal = breath && skill.triggerMode != SkillTriggerMode.VoiceOnly;
-            if (!nearMouth && !aimWithSeal) return MouthState.Ready;
+            if (!nearMouth && !aimWithSeal)
+            {
+                AssistMouthPose(skill, breath, ref pose);
+                return MouthState.Ready;
+            }
             if (!TryGetWrist(true, out var left, out double lt) ||
                 !TryGetWrist(false, out var right, out double rt) ||
                 !double.IsFinite(lt) || !double.IsFinite(rt) ||
@@ -137,6 +141,7 @@ namespace NarutoVR.SealCombat
                 if (Vector3.Dot(direction, head.forward) < .01f) return MouthState.AimBehindMouth;
                 pose.rotation = Quaternion.LookRotation(direction, head.up);
             }
+            AssistMouthPose(skill, breath, ref pose);
             if (!nearMouth) return MouthState.Ready;
 
             Vector3 center = GetSealCenter(left, right);

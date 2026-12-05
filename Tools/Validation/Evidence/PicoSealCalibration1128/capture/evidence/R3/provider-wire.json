@@ -1,0 +1,96 @@
+{
+  "scope": "Constructed provider State / CopyProviderObservation + ApplyValidity through real SealCalibrationSession.Record, actual Unity JsonUtility raw and feature JSON rows. Device and runtime confidence interpretation still require native wearing.",
+  "raw_path": "Library\\SealCalibration1128\\R3\\synthetic-disk-smoke\\native-20261128-170426-b5d27635\\provider-wire-synthetic\\hands-20261128-170428-f5a96a308a174755ba124626faebacc4.jsonl",
+  "raw_sha256": "78f7625dbeb26e773cde7d6f5655ccec06b79602cc443206d1078bc42c0a17f8",
+  "sidecar_sha256": "4c22ed98182a30fd25247b4c2618f00dd0937a2addc68cdd6742246e9373eb86",
+  "observations": [
+    {
+      "case": "unobserved",
+      "state": 0,
+      "age_ms": 1000.0,
+      "version": 0,
+      "valid_wrist": false,
+      "raw_flags_first_4": [],
+      "pose_mask": 0,
+      "layout_known_mask": 0,
+      "in_layout_mask": 0
+    },
+    {
+      "case": "fresh",
+      "state": 1,
+      "age_ms": 0.0,
+      "version": 1,
+      "valid_wrist": true,
+      "raw_flags_first_4": [
+        0,
+        34,
+        16,
+        2
+      ],
+      "pose_mask": 2,
+      "layout_known_mask": 7,
+      "in_layout_mask": 3
+    },
+    {
+      "case": "repeat",
+      "state": 1,
+      "age_ms": 20.0,
+      "version": 1,
+      "valid_wrist": true,
+      "raw_flags_first_4": [
+        0,
+        34,
+        16,
+        2
+      ],
+      "pose_mask": 2,
+      "layout_known_mask": 7,
+      "in_layout_mask": 3
+    },
+    {
+      "case": "stale",
+      "state": 2,
+      "age_ms": 160.0,
+      "version": 1,
+      "valid_wrist": false,
+      "raw_flags_first_4": [
+        0,
+        34,
+        16,
+        2
+      ],
+      "pose_mask": 2,
+      "layout_known_mask": 7,
+      "in_layout_mask": 3
+    },
+    {
+      "case": "loss",
+      "state": 3,
+      "age_ms": 1000.0,
+      "version": 2,
+      "valid_wrist": false,
+      "raw_flags_first_4": [],
+      "pose_mask": 0,
+      "layout_known_mask": 0,
+      "in_layout_mask": 0
+    },
+    {
+      "case": "recovered",
+      "state": 1,
+      "age_ms": 0.0,
+      "version": 3,
+      "valid_wrist": true,
+      "raw_flags_first_4": [
+        0,
+        34,
+        16,
+        2
+      ],
+      "pose_mask": 2,
+      "layout_known_mask": 7,
+      "in_layout_mask": 3
+    }
+  ],
+  "feature_ids_per_row": 50,
+  "preserved_version_and_observed_time_on_repeat_and_expiry": true
+}

@@ -24,13 +24,13 @@ MonoBehaviour:
   gripOffset: {x: 0, y: 0, z: 0}
   gripEuler: {x: 0, y: 0, z: 0}
   bladeTrailMaterial: {fileID: 2100000, guid: e871ad2e0e9f4cb8a162e5840703de9c, type: 2}
-  bladeTrailLifetime: 0.14
-  swingDistance: 0.4
-  minSwingSpeed: 1.8
-  minimumHandTravel: 0.16
+  bladeTrailLifetime: 0.18
+  swingDistance: 0.32
+  minSwingSpeed: 1.35
+  minimumHandTravel: 0.12
   waveInterval: 0.85
   contactWindow: 0.12
-  rearmDelay: 0.25
+  rearmDelay: 0.12
   directionHysteresis: 1.25
   showWavePreview: 1
   directDamage: 6
@@ -46,15 +46,19 @@ MonoBehaviour:
   waveOriginOffset: 0.1
   trailBaseOffset: 0.1
   slashOffset: 0.36
-  trackingHideDelay: 0.18
-  sampleGap: 0.12
-  picoGripGrace: 0.09
+  trackingHideDelay: 0.45
+  sampleGap: 0.18
+  picoGripGrace: 0.15
   swingWindow: 0.35
   minSwingTime: 0.06
-  wristJump: 0.26
-  tipJump: 0.5
+  wristJump: 0.45
+  tipJump: 0.9
   headJump: 0.25
   rigJump: 25
   rearmSpeedRatio: 0.45
   reverseDot: -0.25
   previewTravelRatio: 0.35
+  ballisticHoldSeconds: 0.14
+  ballisticDamping: 10
+  bridgeSwingMaxGap: 0.25
+  turnTrackingHideDelay: 1

@@ -84,6 +84,20 @@ namespace NarutoVR.SealCombat.Editor
                 Vector3 diagonal = Step(Vector3.forward * .015f, Vector3.zero);
                 Check(diagonal.z > 0 && Mathf.Abs(diagonal.x - diagonal.z) < .001f, "沿指定的局部斜轴施力");
 
+                heavy.localAxis = Vector3.zero;
+                body.linearVelocity = Vector3.zero;
+                Vector3 rightDrag = Vector3.zero;
+                for (int i = 0; i < 4; ++i) rightDrag = Step(Vector3.right * .01f, Vector3.zero);
+                Check(rightDrag.x > 20f && Mathf.Abs(rightDrag.z) < rightDrag.x * .1f, "持续右移持笔手产生明显向右水平拉动");
+                Vector3 leftDrag = Vector3.zero;
+                for (int i = 0; i < 4; ++i) leftDrag = Step(Vector3.left * .01f, Vector3.zero);
+                Check(leftDrag.x < -20f && Mathf.Abs(leftDrag.z) < Mathf.Abs(leftDrag.x) * .1f, "持续左移持笔手产生明显向左水平拉动");
+                heavy.localAxis = Vector3.forward;
+                Vector3 blockedLateral = Vector3.zero;
+                for (int i = 0; i < 4; ++i) blockedLateral = Step(Vector3.right * .01f, Vector3.zero);
+                Check(Mathf.Abs(blockedLateral.x) < .0001f && Mathf.Abs(blockedLateral.y) < .0001f, "存在前向导轨约束时横向分量仍被投影掉");
+                heavy.localAxis = Vector3.zero;
+
                 context.forward = Vector3.left;
                 rock.transform.SetPositionAndRotation(rock.transform.position + Vector3.right, Quaternion.Euler(0, 37, 0));
                 Step(Vector3.zero, Vector3.zero);
@@ -105,9 +119,12 @@ namespace NarutoVR.SealCombat.Editor
                 effect.End();
                 Check(effect.IsComplete && (!line || !line.enabled), "可重复断线并移除连线");
                 Check(!body.isKinematic && body.useGravity && body.linearVelocity == velocity, "断线保留重力、刚体速度");
+                CheckBallastDockingAndSafetyBridge(scene, Check);
+                CheckQianjunAssetReachAndBasketDistance(scene, Check);
                 if (stepDynamics)
                 {
                     CheckSimulatedMotion(scene, settings, Check);
+                    CheckLateralMotionAndBraking(scene, settings, Check);
                     CheckLongHaul(scene, settings, Check);
                 }
                 Debug.Log($"GlyphPhysicsChecks PASS {checks}");
@@ -387,6 +404,220 @@ namespace NarutoVR.SealCombat.Editor
                     Debug.Log($"GlyphPhysicsMotion {(constrained ? "斜轨" : "自由")} push={displacement.ToString("F4")} pullVz={released.z:F4} releaseVy={released.y:F4}->{body.linearVelocity.y:F4}");
                 }
                 finally { effect.End(); }
+            }
+        }
+
+        static void CheckBallastDockingAndSafetyBridge(Scene scene, Action<bool, string> check)
+        {
+            const System.Reflection.BindingFlags Flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            var basketGo = new GameObject("试验配重篮");
+            SceneManager.MoveGameObjectToScene(basketGo, scene);
+            basketGo.transform.position = new Vector3(120, 0, 120);
+            var passenger = basketGo.AddComponent<BoxCollider>();
+            passenger.isTrigger = true;
+            passenger.size = new Vector3(3.2f, 2.5f, 3f);
+            passenger.center = new Vector3(1.6f, 1.25f, 0f);
+            var pitHost = new GameObject("A 配重槽");
+            pitHost.transform.SetParent(basketGo.transform, false);
+            pitHost.transform.localPosition = new Vector3(1f, 0f, 0f);
+            var slotAnchor = new GameObject("中继");
+            slotAnchor.transform.SetParent(pitHost.transform, false);
+            var slot = new GameObject("镇石锁定中心");
+            slot.transform.SetParent(slotAnchor.transform, false);
+            slot.transform.localPosition = new Vector3(0f, .245f, 0f);
+
+            var stoneGo = new GameObject("试验镇石");
+            SceneManager.MoveGameObjectToScene(stoneGo, scene);
+            stoneGo.transform.position = basketGo.transform.position + new Vector3(4f, .25f, 0f);
+            var stoneHull = stoneGo.AddComponent<BoxCollider>();
+            var stoneBody = stoneGo.AddComponent<GlyphHeavyBody>();
+            stoneBody.Body.isKinematic = true;
+            var stone = stoneGo.AddComponent<NarutoVR.SealCombat.Enemies.BallastStone>();
+
+            var player = new GameObject("试验乘员");
+            SceneManager.MoveGameObjectToScene(player, scene);
+            player.transform.position = basketGo.transform.position + new Vector3(4f, 0f, 0f);
+
+            var basket = basketGo.AddComponent<NarutoVR.SealCombat.Enemies.BallastBasket>();
+            basket.passengerVolume = passenger;
+            basket.slot = slot.transform;
+            int docked = 0;
+            basket.onDocked.AddListener(() => docked++);
+
+            typeof(NarutoVR.SealCombat.Enemies.BallastStone).GetMethod("Awake", Flags).Invoke(stone, null);
+            typeof(NarutoVR.SealCombat.Enemies.BallastStone).GetMethod("Drop", Flags).Invoke(stone, null);
+            typeof(NarutoVR.SealCombat.Enemies.BallastBasket).GetMethod("TryBind", Flags)
+                .Invoke(basket, new object[] { null, stone, player.transform, null });
+            Physics.SyncTransforms();
+
+            var fixedUpdate = typeof(NarutoVR.SealCombat.Enemies.BallastBasket).GetMethod("FixedUpdate", Flags);
+            fixedUpdate.Invoke(basket, null);
+            check(stoneBody.CanManipulate && !basket.Boarded, "未踏入吊篮前落地镇石也应允许千钧符锁定");
+
+            var bridgeTf = pitHost.transform.Find("配重槽防陷踏板");
+            var bridge = bridgeTf ? bridgeTf.GetComponent<BoxCollider>() : null;
+            check(bridge != null && bridge.enabled && !bridge.isTrigger && Physics.GetIgnoreCollision(bridge, stoneHull),
+                "配重槽防陷踏板应在平齐高度接住玩家脚底同时放行镇石");
+            check(bridge.size.x <= 1.25f && bridge.size.z <= 1.25f, "防陷踏板尺寸严格不侵入周围甲板碰撞体");
+
+            // Simulate manual push/drag to slot without MovedByGlyph == true, using widened capture tolerance.
+            stoneGo.transform.position = slot.transform.position + new Vector3(.85f, .05f, -.15f);
+            Physics.SyncTransforms();
+            fixedUpdate.Invoke(basket, null);
+            check(stone.State == NarutoVR.SealCombat.Enemies.BallastStone.Phase.Docked && docked == 1,
+                "手动推入槽口的镇石在放宽承接范围内应自动吸附入槽并触发下一步");
+
+            // Also verify interior deck docking + centered-rider clearance when rear slot is at x=2.2 (Chapter 2 geometry).
+            var basket2Go = new GameObject("试验配重篮_二章几何");
+            SceneManager.MoveGameObjectToScene(basket2Go, scene);
+            basket2Go.transform.position = new Vector3(140, 0, 120);
+            var passenger2 = basket2Go.AddComponent<BoxCollider>();
+            passenger2.isTrigger = true;
+            passenger2.size = new Vector3(3.2f, 2.5f, 3f);
+            passenger2.center = new Vector3(1.6f, 1.25f, 0f);
+            var pit2 = new GameObject("A 配重槽");
+            pit2.transform.SetParent(basket2Go.transform, false);
+            pit2.transform.localPosition = new Vector3(2.2f, 0f, 0f);
+            var mid2 = new GameObject("中继");
+            mid2.transform.SetParent(pit2.transform, false);
+            var slot2 = new GameObject("镇石锁定中心");
+            slot2.transform.SetParent(mid2.transform, false);
+            slot2.transform.localPosition = new Vector3(0f, .245f, 0f);
+            var stone2Go = new GameObject("试验镇石_二章几何");
+            SceneManager.MoveGameObjectToScene(stone2Go, scene);
+            stone2Go.transform.position = basket2Go.transform.position + new Vector3(1.0f, .25f, .15f);
+            stone2Go.AddComponent<BoxCollider>();
+            var stone2Body = stone2Go.AddComponent<GlyphHeavyBody>();
+            stone2Body.Body.isKinematic = true;
+            var stone2 = stone2Go.AddComponent<NarutoVR.SealCombat.Enemies.BallastStone>();
+            var rig = new GameObject("试验乘员Rig");
+            SceneManager.MoveGameObjectToScene(rig, scene);
+            rig.transform.position = slot2.transform.position;
+            var head = new GameObject("Head");
+            head.transform.SetParent(rig.transform, false);
+            head.transform.localPosition = Vector3.up * 1.6f;
+            var loc = rig.AddComponent<RpgLocomotionController>();
+            loc.rigRoot = rig.transform;
+            loc.head = head.transform;
+            var basket2 = basket2Go.AddComponent<NarutoVR.SealCombat.Enemies.BallastBasket>();
+            basket2.passengerVolume = passenger2;
+            basket2.slot = slot2.transform;
+            int docked2 = 0;
+            basket2.onDocked.AddListener(() => docked2++);
+            typeof(NarutoVR.SealCombat.Enemies.BallastStone).GetMethod("Awake", Flags).Invoke(stone2, null);
+            typeof(NarutoVR.SealCombat.Enemies.BallastStone).GetMethod("Drop", Flags).Invoke(stone2, null);
+            typeof(NarutoVR.SealCombat.Enemies.BallastBasket).GetMethod("TryBind", Flags)
+                .Invoke(basket2, new object[] { null, stone2, head.transform, null });
+            var tryClear = typeof(NarutoVR.SealCombat.Enemies.BallastBasket).GetMethod("TryClearRiderFromSlot", Flags);
+            Physics.SyncTransforms();
+            bool cleared = (bool)tryClear.Invoke(basket2, new object[] { stone2.GetComponent<BoxCollider>(), loc, slot2.transform.position, loc.bodyRadius });
+            check(cleared && rig.transform.position.x < slot2.transform.position.x - .5f,
+                "玩家站立在后槽正中时，让位逻辑应把玩家轻移到前方空甲板而不卡死入槽");
+            fixedUpdate.Invoke(basket2, null);
+            check(stone2.State == NarutoVR.SealCombat.Enemies.BallastStone.Phase.Docked && docked2 == 1,
+                "进入吊篮前端甲板内圈的镇石应直接承接入槽");
+        }
+
+        static void CheckLateralMotionAndBraking(Scene scene, QianjunEffectDefinition settings, Action<bool, string> check)
+        {
+            const float dt = .02f;
+            var physics = scene.GetPhysicsScene();
+            Vector3 origin = new Vector3(-24, 5, 6);
+            var owner = new GameObject("左右控制物理试验_手");
+            var stone = new GameObject("左右控制物理试验_石");
+            SceneManager.MoveGameObjectToScene(owner, scene);
+            SceneManager.MoveGameObjectToScene(stone, scene);
+            owner.transform.position = origin;
+            stone.transform.position = origin + Vector3.forward * 4f;
+            stone.AddComponent<BoxCollider>();
+            var heavy = stone.AddComponent<GlyphHeavyBody>();
+            var body = heavy.Body;
+            body.mass = 5f;
+            body.useGravity = false;
+            body.linearDamping = 0f;
+            Physics.SyncTransforms();
+            var context = new GlyphEffectContext {
+                owner = owner.transform, tracked = true, hand = origin, tip = origin,
+                body = origin, forward = Vector3.forward, observed = 8
+            };
+            var effect = settings.Begin(context);
+            try
+            {
+                effect.Tick(context, dt);
+                check(effect.IsTethered, "左右控制物理试验先锁住石块");
+                var start = body.position;
+                for (int i = 0; i < 8; ++i)
+                {
+                    context.hand += Vector3.right * .025f;
+                    context.observed += dt;
+                    effect.Tick(context, dt);
+                    effect.FixedTick(dt);
+                    physics.Simulate(dt);
+                }
+                check(body.position.x - start.x > .05f && body.linearVelocity.x > .2f,
+                    $"持笔手右移应真实带动石块向右横移，实际 dx={body.position.x - start.x:F4} vx={body.linearVelocity.x:F4}");
+
+                float speedBeforeBrake = body.linearVelocity.magnitude;
+                for (int i = 0; i < 12; ++i)
+                {
+                    context.observed += dt;
+                    effect.Tick(context, dt);
+                    effect.FixedTick(dt);
+                    physics.Simulate(dt);
+                }
+                float speedAfterBrake = body.linearVelocity.magnitude;
+                check(speedAfterBrake < speedBeforeBrake * .7f && body.linearVelocity.x >= 0f,
+                    $"手停稳后牵引阻尼应柔和制动而不反转方向：{speedBeforeBrake:F3} -> {speedAfterBrake:F3}");
+            }
+            finally
+            {
+                effect.End();
+                Object.DestroyImmediate(owner);
+                Object.DestroyImmediate(stone);
+            }
+        }
+
+        static void CheckQianjunAssetReachAndBasketDistance(Scene scene, Action<bool, string> check)
+        {
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<QianjunEffectDefinition>("Assets/Art/Glyphs/QianjunTether.asset");
+            check(asset != null && asset.reach >= 22f && asset.lateralForceGain >= 150f &&
+                asset.forceGain <= 150f && asset.tetherHorizontalDamping >= 10f,
+                "QianjunTether.asset 应覆盖22m射程并配置平衡前后与左右横移及阻尼");
+            if (!asset) return;
+
+            Vector3 origin = new Vector3(-9.12f, 81.2f, 20.0f);
+            var player = new GameObject("二章远距测试持笔人");
+            var pen = new GameObject("二章远距测试墨规笔");
+            var stone = new GameObject("二章远距测试镇石");
+            foreach (var go in new[] { player, pen, stone }) SceneManager.MoveGameObjectToScene(go, scene);
+            player.transform.position = origin;
+            pen.transform.position = origin;
+            stone.transform.position = new Vector3(-9.12f, 80.525f, 36.0f);
+            stone.AddComponent<BoxCollider>().size = new Vector3(1.05f, 1.05f, 1.05f);
+            var heavy = stone.AddComponent<GlyphHeavyBody>();
+            heavy.Body.mass = 5f;
+            heavy.Body.useGravity = false;
+            Physics.SyncTransforms();
+
+            Vector3 aim = (stone.transform.position - origin).normalized;
+            var context = new GlyphEffectContext {
+                owner = player.transform, pen = pen.transform, hand = origin, tip = origin,
+                body = origin, forward = aim, tracked = true, bodyTracked = true, observed = 10
+            };
+            var effect = asset.Begin(context);
+            try
+            {
+                effect.Tick(context, .02f);
+                check(effect.IsTethered, "站在 A 篮内 (16m+) 应直接锁定祭坛镇石");
+                var preview = pen.transform.Find("千钧符·预瞄射线");
+                check(!preview || !preview.GetComponent<LineRenderer>().enabled, "锁定后预瞄射线隐藏");
+            }
+            finally
+            {
+                effect.End();
+                Object.DestroyImmediate(player);
+                Object.DestroyImmediate(pen);
+                Object.DestroyImmediate(stone);
             }
         }
     }

@@ -56,8 +56,9 @@ namespace NarutoVR.SealCombat.Rpg
             CombatMix = IsCombat ? 1 : 0;
             ApplyVolumes();
             double start = AudioSettings.dspTime + .05;
-            if (explorationSource.clip) explorationSource.PlayScheduled(start); combatSource.PlayScheduled(start);
-            if (ambientSource) ambientSource.PlayScheduled(start);
+            if (explorationSource && explorationSource.clip) explorationSource.PlayScheduled(start);
+            if (combatSource && combatSource.clip) combatSource.PlayScheduled(start);
+            if (ambientSource && ambientSource.clip) ambientSource.PlayScheduled(start);
             entity = controller.GetComponent<PlayerObj>();
             if (entity) { entity.FootstepPlayed += OnFootstep; entity.SetFootstepGain(DuckGain); }
         }
@@ -75,10 +76,12 @@ namespace NarutoVR.SealCombat.Rpg
         void Update()
         {
             if (!MusicReady || !controller) return;
-            var receiver = controller.skills ? controller.skills.voice : null;
+            var skills = controller.skills;
+            var receiver = skills ? skills.voice : null;
+            var chapter = controller.chapter;
+            bool chapterSpeaking = chapter && chapter.Speaking;
             VoiceDucking = !appPaused && Time.timeScale > 0 &&
-                ((receiver && receiver.HasRecentMicrophoneSpeech(voiceHoldSeconds)) ||
-                 (controller && controller.chapter && controller.chapter.Speaking));
+                ((receiver && receiver.HasRecentMicrophoneSpeech(voiceHoldSeconds)) || chapterSpeaking);
             CombatMix = MoveMix(CombatMix, IsCombat, Time.unscaledDeltaTime, crossfadeSeconds);
             DuckGain = MoveDuck(DuckGain, VoiceDucking, Time.unscaledDeltaTime, duckDecibels, duckAttack, duckRelease);
             ApplyVolumes();
@@ -93,8 +96,8 @@ namespace NarutoVR.SealCombat.Rpg
         }
         void ApplyVolumes()
         {
-            explorationSource.volume = musicVolume * DuckGain * Mathf.Sqrt(1-CombatMix);
-            combatSource.volume = musicVolume * DuckGain * Mathf.Sqrt(CombatMix);
+            if (explorationSource) explorationSource.volume = musicVolume * DuckGain * Mathf.Sqrt(1-CombatMix);
+            if (combatSource) combatSource.volume = musicVolume * DuckGain * Mathf.Sqrt(CombatMix);
             if (ambientSource) ambientSource.volume = ambienceVolume * DuckGain;
             if (entity) entity.SetFootstepGain(DuckGain);
             for (int i=0; i<effectsSources.Length; ++i)
@@ -117,10 +120,11 @@ namespace NarutoVR.SealCombat.Rpg
             for (int offset=0; offset<effectsSources.Length; ++offset)
             {
                 int candidate = (nextChannel + offset) % effectsSources.Length;
-                if (!effectsSources[candidate].isPlaying) { channel = candidate; break; }
+                if (effectsSources[candidate] && !effectsSources[candidate].isPlaying) { channel = candidate; break; }
             }
             nextChannel = (channel+1) % effectsSources.Length;
             var source = effectsSources[channel];
+            if (!source) return false;
             source.Stop(); source.transform.position = position; source.clip = clip;
             duckable[channel] = environmental; voiceVolume[channel] = Mathf.Clamp01(volume);
             source.volume = voiceVolume[channel] * (environmental ? DuckGain : 1); source.Play();
@@ -134,10 +138,17 @@ namespace NarutoVR.SealCombat.Rpg
             if (paused)
             {
                 VoiceDucking = false; DuckGain = 1; ApplyVolumes();
-                explorationSource.Pause(); combatSource.Pause(); if (ambientSource) ambientSource.Pause();
+                if (explorationSource) explorationSource.Pause();
+                if (combatSource) combatSource.Pause();
+                if (ambientSource) ambientSource.Pause();
                 foreach (var source in effectsSources) if (source) source.Stop();
             }
-            else { explorationSource.UnPause(); combatSource.UnPause(); if (ambientSource) ambientSource.UnPause(); }
+            else
+            {
+                if (explorationSource) explorationSource.UnPause();
+                if (combatSource) combatSource.UnPause();
+                if (ambientSource) ambientSource.UnPause();
+            }
         }
         void OnDisable()
         {

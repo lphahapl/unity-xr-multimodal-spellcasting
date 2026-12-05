@@ -1,0 +1,21 @@
+case	result	reason	trial	attempt	accepted	committed	handRows	leftMissing	mapped	arrivalOnly	rgbMaxGap	handMaxGap
+both-8hz	passed	mapped camera and hand clocks	7	1	48	48	360	0	48	0	0.125	0.016666666666667496
+both-10hz	passed	mapped camera and hand clocks	7	1	60	60	360	0	60	0	0.10000000000000142	0.016666666666667496
+first-image-only	failed	RGB sample density or time coverage incomplete	7	1	1	1	360	0	1	0	6	0.016666666666667496
+1.5s-rgb-gap	failed	RGB sample density or time coverage incomplete	7	1	45	45	360	0	45	0	1.5999999999999996	0.016666666666667496
+400ms-left-untracked	passed	mapped camera and hand clocks	7	1	60	60	360	24	60	0	0.10000000000000142	0.016666666666667496
+400ms-only-hand-rows	passed	mapped camera and hand clocks	7	1	56	56	360	0	56	0	0.5	0.016666666666667496
+1.5s-missing-hand-clock	failed	hand log time coverage incomplete	7	1	60	60	270	0	60	0	0	1.5166666666666657
+writer-rejected-all	failed	RGB sample density or time coverage incomplete	7	1	0	0	360	0	0	0	6	0.016666666666667496
+accepted-without-commit	draining	waiting for image commits	7	1	60	0	360	0	0	0	0	0.016666666666667496
+commit-deadline-exceeded	failed	image commits missing at end of trial	7	1	60	0	360	0	0	0	0	0.016666666666667496
+late-commit-in-flight	draining	waiting for image commits	7	1	60	0	360	0	0	0	0	0.016666666666667496
+late-commit-saved	passed	mapped camera and hand clocks	7	1	60	60	360	0	60	0	0.10000000000000142	0.016666666666667496
+writer-error	failed	camera/writer: disk full	7	1	60	60	360	0	60	0	0	0.016666666666667496
+no-session-hand-rows	failed	hand log time coverage incomplete	7	1	60	60	0	0	60	0	0	6
+no-phase-log	failed	missing phase log	7	1	60	60	360	0	60	0	0.10000000000000142	0.016666666666667496
+missing-whole-short-phase	failed	phase without committed RGB at 12	7	1	56	56	360	0	56	0	0.5	0.016666666666667496
+arrival-clock	passed	includes camera arrival times; exposure alignment unverified	7	1	48	48	360	0	0	48	0.125	0.016666666666667496
+first-attempt-preserved	failed	RGB sample density or time coverage incomplete	7	1	2	2	360	0	2	0	5.9	0.016666666666667496
+second-attempt-only	passed	mapped camera and hand clocks	7	2	60	60	360	0	60	0	0.10000000000000142	0.016666666666669272
+other-trial-and-ready	failed	RGB sample density or time coverage incomplete	7	1	0	0	360	0	0	0	6	0.016666666666667496

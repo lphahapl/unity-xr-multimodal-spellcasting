@@ -1,0 +1,548 @@
+{
+  "ju-latest": {
+    "frames": 407,
+    "sides": {
+      "left": {
+        "freshUnique": 407,
+        "repeated": 0,
+        "noFreshRows": 0,
+        "medianPalmWidthCm": 6.584,
+        "comparedPairs": 406,
+        "dtMs": {
+          "p50": 27.48665,
+          "p95": 32.0747,
+          "max": 38.0737
+        },
+        "localTipStepPalmWidths": {
+          "p50": 0.00486,
+          "p95": 0.01438,
+          "max": 0.03931
+        },
+        "localTipPalmWidthsPerSecond": {
+          "p50": 0.20283,
+          "p95": 0.54838,
+          "max": 1.29627
+        },
+        "wristMetersPerSecond": {
+          "p50": 0.00699,
+          "p95": 0.02112,
+          "max": 0.04704
+        },
+        "wristDegreesPerSecond": {
+          "p50": 7.57493,
+          "p95": 21.52004,
+          "max": 39.57711
+        },
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 26.0,
+          "p95": 26.0,
+          "max": 26.0
+        },
+        "validJointFraction": 1.0,
+        "byInterval": {
+          "20to40ms": {
+            "pairs": 264,
+            "tipStepPalmWidths": {
+              "p50": 0.00555,
+              "p95": 0.015,
+              "max": 0.03931
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.19332,
+              "p95": 0.51858,
+              "max": 1.28093
+            }
+          },
+          "upTo20ms": {
+            "pairs": 142,
+            "tipStepPalmWidths": {
+              "p50": 0.00366,
+              "p95": 0.01016,
+              "max": 0.02217
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.21454,
+              "p95": 0.57312,
+              "max": 1.29627
+            }
+          }
+        }
+      },
+      "right": {
+        "freshUnique": 407,
+        "repeated": 0,
+        "noFreshRows": 0,
+        "medianPalmWidthCm": 6.585,
+        "comparedPairs": 406,
+        "dtMs": {
+          "p50": 27.48635,
+          "p95": 32.07583,
+          "max": 38.0738
+        },
+        "localTipStepPalmWidths": {
+          "p50": 0.0038,
+          "p95": 0.00875,
+          "max": 0.01316
+        },
+        "localTipPalmWidthsPerSecond": {
+          "p50": 0.1658,
+          "p95": 0.34272,
+          "max": 0.624
+        },
+        "wristMetersPerSecond": {
+          "p50": 0.00803,
+          "p95": 0.02193,
+          "max": 0.03946
+        },
+        "wristDegreesPerSecond": {
+          "p50": 9.60237,
+          "p95": 25.1773,
+          "max": 34.36269
+        },
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 26.0,
+          "p95": 26.0,
+          "max": 26.0
+        },
+        "validJointFraction": 1.0,
+        "byInterval": {
+          "20to40ms": {
+            "pairs": 264,
+            "tipStepPalmWidths": {
+              "p50": 0.00423,
+              "p95": 0.00918,
+              "max": 0.01316
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.15097,
+              "p95": 0.31767,
+              "max": 0.46622
+            }
+          },
+          "upTo20ms": {
+            "pairs": 142,
+            "tipStepPalmWidths": {
+              "p50": 0.00334,
+              "p95": 0.00657,
+              "max": 0.01122
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.18877,
+              "p95": 0.35845,
+              "max": 0.624
+            }
+          }
+        }
+      }
+    },
+    "jointlyFreshDistinct": 407,
+    "oneOrBothEpochRepeat": 0,
+    "skewMs": {
+      "p50": 0.003,
+      "p95": 0.0041,
+      "max": 0.033
+    },
+    "longestCurrentPairSec": 9.9741,
+    "longestLowMotionPairSec": 1.7403
+  },
+  "zhun-latest": {
+    "frames": 368,
+    "sides": {
+      "left": {
+        "freshUnique": 368,
+        "repeated": 0,
+        "noFreshRows": 0,
+        "medianPalmWidthCm": 6.305,
+        "comparedPairs": 367,
+        "dtMs": {
+          "p50": 27.8162,
+          "p95": 28.77269,
+          "max": 45.5754
+        },
+        "localTipStepPalmWidths": {
+          "p50": 0.00544,
+          "p95": 0.01088,
+          "max": 0.01939
+        },
+        "localTipPalmWidthsPerSecond": {
+          "p50": 0.20033,
+          "p95": 0.40308,
+          "max": 0.70475
+        },
+        "wristMetersPerSecond": {
+          "p50": 0.0113,
+          "p95": 0.12831,
+          "max": 0.40599
+        },
+        "wristDegreesPerSecond": {
+          "p50": 6.71899,
+          "p95": 21.89309,
+          "max": 58.29273
+        },
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 26.0,
+          "p95": 26.0,
+          "max": 26.0
+        },
+        "validJointFraction": 1.0,
+        "byInterval": {
+          "upTo20ms": {
+            "pairs": 15,
+            "tipStepPalmWidths": {
+              "p50": 0.00454,
+              "p95": 0.00745,
+              "max": 0.00754
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.26937,
+              "p95": 0.42596,
+              "max": 0.43373
+            }
+          },
+          "20to40ms": {
+            "pairs": 351,
+            "tipStepPalmWidths": {
+              "p50": 0.00549,
+              "p95": 0.01096,
+              "max": 0.01939
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.19911,
+              "p95": 0.3981,
+              "max": 0.70475
+            }
+          },
+          "40to120ms": {
+            "pairs": 1,
+            "tipStepPalmWidths": {
+              "p50": 0.0086,
+              "p95": 0.0086,
+              "max": 0.0086
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.18861,
+              "p95": 0.18861,
+              "max": 0.18861
+            }
+          }
+        }
+      },
+      "right": {
+        "freshUnique": 368,
+        "repeated": 0,
+        "noFreshRows": 0,
+        "medianPalmWidthCm": 6.491,
+        "comparedPairs": 367,
+        "dtMs": {
+          "p50": 27.8162,
+          "p95": 28.77357,
+          "max": 45.5754
+        },
+        "localTipStepPalmWidths": {
+          "p50": 0.00583,
+          "p95": 0.01557,
+          "max": 0.03094
+        },
+        "localTipPalmWidthsPerSecond": {
+          "p50": 0.21839,
+          "p95": 0.55858,
+          "max": 1.10666
+        },
+        "wristMetersPerSecond": {
+          "p50": 0.01486,
+          "p95": 0.14402,
+          "max": 0.55474
+        },
+        "wristDegreesPerSecond": {
+          "p50": 9.46917,
+          "p95": 23.4245,
+          "max": 64.92022
+        },
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 26.0,
+          "p95": 26.0,
+          "max": 26.0
+        },
+        "validJointFraction": 1.0,
+        "byInterval": {
+          "upTo20ms": {
+            "pairs": 15,
+            "tipStepPalmWidths": {
+              "p50": 0.00536,
+              "p95": 0.0116,
+              "max": 0.01864
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.31567,
+              "p95": 0.62012,
+              "max": 0.94423
+            }
+          },
+          "20to40ms": {
+            "pairs": 351,
+            "tipStepPalmWidths": {
+              "p50": 0.00583,
+              "p95": 0.01522,
+              "max": 0.03094
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.2134,
+              "p95": 0.55812,
+              "max": 1.10666
+            }
+          },
+          "40to120ms": {
+            "pairs": 1,
+            "tipStepPalmWidths": {
+              "p50": 0.01708,
+              "p95": 0.01708,
+              "max": 0.01708
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.37486,
+              "p95": 0.37486,
+              "max": 0.37486
+            }
+          }
+        }
+      }
+    },
+    "jointlyFreshDistinct": 368,
+    "oneOrBothEpochRepeat": 0,
+    "skewMs": {
+      "p50": 0.003,
+      "p95": 0.0041,
+      "max": 0.0261
+    },
+    "longestCurrentPairSec": 9.9824,
+    "longestLowMotionPairSec": 1.3374
+  },
+  "ju-earlier": {
+    "frames": 429,
+    "sides": {
+      "left": {
+        "freshUnique": 429,
+        "repeated": 0,
+        "noFreshRows": 0,
+        "medianPalmWidthCm": 6.601,
+        "comparedPairs": 428,
+        "dtMs": {
+          "p50": 20.31245,
+          "p95": 32.46437,
+          "max": 52.8745
+        },
+        "localTipStepPalmWidths": {
+          "p50": 0.00466,
+          "p95": 0.01345,
+          "max": 0.03894
+        },
+        "localTipPalmWidthsPerSecond": {
+          "p50": 0.21672,
+          "p95": 0.6023,
+          "max": 1.97553
+        },
+        "wristMetersPerSecond": {
+          "p50": 0.00818,
+          "p95": 0.02817,
+          "max": 0.0529
+        },
+        "wristDegreesPerSecond": {
+          "p50": 9.08082,
+          "p95": 23.77488,
+          "max": 96.41354
+        },
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 26.0,
+          "p95": 26.0,
+          "max": 26.0
+        },
+        "validJointFraction": 1.0,
+        "byInterval": {
+          "20to40ms": {
+            "pairs": 214,
+            "tipStepPalmWidths": {
+              "p50": 0.00552,
+              "p95": 0.01396,
+              "max": 0.03894
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.19595,
+              "p95": 0.47485,
+              "max": 1.30944
+            }
+          },
+          "upTo20ms": {
+            "pairs": 212,
+            "tipStepPalmWidths": {
+              "p50": 0.00424,
+              "p95": 0.01212,
+              "max": 0.03353
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.2406,
+              "p95": 0.68348,
+              "max": 1.97553
+            }
+          },
+          "40to120ms": {
+            "pairs": 2,
+            "tipStepPalmWidths": {
+              "p50": 0.01468,
+              "p95": 0.01762,
+              "max": 0.01795
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.32559,
+              "p95": 0.42418,
+              "max": 0.43514
+            }
+          }
+        }
+      },
+      "right": {
+        "freshUnique": 429,
+        "repeated": 0,
+        "noFreshRows": 0,
+        "medianPalmWidthCm": 6.704,
+        "comparedPairs": 428,
+        "dtMs": {
+          "p50": 20.3131,
+          "p95": 32.46446,
+          "max": 52.8747
+        },
+        "localTipStepPalmWidths": {
+          "p50": 0.00392,
+          "p95": 0.01023,
+          "max": 0.02198
+        },
+        "localTipPalmWidthsPerSecond": {
+          "p50": 0.18023,
+          "p95": 0.44123,
+          "max": 0.90424
+        },
+        "wristMetersPerSecond": {
+          "p50": 0.00594,
+          "p95": 0.01974,
+          "max": 0.04107
+        },
+        "wristDegreesPerSecond": {
+          "p50": 8.09743,
+          "p95": 27.72184,
+          "max": 102.03599
+        },
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 26.0,
+          "p95": 26.0,
+          "max": 26.0
+        },
+        "validJointFraction": 1.0,
+        "byInterval": {
+          "20to40ms": {
+            "pairs": 214,
+            "tipStepPalmWidths": {
+              "p50": 0.00439,
+              "p95": 0.01187,
+              "max": 0.02198
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.1549,
+              "p95": 0.4218,
+              "max": 0.77728
+            }
+          },
+          "upTo20ms": {
+            "pairs": 212,
+            "tipStepPalmWidths": {
+              "p50": 0.00349,
+              "p95": 0.00762,
+              "max": 0.0158
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.20324,
+              "p95": 0.44415,
+              "max": 0.90424
+            }
+          },
+          "40to120ms": {
+            "pairs": 2,
+            "tipStepPalmWidths": {
+              "p50": 0.01114,
+              "p95": 0.01404,
+              "max": 0.01437
+            },
+            "palmWidthsPerSec": {
+              "p50": 0.23177,
+              "p95": 0.26769,
+              "max": 0.27168
+            }
+          }
+        }
+      }
+    },
+    "jointlyFreshDistinct": 429,
+    "oneOrBothEpochRepeat": 0,
+    "skewMs": {
+      "p50": 0.003,
+      "p95": 0.004,
+      "max": 0.1973
+    },
+    "longestCurrentPairSec": 9.9713,
+    "longestLowMotionPairSec": 0.9843
+  },
+  "no-track": {
+    "frames": 1,
+    "sides": {
+      "left": {
+        "freshUnique": 0,
+        "repeated": 0,
+        "noFreshRows": 1,
+        "medianPalmWidthCm": null,
+        "comparedPairs": 0,
+        "dtMs": null,
+        "localTipStepPalmWidths": null,
+        "localTipPalmWidthsPerSecond": null,
+        "wristMetersPerSecond": null,
+        "wristDegreesPerSecond": null,
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "validJointFraction": 0.0,
+        "byInterval": {}
+      },
+      "right": {
+        "freshUnique": 0,
+        "repeated": 0,
+        "noFreshRows": 1,
+        "medianPalmWidthCm": null,
+        "comparedPairs": 0,
+        "dtMs": null,
+        "localTipStepPalmWidths": null,
+        "localTipPalmWidthsPerSecond": null,
+        "wristMetersPerSecond": null,
+        "wristDegreesPerSecond": null,
+        "gapsOver120ms": 0,
+        "validJointCount": {
+          "p50": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "validJointFraction": 0.0,
+        "byInterval": {}
+      }
+    },
+    "jointlyFreshDistinct": 0,
+    "oneOrBothEpochRepeat": 0,
+    "skewMs": null,
+    "longestCurrentPairSec": 0.0,
+    "longestLowMotionPairSec": 0.0
+  }
+}

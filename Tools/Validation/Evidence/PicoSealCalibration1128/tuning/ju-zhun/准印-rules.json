@@ -1,0 +1,367 @@
+{
+    "name": "准印",
+    "matching": 368,
+    "accepted": 368,
+    "rules": [
+        {
+            "featureId": "L.Thumb.Curl",
+            "min": 191.69847106933595,
+            "max": 196.43215942382813,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Thumb.Flexion",
+            "min": 143.38214111328126,
+            "max": 149.40438842773438,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Thumb.Abduction",
+            "min": 66.03009033203125,
+            "max": 71.8954849243164,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Index.Curl",
+            "min": 171.34828186035157,
+            "max": 174.60638427734376,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Index.Flexion",
+            "min": 169.6251678466797,
+            "max": 171.36769104003907,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Index.Abduction",
+            "min": 11.062557220458985,
+            "max": 12.946867942810059,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Index.Opposition",
+            "min": 0.11513298004865647,
+            "max": 0.12239427864551544,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Middle.Curl",
+            "min": 174.13027954101563,
+            "max": 176.00318908691407,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Middle.Flexion",
+            "min": 168.25466918945313,
+            "max": 174.48675537109376,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Middle.Abduction",
+            "min": 9.70181655883789,
+            "max": 10.548086166381836,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Middle.Opposition",
+            "min": 0.14023514091968537,
+            "max": 0.1486227810382843,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Ring.Curl",
+            "min": 168.4842987060547,
+            "max": 170.63339233398438,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Ring.Flexion",
+            "min": 176.21229553222657,
+            "max": 178.59036254882813,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Ring.Abduction",
+            "min": 21.713764190673829,
+            "max": 23.623445510864259,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Ring.Opposition",
+            "min": 0.13719108700752259,
+            "max": 0.14402826130390168,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Max.Curl",
+            "min": 175.796630859375,
+            "max": 176.82821655273438,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Max.Flexion",
+            "min": 174.08348083496095,
+            "max": 178.2027130126953,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "L.Max.Opposition",
+            "min": 0.13676510751247407,
+            "max": 0.14529436826705934,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Thumb.Curl",
+            "min": 180.7938232421875,
+            "max": 182.5402069091797,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Thumb.Flexion",
+            "min": 141.55465698242188,
+            "max": 145.59979248046876,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Thumb.Abduction",
+            "min": 61.65572738647461,
+            "max": 67.06043243408203,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Index.Curl",
+            "min": 179.5003662109375,
+            "max": 182.87940979003907,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Index.Flexion",
+            "min": 187.1421661376953,
+            "max": 190.34706115722657,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Index.Abduction",
+            "min": 11.775166511535645,
+            "max": 14.511819839477539,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Index.Opposition",
+            "min": 0.10319972783327103,
+            "max": 0.10913242399692536,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Middle.Curl",
+            "min": 180.849609375,
+            "max": 183.65521240234376,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Middle.Flexion",
+            "min": 195.323486328125,
+            "max": 199.2878875732422,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Middle.Abduction",
+            "min": 9.819605827331543,
+            "max": 11.14673137664795,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Middle.Opposition",
+            "min": 0.1258886754512787,
+            "max": 0.1321772336959839,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Ring.Curl",
+            "min": 177.19723510742188,
+            "max": 180.18272399902345,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Ring.Flexion",
+            "min": 193.9387664794922,
+            "max": 198.24392700195313,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Ring.Abduction",
+            "min": 11.679494857788086,
+            "max": 13.133522033691407,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Ring.Opposition",
+            "min": 0.12898588180541993,
+            "max": 0.13462437689304353,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Max.Curl",
+            "min": 180.63442993164063,
+            "max": 181.9037322998047,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Max.Flexion",
+            "min": 191.6190643310547,
+            "max": 195.0101318359375,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "R.Max.Opposition",
+            "min": 0.1270841658115387,
+            "max": 0.13124363124370576,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.WristDistance",
+            "min": 0.18961971998214723,
+            "max": 0.19730164110660554,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.PalmAngle",
+            "min": 117.40628814697266,
+            "max": 122.78680419921875,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.IndexTipDistance",
+            "min": 0.22022806107997895,
+            "max": 0.2333829551935196,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.MiddleTipDistance",
+            "min": 0.2719601094722748,
+            "max": 0.28360649943351748,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.ThumbTipDistance",
+            "min": 0.042902179062366489,
+            "max": 0.05577995628118515,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.IndexDirectionAngle",
+            "min": 137.9741973876953,
+            "max": 145.9279022216797,
+            "tolerance": 15.0,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.RightWristInLeft.X",
+            "min": 0.1511387825012207,
+            "max": 0.1595478653907776,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.RightWristInLeft.Y",
+            "min": -0.0018830102635547519,
+            "max": 0.029555125162005426,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        },
+        {
+            "featureId": "Both.RightWristInLeft.Z",
+            "min": 0.10778044909238816,
+            "max": 0.12015751004219055,
+            "tolerance": 0.014999999664723874,
+            "weight": 1.0,
+            "required": false
+        }
+    ]
+}

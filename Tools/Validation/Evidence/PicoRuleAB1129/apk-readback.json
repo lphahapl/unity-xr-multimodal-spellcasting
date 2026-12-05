@@ -1,0 +1,40 @@
+{
+  "package": "com.narutovr.pico.ruleab",
+  "version": "0.1.0-ruleab.1",
+  "code": 112901,
+  "bytes": 449310715,
+  "sha256": "ec833b24cb92bd62d585d6b9012bad30a831d4c126f5fbb26b91c5a4e8c13c45",
+  "signer": "9cb8fca369621f71bcd32049a8f804694d8a7f49cac482f93f5db91ccd5aaff3",
+  "architecture": [
+    "arm64-v8a"
+  ],
+  "scenes": [
+    "Chapter01_Courtyard",
+    "Chapter01_Awakening",
+    "Chapter02_SuspendedPath"
+  ],
+  "bundleCount": 3,
+  "voiceFiles": [
+    "assets/SkillVoice/decoder-epoch-13-avg-2-chunk-8-left-64.onnx",
+    "assets/SkillVoice/encoder-epoch-13-avg-2-chunk-8-left-64.int8.onnx",
+    "assets/SkillVoice/joiner-epoch-13-avg-2-chunk-8-left-64.int8.onnx"
+  ],
+  "metadataChecks": [
+    "SealRuleAB",
+    "ReadAtStartup",
+    "pico-rule-v2.enable",
+    "A current",
+    "B frozen f84ff67dff70",
+    "SealPoseContinuation",
+    "picoContinuingPose",
+    "picoVariantRequiresMeasurements",
+    "L.ThumbIndexSpanM",
+    "SkillMatchEngine",
+    "IsCurrentSealHeld",
+    "LinearRpgController",
+    "SkillInputController"
+  ],
+  "submission": "f84ff67dff704b8f34e2badb57871725246a2d5cfbf777f45b8a0a05b82699c1",
+  "developmentRecorderNotPackaged": true,
+  "adbInstall": false
+}

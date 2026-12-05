@@ -13,10 +13,9 @@ namespace NarutoVR.SealCombat.Rpg
         float footstepGain = 1;
         public event Action<Vector3> FootstepPlayed;
         public event Action<PlayerDamageResult> DamageSettled;
+        public AudioClip LastPlayedDamageClip { get; private set; }
+        public int DamageSoundCount { get; private set; }
 
-        [SerializeField, InspectorName("本体受击音效")] AudioClip hitClip;
-        [SerializeField, InspectorName("护盾吸收音效")] AudioClip shieldHitClip;
-        [SerializeField, Range(0,1), InspectorName("受击音量")] float hitVolume = .85f;
         AudioSource hitSource;
         IDisposable damageSoundSubscription;
 
@@ -28,16 +27,20 @@ namespace NarutoVR.SealCombat.Rpg
         void PlayDamageSound(PlayerDamageNotice notice)
         {
             if (notice.Player != this) return;
+            var def = Definition ? Definition : (session ? session.playerDefinition : null);
+            if (!def) return;
             var damage = notice.Result;
-            var clip = damage.HealthLost > 0 ? hitClip : damage.Absorbed > 0 ? shieldHitClip : null;
-            if (!clip || hitVolume <= 0) return;
+            var clip = damage.HealthLost > 0 ? def.hitClip : damage.Absorbed > 0 ? def.shieldHitClip : null;
+            if (!clip || def.hitVolume <= 0) return;
             if (!hitSource)
             {
                 hitSource = gameObject.AddComponent<AudioSource>();
                 hitSource.playOnAwake = false;
                 hitSource.spatialBlend = 0;
             }
-            hitSource.PlayOneShot(clip, hitVolume);
+            LastPlayedDamageClip = clip;
+            DamageSoundCount++;
+            hitSource.PlayOneShot(clip, def.hitVolume);
         }
         void BindPlayerPresentation()
         {

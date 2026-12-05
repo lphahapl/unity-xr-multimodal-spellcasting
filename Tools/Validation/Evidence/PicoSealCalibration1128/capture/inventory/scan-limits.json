@@ -1,0 +1,38 @@
+{
+  "excluded": [
+    "rg",
+    "--hidden",
+    "--no-ignore",
+    "--no-messages",
+    "-g",
+    "!**/.git/**",
+    "-g",
+    "!**/Library/**",
+    "-g",
+    "!**/node_modules/**",
+    "-g",
+    "!**/PackageCache/**",
+    "-g",
+    "!**/obj/**",
+    "-g",
+    "!**/Bee/**",
+    "-g",
+    "!**/il2cppOutput/**",
+    "-g",
+    "!**/PicoSealCompare1128/capture/**"
+  ],
+  "extensions": [
+    "json",
+    "jsonl",
+    "ndjson",
+    "jsonlines",
+    "txt",
+    "log",
+    "csv",
+    "tsv",
+    "bytes"
+  ],
+  "oversizeOrUnreadable": [],
+  "signatureCandidatePaths": 99,
+  "uniqueSchemaMatches": 47
+}

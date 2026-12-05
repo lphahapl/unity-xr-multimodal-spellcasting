@@ -61,10 +61,13 @@ namespace NarutoVR.SealLab
     public sealed class SealProfile : ScriptableObject
     {
         public const string HengSealName = "衡印";
+        public const string FourFingerLateralGapId = "Both.FourFingerLateralGap";
+        public const string FourFingerAxisSpreadId = "Both.FourFingerAxisSpread";
         public static readonly IReadOnlyList<string> Names = Array.AsReadOnly(new[] { "规印", "矩印", "律印", "准印", "绳印", HengSealName });
 
         public static bool AcceptsFeature(SealHandMode mode, string id) =>
-            mode == SealHandMode.BothHands || (mode == SealHandMode.LeftOnly && id != null && id.StartsWith("L.", StringComparison.Ordinal));
+            id != FourFingerLateralGapId && id != FourFingerAxisSpreadId &&
+            (mode == SealHandMode.BothHands || (mode == SealHandMode.LeftOnly && id != null && id.StartsWith("L.", StringComparison.Ordinal)));
 
         // Preserve the original JSONL on disk while importing earlier labeled captures.
         public static string RecordingLabel(string label) => label switch
@@ -96,12 +99,28 @@ namespace NarutoVR.SealLab
         [InspectorName("连续达标保持时间（秒）"), Min(0)]
         [Tooltip("默认0.07秒，即70毫秒。候选持续达标这么久后才确认结果。")]
         public float holdSeconds = 0.07f;
+        [InspectorName("双手食指至小指必须并拢")] public bool requireFourFingersTogether;
+        [InspectorName("最大相邻指侧向间距（掌宽倍数）"), Range(.1f, 1f)]
+        public float maximumFourFingerGap = .47f;
+        [InspectorName("最大相邻指方向差（度）"), Range(1f, 45f)]
+        public float maximumFourFingerAxisSpread = 11f;
         [Header("三、特征规则与手动权重")]
         [InspectorName("特征规则列表")]
         [Tooltip("逐项配置目标范围、软容差和权重。中文名称用于阅读，固定特征标识用于匹配录制数据。")]
         public List<FeatureRule> rules = new();
         [Header("四、PICO 原生 OpenXR 遮挡判定")]
         [InspectorName("PICO 识印参数")] public PicoSealTuning pico = new();
+        [Tooltip("PICO 专用规则子资产，成印名称、占手、门槛与保持时间沿用主模板。")]
+        public SealProfile picoRuleVariant;
+        [Tooltip("专用规则所用的观测缺失时，回退主模板原有的局部证据。")]
+        public bool picoVariantRequiresMeasurements;
+        [Header("六、展示与识别特性")]
+        [InspectorName("教学提示图标")]
+        public Sprite teachingSprite;
+        [InspectorName("延长双手持印延续窗口")]
+        public bool extendedPoseContinuation;
+        [InspectorName("施法诊断采样探针")]
+        public bool enableDiagnosticProbe;
 
         public string ValidateRules()
         {
@@ -110,6 +129,10 @@ namespace NarutoVR.SealLab
             if (!float.IsFinite(threshold) || threshold <= 0 || threshold > 1 ||
                 !float.IsFinite(minimumCoverage) || minimumCoverage <= 0 || minimumCoverage > 1 ||
                 !float.IsFinite(holdSeconds) || holdSeconds < 0) return "Invalid score/coverage/hold setting";
+            if (requireFourFingersTogether && (handMode != SealHandMode.BothHands ||
+                !float.IsFinite(maximumFourFingerGap) || maximumFourFingerGap <= 0 || maximumFourFingerGap > 1 ||
+                !float.IsFinite(maximumFourFingerAxisSpread) || maximumFourFingerAxisSpread <= 0 || maximumFourFingerAxisSpread > 45))
+                return "Invalid four-finger setting";
             if (rules == null || rules.Count == 0) return "No feature rules";
             var ids = new HashSet<string>(); float total = 0;
             foreach (var rule in rules)
@@ -135,9 +158,10 @@ namespace NarutoVR.SealLab
     {
         public SealProfile profile;
         public float score, coverage;
-        public bool passes;
+        public bool passes, fourFingerShapeRejected;
+        public bool picoContinuingPose;
         public bool picoApplied, picoEvidenceMissing, picoEvidenceUnobserved;
-        public float picoMinimumCoverage, picoReleaseMargin;
+        public float picoMinimumCoverage, picoReleaseMargin, holdSeconds;
         public string reason;
         public readonly List<RuleScore> details = new();
     }
@@ -146,7 +170,53 @@ namespace NarutoVR.SealLab
     {
         public static SealScore Evaluate(SealProfile profile, IReadOnlyList<SealFeature> features, bool pico = false)
         {
-            var result = new SealScore { profile = profile, reason = profile ? profile.ValidateRules() : "No profile" };
+            var identity = profile;
+            if (!pico || !identity || !identity.picoRuleVariant || !identity.calibrated)
+                return EvaluateSingle(identity, identity, features, pico);
+
+            var variant = identity.picoRuleVariant;
+            if (variant == identity || variant.handMode != identity.handMode || variant.sealName != identity.sealName ||
+                variant.threshold != identity.threshold || !float.IsFinite(variant.holdSeconds) || variant.holdSeconds < 0)
+                return new SealScore { profile = identity, reason = "Incompatible PICO rule variant" };
+
+            if (identity.picoVariantRequiresMeasurements && !HasMeasurements(variant, features))
+                return new SealScore
+                {
+                    profile = identity,
+                    picoApplied = true,
+                    picoEvidenceMissing = true,
+                    picoEvidenceUnobserved = true,
+                    picoMinimumCoverage = Mathf.Clamp(variant.pico != null && variant.pico.minimumCoverage > 0 ? variant.pico.minimumCoverage : variant.minimumCoverage, .5f, 1),
+                    picoReleaseMargin = variant.pico != null ? Mathf.Clamp(variant.pico.releaseMargin, 0, .10f) : 0,
+                    holdSeconds = variant.holdSeconds,
+                    reason = "Required PICO variant measurements missing"
+                };
+
+            return EvaluateSingle(identity, variant, features, pico);
+        }
+
+        private static bool HasMeasurements(SealProfile variant, IReadOnlyList<SealFeature> features)
+        {
+            if (variant.rules == null) return false;
+            foreach (var rule in variant.rules)
+            {
+                if (rule == null || rule.weight <= 0 || !rule.required) continue;
+                bool found = false;
+                for (int i = 0; i < features.Count; i++)
+                {
+                    var feature = features[i];
+                    if (feature.id != rule.featureId) continue;
+                    found = feature.valid && (feature.highConfidence || variant.allowLowConfidence);
+                    break;
+                }
+                if (!found) return false;
+            }
+            return true;
+        }
+
+        private static SealScore EvaluateSingle(SealProfile identity, SealProfile profile, IReadOnlyList<SealFeature> features, bool pico)
+        {
+            var result = new SealScore { profile = identity, holdSeconds = profile ? profile.holdSeconds : 0, reason = profile ? profile.ValidateRules() : "No profile" };
             if (result.reason != null) return result;
             var tuning = pico && profile.pico?.minimumCoverage > 0 ? profile.pico : null;
             result.picoApplied = tuning != null;
@@ -154,6 +224,11 @@ namespace NarutoVR.SealLab
             bool missingRequired = false;
             float tolerance = tuning == null ? 1 : Mathf.Clamp(tuning.toleranceMultiplier, 1, 1.5f);
             foreach (var rule in profile.rules) Score(rule);
+            if (profile.requireFourFingersTogether)
+            {
+                CheckFourFingerShape(SealProfile.FourFingerLateralGapId, profile.maximumFourFingerGap);
+                CheckFourFingerShape(SealProfile.FourFingerAxisSpreadId, profile.maximumFourFingerAxisSpread);
+            }
             if (tuning != null)
             {
                 foreach (var alternative in tuning.additionalRules ?? Array.Empty<PicoSealAlternative>())
@@ -182,12 +257,28 @@ namespace NarutoVR.SealLab
             result.score = tuning == null ? weighted / total : available > 0 ? weighted / available : 0;
             result.coverage = available / total;
             float minimumCoverage = tuning == null ? profile.minimumCoverage : result.picoMinimumCoverage;
-            result.passes = !missingRequired && !result.picoEvidenceMissing &&
+            result.passes = !missingRequired && !result.picoEvidenceMissing && !result.fourFingerShapeRejected &&
                 result.coverage >= minimumCoverage && result.score >= profile.threshold;
-            result.reason = missingRequired ? "Required feature missing" : result.picoEvidenceMissing ? "PICO evidence missing" :
+            result.reason = missingRequired ? "Required feature missing" : result.fourFingerShapeRejected ? "Four fingers not together" :
+                result.picoEvidenceMissing ? "PICO evidence missing" :
                 result.coverage < minimumCoverage ? "Insufficient tracking coverage" :
                 result.passes ? "Score passed; waiting for hold time" : "Below score threshold";
             return result;
+
+            void CheckFourFingerShape(string id, float maximum)
+            {
+                foreach (var feature in features)
+                {
+                    if (feature.id != id) continue;
+                    if (!feature.valid || !float.IsFinite(feature.value) ||
+                        !(feature.highConfidence || profile.allowLowConfidence))
+                        missingRequired = true;
+                    else if (feature.value > maximum)
+                        result.fourFingerShapeRejected = true;
+                    return;
+                }
+                missingRequired = true;
+            }
 
             void Score(FeatureRule rule)
             {

@@ -1,0 +1,14 @@
+SEAL_CAPTURE_CHECK desktop XR off, zero active XR displays
+SEAL_CAPTURE_CHECK Android initializes OpenXR loader
+SEAL_CAPTURE_CHECK PICOFeature and XR Hands tracking enabled
+SEAL_CAPTURE_CHECK ARM64
+SEAL_CAPTURE_CHECK tracked CenterEye camera
+SEAL_CAPTURE_CHECK two distinct XR hands + origin + status + Noto
+SEAL_CAPTURE_CHECK world-space cue panel follows tracking camera
+SEAL_CAPTURE_PROTOCOL default 3 seals, 30 trials, 129 windows, round 3 held out; separate Heng cover/reveal/left pointing near-miss
+SEAL_CAPTURE_CHECK isolated capture scene saved
+SEAL_CAPTURE_CHECK scene reopened and XR / UI / capture component verified
+SEAL_CAPTURE_CHECK Android IL2CPP export succeeded
+SEAL_CAPTURE_CHECK Chinese font packed
+SEAL_CAPTURE_EXPORT_PASS D:/UnityProjects/NarutoVR-PICO/Library/SealCalibration1128/x
+SEAL_CAPTURE_EXPORT = D:/UnityProjects/NarutoVR-PICO/Library/SealCalibration1128/x

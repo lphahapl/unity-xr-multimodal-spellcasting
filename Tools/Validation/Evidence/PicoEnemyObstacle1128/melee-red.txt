@@ -1,0 +1,13 @@
+Play with zero running XR displays
+room=祭坛工奴 · 接敌区域 player=(-9.121, 80.000, 38.000) actor=(-9.121, 80.000, 36.600) eye=(-9.121, 81.200, 38.000) straight=1.400 attackRange=1.600 sight=False detour=(-9.121, 80.000, 36.600);(-7.921, 80.000, 36.725);(-7.921, 80.000, 37.875);(-9.121, 80.000, 38.000)
+step=0 melee=(-9.12, 80.00, 36.60) status=近距离转向目标 detected=True stop=0.30 carrier=(-9.12, 80.00, 35.00) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=100 melee=(-9.12, 80.00, 36.60) status=攻击冷却或视线被遮挡 detected=True stop=0.30 carrier=(-8.66, 80.00, 34.34) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=200 melee=(-9.12, 80.00, 36.60) status=攻击冷却或视线被遮挡 detected=True stop=0.30 carrier=(-8.22, 80.00, 33.70) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=300 melee=(-9.12, 80.00, 36.60) status=攻击冷却或视线被遮挡 detected=True stop=0.30 carrier=(-8.22, 80.00, 32.90) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=400 melee=(-9.12, 80.00, 36.60) status=攻击冷却或视线被遮挡 detected=True stop=0.30 carrier=(-8.27, 80.00, 32.11) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=500 melee=(-9.12, 80.00, 36.60) status=攻击冷却或视线被遮挡 detected=True stop=0.30 carrier=(-8.48, 80.00, 31.34) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+step=600 melee=(-9.12, 80.00, 36.60) status=攻击冷却或视线被遮挡 detected=True stop=0.30 carrier=(-8.69, 80.00, 30.56) carrierStatus=背石工奴缓慢巡逻 ranged=未配置巡逻点，待机
+meleeTravel=0.000 lateral=0.000 attacked=False wallHit=False bodyInCover=False carrierTravel=4.931 carrierSide=0.900 carrierBodyInCover=False rangedStarted=False
+FAIL System.InvalidOperationException: melee stuck or invalid attack at reachable cover
+  at ObstacleProbe.MeasureActors () [0x00b0f] in D:\UnityProjects\NarutoVR-PICO\Library\EnemyObstacle1128\Project\Assets\Editor\ObstacleQA\ObstacleProbe.cs:169 
+  at ObstacleProbe.OnPlay () [0x00058] in D:\UnityProjects\NarutoVR-PICO\Library\EnemyObstacle1128\Project\Assets\Editor\ObstacleQA\ObstacleProbe.cs:53 

@@ -71,7 +71,7 @@ namespace NarutoVR.SealCombat.Editor
             if(receivePort<1024||receivePort>65535||servicePort<1024||servicePort>65535||receivePort==servicePort)throw new InvalidOperationException("语音收发端口无效或相同");
             var words=new List<Keyword>();
             foreach(var skill in catalog.skills)
-                if(skill.triggerMode!=SkillTriggerMode.GestureOnly)words.Add(new Keyword{phrase=SkillPhrase.Normalize(skill.phrase),tokens=skill.phraseTokens});
+                if(skill.castEnabled&&skill.triggerMode!=SkillTriggerMode.GestureOnly)words.Add(new Keyword{phrase=SkillPhrase.Normalize(skill.phrase),tokens=skill.phraseTokens});
             words.Add(new Keyword{phrase=SkillPhrase.Normalize(catalog.cancelPhrase),tokens=catalog.cancelTokens});
             string tokenPath="Tools/SkillVoice/models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/tokens.txt";
             HashSet<string> tokens=File.Exists(tokenPath)?new HashSet<string>(File.ReadLines(tokenPath).Where(l=>!string.IsNullOrWhiteSpace(l)).Select(l=>l.Split(' ')[0])):null;

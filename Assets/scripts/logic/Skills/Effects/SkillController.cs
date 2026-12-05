@@ -72,7 +72,7 @@ namespace NarutoVR.SealCombat
         internal SkillDefinition OccupiedHandSkill => heldObject ? currentFireball.Source : rightHandEffect != null ? rightHandSkill : null;
         public float HeldRemainingSeconds => heldObject ? Mathf.Max(0,(float)(heldExpiresAt-Now)) : 0;
         public bool HasRightHeldObject => rightHandEffect != null || (heldObject && !heldInLeftHand);
-        public bool HasRightThrowObject => heldObject && !heldInLeftHand && heldParameters.ReleaseMode == ProjectileReleaseMode.GripThrow;
+        public bool HasRightThrowObject => heldObject && !heldInLeftHand;
         public bool RightMotionOwnedBySpell => rightHandEffect != null || HasRightThrowObject;
         public Func<bool> RightHandActionPolicy { get; set; }
         public bool RightHandActionAllowed => isActiveAndEnabled && Time.timeScale > 0 &&
@@ -130,16 +130,7 @@ namespace NarutoVR.SealCombat
         internal double Now => GameClock?.Invoke() ?? (Application.isPlaying ? Time.timeAsDouble : Time.realtimeSinceStartupAsDouble);
         private double HandNow => HandInputClock?.Invoke() ?? Time.realtimeSinceStartupAsDouble;
         float shieldPoints => Vitals.ShieldPoints;
-        private GameObject buffObject;
-        private MeshRenderer bodyShield;
-        private MeshRenderer activeBodyPrefab;
-        private MaterialPropertyBlock shieldProperties;
-        private double bodyPulseAt;
-        private static readonly int ShieldPulseId = Shader.PropertyToID("_Pulse");
-        private GameObject activeShieldPrefab;
-        private Material activeShieldMaterial;
-        private ShieldWristPulse shieldPulse;
-        private Material ownedFireMaterial, ownedBuffMaterial;
+        private Material ownedFireMaterial;
         private readonly List<SkillProjectile> projectiles = new();
         private readonly List<GameObject> transientVisuals = new();
         private readonly List<ExtensionLifetime> extensions = new();
@@ -159,12 +150,11 @@ namespace NarutoVR.SealCombat
         // 都不会改变当前手持物的运动、伤害及发射后的飞行参数。
         private readonly struct ProjectileParameters
         {
-            public readonly float Radius, Damage, PoiseDamage, Speed, FlightLifetime, HeldLifetime, ArmDelay, PushDistance, PushMinimum, PushMaximum;
+            public readonly float Radius, Damage, PoiseDamage, Speed, FlightLifetime, HeldLifetime, ArmDelay;
             public readonly Vector3 Offset;
             public readonly GameObject Visual, Impact;
             public readonly Material Material;
             public readonly SurfaceMarkStyle SurfaceMark;
-            public readonly ProjectileReleaseMode ReleaseMode;
             public readonly HandThrowSettings Throwing;
             public readonly SkillAudioProfile Audio;
             public ProjectileParameters(ProjectileEffectDefinition definition)
@@ -178,12 +168,8 @@ namespace NarutoVR.SealCombat
                 FlightLifetime = definition.flightLifetime;
                 HeldLifetime = definition.heldLifetime;
                 ArmDelay = definition.armDelay;
-                PushDistance = definition.pushDistance;
-                PushMinimum = definition.pushMinimumSeconds;
-                PushMaximum = definition.pushMaximumSeconds;
-                ReleaseMode = definition.releaseMode;
                 Throwing = definition.throwing?.Copy() ?? new HandThrowSettings();
-                Offset = ReleaseMode == ProjectileReleaseMode.GripThrow ? definition.throwLocalOffset : definition.heldOffset;
+                Offset = definition.throwLocalOffset;
                 Visual = definition.visualPrefab;
                 Impact = definition.impactPrefab;
                 Material = definition.material;
@@ -195,14 +181,6 @@ namespace NarutoVR.SealCombat
             public readonly ISkillEffectLifetime Value;
             public bool Cancelled;
             public ExtensionLifetime(ISkillEffectLifetime value) { Value = value; }
-        }
-
-        private readonly struct PushSample
-        {
-            public readonly Vector3 Hand, Head, Forward;
-            public readonly double Time;
-            public PushSample(Vector3 hand, Vector3 headPosition, Vector3 forward, double time)
-            { Hand = hand; Head = headPosition; Forward = forward; Time = time; }
         }
 
         private void Awake()
@@ -241,9 +219,11 @@ namespace NarutoVR.SealCombat
             var frame = lab ? lab.Frame : null;
             if (frame == null) { trainingHandPoses.Reset(); return default; }
             double now = HandNow;
-            trainingHandPoses.Update(frame, lab.Features, now, settings.sampleMaxAge, settings.sampleMaxGap);
+            bool localEvidence = lab.PicoMatching;
+            trainingHandPoses.Update(frame, lab.Features, now, settings.sampleMaxAge, settings.sampleMaxGap,
+                leftPartialEvidence: localEvidence, rightPartialEvidence: localEvidence);
             return ThrowGripSample.Read(left ? frame.left : frame.right, lab.recordingOrigin, left ? trainingHandPoses.Left : trainingHandPoses.Right,
-                settings, now, settings.sampleMaxAge, double.NegativeInfinity);
+                settings, now, settings.sampleMaxAge, double.NegativeInfinity, localEvidence);
         }
         internal Rpg.RpgPlayerState Vitals => castVitals ?? (trainingPlayer ??= new Rpg.PlayerModel(new Rpg.RpgPlayerState())).Vitals;
         internal void BindVitals(Rpg.RpgPlayerState player) => castVitals = player;
@@ -309,6 +289,7 @@ namespace NarutoVR.SealCombat
         {
             if (activating || clearing || releasingEffects > 0) return SkillCastResult.Rejected(SkillCastFailure.Busy, "上一个施法事务尚未结束");
             if (!isActiveAndEnabled || Time.timeScale <= 0 || !skill) return SkillCastResult.Rejected(SkillCastFailure.NotReady, "当前无法施法");
+            if (!skill.castEnabled) return SkillCastResult.Rejected(SkillCastFailure.NotPermitted, "此术式当前不参与施法");
             long version = clearingVersion;
             long fullClear = lastFullClear;
             bool confirmed = false;
@@ -336,9 +317,8 @@ namespace NarutoVR.SealCombat
                     }, reason);
                 using (reservation)
                 {
-                    if (skill.effectDefinition is BreathEffectDefinition { mode: BreathCastMode.Sustained } &&
-                        (!player.CanSustain || player.Mana <= manaCost))
-                        return SkillCastResult.Rejected(SkillCastFailure.InsufficientMana, "当前无法开始持续消耗度力");
+                    if (!definition.CanCommit(player, manaCost, out string commitReason))
+                        return SkillCastResult.Rejected(SkillCastFailure.InsufficientMana, commitReason);
                     if (!cast.Arm() || !CanFinish()) return SkillCastResult.Rejected(SkillCastFailure.Invalidated, "施法准备已失效");
                     reservation.Commit();
                 }
@@ -368,7 +348,7 @@ namespace NarutoVR.SealCombat
                 if (!confirmed)
                 {
                     while (pendingExtensions.Count > 0) RemoveExtension(pendingExtensions[pendingExtensions.Count - 1]);
-                    if (lastFullClear != fullClear) ClearBuff();
+                    if (lastFullClear != fullClear) { Vitals.ClearShield(); shieldRuntime?.Clear(false); }
                 }
                 activating = false;
                 IsPublishingCast = false;
@@ -392,7 +372,7 @@ namespace NarutoVR.SealCombat
         {
             if (Time.timeScale <= 0)
             {
-                if (heldObject || chargeSkill || pendingBreathSkill || shieldPoints > 0 || shieldPulse?.IsPlaying == true || projectiles.Count > 0 || transientVisuals.Count > 0 || extensions.Count > 0) ClearAll();
+                if (heldObject || chargeSkill || pendingBreathSkill || shieldPoints > 0 || (shieldRuntime != null && shieldRuntime.IsPulsePlaying) || projectiles.Count > 0 || transientVisuals.Count > 0 || extensions.Count > 0) ClearAll();
                 return;
             }
             double now = Now;
@@ -401,13 +381,7 @@ namespace NarutoVR.SealCombat
             transientVisuals.RemoveAll(item => !item);
             // 独立练习场没有 RPG 会话推进玩家时钟。
             if (castVitals == null) Vitals.ExpireShield(now);
-            if (lastShieldCapacity > 0 && ShieldPoints == 0)
-            {
-                EndShieldPresentation();
-                shieldPulse?.Stop();
-                Report("护盾持续时间已结束");
-            }
-            UpdateBuffVisual();
+            shieldRuntime?.Tick(now);
             if (heldObject) UpdateHeld(now);
             RefreshCastReticles();
         }
@@ -463,24 +437,14 @@ namespace NarutoVR.SealCombat
             return NarutoVR.SealLab.SealLab.FinitePose(worldPose);
         }
 
-        /// <summary>同时要求手在世界空间和相对头部的空间向前移动，避免转头或身体位移误触发。</summary>
-        public static bool IsForwardPush(Vector3 startWorld, Vector3 endWorld, Vector3 startHead,
-            Vector3 endHead, Vector3 referenceForward, float seconds, float distance = 0.12f,
-            float minimumSeconds = 0.15f, float maximumSeconds = 0.6f)
-        {
-            if (!float.IsFinite(seconds) || !float.IsFinite(distance) || seconds < minimumSeconds ||
-                seconds > maximumSeconds || distance <= 0 || referenceForward.sqrMagnitude < 0.0001f) return false;
-            Vector3 forward = referenceForward.normalized;
-            Vector3 worldDelta = endWorld - startWorld;
-            Vector3 relativeDelta = (endWorld - endHead) - (startWorld - startHead);
-            return Vector3.Dot(worldDelta, forward) >= distance && Vector3.Dot(relativeDelta, forward) >= distance;
-        }
+        internal bool TryGetLeftWristForVisual(out Pose worldPose) => TryGetWrist(true, out worldPose, out _);
 
         /// <summary>头向准星射线给出目标点，投射物从手部实际位置朝该点飞行。</summary>
-        public Vector3 GetAimPoint() => GetAimPoint(HeldAimProfile);
+        public Vector3 GetAimPoint() => GetAimPoint(HeldAimProfile, out _);
 
-        Vector3 GetAimPoint(SkillAimProfile profile)
+        Vector3 GetAimPoint(SkillAimProfile profile, out Collider first)
         {
+            first = null;
             float range = Mathf.Max(1, profile ? profile.gazeDistance : aimDistance);
             if (!head) return transform.position + transform.forward * range;
             Vector3 point = head.position + head.forward * range;
@@ -493,6 +457,7 @@ namespace NarutoVR.SealCombat
             {
                 var hit=hits[i];
                 if (IgnoreThrowCollider(hit.collider) || hit.distance >= nearest) continue;
+                first = hit.collider;
                 point = hit.point;
                 nearest = hit.distance;
             }
@@ -509,19 +474,28 @@ namespace NarutoVR.SealCombat
         public bool TryGetWeaponWaveDirection(Vector3 origin, out Vector3 direction, SkillAimProfile profile = null)
         {
             direction = Vector3.zero;
-            return RightHandActionAllowed && TryGetAimRay(origin, profile, out _, out direction, out _);
+            return RightHandActionAllowed && TryGetAimRay(origin, profile, 0, profile ? profile.gazeDistance : aimDistance, out _, out direction, out _);
         }
 
-        bool TryGetAimRay(Vector3 origin, SkillAimProfile profile, out Vector3 point, out Vector3 direction, out float distance)
+        bool TryGetAimRay(Vector3 origin, SkillAimProfile profile, float radius, float range, out Vector3 point, out Vector3 direction, out float distance)
         {
             point = direction = Vector3.zero;
             distance = 0f;
             if (!head || !NarutoVR.SealLab.SealLab.FinitePose(new Pose(head.position, head.rotation))) return false;
-            point = GetAimPoint(profile);
+            point = GetAimPoint(profile, out var gazeHit);
             Vector3 delta = point - origin;
             distance = delta.magnitude;
             if (!float.IsFinite(distance) || distance < .001f || Vector3.Dot(delta, head.forward) <= 0f) return false;
             direction = delta / distance;
+            if ((!gazeHit || !new SkillHitTarget(gazeHit).IsTarget) && TryAssistDirection(profile,
+                head.position, head.forward, Vector3.Distance(head.position, point), origin, direction, radius, range,
+                out var assisted, out var depth))
+            {
+                direction = assisted;
+                point = origin + direction * depth;
+                // A capped nudge can still miss. Trace to the cast's full reach to show the true first contact.
+                distance = range;
+            }
             return true;
         }
 
@@ -535,7 +509,7 @@ namespace NarutoVR.SealCombat
         bool TryResolveProjectileAim(Vector3 origin, SkillAimProfile profile, float radius, float range, out FireballAim aim)
         {
             aim = default;
-            if (!TryGetAimRay(origin, profile, out var point, out var direction, out float distance)) return false;
+            if (!TryGetAimRay(origin, profile, radius, range, out var point, out var direction, out float distance)) return false;
             distance = Mathf.Min(distance, range);
             Vector3 endpoint = origin + direction * distance;
             bool blocked = false;
@@ -673,11 +647,7 @@ namespace NarutoVR.SealCombat
         public void PresentShieldHit(float absorbed)
         {
             if (absorbed <= 0) return;
-            bool broken = ShieldPoints <= 0;
-            float strength = absorbed / Mathf.Max(1, lastShieldCapacity);
-            if (broken) { EndShieldPresentation(); Report("护盾已被击破"); }
-            else Report($"护盾吸收 {absorbed:0} 点伤害，剩余 {shieldPoints:0}");
-            PlayShieldPulse(broken ? ShieldPulseKind.Break : ShieldPulseKind.Impact, strength);
+            ShieldRuntime.PresentHit(absorbed, Now);
             if (ShieldImpact != null)
                 foreach (Action<float> listener in ShieldImpact.GetInvocationList())
                     try { listener(absorbed); } catch (Exception e) { Debug.LogWarning("护盾受击反馈监听失败：" + e.Message, this); }
@@ -697,7 +667,7 @@ namespace NarutoVR.SealCombat
                 RemoveExtension(entry);
                 if (alive) { Report("已取消扩展效果"); return true; }
             }
-            if (ShieldPoints > 0) { ClearBuff(); shieldPulse?.Stop(); Report("已取消护盾"); return true; }
+            if (ShieldPoints > 0) { Vitals.ClearShield(); shieldRuntime?.Clear(false); Report("已取消护盾"); return true; }
             Report("当前没有可取消的效果");
             return false;
         }
@@ -734,7 +704,7 @@ namespace NarutoVR.SealCombat
         public void ClearAll() => ClearEffects(false);
 
         /// <summary>倒下时立即清掉玩法状态，已触发的破盾余光按原有时长结束。</summary>
-        public void ClearOnPlayerDeath() => ClearEffects(shieldPulse?.IsBreaking == true);
+        public void ClearOnPlayerDeath() => ClearEffects(shieldRuntime != null && shieldRuntime.IsBreaking);
 
         private void ClearEffects(bool keepBreakAfterglow)
         {
@@ -748,12 +718,8 @@ namespace NarutoVR.SealCombat
                 trainingHandPoses?.Reset();
                 surfaceMarks.Clear();
                 ClearHeld();
-                ClearBuff();
-                if (!keepBreakAfterglow)
-                {
-                    shieldPulse?.Dispose();
-                    shieldPulse = null;
-                }
+                Vitals.ClearShield();
+                shieldRuntime?.Clear(keepBreakAfterglow);
                 while (extensions.Count > 0) RemoveExtension(extensions[extensions.Count - 1]);
                 while (projectiles.Count > 0)
                 {
@@ -841,142 +807,35 @@ namespace NarutoVR.SealCombat
             return b.ToString();
         }
 
-        private void ClearBuff()
-        {
-            Vitals.ClearShield();
-            EndShieldPresentation();
-        }
-
-        private void EndShieldPresentation()
-        {
-            parrySeconds = 0;
-            lastShieldCapacity = 0;
-            if (bodyShield) FreePrepared(bodyShield.gameObject);
-            bodyShield = null;
-            FreePrepared(buffObject);
-            buffObject = null;
-        }
-
-        private void CreateBuffVisual()
-        {
-            if (!bodyShield && activeBodyPrefab)
-            {
-                bodyShield = Instantiate(activeBodyPrefab, transform);
-                shieldProperties ??= new MaterialPropertyBlock();
-            }
-            else if (!bodyShield)
-            {
-                var shellMaterial = Resources.Load<Material>("BodyShield");
-                if (shellMaterial)
-                {
-                    var shell = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                    shell.name = "衡印 · 周身护盾";
-                    var collider = shell.GetComponent<Collider>();
-                    collider.enabled = false;
-                    if (Application.isPlaying) Destroy(collider); else DestroyImmediate(collider);
-                    shell.transform.SetParent(transform, false);
-                    bodyShield = shell.GetComponent<MeshRenderer>();
-                    bodyShield.sharedMaterial = shellMaterial;
-                    bodyShield.shadowCastingMode = ShadowCastingMode.Off;
-                    bodyShield.receiveShadows = false;
-                    shieldProperties ??= new MaterialPropertyBlock();
-                }
-            }
-            if (buffObject) return;
-            if (activeShieldPrefab)
-            {
-                buffObject = Instantiate(activeShieldPrefab);
-                buffObject.name = "自身加持_青纹护腕";
-                DisableVisualColliders(buffObject);
-                UpdateBuffVisual();
-                return;
-            }
-            Material material = GetEffectMaterial(false, activeShieldMaterial);
-            if (!material) return;
-            buffObject = new GameObject("自身加持_护腕光环");
-            var ring = buffObject.AddComponent<LineRenderer>();
-            ring.sharedMaterial = material;
-            ring.useWorldSpace = false;
-            ring.loop = true;
-            ring.widthMultiplier = 0.008f;
-            ring.positionCount = 32;
-            ring.shadowCastingMode = ShadowCastingMode.Off;
-            ring.receiveShadows = false;
-            for (int i = 0; i < ring.positionCount; ++i)
-            {
-                float angle = 2 * Mathf.PI * i / ring.positionCount;
-                ring.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0) * 0.055f);
-            }
-            UpdateBuffVisual();
-        }
-
-        private static void DisableVisualColliders(GameObject visual)
+        internal static void DisableVisualColliders(GameObject visual)
         {
             // 关闭纯视觉资源中的碰撞器，避免它们影响瞄准射线或额外参与伤害碰撞。
             foreach (var collider in visual.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         }
 
-        private void UpdateBuffVisual()
-        {
-            if (bodyShield && head)
-            {
-                var eye = head.position;
-                float height = playerRoot ? Mathf.Clamp(eye.y - playerRoot.position.y, .65f, 2.2f) : 1.65f;
-                bodyShield.transform.position = eye - Vector3.up * (height * .5f - .10f);
-                bodyShield.transform.rotation = Quaternion.identity;
-                bodyShield.transform.localScale = activeBodyPrefab
-                    ? activeBodyPrefab.transform.localScale * Mathf.Max(1.75f, height + .45f)
-                    : new Vector3(1.75f, height + .65f, 1.75f);
-                shieldProperties.SetFloat(ShieldPulseId, Mathf.Clamp01(1 - (float)(Now - bodyPulseAt) / .45f));
-                bodyShield.SetPropertyBlock(shieldProperties);
-            }
-            if (!buffObject && shieldPulse?.IsPlaying != true) return;
-            bool tracked = TryGetWrist(true, out Pose wrist, out _);
-            if (buffObject)
-            {
-                buffObject.SetActive(tracked);
-                if (tracked) buffObject.transform.SetPositionAndRotation(wrist.position, wrist.rotation);
-            }
-            shieldPulse?.UpdatePose(Now, tracked, wrist, head);
-        }
-
-        private void PlayShieldPulse(ShieldPulseKind kind, float strength)
-        {
-            try
-            {
-                bodyPulseAt = Now;
-                shieldPulse ??= ShieldWristPulse.Create(gameObject);
-                shieldPulse?.Play(kind, strength, Now);
-                UpdateBuffVisual();
-            }
-            catch (Exception error) { Debug.LogWarning("护盾瞬态反馈失败：" + error.Message, this); }
-        }
-
-        private Material GetEffectMaterial(bool fire, Material configured)
+        internal Material GetEffectMaterial(bool fire, Material configured)
         {
             if (configured) return configured;
-            if (fire && ownedFireMaterial) return ownedFireMaterial;
-            if (!fire && ownedBuffMaterial) return ownedBuffMaterial;
+            if (ownedFireMaterial) return ownedFireMaterial;
             Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
             if (!shader) shader = Shader.Find("Unlit/Color");
             if (!shader) shader = Shader.Find("Sprites/Default");
             if (!shader) return null;
-            var material = new Material(shader) { name = fire ? "运行时火球材质" : "运行时护盾材质" };
-            Color color = fire ? new Color(1, 0.22f, 0.025f) : new Color(0.05f, 0.9f, 1f);
+            var material = new Material(shader) { name = "运行时火球材质" };
+            Color color = new Color(1, 0.22f, 0.025f);
             if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", color);
             if (material.HasProperty("_Color")) material.SetColor("_Color", color);
-            if (fire) ownedFireMaterial = material; else ownedBuffMaterial = material;
+            ownedFireMaterial = material;
             return material;
         }
 
         private void ReleaseOwnedMaterials()
         {
             if (ownedFireMaterial) Destroy(ownedFireMaterial);
-            if (ownedBuffMaterial) Destroy(ownedBuffMaterial);
-            ownedFireMaterial = ownedBuffMaterial = null;
+            ownedFireMaterial = null;
         }
 
-        private void Report(string message)
+        internal void Report(string message)
         {
             Status = message;
             var listeners = Message;

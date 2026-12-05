@@ -17,8 +17,8 @@ namespace NarutoVR.SealCombat
     [DisallowMultipleComponent]
     public sealed class NativeSkillVoiceSource : MonoBehaviour
     {
-        const double MaximumCaptureGap = .25;
-        const int QueueCapacity = 50, MaximumBlocksPerUpdate = 13, MaximumHitsPerUpdate = 16;
+        const double MaximumCaptureGap = .25, MaximumSilentStall = 1.5, AutoRecoveryWindow = 30.0;
+        const int QueueCapacity = 50, MaximumBlocksPerUpdate = 13, MaximumHitsPerUpdate = 16, MaxAutoRecoveries = 3;
         static NativeSkillVoiceSource microphoneOwner;
         SkillVoiceReceiver receiver;
         SkillCatalog catalog;
@@ -26,9 +26,9 @@ namespace NarutoVR.SealCombat
         Worker worker;
         AudioClip microphoneClip;
         float[] interleaved;
-        int attempt, readPosition, observedPosition, blockFrames, sampleRate, channels;
+        int attempt, readPosition, observedPosition, blockFrames, sampleRate, channels, autoRecoveryCount;
         long generation, frames, voicedFrames;
-        double nextFrameTime, lastPoll, lastPositionChange;
+        double nextFrameTime, lastPoll, lastPositionChange, discardHitsBefore, autoRecoveryWindowStart, autoRetryAt;
         bool starting, paused, permissionAsked, requestingPermission, permissionBlocked, needsRetry, sessionOpen, capturing;
         string deviceLabel;
         static double Now => Time.realtimeSinceStartupAsDouble;
@@ -199,6 +199,7 @@ namespace NarutoVR.SealCombat
             // anchored to this ring position; never retimestamp late blocks at dequeue time.
             readPosition = observedPosition = position;
             nextFrameTime = lastPoll = lastPositionChange = Now;
+            discardHitsBefore = 0;
             frames = voicedFrames = 0;
             capturing = true;
             SetStatus("头显麦克风已开启，等待采样", false);
@@ -206,7 +207,15 @@ namespace NarutoVR.SealCombat
 
         void Update()
         {
-            if (!capturing) return;
+            if (!capturing)
+            {
+                if (autoRetryAt > 0 && !starting && !paused && !needsRetry && Now >= autoRetryAt)
+                {
+                    autoRetryAt = 0;
+                    BeginIfPossible();
+                }
+                return;
+            }
             try
             {
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -215,16 +224,27 @@ namespace NarutoVR.SealCombat
 #endif
                 if (worker == null || worker.Error != null || worker.Finished) throw new InvalidOperationException(worker?.Error ?? "识别线程意外停止");
                 double now = Now;
-                if (now - lastPoll > MaximumCaptureGap) throw new InvalidOperationException("音频读取停顿超过250毫秒；旧口令已丢弃，请重试");
-                lastPoll = now;
                 if (!Microphone.IsRecording(null)) throw new InvalidOperationException("麦克风录音已中断，请重试");
                 int position = Microphone.GetPosition(null);
                 if (position < 0 || position >= microphoneClip.samples) throw new InvalidOperationException("麦克风采样位置无效");
+                bool frameHitch = now - lastPoll > MaximumCaptureGap;
+                lastPoll = now;
                 if (position != observedPosition) { observedPosition = position; lastPositionChange = now; }
-                if (now - lastPositionChange > MaximumCaptureGap) throw new InvalidOperationException("麦克风超过250毫秒没有新采样，请重试");
                 int available = (position - readPosition + microphoneClip.samples) % microphoneClip.samples;
-                if ((double)available / sampleRate > MaximumCaptureGap || Math.Abs(nextFrameTime + (double)available / sampleRate - now) > MaximumCaptureGap)
-                    throw new InvalidOperationException("采集时间轴不连续；旧口令已丢弃，请重试");
+                bool timelineGap = (double)available / sampleRate > MaximumCaptureGap || Math.Abs(nextFrameTime + (double)available / sampleRate - now) > MaximumCaptureGap;
+                if (frameHitch || timelineGap)
+                {
+                    // Scene loads or shader hitches can pause Unity's main loop past 250ms while
+                    // the headset microphone stays healthy. Discard stale buffered audio/hits and
+                    // re-anchor the sample clock instead of permanently disabling voice input.
+                    while (worker.TryGetHit(out _)) { }
+                    discardHitsBefore = now;
+                    readPosition = observedPosition = position;
+                    nextFrameTime = lastPositionChange = now;
+                    available = 0;
+                    SetStatus("中文口令识别中（头显内离线）", true);
+                }
+                if (now - lastPositionChange > MaximumSilentStall) throw new InvalidOperationException("麦克风超过1.5秒没有新采样，请重试");
                 int processed = 0;
                 while (available >= blockFrames && processed++ < MaximumBlocksPerUpdate)
                 {
@@ -256,7 +276,7 @@ namespace NarutoVR.SealCombat
                     available -= blockFrames;
                 }
                 for (int i = 0; i < MaximumHitsPerUpdate && worker.TryGetHit(out NativeKeywordHit hit); ++i)
-                    receiver.NativePhrase(hit, worker.Generation);
+                    if (hit.EndedAt >= discardHitsBefore) receiver.NativePhrase(hit, worker.Generation);
             }
             catch (Exception error) { Fail(error.Message); }
         }
@@ -264,11 +284,32 @@ namespace NarutoVR.SealCombat
         void SetStatus(string message, bool running)
         { if (receiver && sessionOpen) receiver.NativeStatus(message, running, generation); }
 
-        void Fail(string message, bool cancelStartup = true) => StopRun("原生语音：" + message, true, cancelStartup);
+        void Fail(string message, bool cancelStartup = true)
+        {
+            bool canAutoRecover = capturing && !permissionBlocked && !paused;
+            if (canAutoRecover)
+            {
+                double now = Now;
+                if (now - autoRecoveryWindowStart > AutoRecoveryWindow)
+                {
+                    autoRecoveryWindowStart = now;
+                    autoRecoveryCount = 0;
+                }
+                if (autoRecoveryCount < MaxAutoRecoveries)
+                {
+                    ++autoRecoveryCount;
+                    StopRun("原生语音：" + message + "（正在自动恢复）", false, cancelStartup);
+                    autoRetryAt = now + .5;
+                    return;
+                }
+            }
+            StopRun("原生语音：" + message, true, cancelStartup);
+        }
 
         void StopRun(string message, bool fault, bool cancelStartup = true)
         {
             ++attempt;
+            autoRetryAt = 0;
             capturing = starting = false;
             if (cancelStartup && startup != null) StopCoroutine(startup);
             startup = null;

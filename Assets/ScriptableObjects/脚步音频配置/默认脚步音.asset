@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a21168b2dc6440087898845cab28213, type: 3}
+  m_Name: 默认脚步音
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.Audio.FootstepAudioProfile
+  clip: {fileID: 8300000, guid: 4fd91fa58fc750e88147b00a1d317940, type: 3}
+  variations:
+  - {fileID: 8300000, guid: bacb1d7bc62c5d7599811e0eba0bc525, type: 3}
+  - {fileID: 8300000, guid: 2e393a25c6df5a538b12b4b6b7e86710, type: 3}
+  volume: 0.22
+  stepDistance: 0.55
+  pitchVariation: 0
+  minDistance: 0.7
+  maxDistance: 18

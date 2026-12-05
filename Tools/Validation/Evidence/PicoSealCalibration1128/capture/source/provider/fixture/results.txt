@@ -1,0 +1,13 @@
+﻿PASS 1 provider to recorded slot mapping
+PASS 2 initial/unbound is unobserved
+PASS 3 fresh observation
+PASS 4 supported joint explicitly reports None
+PASS 5 raw pose and high-fidelity flags
+PASS 6 unsupported layout recorded independently
+PASS 7 unknown layout and failed finite-pose check retain reported flags
+PASS 8 retained stale observation has original version and time
+PASS 9 disconnected before rebind hides previous observation
+PASS 10 next callback fully replaces data and masks
+PASS 11 later callbacks cannot mutate earlier snapshots
+PASS 12 trackingLost has no joint payload
+PASS 13 reacquisition replaces loss state

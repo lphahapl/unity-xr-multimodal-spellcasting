@@ -1,0 +1,3440 @@
+{
+ "definition": {
+  "wristDistanceM": [
+   0.17,
+   0.3
+  ],
+  "indexTipDistanceM": [
+   0,
+   0.025
+  ],
+  "thumbTipDistanceM": [
+   0,
+   0.04
+  ],
+  "middleTipDistanceM": [
+   0,
+   0.055
+  ],
+  "ownIndexThumbSpanM": [
+   0.055,
+   null
+  ],
+  "palmNormalAngleDegrees": [
+   0,
+   40
+  ],
+  "indexAxisDegrees": [
+   50,
+   105
+  ],
+  "eachIndexCurlDegrees": [
+   153,
+   208
+  ],
+  "maxFourFingerGapInPalmWidths": 0.65,
+  "maxFourFingerSpreadDegrees": 18,
+  "simultaneousHands": "both valid and observed, absolute sample skew <=60 ms, samples fresh for 120 ms",
+  "holdMs": 70
+ },
+ "annotations": [
+  {
+   "id": "D001",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 4,
+   "attempt": 2,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "reviewed_window",
+   "observedAction": "natural-separated-open",
+   "expectedSeal": "NO_SEAL",
+   "evidenceKind": "verified_natural_negative",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D002",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 5,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": "starting-to-clasp",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D003",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 5,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "reviewed_window",
+   "observedAction": "律印",
+   "expectedSeal": "律印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D004",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 6,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "规印",
+   "extent": "point",
+   "observedAction": "forming-triangle",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D005",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 6,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "reviewed_window",
+   "observedAction": "规印",
+   "expectedSeal": "规印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 61,
+   "sustained70ms": true,
+   "maxRunMs": 1333.7
+  },
+  {
+   "id": "D006",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 7,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "reviewed_window",
+   "observedAction": "准印",
+   "expectedSeal": "准印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 60,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D007",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 8,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "左手举起，右手不在左掌前",
+   "expectedSeal": null,
+   "evidenceKind": "visible_features",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D008",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 8,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Cover",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "left-lowered-no-sustained-cover",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 26,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D009",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 8,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Reveal",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "left-down-right-at-waist",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 43,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D010",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 8,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "NearMiss",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "no-verified-left-index-down",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 45,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D011",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 8,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "NearMiss",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "no-verified-left-index-down",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D012",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 9,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": "starting-left-palm-plus-lower-right",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D013",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 9,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "reviewed_window",
+   "observedAction": "准印",
+   "expectedSeal": "准印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D014",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 10,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "reviewed_window",
+   "observedAction": "规印",
+   "expectedSeal": "规印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 60,
+   "passed": 60,
+   "sustained70ms": true,
+   "maxRunMs": 1310.8
+  },
+  {
+   "id": "D015",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 11,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "fist",
+   "extent": "point",
+   "observedAction": "fists-separated",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D016",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 11,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "fist",
+   "extent": "reviewed_window",
+   "observedAction": "natural-separated-fists",
+   "expectedSeal": "NO_SEAL",
+   "evidenceKind": "verified_natural_negative",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D017",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 12,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "矩印",
+   "extent": "point",
+   "observedAction": "hands-clasped",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D018",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 12,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "矩印",
+   "extent": "reviewed_window",
+   "observedAction": "矩印",
+   "expectedSeal": "矩印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D019",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 13,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "reviewed_window",
+   "observedAction": "natural-separated-open",
+   "expectedSeal": "NO_SEAL",
+   "evidenceKind": "verified_natural_negative",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D020",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 14,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "reviewed_window",
+   "observedAction": "律印",
+   "expectedSeal": "律印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 79,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D021",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 15,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "PreCover",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "hands-apart",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 90,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D022",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 15,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "CoveredEnter",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "hands-apart",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D023",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 15,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "CoveredHold",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "双手在正面画面局部重叠",
+   "expectedSeal": null,
+   "evidenceKind": "visible_features",
+   "n": 60,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D024",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 15,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Reveal",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "right-moved-away-left-raised",
+   "expectedSeal": null,
+   "evidenceKind": "visible_features",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D025",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 16,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "矩印",
+   "extent": "point",
+   "observedAction": "hands-clasped",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D026",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 16,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "矩印",
+   "extent": "reviewed_window",
+   "observedAction": "矩印",
+   "expectedSeal": "矩印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D027",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 17,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "fist",
+   "extent": "reviewed_window",
+   "observedAction": "natural-separated-fists",
+   "expectedSeal": "NO_SEAL",
+   "evidenceKind": "verified_natural_negative",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D028",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 18,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "reviewed_window",
+   "observedAction": "natural-separated-open",
+   "expectedSeal": "NO_SEAL",
+   "evidenceKind": "verified_natural_negative",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D029",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 19,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "left-raised",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D030",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 19,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "左手举起，右手不在左掌前",
+   "expectedSeal": null,
+   "evidenceKind": "visible_features",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D031",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 20,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "reviewed_window",
+   "observedAction": "准印",
+   "expectedSeal": "准印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D032",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 21,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "reviewed_window",
+   "observedAction": "规印",
+   "expectedSeal": "规印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 61,
+   "sustained70ms": true,
+   "maxRunMs": 1333.5
+  },
+  {
+   "id": "D033",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 22,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Enter",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": "hands-still-adjusting",
+   "expectedSeal": null,
+   "evidenceKind": "transition",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D034",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 22,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "reviewed_window",
+   "observedAction": "律印",
+   "expectedSeal": "律印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 71,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D035",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 23,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "reviewed_window",
+   "observedAction": "规印",
+   "expectedSeal": "规印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 61,
+   "sustained70ms": true,
+   "maxRunMs": 1333.6
+  },
+  {
+   "id": "D036",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 24,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "fist",
+   "extent": "point",
+   "observedAction": "fists-separated",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D037",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 24,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "fist",
+   "extent": "reviewed_window",
+   "observedAction": "natural-separated-fists",
+   "expectedSeal": "NO_SEAL",
+   "evidenceKind": "verified_natural_negative",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D038",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 25,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "left-raised",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D039",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 25,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "左手举起，右手不在左掌前",
+   "expectedSeal": null,
+   "evidenceKind": "visible_features",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D040",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 25,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Reveal",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "hands-overlap",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 45,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D041",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 25,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "NearMiss",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "left-upright-right-opened",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 18,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D042",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 25,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "NearMiss",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "arms-lowered-no-verified-left-index-down",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 17,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D043",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 26,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "矩印",
+   "extent": "point",
+   "observedAction": "hands-clasped",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D044",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 26,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "矩印",
+   "extent": "reviewed_window",
+   "observedAction": "矩印",
+   "expectedSeal": "矩印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D045",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 27,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Enter",
+   "cueTarget": "natural-open",
+   "extent": "reviewed_window",
+   "observedAction": "natural-separated-open",
+   "expectedSeal": "NO_SEAL",
+   "evidenceKind": "verified_natural_negative",
+   "n": 81,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D046",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 27,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "reviewed_window",
+   "observedAction": "hands-closing-lowering",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 27,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D047",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 27,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "point",
+   "observedAction": "arms-lowered",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D048",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 28,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": "left-palm-plus-lower-right",
+   "expectedSeal": null,
+   "evidenceKind": "premature_target",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D049",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 28,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Enter",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": "temporarily-raised-right-hand",
+   "expectedSeal": null,
+   "evidenceKind": "transition",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D050",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 28,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "reviewed_window",
+   "observedAction": "准印",
+   "expectedSeal": "准印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D051",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 29,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Neutral",
+   "cueTarget": "律印",
+   "extent": "reviewed_window",
+   "observedAction": "律印",
+   "expectedSeal": "律印",
+   "evidenceKind": "premature_target",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D052",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 29,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "reviewed_window",
+   "observedAction": "律印",
+   "expectedSeal": "律印",
+   "evidenceKind": "verified_seal_positive",
+   "n": 61,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D053",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 30,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "PreCover",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "hands-apart",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 32,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D054",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 30,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "CoveredEnter",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "hands-apart",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D055",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 30,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "CoveredHold",
+   "cueTarget": "衡印",
+   "extent": "reviewed_window",
+   "observedAction": "双手在正面画面局部重叠",
+   "expectedSeal": null,
+   "evidenceKind": "visible_features",
+   "n": 21,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D056",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 30,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "CoveredHold",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "hands-apart",
+   "expectedSeal": null,
+   "evidenceKind": "instruction_mismatch",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D057",
+   "session": "native-20261128-171217-4682fa7c",
+   "trial": 30,
+   "attempt": 1,
+   "wearer": "P01",
+   "phase": "Reveal",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "right-moved-away-left-raised",
+   "expectedSeal": null,
+   "evidenceKind": "visible_features",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D058",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 1,
+   "attempt": 2,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": "two-hands-upright-touching",
+   "expectedSeal": null,
+   "evidenceKind": "coarse_consistent",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D059",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 2,
+   "attempt": 2,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D060",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 3,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "矩印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D061",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 4,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "fist",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D062",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 5,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D063",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 6,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D064",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 7,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "point",
+   "observedAction": "two-hands-angle-together",
+   "expectedSeal": null,
+   "evidenceKind": "coarse_consistent",
+   "n": 1,
+   "passed": 1,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D065",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 8,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D066",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 9,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "fist",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D067",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 10,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D068",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 11,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "矩印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D069",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 12,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D070",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 12,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D071",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 12,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D072",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 12,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D073",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 13,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": "raised-left-hand-form",
+   "expectedSeal": null,
+   "evidenceKind": "coarse_consistent",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D074",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 14,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D075",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 15,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "CoveredHold",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D076",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 16,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "fist",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D077",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 17,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D078",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 18,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D079",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 19,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D080",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 19,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D081",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 19,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D082",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 19,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D083",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 20,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D084",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 21,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "矩印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D085",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 22,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D086",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 23,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "规印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D087",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 24,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "律印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D088",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 25,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "准印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D089",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 26,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "partial_visibility",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D090",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 26,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Cover",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D091",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 26,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Cover",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D092",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 26,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Cover",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D093",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 27,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "fist",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D094",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 28,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "矩印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D095",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 29,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "Hold",
+   "cueTarget": "natural-open",
+   "extent": "point",
+   "observedAction": "two-open-hands-separated",
+   "expectedSeal": null,
+   "evidenceKind": "coarse_consistent",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  },
+  {
+   "id": "D096",
+   "session": "native-20261128-181050-18e464bc",
+   "trial": 30,
+   "attempt": 1,
+   "wearer": "P02",
+   "phase": "CoveredHold",
+   "cueTarget": "衡印",
+   "extent": "point",
+   "observedAction": null,
+   "expectedSeal": null,
+   "evidenceKind": "out_of_view",
+   "n": 1,
+   "passed": 0,
+   "sustained70ms": false,
+   "maxRunMs": 0.0
+  }
+ ],
+ "trial": [
+  {
+   "id": "native-20261128-164535-f1f2c1f6.1.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 183,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 352,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 88,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-164535-f1f2c1f6.2.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-164535-f1f2c1f6.3.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 186,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 321,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 54,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-164535-f1f2c1f6.4.1",
+   "expected": "none",
+   "cue": {
+    "n": 0,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 30,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 30,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 0,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.4.2",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.5.1",
+   "expected": "律印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 388,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 73,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.6.1",
+   "expected": "规印",
+   "cue": {
+    "n": 225,
+    "passed": 204,
+    "sustained70ms": true,
+    "maxRunMs": 4511.8
+   },
+   "all": {
+    "n": 379,
+    "passed": 239,
+    "sustained70ms": true,
+    "maxRunMs": 5289.6
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 63,
+    "passed": 35,
+    "sustained70ms": true,
+    "maxRunMs": 755.8
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.7.1",
+   "expected": "准印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 380,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 65,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.8.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 456,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 595,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 58,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.9.1",
+   "expected": "准印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 376,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 60,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.10.1",
+   "expected": "规印",
+   "cue": {
+    "n": 226,
+    "passed": 192,
+    "sustained70ms": true,
+    "maxRunMs": 4221.4
+   },
+   "all": {
+    "n": 397,
+    "passed": 251,
+    "sustained70ms": true,
+    "maxRunMs": 5532.9
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 59,
+    "sustained70ms": true,
+    "maxRunMs": 1288.8
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.11.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 383,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 68,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.12.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.13.1",
+   "expected": "none",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.14.1",
+   "expected": "律印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 346,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 54,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 66,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.15.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 317,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 623,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.16.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 375,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 60,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.17.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 391,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 76,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.18.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 390,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 75,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.19.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.20.1",
+   "expected": "准印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 382,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 67,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.21.1",
+   "expected": "规印",
+   "cue": {
+    "n": 225,
+    "passed": 191,
+    "sustained70ms": true,
+    "maxRunMs": 4222.9
+   },
+   "all": {
+    "n": 385,
+    "passed": 226,
+    "sustained70ms": true,
+    "maxRunMs": 5000.8
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 70,
+    "passed": 35,
+    "sustained70ms": true,
+    "maxRunMs": 754.5
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.22.1",
+   "expected": "律印",
+   "cue": {
+    "n": 180,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 308,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 47,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.23.1",
+   "expected": "规印",
+   "cue": {
+    "n": 225,
+    "passed": 159,
+    "sustained70ms": true,
+    "maxRunMs": 3512.1
+   },
+   "all": {
+    "n": 335,
+    "passed": 189,
+    "sustained70ms": true,
+    "maxRunMs": 4178.7
+   },
+   "before": {
+    "n": 51,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 59,
+    "passed": 30,
+    "sustained70ms": true,
+    "maxRunMs": 644.5
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.24.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 388,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 72,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.25.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 482,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 629,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 56,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.26.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 82,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.27.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.28.1",
+   "expected": "准印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 398,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 82,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.29.1",
+   "expected": "律印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 373,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 58,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-171217-4682fa7c.30.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 316,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 614,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 73,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.1.1",
+   "expected": "律印",
+   "cue": {
+    "n": 115,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 287,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.1.2",
+   "expected": "律印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.2.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 119,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 278,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 68,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.2.2",
+   "expected": "衡印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 381,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 65,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.3.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 384,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 68,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.4.1",
+   "expected": "none",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.5.1",
+   "expected": "none",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.6.1",
+   "expected": "准印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.7.1",
+   "expected": "规印",
+   "cue": {
+    "n": 225,
+    "passed": 117,
+    "sustained70ms": true,
+    "maxRunMs": 2579.9
+   },
+   "all": {
+    "n": 397,
+    "passed": 154,
+    "sustained70ms": true,
+    "maxRunMs": 3401.8
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 37,
+    "sustained70ms": true,
+    "maxRunMs": 799.8
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.8.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.9.1",
+   "expected": "none",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.10.1",
+   "expected": "准印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.11.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.12.1",
+   "expected": "律印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.13.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 514,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 686,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 82,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.14.1",
+   "expected": "规印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.15.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 315,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 622,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.16.1",
+   "expected": "none",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 398,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.17.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 82,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.18.1",
+   "expected": "规印",
+   "cue": {
+    "n": 225,
+    "passed": 6,
+    "sustained70ms": true,
+    "maxRunMs": 110.1
+   },
+   "all": {
+    "n": 396,
+    "passed": 6,
+    "sustained70ms": true,
+    "maxRunMs": 110.1
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.19.1",
+   "expected": "准印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.20.1",
+   "expected": "none",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 398,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 82,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.21.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.22.1",
+   "expected": "律印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.23.1",
+   "expected": "规印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.24.1",
+   "expected": "律印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 91,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.25.1",
+   "expected": "准印",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.26.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 514,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 685,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.27.1",
+   "expected": "none",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.28.1",
+   "expected": "矩印",
+   "cue": {
+    "n": 225,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 396,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.29.1",
+   "expected": "none",
+   "cue": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 397,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 90,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  },
+  {
+   "id": "native-20261128-181050-18e464bc.30.1",
+   "expected": "衡印",
+   "cue": {
+    "n": 315,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "all": {
+    "n": 622,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "before": {
+    "n": 226,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   },
+   "after": {
+    "n": 81,
+    "passed": 0,
+    "sustained70ms": false,
+    "maxRunMs": 0.0
+   }
+  }
+ ]
+}

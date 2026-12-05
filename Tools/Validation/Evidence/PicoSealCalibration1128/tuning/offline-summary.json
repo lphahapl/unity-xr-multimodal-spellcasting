@@ -1,0 +1,655 @@
+{
+  "caseCount": 36,
+  "configurationCount": 7,
+  "rows": 252,
+  "nativeParticipants": 0,
+  "summary": {
+    "baseline": {
+      "lv": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng": {
+        "confirmations": [
+          {
+            "key": "衡印",
+            "milliseconds": 165.8
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui-right-offset-18": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "heng-left-index-root": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "correct-order-in-window": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 1344.1
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "breath.burst",
+            "milliseconds": 1344.1
+          }
+        ]
+      },
+      "correct-order-expired": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 8117.6
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 8117.6
+          }
+        ]
+      }
+    },
+    "shape-weight": {
+      "lv": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng": {
+        "confirmations": [
+          {
+            "key": "衡印",
+            "milliseconds": 165.8
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui-right-offset-18": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "heng-left-index-root": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "correct-order-in-window": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 1344.1
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "breath.burst",
+            "milliseconds": 1344.1
+          }
+        ]
+      },
+      "correct-order-expired": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 8117.6
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 8117.6
+          }
+        ]
+      }
+    },
+    "metric-tolerance": {
+      "lv": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng": {
+        "confirmations": [
+          {
+            "key": "衡印",
+            "milliseconds": 165.8
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui-right-offset-18": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 3499.4
+          },
+          {
+            "key": "规印",
+            "milliseconds": 4874.8
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 3499.4
+          },
+          {
+            "key": "buff.zi",
+            "milliseconds": 4874.8
+          }
+        ]
+      },
+      "heng-left-index-root": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "correct-order-in-window": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 1344.1
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "breath.burst",
+            "milliseconds": 1344.1
+          }
+        ]
+      },
+      "correct-order-expired": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 8117.6
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 8117.6
+          }
+        ]
+      }
+    },
+    "wrist-and-tip": {
+      "lv": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng": {
+        "confirmations": [
+          {
+            "key": "衡印",
+            "milliseconds": 165.8
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui-right-offset-18": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng-left-index-root": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "correct-order-in-window": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 1344.1
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "breath.burst",
+            "milliseconds": 1344.1
+          }
+        ]
+      },
+      "correct-order-expired": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 8117.6
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 8117.6
+          }
+        ]
+      }
+    },
+    "heng-hold110": {
+      "lv": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng": {
+        "confirmations": [
+          {
+            "key": "衡印",
+            "milliseconds": 111.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui-right-offset-18": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "heng-left-index-root": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "correct-order-in-window": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 1344.1
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "breath.burst",
+            "milliseconds": 1344.1
+          }
+        ]
+      },
+      "correct-order-expired": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 8117.6
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 8117.6
+          }
+        ]
+      }
+    },
+    "heng-entry78": {
+      "lv": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng": {
+        "confirmations": [
+          {
+            "key": "衡印",
+            "milliseconds": 165.8
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui-right-offset-18": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "heng-left-index-root": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "correct-order-in-window": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 1344.1
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "breath.burst",
+            "milliseconds": 1344.1
+          }
+        ]
+      },
+      "correct-order-expired": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 8117.6
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 8117.6
+          }
+        ]
+      }
+    },
+    "heng-shape": {
+      "lv": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui": {
+        "confirmations": [
+          {
+            "key": "规印",
+            "milliseconds": 86.0
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 86.0
+          }
+        ]
+      },
+      "heng": {
+        "confirmations": [
+          {
+            "key": "衡印",
+            "milliseconds": 165.8
+          }
+        ],
+        "skillRequests": []
+      },
+      "gui-right-offset-18": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "heng-left-index-root": {
+        "confirmations": [],
+        "skillRequests": []
+      },
+      "correct-order-in-window": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 1344.1
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "breath.burst",
+            "milliseconds": 1344.1
+          }
+        ]
+      },
+      "correct-order-expired": {
+        "confirmations": [
+          {
+            "key": "律印",
+            "milliseconds": 73.2
+          },
+          {
+            "key": "规印",
+            "milliseconds": 8117.6
+          }
+        ],
+        "skillRequests": [
+          {
+            "key": "buff.zi",
+            "milliseconds": 8117.6
+          }
+        ]
+      }
+    }
+  },
+  "questSameFilesLab": {
+    "lv": {
+      "trial": "lv",
+      "frames": 314,
+      "recognized": [
+        "律印"
+      ],
+      "ms": [
+        73.2
+      ]
+    },
+    "gui": {
+      "trial": "gui",
+      "frames": 197,
+      "recognized": [],
+      "ms": []
+    },
+    "heng": {
+      "trial": "heng",
+      "frames": 196,
+      "recognized": [],
+      "ms": []
+    },
+    "ju": {
+      "trial": "ju",
+      "frames": 315,
+      "recognized": [
+        "矩印",
+        "矩印"
+      ],
+      "ms": [
+        81.1,
+        579.0
+      ]
+    },
+    "old-gui": {
+      "trial": "old-gui",
+      "frames": 210,
+      "recognized": [
+        "规印",
+        "规印",
+        "规印"
+      ],
+      "ms": [
+        79.5,
+        1037.0,
+        1243.6
+      ]
+    },
+    "no-tracking": {
+      "trial": "no-tracking",
+      "frames": 11,
+      "recognized": [],
+      "ms": []
+    }
+  },
+  "sha256": {
+    "Compare.cs": "8e2a1feb213f3c96d3ee5602133d7861fedba604d9016f5b6aae00ac391e0b5d",
+    "QuestReference.cs": "d8b258779d5058b714558a54be36f8f736e736d0d2e92d0d7be9d1320d6c66e5",
+    "native.py": "fffdd4e1026fe4b83737ffbf25eaf2127e62f11430d2aaa8c569e47b5eca91d0",
+    "metrics.py": "b80168df573eb003aefe8a02da79d3d8f3a4a52876d5c97ad83295291ad339ec",
+    "protocol_check.py": "328240b3587dfba6cb8236409f465437eed0b36221492aea4ede406abdc35c72",
+    "prepare.py": "be192a2136e8ec104813898c76adda2a7b5048e7f830ce385a36ce438474d488",
+    "run.ps1": "c34a796063437830308b4b3bf21c4edbe4434ec77957c6ef23b0c129fd541222",
+    "make_offline.py": "985a563e832a2b69dd2cb826a952e246220ae655f63e916ab1e48b6816abb6fc",
+    "verify_offline.py": "f1c16dcbea2b10e7c941dcea0e2a67c408c3b7958437c14f2c59168dba99a28f",
+    "sources.json": "75cb2a140c591661cd5a5a1a983b3d6dca68ca0ea855563d118718ff0d9c06a4",
+    "quest-sources.json": "f662cf435e1bf4a75418c4fa8858581c8e5eced1295732e01bb5d49444c59e25",
+    "data-provenance.json": "d4d04c531acb18ad90d4be73101ddd363e79d6d448250256c92d3f74a2cf87a4",
+    "offline.results.jsonl": "accfa1f3f5964bb02516226488924de8a5d46aaa3bf862fcd29050ab8a428498",
+    "quest-reference.results.jsonl": "b7e9bbedd62d6e0718a6b717bc9b6284d5c8ea5aa814ede431eafb5cb9e4f65f",
+    "fixture.checks.json": "ca9ff6ee4394091fbfde2122bd65d8d8b70e2c42f5f6c74167ca217cae7851be"
+  }
+}

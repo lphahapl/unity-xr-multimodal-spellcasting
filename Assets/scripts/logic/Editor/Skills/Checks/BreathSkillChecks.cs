@@ -651,7 +651,8 @@ namespace NarutoVR.SealCombat.Editor
                     skill.castCondition = ignoreDistance ? SkillCastCondition.None : SkillCastCondition.SealNearMouth;
                     if (legacyMouthBurst)
                     {
-                        skill.followingSeals = Array.Empty<string>();
+                        var seq = skill.GetSealProfiles();
+                        skill.sealSequence = seq.Length > 0 ? new[] { seq[0] } : Array.Empty<SealProfile>();
                         legacyEffect = Object.Instantiate((BreathEffectDefinition)skill.effectDefinition);
                         legacyEffect.mode = BreathCastMode.Burst;
                         skill.effectDefinition = legacyEffect;
@@ -660,9 +661,9 @@ namespace NarutoVR.SealCombat.Editor
                     customCatalog.skills.Add(skill);
                     catalog = customCatalog;
                 }
-                profile = AssetDatabase.LoadAssetAtPath<SealProfile>("Assets/ScriptableObjects/手印识别配置/" + skill.sealName + ".asset");
-                if (skill.followingSeals?.Length > 0)
-                    releaseProfile = AssetDatabase.LoadAssetAtPath<SealProfile>("Assets/ScriptableObjects/手印识别配置/" + skill.followingSeals[0] + ".asset");
+                var skillProfiles = skill.GetSealProfiles();
+                profile = skillProfiles.Length > 0 ? skillProfiles[0] : null;
+                releaseProfile = skillProfiles.Length > 1 ? skillProfiles[1] : null;
                 Root = new GameObject("吐火回归玩家");
                 Root.transform.position = new Vector3(243, 210, -237);
                 Head = new GameObject("模拟头显").transform;

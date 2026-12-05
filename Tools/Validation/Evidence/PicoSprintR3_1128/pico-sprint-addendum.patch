@@ -1,0 +1,117 @@
+--- a/Assets/scripts/logic/Locomotion/RpgLocomotionController.Exploration.cs
++++ b/Assets/scripts/logic/Locomotion/RpgLocomotionController.Exploration.cs
+@@ -14,6 +14,8 @@
+         internal const string ExplorationPreference = "NarutoVR.ExplorationMovement";
+         [SerializeField, InspectorName("默认探索移动")] ExplorationMovement defaultExplorationMovement;
+         [InspectorName("探索快跑倍率"), Range(1f, 4f)] public float sprintMultiplier = 1.8f;
++        [InspectorName("PICO 从指向转握拳窗口（秒）"), Range(.18f, .60f)]
++        public float picoPointToFistSeconds = .45f;
+         ExplorationMovement? selectedMovement;
+         public ExplorationMovement ExplorationMode => selectedMovement ?? defaultExplorationMovement;
+         public string ExplorationModeName => ExplorationMode switch {
+@@ -30,6 +32,7 @@
+         RaycastHit aimFloor;
+         Vector3 autoDestination, walkHeading;
+         double lastPointAt = double.NegativeInfinity;
++        internal double LastPointWalkAt => lastPointAt;
+         readonly object groundTarget = new();
+ 
+         internal void LoadExplorationPreference()
+@@ -70,7 +73,9 @@
+             {
+                 StopExploration();
+                 rayState.Suspend();
+-                Status = "探索停止：手部追踪中断、结印或双手放低";
++                Status = !hand.leftPartialEvidence ? "探索停止：手部追踪中断、结印或双手放低" :
++                    !fresh ? "探索停止：左腕追踪中断" :
++                    SealProtectionActive ? "探索停止：双手结印保护" : "探索停止：双手放低";
+                 return;
+             }
+             if (PickingGround)
+@@ -87,15 +92,21 @@
+                 return;
+             }
+             bool raised = hand.leftWrist.y >= head.position.y - navigationDropBelowHead;
+-            bool sprint = raised && hand.leftClosed && now - lastPointAt <= gestures.sampleMaxGap;
++            // A valid wrist can keep reporting while finger classification crosses Neutral.
++            // The gesture transition has a separate budget from the maximum tracking gap.
++            float pointToFist = hand.leftPartialEvidence ? Mathf.Max(gestures.sampleMaxGap, picoPointToFistSeconds) : gestures.sampleMaxGap;
++            bool sprint = raised && hand.leftClosed && now - lastPointAt <= pointToFist;
+             if (!sprint && !(hand.leftPointing && hand.leftRayValid && TryHorizontal(hand.leftRayDirection, out walkHeading)))
+             {
+                 // A partially curled hand may be between pointing and a fist. Pause until confirmed.
+-                if (!raised || hand.leftOpen || (hand.leftPoseUnconfirmed && !hand.leftPartialEvidence) || hand.leftPointing)
++                if (!raised || hand.leftOpen || (!hand.leftPartialEvidence && (hand.leftPoseUnconfirmed || hand.leftPointing)))
+                     lastPointAt = double.NegativeInfinity;
+                 EndWalkStride();
+                 walking = false;
+-                Status = "等待左食指水平指向";
++                Status = !hand.leftPartialEvidence ? "等待左食指水平指向" :
++                    !raised ? "探索停止：左腕过低" : hand.leftClosed ? "快跑需要先沿左食指走，再握拳" :
++                    hand.leftPoseUnconfirmed ? "左手形证据不足，等待有效指向或握拳" :
++                    hand.leftPointing ? "左食指缺少有效水平指向" : "等待左食指水平指向";
+                 return;
+             }
+             if (sprint && TryHorizontal(hand.leftFistDirection, out var fistHeading))
+--- a/Assets/scripts/logic/Rpg/LinearRpgController.cs
++++ b/Assets/scripts/logic/Rpg/LinearRpgController.cs
+@@ -184,6 +184,10 @@
+         internal bool GlyphBlocksCombat => GlyphPen && GlyphPen.BlocksCombat;
+         public string MovementBlockReason => Input.MovementBlockReason;
+         string lastMovementGate;
++        int sprintProbeRemaining;
++        double nextSprintProbeAt;
++        bool lastSprintProbeClosed;
++        string lastSprintProbeStatus;
+         public string LastDebugMove { get; private set; }
+         long activationSequence, damageSequence;
+         readonly string sessionId = Guid.NewGuid().ToString("N");
+@@ -437,6 +441,8 @@
+ 
+         void Start()
+         {
++            if (Debug.isDebugBuild && File.Exists(Path.Combine(Application.persistentDataPath, "pico-sprint-trace.enable")))
++                sprintProbeRemaining = 320;
+             startCalled = true;
+             if (CanEnterInitialStage) EnterInitialStage();
+         }
+@@ -496,7 +502,11 @@
+                 lastMovementGate = gate;
+             }
+             // Skip the whole locomotion recognizer: its low-hands cancellation runs before blockActions.
+-            if (!UiInputOwned && !Input.PassengerTransitActive) ProcessMovementFrame(frame, gate != null, Time.realtimeSinceStartupAsDouble);
++            bool movementProcessed = !UiInputOwned && !Input.PassengerTransitActive;
++            double movementAt = Time.realtimeSinceStartupAsDouble;
++            var movementOrigin = sprintProbeRemaining > 0 && locomotion.rigRoot ? locomotion.rigRoot.position : Vector3.zero;
++            if (movementProcessed) ProcessMovementFrame(frame, gate != null, movementAt);
++            if (sprintProbeRemaining > 0) TraceSprintProbe(frame, movementAt, movementProcessed, gate, movementOrigin);
+             if (GlyphPen) GlyphPen.Advance(sampleTime);
+             bool navigating = locomotion.NavigationActive;
+             if (navigating != wasNavigation) { Input.InvalidateRequests(); skills.CancelInputOnly(); }
+@@ -507,6 +517,26 @@
+             // must not clear its trajectory while hands separate (or the left hand goes out of view).
+             skills.effects.ThrowInputSuppressed = !CanAct || Input.PassengerTransitActive || UiInputOwned || GlyphBlocksCombat || (locomotion.SealProtectionActive && !skills.effects.HasHeldObject);
+ 
++        }
++
++        void TraceSprintProbe(NavigationHandInput frame, double now, bool processed, string gate, Vector3 origin)
++        {
++            string status = gate ?? locomotion.Status;
++            if (now < nextSprintProbeAt && status == lastSprintProbeStatus && frame.leftClosed == lastSprintProbeClosed) return;
++            nextSprintProbeAt = now + .1;
++            lastSprintProbeStatus = status;
++            lastSprintProbeClosed = frame.leftClosed;
++            sprintProbeRemaining--;
++            float distance = locomotion.rigRoot ? Vector3.Distance(origin, locomotion.rigRoot.position) : 0;
++            float wristHeight = locomotion.head ? frame.leftWrist.y - locomotion.head.position.y : 0;
++            skills.TraceCast("pico_sprint_probe", $"状态={status}；战斗={locomotion.EncounterCombat}；探索方式={locomotion.ExplorationModeName}；" +
++                $"采纳移动={processed}；腕匣={UiInputOwned}；结印保护={locomotion.SealProtectionActive}；" +
++                $"腕有效={frame.leftValid}；左腕相对头高={wristHeight:F3}m；腕观测年龄={(now - frame.leftObserved) * 1000:F1}ms；" +
++                $"指向={frame.leftPointing || frame.leftNavigationPointing}；射线有效={frame.leftRayValid}；" +
++                $"闭拳={frame.leftClosed}；张手={frame.leftOpen}；未确认={frame.leftPoseUnconfirmed}；" +
++                $"拳水平量={Vector3.ProjectOnPlane(frame.leftFistDirection, Vector3.up).magnitude:F2}；" +
++                $"距上次行走姿态={(now - locomotion.LastPointWalkAt) * 1000:F1}ms；位移={distance:F4}m；{Input.HandPoseStatus}",
++                inputTime: frame.leftObserved);
+         }
+ 
+         internal void ProcessMovementFrame(NavigationHandInput frame, bool blocked, double now)

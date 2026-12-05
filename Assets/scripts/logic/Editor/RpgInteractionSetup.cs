@@ -49,7 +49,6 @@ namespace NarutoVR.SealCombat.Editor
                 if (!skill || !(skill.effectDefinition is ProjectileEffectDefinition projectile)) continue;
                 if (!AssetDatabase.GetAssetPath(projectile).StartsWith(LinearRpgSceneSetup.ConfigurationRoot + "/", StringComparison.Ordinal))
                     throw new Exception("拒绝改写非RPG独立效果：" + skill.name);
-                projectile.releaseMode = ProjectileReleaseMode.GripThrow;
                 if (projectile.throwing == null) projectile.throwing = new HandThrowSettings();
                 skill.leftHand = false;
                 EditorUtility.SetDirty(projectile); EditorUtility.SetDirty(skill);

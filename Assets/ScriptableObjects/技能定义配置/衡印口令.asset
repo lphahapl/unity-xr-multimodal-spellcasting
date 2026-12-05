@@ -14,10 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.SkillDefinition
   skillId: buff.voice
   displayName: 衡印
+  castEnabled: 0
   triggerMode: 1
   phrase: "\u8861\u5370"
   phraseTokens: "h \u00E9ng y \u00ECn"
-  sealName: 
+  voiceAliases:
+  - phrase: "\u62A4\u4F53\u5492"
+    tokens: "h \xF9 t \u01D0 zh \xF2u"
+  sealSequence: []
   matchWindow: 8
   voiceDiscount: 0.05
   thresholdFloor: 0.65

@@ -86,7 +86,7 @@ namespace NarutoVR.SealCombat.Editor
         internal static void BindApprovedPen(GlyphPenController pen)
         {
             if (pen.penRoot && pen.nib) return;
-            const string path = "Assets/Art/Props/MoGuiPen/MoGuiPen.prefab";
+            const string path = "Assets/Art/Prefabs/Props/MoGuiPen/MoGuiPen.prefab";
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (!asset || !asset.transform.Find("Nib"))
                 throw new InvalidOperationException("正式墨规笔或笔尖资源缺失：" + path);
@@ -181,7 +181,7 @@ namespace NarutoVR.SealCombat.Editor
             }
 
             var stone = Required<Material>("Assets/Materials/Chapter01/CourtyardStone.mat");
-            var bronze = Required<Material>("Assets/Art/Environment/Opening/ConcentricGauge/Bronze/CG_A1_Bronze.mat");
+            var bronze = Required<Material>("Assets/Art/Models/Mechanisms/ConcentricGauge/Bronze/CG_A1_Bronze.mat");
             var gold = GuideMaterial();
             var font = Required<Font>("Assets/SealLab/Resources/Fonts/NotoSansCJKsc-Regular.otf");
             AddStone(lab.transform, "自由镇石", new Vector3(-.55f, .36f, 1.92f), Vector3.zero, stone);

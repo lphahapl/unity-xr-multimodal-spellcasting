@@ -12,7 +12,7 @@ namespace NarutoVR.SealCombat.Rpg
         [Tooltip("没有腕匣时，固定机关可直接使用正式玩家手部观测。")] public LinearRpgController playerHandInput;
         public Transform fingertip;
         [Min(.0001f)] public float travelMetres = .0015f;
-        [Min(.001f)] public float touchRadius = .022f;
+        [Min(.001f)] public float touchRadius = .028f;
         public UnityEvent onPressed = new();
         public UnityEvent onReleased = new();
         public bool IsPressed { get; private set; }
@@ -74,7 +74,7 @@ namespace NarutoVR.SealCombat.Rpg
                 return;
             }
             bool inside=(delta-depth*axis).sqrMagnitude<=touchRadius*touchRadius;
-            if(!inside||depth<-.003f||depth>.015f)
+            if(!inside||depth<-.005f||depth>.025f)
             {
                 ResetContact();
                 if(inside&&depth<0){armed=true;previousDelta=relative;hasPrevious=true;}

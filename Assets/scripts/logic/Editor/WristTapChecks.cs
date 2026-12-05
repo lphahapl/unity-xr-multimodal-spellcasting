@@ -66,6 +66,8 @@ namespace NarutoVR.SealCombat.Editor
             var root=new GameObject("点腕仲裁回归"){hideFlags=HideFlags.HideAndDontSave}; root.SetActive(false);
             var recipe=ScriptableObject.CreateInstance<SkillDefinition>();
             var effect=ScriptableObject.CreateInstance<ShieldEffectDefinition>();
+            var sealProfile=ScriptableObject.CreateInstance<NarutoVR.SealLab.SealProfile>();
+            sealProfile.sealName="律印";
             recipe.effectDefinition=effect;
             try
             {
@@ -75,7 +77,7 @@ namespace NarutoVR.SealCombat.Editor
                 rpg.playerDefinition = UnityEditor.AssetDatabase.LoadAssetAtPath<RpgPlayerDefinition>(LinearRpgSceneSetup.TrainingPlayerPath); var movement=root.AddComponent<RpgLocomotionController>();
                 rpg.locomotion=movement; rpg.wristMenu=menu; movement.rigRoot=root.transform;
                 rpg.skills=root.AddComponent<SkillInputController>(); rpg.skills.InputClock=()=>10.5;
-                recipe.skillId="wrist.combo";recipe.displayName="腕饰回归";recipe.phrase="测试术";recipe.sealName="律印";recipe.triggerMode=SkillTriggerMode.VoiceAndGesture;
+                recipe.skillId="wrist.combo";recipe.displayName="腕饰回归";recipe.phrase="测试术";recipe.sealSequence=new[]{sealProfile};recipe.triggerMode=SkillTriggerMode.VoiceAndGesture;
                 var head=new GameObject("测试头"); head.transform.SetParent(root.transform); head.transform.position=new Vector3(0,1.7f,0); movement.head=head.transform;
                 root.SetActive(true);
                 // This EditMode fixture exercises arbitration after assembly, Start and checkpoint landing.
@@ -141,7 +143,7 @@ namespace NarutoVR.SealCombat.Editor
                 menu.Tick(WristMenuChecks.Sample(pressTime),rpg,true,pressTime);
                 Check(!menu.State.LauncherOpen,"硬阻断及时关闭入口");
             }
-            finally { UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(recipe); UnityEngine.Object.DestroyImmediate(effect); }
+            finally { UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(recipe); UnityEngine.Object.DestroyImmediate(effect); UnityEngine.Object.DestroyImmediate(sealProfile); }
 
             var ray=new WristRayPinchState();
             PlayerHandObservation R(double t,float distance) { var f=WristMenuChecks.Sample(t); f.rayAnchorValid=true; f.rayOrigin=Vector3.zero; f.pinchDistance=distance; return f; }

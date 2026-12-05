@@ -18,6 +18,7 @@ MonoBehaviour:
   enableHazards: 0
   startsInCombat: 1
   rewardCurrency: 0
-  unlockSkillIds:
-  - fireball
-  - buff.zi
+  unlockSkills:
+  - {fileID: 11400000, guid: 2c08484b43813aa42a18ab6aaab0d939, type: 2}
+  - {fileID: 11400000, guid: 98f1aad44df71c44a9fbb723d4552174, type: 2}
+  unlockSkillIds: []

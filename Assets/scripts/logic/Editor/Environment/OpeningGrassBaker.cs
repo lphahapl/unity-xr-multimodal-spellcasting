@@ -14,10 +14,10 @@ namespace NarutoVR.Editor
     public static class OpeningGrassBaker
     {
         internal const string ScenePath = "Assets/Scene/Chapter01_Awakening.unity";
-        internal const string PrefabPath = "Assets/Art/Environment/Opening/Grass/OpeningGrass.prefab";
+        internal const string PrefabPath = "Assets/Art/Prefabs/Exterior/Grass/OpeningGrass.prefab";
         internal const string ShaderPath = "Assets/Shaders/OpeningGrass.shader";
-        private const string AssetDirectory = "Assets/Art/Environment/Opening/Grass";
-        private const string ValleyMesh = "Assets/Art/Environment/Opening/MountainPolish/ValleyLandscape.asset";
+        private const string AssetDirectory = "Assets/Art/Models/Exterior/Grass";
+        private const string ValleyMesh = "Assets/Art/Models/Exterior/MountainPolish/ValleyLandscape.asset";
         private const int TuftsPerPatch = 30;
         private const float PatchHalfWidth = 1.05f;
         private const float RootEmbed = 0.012f;

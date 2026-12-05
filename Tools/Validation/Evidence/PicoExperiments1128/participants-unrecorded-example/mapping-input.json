@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "example": true,
+  "batchId": "EXAMPLE-ALL-UNRECORDED",
+  "note": "仅格式示例。P01/P02/P03尚未采集，没有真实session或模板版本对应关系。",
+  "participants": [
+    {"id": "P01", "status": "not-recorded"},
+    {"id": "P02", "status": "not-recorded"},
+    {"id": "P03", "status": "not-recorded"}
+  ],
+  "templateVersions": [],
+  "sessions": []
+}

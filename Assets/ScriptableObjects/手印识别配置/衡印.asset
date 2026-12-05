@@ -20,112 +20,115 @@ MonoBehaviour:
   minimumCoverage: 0.8
   allowLowConfidence: 0
   holdSeconds: 0.15
+  requireFourFingersTogether: 0
+  maximumFourFingerGap: 0.47
+  maximumFourFingerAxisSpread: 11
   rules:
   - featureId: L.Thumb.Curl
-    min: 215.5942
-    max: 217.17111
+    min: 226.47546
+    max: 229.31685
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Thumb.Flexion
-    min: 339.05176
-    max: 343.23773
+    min: 219.05884
+    max: 247.80824
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Thumb.Abduction
-    min: 46.56831
-    max: 47.80194
+    min: 22.402393
+    max: 31.5051
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Index.Curl
-    min: 176.5196
-    max: 176.91388
+    min: 181.7045
+    max: 184.4418
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Index.Flexion
-    min: 183.50056
-    max: 185.46608
+    min: 186.66557
+    max: 190.50623
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Index.Abduction
-    min: 14.860439
-    max: 18.261126
+    min: 12.163798
+    max: 14.562271
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Index.Opposition
-    min: 0.08992024
-    max: 0.09118125
+    min: 0.07392023
+    max: 0.077486515
     tolerance: 0.015
     weight: 1
     required: 0
   - featureId: L.Middle.Curl
-    min: 174.66293
-    max: 175.29866
+    min: 176.82762
+    max: 178.33429
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Middle.Flexion
-    min: 192.06876
-    max: 192.86429
+    min: 196.04286
+    max: 199.45837
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Middle.Abduction
-    min: 102.520485
-    max: 105.57876
+    min: 12.323744
+    max: 13.464268
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Middle.Opposition
-    min: 0.09398233
-    max: 0.09535132
+    min: 0.08923931
+    max: 0.09323289
     tolerance: 0.015
     weight: 1
     required: 0
   - featureId: L.Ring.Curl
-    min: 252.27736
-    max: 253.74373
+    min: 176.34904
+    max: 178.01585
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Ring.Flexion
-    min: 233.6176
-    max: 236.63608
+    min: 192.39279
+    max: 194.98453
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Ring.Abduction
-    min: 19.3808
-    max: 20.858746
+    min: 14.43182
+    max: 16.814428
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Ring.Opposition
-    min: 0.026572555
-    max: 0.027716793
+    min: 0.08609237
+    max: 0.08965178
     tolerance: 0.015
     weight: 1
     required: 0
   - featureId: L.Max.Curl
-    min: 238.39157
-    max: 239.41515
+    min: 178.17609
+    max: 182.22104
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Max.Flexion
-    min: 246.46176
-    max: 248.37248
+    min: 188.8559
+    max: 191.42447
     tolerance: 15
     weight: 1
     required: 0
   - featureId: L.Max.Opposition
-    min: 0.033672847
-    max: 0.036886528
+    min: 0.07830421
+    max: 0.08230724
     tolerance: 0.015
     weight: 1
     required: 0
@@ -142,4 +145,168 @@ MonoBehaviour:
     - anyOf:
       - L.Ring.Curl
       - L.Max.Curl
+    - anyOf:
+      - L.Thumb.Curl
+      - L.Thumb.Flexion
     additionalRules: []
+  picoRuleVariant: {fileID: 7388563954243576640}
+  picoVariantRequiresMeasurements: 0
+  teachingSprite: {fileID: 21300000, guid: 11712c999f0a527e8d2300b8346237ec, type: 3}
+  extendedPoseContinuation: 0
+  enableDiagnosticProbe: 1
+--- !u!114 &7388563954243576640
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ded8d36033895084d9c31d38f587f102, type: 3}
+  m_Name: "\u8861\u5370 V3PICO"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealLab.SealProfile
+  sealName: "\u8861\u5370"
+  handMode: 1
+  confirmationPrefab: {fileID: 479509920300367230, guid: c4f8bdb522c7408495527a52d01d9e5b, type: 3}
+  calibrated: 1
+  threshold: 0.8
+  minimumCoverage: 0.8
+  allowLowConfidence: 0
+  holdSeconds: 0.2
+  requireFourFingersTogether: 0
+  maximumFourFingerGap: 0.47
+  maximumFourFingerAxisSpread: 11
+  rules:
+  - featureId: L.Thumb.Curl
+    min: 220
+    max: 238
+    tolerance: 12
+    weight: 3
+    required: 0
+  - featureId: L.Thumb.Abduction
+    min: 22
+    max: 62
+    tolerance: 18
+    weight: 0.25
+    required: 0
+  - featureId: L.Index.Curl
+    min: 176
+    max: 188
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Flexion
+    min: 174
+    max: 192
+    tolerance: 3.5
+    weight: 1.5
+    required: 0
+  - featureId: L.Index.Abduction
+    min: 11
+    max: 27
+    tolerance: 15
+    weight: 0.25
+    required: 0
+  - featureId: L.Index.Opposition
+    min: 0.0739
+    max: 0.115
+    tolerance: 0.018
+    weight: 0.25
+    required: 0
+  - featureId: L.Middle.Curl
+    min: 175
+    max: 188
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Flexion
+    min: 177
+    max: 200
+    tolerance: 12
+    weight: 1.5
+    required: 0
+  - featureId: L.Middle.Abduction
+    min: 10
+    max: 26
+    tolerance: 15
+    weight: 0.25
+    required: 0
+  - featureId: L.Middle.Opposition
+    min: 0.089
+    max: 0.125
+    tolerance: 0.018
+    weight: 0.25
+    required: 0
+  - featureId: L.Ring.Curl
+    min: 173
+    max: 190
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Flexion
+    min: 174
+    max: 196
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Abduction
+    min: 13
+    max: 36
+    tolerance: 18
+    weight: 0.25
+    required: 0
+  - featureId: L.Ring.Opposition
+    min: 0.088
+    max: 0.125
+    tolerance: 0.015
+    weight: 0.25
+    required: 0
+  - featureId: L.Max.Curl
+    min: 175
+    max: 195
+    tolerance: 18
+    weight: 0.5
+    required: 0
+  - featureId: L.Max.Flexion
+    min: 172
+    max: 205
+    tolerance: 20
+    weight: 0.5
+    required: 0
+  - featureId: L.Max.Opposition
+    min: 0.075
+    max: 0.125
+    tolerance: 0.015
+    weight: 0.25
+    required: 0
+  pico:
+    minimumCoverage: 0.65
+    toleranceMultiplier: 1.09
+    releaseMargin: 0.015
+    evidenceMatch: 0.5
+    evidence:
+    - anyOf:
+      - L.Index.Flexion
+    - anyOf:
+      - L.Middle.Flexion
+    - anyOf:
+      - L.Ring.Curl
+      - L.Max.Curl
+    - anyOf:
+      - L.Thumb.Curl
+      - L.Thumb.Flexion
+    additionalRules:
+    - onlyIfMissing: L.Thumb.Curl
+      rule:
+        featureId: L.Thumb.Flexion
+        min: 219
+        max: 248
+        tolerance: 15
+        weight: 1
+        required: 0
+  picoRuleVariant: {fileID: 0}
+  picoVariantRequiresMeasurements: 0
+  teachingSprite: {fileID: 21300000, guid: 11712c999f0a527e8d2300b8346237ec, type: 3}
+  extendedPoseContinuation: 0
+  enableDiagnosticProbe: 1

@@ -15,8 +15,8 @@ namespace NarutoVR.SealCombat.Items
         public GameItemBase[] items = Array.Empty<GameItemBase>();
         public Vector3 beltOffset = new(0, -.39f, .16f);
         public Vector3 mouthOffset = new(0, -.085f, .055f);
-        [Min(.01f)] public float reach = .09f;
-        [Min(.005f), Tooltip("明确放入开口的距离（米）。")] public float placementReach = .045f;
+        [Min(.01f)] public float reach = .14f;
+        [Min(.005f), Tooltip("明确放入开口的距离（米）。")] public float placementReach = .085f;
         [Min(.01f), Tooltip("握点距当前身体的水平距离达到此值时，松手丢弃（米）。")] public float discardReach = GameItemBase.DefaultDiscardReach;
         public GameItemBase Held { get; private set; }
         public bool HeldInLeftHand { get; private set; }
@@ -27,6 +27,8 @@ namespace NarutoVR.SealCombat.Items
         long claim;
         bool auxiliaryGrip;
         bool confirmPinchAfterLoss;
+        string heldPinchSource;
+        internal bool HeldPosePaused => confirmPinchAfterLoss && Held && !auxiliaryGrip;
         Quaternion yaw = Quaternion.identity;
 
         void Awake()
@@ -91,14 +93,15 @@ namespace NarutoVR.SealCombat.Items
             if (HeldInLeftHand) input = player.Input.LeftPickupHand;
             bool fresh = !input.tipUnavailable && input.gripPoseValid && input.pinchValid && !input.pinchTransition &&
                 PlayerHandObservation.Fresh(input.rightValid, input.rightObserved, now, player.handSampleMaxAge);
-            if (!fresh || (confirmPinchAfterLoss && !input.PinchDown(.03f)))
+            if (!fresh || ((confirmPinchAfterLoss || input.pinchSource != heldPinchSource) && !input.PinchDown(.040f)))
             {
                 confirmPinchAfterLoss = Held;
                 if (mouth) mouth.Observe(Held as ConsumableItem, player.Player, false, 0);
                 return;
             }
             confirmPinchAfterLoss = false;
-            if (Held && input.PinchUp(.045f))
+            heldPinchSource = input.pinchSource;
+            if (Held && input.PinchUp(.054f))
             {
                 Held.MoveHeld(input.gripPosition, input.gripRotation);
                 ReleaseHand(true);
@@ -134,6 +137,7 @@ namespace NarutoVR.SealCombat.Items
                 Array.IndexOf(items,item)<0 || !item.isActiveAndEnabled || (item.Dock && item.Dock.IsSnapping) ||
                 !TryTake(item,false)) return false;
             HeldInLeftHand=left;
+            heldPinchSource=hand.pinchSource;
             item.MoveHeld(hand.gripPosition,hand.gripRotation);
             return true;
         }
@@ -150,6 +154,7 @@ namespace NarutoVR.SealCombat.Items
             }
             Held = item;
             auxiliaryGrip = auxiliary;
+            heldPinchSource = null;
             HeldInLeftHand = false;
             if (player.skills) player.skills.InvalidateEarlierVoice();
             return true;

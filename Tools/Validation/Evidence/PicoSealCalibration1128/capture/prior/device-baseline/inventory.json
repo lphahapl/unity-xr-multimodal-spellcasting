@@ -1,0 +1,117 @@
+{
+  "inspected": "2026-11-28T22:24:02+08:00",
+  "device": {
+    "manufacturer": "Pico",
+    "model": "A9210",
+    "package": "com.narutovr.pico.dev",
+    "installedApkSha256": "194a62afd5468e3322dbff52a75f6cf65fadb44a71c2f3b67769bcde0bd5f9a0",
+    "awakeAtInspection": false,
+    "runningAtInspection": false,
+    "sealRecordingsDirectoryExisted": false
+  },
+  "sessions": [
+    {
+      "file": "20261127-115400-282797cd97e54ddc9deeb62f9f52ad64.jsonl",
+      "sha256": "a1a245b8ef4df277699d2a5c9dff9bdc30322364f470223eae4bd6daabca4419",
+      "rows": 636,
+      "scene": [
+        "场景=Assets/Scene/Chapter01_Courtyard.unity；追踪=OpenXR / XR Hands / Pico XRRuntime()"
+      ],
+      "accepted": {},
+      "hengProbe": 0
+    },
+    {
+      "file": "20261127-120741-97efb3a0f8d34398993669e90916d197.jsonl",
+      "sha256": "3f09d57a5072fde632163e442a3f06f7a7bb0e8627b094395ee8560a55b5bd66",
+      "rows": 268,
+      "scene": [
+        "场景=Assets/Scene/Chapter01_Courtyard.unity；追踪=OpenXR / XR Hands / Pico XRRuntime()"
+      ],
+      "accepted": {},
+      "hengProbe": 0
+    },
+    {
+      "file": "20261127-141851-21319828ea764b56801a5358b7b10c83.jsonl",
+      "sha256": "77992c96ea4a4e6836f7b7247589003a944add69430540da195bdbf6bf68300b",
+      "rows": 2241,
+      "scene": [
+        "场景=Assets/Scene/Chapter01_Courtyard.unity；追踪=OpenXR / XR Hands / Pico XRRuntime()"
+      ],
+      "accepted": {
+        "breath.stream": 5,
+        "breath.burst": 3,
+        "thunder.sword": 6,
+        "fireball": 3
+      },
+      "hengProbe": 0
+    },
+    {
+      "file": "20261127-181403-168c062625ba484895f275c3df52417b.jsonl",
+      "sha256": "8152ce0f8da6f5b13fb1e0aea04755cdc65073f8b4802c95cad93272224dc1cd",
+      "rows": 1090,
+      "scene": [
+        "场景=Assets/Scene/Chapter01_Courtyard.unity；追踪=OpenXR / XR Hands / Pico XRRuntime()"
+      ],
+      "accepted": {
+        "thunder.sword": 4,
+        "breath.stream": 1,
+        "fireball": 2
+      },
+      "hengProbe": 0
+    },
+    {
+      "file": "20261127-212447-4e75dec87c1a469fbc7d7501556678f4.jsonl",
+      "sha256": "3b82b6cb5ab3ae91c5e018fa16d9445f41377bfbc8890dcaa5870e830e6762fa",
+      "rows": 18,
+      "scene": [
+        "场景=Assets/Scene/Chapter01_Courtyard.unity；追踪=OpenXR / XR Hands / Pico XRRuntime()"
+      ],
+      "accepted": {},
+      "hengProbe": 0
+    },
+    {
+      "file": "20261127-214724-9c3c926da8cc4fe6b21b2a92e254c8a1.jsonl",
+      "sha256": "e7d5b4231131fa3edadd4d60c202e384cf86cdbf4b74b11b4d3028f017e44166",
+      "rows": 240,
+      "scene": [
+        "场景=Assets/Scene/Chapter01_Courtyard.unity；追踪=OpenXR / XR Hands / Pico XRRuntime()"
+      ],
+      "accepted": {},
+      "hengProbe": 15
+    },
+    {
+      "file": "20261128-081933-1587a09046bb46d7a6043ac7b0c87f1f.jsonl",
+      "sha256": "9b7cad8a1b3b804e0b97fa7a06f8157b095d8d7d349504421d58f3797af7422b",
+      "rows": 1436,
+      "scene": [
+        "场景=Assets/Scene/Chapter01_Courtyard.unity；追踪=OpenXR / XR Hands / Pico XRRuntime()"
+      ],
+      "accepted": {
+        "thunder.sword": 1
+      },
+      "hengProbe": 156
+    }
+  ],
+  "role": "Native natural gameplay events, no independent user pose labels. Not positive/negative training trials.",
+  "reference": {
+    "directory": "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings",
+    "source": "SteamVR hand captures must retain source metadata. Hardware identity requires separate corroboration."
+  },
+  "comparison": {
+    "unit": "one full prompted attempt",
+    "tuneBlocks": [
+      "A",
+      "B"
+    ],
+    "heldOutBlock": "C",
+    "requiredMetrics": [
+      "successes/attempts by intended seal",
+      "wrong seal and duplicates per attempt",
+      "neutral and movement false triggers",
+      "time from cue to first stable confirmation and from first usable joints to confirmation",
+      "coverage and valid-hands time",
+      "standalone Gui shield vs Lv then Gui fire"
+    ],
+    "limits": "If all three blocks are one wearer in one session, interpret as personal calibration. No independent Quest-native rate without separately identified captures."
+  }
+}

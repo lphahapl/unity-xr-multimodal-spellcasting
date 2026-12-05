@@ -6,9 +6,6 @@ using Oculus.Interaction.Input;
 
 namespace NarutoVR.SealCombat
 {
-    /// <summary>选择旧版前推释放或握持投掷输入路径，供配置资产序列化。</summary>
-    public enum ProjectileReleaseMode { [InspectorName("旧版前推＋头向瞄准")] ForwardPush, [InspectorName("握持后甩手松开")] GripThrow }
-
     /// <summary>握持确认、松手确认、轨迹拟合与辅助发射参数，创建状态机时复制使用。</summary>
     [Serializable]
     public sealed class HandThrowSettings
@@ -56,20 +53,21 @@ namespace NarutoVR.SealCombat
     {
         public double observed;
         public bool fistValid, fistClosed, fistOpen, pinchValid, pinchClosed, pinchOpen;
+        public bool localEvidence;
         public Vector3 wristToKnucklesWorld; // Zero means missing or invalid.
 
         internal static ThrowGripSample Read(HandSnapshot hand, Transform origin, OfficialHandPoseDetector.Result shape,
-            HandThrowSettings settings, double now, double maxAge, double acceptAfter)
+            HandThrowSettings settings, double now, double maxAge, double acceptAfter, bool localEvidence = false)
         {
             int wrist = (int)HandJointId.HandWristRoot;
-            if (hand == null || !hand.connected || !hand.tracked || !hand.fresh || !hand.highConfidence ||
+            if (hand == null || !hand.connected || !hand.tracked || !hand.fresh || (!localEvidence && !hand.highConfidence) ||
                 !hand.jointValid[wrist] || !double.IsFinite(hand.observedAt) || !double.IsFinite(now) ||
                 hand.observedAt <= acceptAfter || hand.observedAt > now || now - hand.observedAt > maxAge) return default;
             Vector3 World(int joint) => origin ? origin.TransformPoint(hand.joints[joint].position) : hand.joints[joint].position;
             var wristPosition = World(wrist);
             if (!float.IsFinite(wristPosition.x) || !float.IsFinite(wristPosition.y) || !float.IsFinite(wristPosition.z)) return default;
             var result = new ThrowGripSample {
-                observed = hand.observedAt, fistValid = shape.valid, fistClosed = shape.closed,
+                observed = hand.observedAt, localEvidence = localEvidence, fistValid = shape.valid, fistClosed = shape.closed,
                 fistOpen = settings.allowPartialFistRelease ? shape.releaseOpen : shape.open
             };
             int indexBase = (int)HandJointId.HandIndex1, middleBase = (int)HandJointId.HandMiddle1;

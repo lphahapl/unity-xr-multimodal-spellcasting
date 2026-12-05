@@ -1,0 +1,122 @@
+{
+  "sessionId": "native-20000101-000000-00000099",
+  "wearer": "P01",
+  "role": "negative",
+  "declaredSequence": [
+    "separated-fists",
+    "adjacent-fists-fingers-not-interlocked",
+    "zhun-swap-depth-only-left-front-to-back",
+    "everyday-grasp"
+  ],
+  "externalPlanVersion": 2,
+  "depthReference": "front means farther from wearer's chest",
+  "notice": "结构收件，不评价手势是否做对或是否可观测",
+  "sessionSha256": "657c4023457c42f9cfe0df5e98da621d102a394c8fab9e5028ef8ebd7dbefdf3",
+  "eventsSha256": "61cfabd955dd5d33836a48b6729d0be4be6bef1ecb59b86818fc8228638475d9",
+  "pairedFilesOnDisk": 8,
+  "holdSegments": [
+    {
+      "trial": 1,
+      "attempt": 1,
+      "intendedExternalAction": "separated-fists",
+      "observedAction": "separated-fists",
+      "originalScreenTarget": "原屏显印",
+      "raw": "hands-1.jsonl",
+      "features": "hands-1.features.jsonl",
+      "start": 1,
+      "end": 3.4,
+      "observationStatus": "as-cued",
+      "eligibleNegative": true,
+      "eligibleInterval": [
+        1.4,
+        2.3
+      ],
+      "observation": {
+        "trial": 1,
+        "attempt": 1,
+        "status": "as-cued",
+        "source": "direct-observer",
+        "reference": "SYNTHETIC TEST, not a real observation",
+        "fromHoldSeconds": 0.4,
+        "toHoldSeconds": 1.3
+      }
+    },
+    {
+      "trial": 2,
+      "attempt": 1,
+      "intendedExternalAction": "adjacent-fists-fingers-not-interlocked",
+      "observedAction": "standard-zhun",
+      "originalScreenTarget": "原屏显印",
+      "raw": "hands-2.jsonl",
+      "features": "hands-2.features.jsonl",
+      "start": 5,
+      "end": 7.4,
+      "observationStatus": "standard-zhun",
+      "eligibleNegative": false,
+      "eligibleInterval": null,
+      "observation": {
+        "trial": 2,
+        "attempt": 1,
+        "status": "standard-zhun",
+        "source": "direct-observer",
+        "reference": "SYNTHETIC TEST, not a real observation",
+        "fromHoldSeconds": 0.4,
+        "toHoldSeconds": 1.3
+      }
+    },
+    {
+      "trial": 3,
+      "attempt": 1,
+      "intendedExternalAction": "zhun-swap-depth-only-left-front-to-back",
+      "observedAction": "zhun-swap-depth-only-left-front-to-back",
+      "originalScreenTarget": "原屏显印",
+      "raw": "hands-3.jsonl",
+      "features": "hands-3.features.jsonl",
+      "start": 9,
+      "end": 11.4,
+      "observationStatus": "as-cued",
+      "eligibleNegative": true,
+      "eligibleInterval": [
+        9.4,
+        10.3
+      ],
+      "observation": {
+        "trial": 3,
+        "attempt": 1,
+        "status": "as-cued",
+        "source": "direct-observer",
+        "reference": "SYNTHETIC TEST, not a real observation",
+        "fromHoldSeconds": 0.4,
+        "toHoldSeconds": 1.3,
+        "leftAtStart": "front",
+        "leftAtHold": "back",
+        "sameHandShape": true
+      }
+    },
+    {
+      "trial": 4,
+      "attempt": 1,
+      "intendedExternalAction": "everyday-grasp",
+      "observedAction": null,
+      "originalScreenTarget": "原屏显印",
+      "raw": "hands-4.jsonl",
+      "features": "hands-4.features.jsonl",
+      "start": 13,
+      "end": 15.4,
+      "observationStatus": "unknown",
+      "eligibleNegative": false,
+      "eligibleInterval": null,
+      "observation": {
+        "trial": 4,
+        "attempt": 1,
+        "status": "unknown",
+        "source": "direct-observer",
+        "reference": "SYNTHETIC TEST, not a real observation",
+        "fromHoldSeconds": 0.4,
+        "toHoldSeconds": 1.3
+      }
+    }
+  ],
+  "missingOrIncomplete": [],
+  "observationFileSha256": "631169ca1c0e3e89cef37ea15e2b00f3cdee9d2c7c82286c060b2cc5b504c855"
+}

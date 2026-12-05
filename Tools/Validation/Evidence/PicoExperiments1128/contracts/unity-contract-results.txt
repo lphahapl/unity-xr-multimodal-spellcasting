@@ -1,0 +1,21 @@
+PASS contract-pc-desktop: write opens
+PASS contract-pc-desktop: dedupe/time window/latency
+PASS contract-pc-desktop: end exactly once
+PASS contract-pc-desktop: snapshot write 
+PASS contract-pc-desktop: outcomes distinct
+PASS contract-pc-desktop: snapshot dedupe
+PASS contract-pc-desktop: retry has new ID and preserves prior attempt
+PASS contract-android-native: write opens
+PASS contract-android-native: dedupe/time window/latency
+PASS contract-android-native: end exactly once
+PASS contract-android-native: snapshot write 
+PASS contract-android-native: outcomes distinct
+PASS contract-android-native: snapshot dedupe
+PASS contract-android-native: retry has new ID and preserves prior attempt
+PASS capacity stops without recursive close
+PASS capacity interruption commits once
+PASS IO failure does not throw into gameplay
+PASS trace waits for complete line
+PASS trace does not reread complete line
+PASS trace preserves later rows after invalid line
+PASS mid-session tail skips backlog and reads new events

@@ -1,0 +1,112 @@
+{
+  "old": {
+    "sha256": "2ce505960c2f8377c3cbf11f69a6e7119edadfc7e59df852d6c85dd016864b71",
+    "centerX": -9.121365,
+    "frontZ": 41.0,
+    "backZ": 22.0,
+    "samples": {
+      "57": {
+        "broken": false,
+        "repaired": false
+      },
+      "55": {
+        "broken": false,
+        "repaired": false
+      },
+      "52": {
+        "broken": false,
+        "repaired": false
+      },
+      "50.1": {
+        "broken": false,
+        "repaired": false
+      },
+      "50": {
+        "broken": false,
+        "repaired": false
+      },
+      "49.9": {
+        "broken": false,
+        "repaired": false
+      },
+      "49.8": {
+        "broken": false,
+        "repaired": false
+      },
+      "41.1": {
+        "broken": false,
+        "repaired": false
+      },
+      "40.9": {
+        "broken": true,
+        "repaired": true
+      }
+    }
+  },
+  "new": {
+    "sha256": "9fd0ffa6e6dfdf49fcbf7fdbe837ad2b5e6378698a8ee3adcb9549380700f71f",
+    "centerX": -9.121365,
+    "frontZ": 49.95,
+    "backZ": 22.0,
+    "samples": {
+      "57": {
+        "broken": false,
+        "repaired": false
+      },
+      "55": {
+        "broken": false,
+        "repaired": false
+      },
+      "52": {
+        "broken": false,
+        "repaired": false
+      },
+      "50.1": {
+        "broken": false,
+        "repaired": false
+      },
+      "50": {
+        "broken": false,
+        "repaired": false
+      },
+      "49.9": {
+        "broken": false,
+        "repaired": true
+      },
+      "49.8": {
+        "broken": false,
+        "repaired": true
+      },
+      "41.1": {
+        "broken": false,
+        "repaired": true
+      },
+      "40.9": {
+        "broken": false,
+        "repaired": true
+      }
+    }
+  },
+  "sceneBlocksChanged": [
+    206717581,
+    790622554,
+    1427387111,
+    1486636670,
+    1486636671,
+    2072776159
+  ],
+  "spawnPoints": [
+    [
+      "stone-carrier",
+      "298544025"
+    ],
+    [
+      "canjiou",
+      "1373830078"
+    ],
+    [
+      "zhihuocanji",
+      "1595391172"
+    ]
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "realSourceSession": "native-20261128-164535-f1f2c1f6",
+  "realPrefix": [
+    {
+      "id": "native-20261128-164535-f1f2c1f6.1.1",
+      "trial": 1,
+      "target": "衡印",
+      "attempt": 1,
+      "terminal": "trial-complete",
+      "condition": "R2 text",
+      "tracking": {
+        "trial": {
+          "rows": 352,
+          "left": 351,
+          "right": 291,
+          "both": 291
+        },
+        "phases": {
+          "Neutral": {
+            "rows": 88,
+            "left": 87,
+            "right": 77,
+            "both": 77
+          },
+          "Enter": {
+            "rows": 74,
+            "left": 74,
+            "right": 60,
+            "both": 60
+          },
+          "Hold": {
+            "rows": 109,
+            "left": 109,
+            "right": 73,
+            "both": 73
+          },
+          "Exit": {
+            "rows": 81,
+            "left": 81,
+            "right": 81,
+            "both": 81
+          }
+        }
+      }
+    },
+    {
+      "id": "native-20261128-164535-f1f2c1f6.2.1",
+      "trial": 2,
+      "target": "fist",
+      "attempt": 1,
+      "terminal": "trial-complete",
+      "condition": "R2 text",
+      "tracking": {
+        "trial": {
+          "rows": 396,
+          "left": 360,
+          "right": 376,
+          "both": 340
+        },
+        "phases": {
+          "Neutral": {
+            "rows": 90,
+            "left": 65,
+            "right": 89,
+            "both": 64
+          },
+          "Enter": {
+            "rows": 117,
+            "left": 106,
+            "right": 117,
+            "both": 106
+          },
+          "Hold": {
+            "rows": 108,
+            "left": 108,
+            "right": 89,
+            "both": 89
+          },
+          "Exit": {
+            "rows": 81,
+            "left": 81,
+            "right": 81,
+            "both": 81
+          }
+        }
+      }
+    },
+    {
+      "id": "native-20261128-164535-f1f2c1f6.3.1",
+      "trial": 3,
+      "target": "矩印",
+      "attempt": 1,
+      "terminal": "trial-complete",
+      "condition": "R2 text",
+      "tracking": {
+        "trial": {
+          "rows": 321,
+          "left": 320,
+          "right": 304,
+          "both": 304
+        },
+        "phases": {
+          "Neutral": {
+            "rows": 54,
+            "left": 53,
+            "right": 51,
+            "both": 51
+          },
+          "Enter": {
+            "rows": 78,
+            "left": 78,
+            "right": 64,
+            "both": 64
+          },
+          "Hold": {
+            "rows": 108,
+            "left": 108,
+            "right": 108,
+            "both": 108
+          },
+          "Exit": {
+            "rows": 81,
+            "left": 81,
+            "right": 81,
+            "both": 81
+          }
+        }
+      }
+    },
+    {
+      "id": "native-20261128-164535-f1f2c1f6.4.1",
+      "trial": 4,
+      "target": "natural-open",
+      "attempt": 1,
+      "terminal": "aborted-pause",
+      "condition": "R2 text",
+      "tracking": {
+        "trial": {
+          "rows": 30,
+          "left": 29,
+          "right": 20,
+          "both": 20
+        },
+        "phases": {
+          "Neutral": {
+            "rows": 30,
+            "left": 29,
+            "right": 20,
+            "both": 20
+          },
+          "Enter": {
+            "rows": 0,
+            "left": 0,
+            "right": 0,
+            "both": 0
+          }
+        }
+      }
+    }
+  ],
+  "replayedOrOpenedHoldoutFrames": 0,
+  "childData": "synthetic only",
+  "checks": [
+    "45 distinct closures in two source journals",
+    "child clock starts again near zero; old clock kept",
+    "actual cue image on/off retained",
+    "no holdout frame files read",
+    "interrupted Enter remains first exposure; no duplicate success",
+    "full development path: 31 physical attempts, 30 logical slots, 2 clocks, 2 prompt conditions, 0 missing logical starts",
+    "attempt reset, wrong ordinal, parent SHA or wearer rejected",
+    "standard R3 single-session identity stays supported"
+  ]
+}

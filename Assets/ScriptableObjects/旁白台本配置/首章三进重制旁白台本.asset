@@ -1,0 +1,829 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d59de436736193e43b46da72fcfc9561, type: 3}
+  m_Name: "\u9996\u7AE0\u4E09\u8FDB\u91CD\u5236\u65C1\u767D\u53F0\u672C"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.NarrationScriptSO
+  scriptId: ch01.threejin.v2
+  sections:
+  - sectionId: ROOM_WAKE
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: WK01
+      audioFileName: Chapter01/WK01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6C88\u5546\uFF0C\u9192\u9192\u3002\u542C\u542C\u4F60\u5DE6\u8155\u4E0A\u7684\u58F0\u97F3\u3002\u662F\u6211\uFF0C\u5E08\u5085\u7533\u5C60\u3002"
+      advanceMode: 0
+      delayAfter: 0.8
+      nextLineId: 
+    - lineId: WK02
+      audioFileName: Chapter01/WK02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5E08\u5085\u628A\u58F0\u7EB9\u548C\u5DE5\u77E9\u90FD\u5F55\u8FDB\u4E86\u4F60\u7684\u51C6\u671B\u5323\uFF0C\u5F97\u501F\u5323\u4E2D\u8FD9\u679A\u7559\u97F3\u9752\u94DC\u94CE\uFF0C\u624D\u80FD\u8DDF\u4F60\u8BF4\u8BDD\u3002\u6162\u6162\u8D77\u8EAB\uFF0C\u6211\u966A\u7740\u4F60\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: ROOM_WRIST
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: WR01
+      audioFileName: Chapter01/WR01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u62AC\u8D77\u5DE6\u8155\uFF0C\u8BA9\u5E08\u5085\u6559\u4F60\u770B\u3002\u6C14\u8840\u80FD\u770B\u51FA\u4F60\u4F24\u5F97\u91CD\u4E0D\u91CD\uFF0C\u65BD\u6CD5\u65F6\u8017\u7684\u662F\u5EA6\u529B\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+    - lineId: WR02
+      audioFileName: Chapter01/WR02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u770B\u89C1\u5323\u4FA7\u90A3\u9897\u6731\u7802\u6263\u4E86\u4E48\uFF1F\u7528\u53F3\u624B\u8F7B\u8F7B\u4E00\u70B9\uFF0C\u6559\u5B66\u56FE\u5C31\u5C55\u5F00\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: ROOM_MOVE
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: MV01
+      audioFileName: Chapter01/MV01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u62AC\u8D77\u5DE6\u624B\uFF0C\u4F38\u76F4\u98DF\u6307\u671D\u54EA\u513F\u6307\uFF0C\u811A\u4E0B\u4FBF\u671D\u54EA\u513F\u8D70\u3002\u8D70\u52A8\u65F6\u63E1\u7D27\u5DE6\u62F3\u80FD\u5FEB\u6B65\u5954\u884C\uFF0C\u5F20\u5F00\u624B\u6216\u6536\u6307\u5C31\u505C\u4E0B\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+    - lineId: MV02
+      audioFileName: Chapter01/MV02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u77A7\u89C1\u524D\u9762\u90A3\u5757\u767D\u77F3\u4E86\u4E48\uFF1F\u4F38\u5DE6\u98DF\u6307\u8D70\u8FC7\u53BB\uFF0C\u5230\u4E86\u77F3\u4E0A\u6536\u6307\u5F20\u624B\uFF0C\u5728\u90A3\u513F\u7AD9\u7A33\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: ROOM_FIRE
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: FR01
+      audioFileName: Chapter01/FR01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5728\u8FD9\u95F4\u8BD5\u70BC\u5BA4\u91CC\uFF0C\u4F60\u53EF\u4EE5\u5148\u8BD5\u706B\u6838\u4E4B\u6CD5\u3002\u7167\u56FE\u7ED3\u4E2A\u5F8B\u5370\uFF0C\u518D\u5FF5\u4E00\u58F0\u201C\u706B\u7403\u672F\u201D\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: FR02
+      audioFileName: Chapter01/FR02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u7B49\u706B\u6838\u5728\u638C\u5FC3\u6210\u4E86\u5F62\uFF0C\u770B\u51C6\u8FD1\u5904\u90A3\u9762\u9776\uFF0C\u63E1\u4F4F\u5411\u524D\u4E00\u7529\uFF0C\u628A\u624B\u677E\u5F00\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: ROOM_FIRE2
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: FR03
+      audioFileName: Chapter01/FR03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6253\u4E2D\u4E86\u3002\u65C1\u8FB9\u8FD8\u6709\u4E00\u9762\u9776\uFF0C\u4F60\u81EA\u5DF1\u518D\u51DD\u4E00\u679A\u706B\u6838\uFF0C\u8BD5\u4E00\u56DE\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: ROOM_REST
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: RS01
+      audioFileName: Chapter01/RS01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u770B\u770B\u8155\u4E0A\uFF0C\u521A\u624D\u90A3\u4E00\u51FB\u8017\u4E86\u4E9B\u5EA6\u529B\u3002\u628A\u624B\u653E\u4E0B\u6765\uFF0C\u6B47\u4E00\u53E3\u6C14\uFF0C\u7B49\u5B83\u6162\u6162\u56DE\u5347\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: RS02
+      audioFileName: Chapter01/RS02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FD9\u5C31\u7F13\u8FC7\u6765\u4E86\u3002\u4EE5\u540E\u6BCF\u51FA\u4E00\u62DB\uFF0C\u90FD\u8BB0\u5F97\u7ED9\u81EA\u5DF1\u7559\u70B9\u4F59\u529B\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: ROOM_SHIELD
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: SH01
+      audioFileName: Chapter01/SH01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u51FA\u624B\u4F1A\u4E86\uFF0C\u8FD8\u5F97\u5B66\u4F1A\u62A4\u7740\u81EA\u5DF1\u3002\u7167\u56FE\u7ED3\u4E2A\u89C4\u5370\uFF0C\u6216\u662F\u5FF5\u4E00\u58F0\u201C\u62A4\u4F53\u5492\u201D\uFF0C\u90FD\u80FD\u8D77\u76FE\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+    - lineId: SH02
+      audioFileName: Chapter01/SH02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u7B49\u76FE\u7ACB\u7A33\u4E86\uFF0C\u8BD5\u70BC\u5668\u5C31\u4F1A\u671D\u4F60\u6253\u4E00\u53D1\u3002\u7A33\u4F4F\uFF0C\u8BA9\u8FD9\u4E00\u51FB\u843D\u5728\u76FE\u4E0A\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: ROOM_DODGE
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: DG01
+      audioFileName: Chapter01/DG01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u9047\u4E0A\u786C\u63A5\u4E0D\u4F4F\u7684\u62DB\uFF0C\u5C31\u8981\u8BA9\u5F00\u3002\u5148\u653E\u4F4E\u53CC\u624B\uFF0C\u628A\u67B6\u52BF\u6536\u4E86\uFF0C\u53F3\u624B\u4E5F\u817E\u51FA\u6765\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+    - lineId: DG02
+      audioFileName: Chapter01/DG02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u53F3\u624B\u6536\u5230\u80F8\u524D\uFF0C\u518D\u5411\u524D\u5FEB\u63A8\u4E00\u4E0B\uFF0C\u4EBA\u4FBF\u4F1A\u5411\u540E\u6ED1\u3002\u8BD5\u7740\u8FD9\u6837\u9000\u51FA\u5730\u4E0A\u7684\u653B\u51FB\u5E26\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: ROOM_FIGHT
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: FT01
+      audioFileName: Chapter01/FT01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5F53\u5FC3\u90A3\u5177\u6B8B\u673A\u5076\uFF01\u542C\uFF0C\u5B83\u8EAB\u4E0A\u7684\u673A\u7C27\u4E00\u7D27\uFF0C\u5C31\u8981\u51FA\u624B\u4E86\u3002\u62A4\u4F4F\u81EA\u5DF1\uFF0C\u6216\u662F\u5F80\u540E\u64A4\uFF01"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+    - lineId: FT02
+      audioFileName: Chapter01/FT02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5B83\u6765\u4E86\uFF01\u7528\u706B\u6838\u628A\u5B83\u51FB\u5012\uFF01\u8BB0\u7740\uFF0C\u522B\u4E00\u53E3\u6C14\u628A\u5EA6\u529B\u8017\u5149\uFF01"
+      advanceMode: 0
+      delayAfter: 0.8
+      nextLineId: 
+  - sectionId: ROOM_EXIT
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: EX01
+      audioFileName: Chapter01/EX01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u597D\u4E86\uFF0C\u673A\u5076\u505C\u4E86\u3002\u628A\u624B\u653E\u677E\uFF0C\u4F60\u8FC7\u4E86\u8FD9\u4E00\u5173\u3002\u542C\uFF0C\u5317\u95E8\u5F00\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.8
+      nextLineId: 
+    - lineId: EX02
+      audioFileName: Chapter01/EX02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5BA4\u91CC\u501F\u7ED9\u4F60\u7684\u672F\u6CD5\uFF0C\u5230\u95E8\u53E3\u5C31\u6536\u56DE\u4E86\u3002\u8DE8\u51FA\u95E8\u69DB\uFF0C\u5916\u5934\u4FBF\u662F\u5C71\u95F4\u6821\u9662\u7684\u4E09\u8FDB\u9662\u843D\uFF0C\u54B1\u4EEC\u5148\u53BB\u5BFB\u56DE\u7B2C\u4E00\u679A\u94DC\u53F6\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: J1_ARRIVE
+    defaultPriority: 2
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: J1A01
+      audioFileName: Chapter01/J1A01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6C88\u5546\uFF0C\u51FA\u4E86\u5317\u95E8\u5C31\u662F\u4E00\u8FDB\u5916\u5EAD\u3002\u811A\u4E0B\u6709\u5149\u70B9\u5F15\u8DEF\uFF1B\u5F80\u4E1C\u542C\u542C\u6C34\u58F0\uFF0C\u90A3\u662F\u9760\u5C71\u77F3\u6DB5\u5E26\u52A8\u7684\u9752\u94DC\u6C34\u8F6E\u4E0E\u9AD8\u67B6\u98DE\u6E20\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+    - lineId: J1A02
+      audioFileName: Chapter01/J1A02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6B63\u524D\u65B9\u90A3\u5EA7\u77F3\u53F0\uFF0C\u662F\u6821\u9662\u91CC\u7684\u5B9A\u754C\u6821\u51C6\u53F0\u3002\u987A\u7740\u5149\u70B9\u8D70\u8FC7\u53BB\uFF0C\u5148\u62FF\u94C5\u9524\u548C\u6746\u79E4\u8BD5\u4E00\u8BD5\u754C\u5185\u7684\u7269\u7406\u51C6\u5EA6\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J1_PLUMB_SCALE
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: PS01
+      audioFileName: Chapter01/PS01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4F60\u770B\uFF0C\u8FD9\u679A\u94DC\u94C5\u9524\u5782\u5F97\u7B14\u76F4\uFF0C\u8BF4\u660E\u5B9A\u754C\u94DC\u57FA\u77F3\u8FD8\u7A33\u7740\u3002\u4F38\u624B\u8F7B\u62E8\u4E00\u4E0B\u9524\u5934\uFF0C\u518D\u770B\u770B\u65C1\u8FB9\u7684\u94DC\u6746\u79E4\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: PS02
+      audioFileName: Chapter01/PS02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6746\u79E4\u5DE6\u76D8\u7A7A\u7740\uFF0C\u9752\u94DC\u781D\u7801\u5DF2\u7ECF\u5907\u5728\u53F0\u9762\u4E0A\u3002\u7528\u624B\u6293\u8D77\u781D\u7801\u653E\u8FDB\u79E4\u76D8\uFF0C\u8BA9\u8861\u6746\u5F52\u5230\u6C34\u51C6\u523B\u7EBF\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: PS03
+      audioFileName: Chapter01/PS03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u597D\uFF0C\u79E4\u6746\u5E73\u4E86\u3002\u7ACB\u8005\u4E2D\u53BF\uFF0C\u8861\u8005\u4E2D\u6C34\uFF0C\u8FD9\u4E00\u5957\u5DE5\u77E9\u57FA\u51C6\uFF0C\u4F60\u4EB2\u624B\u9A8C\u8FC7\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J1_LIBRARY
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: LB01
+      audioFileName: Chapter01/LB01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u897F\u53A2\u655E\u5ECA\u91CC\u662F\u8003\u5DE5\u56FE\u7C4D\u5BA4\uFF0C\u7ECF\u6848\u4E0A\u644A\u7740\u524D\u4EBA\u7559\u4E0B\u7684\u300A\u8003\u5DE5\u56FE\u5F55\u300B\u3002\u8D70\u8FD1\u4E86\uFF0C\u4F38\u624B\u634F\u4F4F\u7EB8\u9875\u8FB9\u89D2\u5C31\u80FD\u6162\u6162\u7FFB\u9605\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: LB02
+      audioFileName: Chapter01/LB02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5927\u8131\u6263\u524D\u7684\u5DE5\u574A\u89C4\u5236\u3001\u6C34\u8F6E\u673A\u62EC\u3001\u673A\u5076\u4E09\u9636\uFF0C\u8FD8\u6709\u8170\u95F4\u4E94\u53E3\u5DE5\u5177\u5E26\uFF0C\u5377\u91CC\u90FD\u8BB0\u7740\u3002\u5F97\u7A7A\u7FFB\u4E24\u9875\uFF0C\u5F80\u524D\u8D70\u5FC3\u91CC\u66F4\u6709\u5E95\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: J1_EAST_A
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: EA01
+      audioFileName: Chapter01/EA01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u9AD8\u67B6\u98DE\u6E20\u5E95\u4E0B\u80FD\u76F4\u63A5\u7A7F\u8FC7\u53BB\u3002\u4E1C\u8FB9\u7EC3\u5175\u53F0\u8FD8\u6E38\u8361\u7740\u4E24\u5177\u5931\u63A7\u7684\u6B8B\u673A\u5076\uFF0C\u53F0\u5C3E\u9501\u7740\u4E00\u53EA\u884C\u65C5\u5E72\u7CAE\u7BB1\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: EA02
+      audioFileName: Chapter01/EA02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5C0F\u5FC3\uFF01\u4E24\u5177\u673A\u5076\u4E00\u5757\u6251\u4E0A\u6765\u4E86\uFF01\u522B\u8D2A\u653B\uFF0C\u770B\u51C6\u8D77\u624B\u5148\u64A4\u518D\u8FD8\u51FB\uFF01"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+    - lineId: EA03
+      audioFileName: Chapter01/EA03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6E05\u5E72\u51C0\u4E86\u3002\u6380\u5F00\u90A3\u53EA\u94DC\u77F3\u8865\u7ED9\u7BB1\uFF0C\u91CC\u9762\u7559\u7740\u884C\u65C5\u5E72\u7CAE\u888B\u548C\u9EA6\u67A3\u997C\uFF0C\u6536\u8FDB\u8170\u95F4\u5DE5\u5177\u5E26\u5907\u7740\uFF0C\u6C14\u8840\u4F4E\u4E86\u968F\u65F6\u80FD\u5403\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J1_BROKEN_ROAD
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: BR01
+      audioFileName: Chapter01/BR01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u897F\u5357\u90A3\u6761\u8FD0\u6599\u65E7\u9053\u65E9\u5728\u5927\u8131\u6263\u65F6\u584C\u65AD\u4E86\uFF0C\u91CD\u8F66\u4E5F\u503E\u5728\u4E71\u77F3\u5806\u91CC\u3002\u6765\u5C71\u7684\u8DEF\u65AD\u7EDD\uFF0C\u54B1\u4EEC\u53EA\u80FD\u4E00\u8DEF\u5F80\u5317\u95EF\u51FA\u53BB\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J1_GATE
+    defaultPriority: 2
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: JG01
+      audioFileName: Chapter01/JG01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u524D\u5934\u5C31\u662F\u4E8C\u8FDB\u4EEA\u95E8\u3002\u987A\u7740\u77F3\u9636\u6216\u8005\u4E24\u4FA7\u7F13\u5761\u5F80\u4E0A\u8D70\uFF0C\u6B63\u4E2D\u90A3\u5EA7\u5408\u56F4\u5927\u5EAD\uFF0C\u4FBF\u662F\u6821\u89C4\u4E2D\u5EAD\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J2_COURTYARD
+    defaultPriority: 2
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: J2A01
+      audioFileName: Chapter01/J2A01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FDB\u4E86\u4E8C\u8FDB\u6821\u89C4\u4E2D\u5EAD\u4E86\u3002\u6B63\u4E2D\u793C\u575B\u4E0A\u90A3\u5F20\u77F3\u6848\uFF0C\u5C31\u662F\u201C\u540C\u5FC3\u5408\u77E9\u201D\u53CC\u76D8\u53F0\uFF0C\u54B1\u4EEC\u5C31\u5728\u8FD9\u513F\u53D6\u56DE\u7B2C\u4E00\u679A\u94DC\u53F6\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: PUZZLE_INTRO
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: PZ01
+      audioFileName: Chapter01/PZ01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4F60\u770B\uFF0C\u53F0\u4E0A\u7684\u5916\u5706\u76D8\u548C\u5185\u65B9\u76D8\u90FD\u9519\u4E86\u4F4D\u3002\u5148\u77A7\u77A7\u5DE6\u4FA7\u6821\u89C4\u7891\u4E0A\u7684\u523B\u7EBF\uFF0C\u518D\u7528\u53F3\u624B\u634F\u4F4F\u94DC\u8033\uFF0C\u6162\u6162\u8F6C\u4E00\u8F6C\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: PUZZLE_SOLVED
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: PZ02
+      audioFileName: Chapter01/PZ02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u542C\u89C1\u843D\u6263\u58F0\u4E86\u4E48\uFF1F\u5706\u6709\u5176\u5FC3\uFF0C\u65B9\u6709\u5176\u77E9\u3002\u53CC\u76D8\u4E25\u4E1D\u5408\u7F1D\uFF0C\u4F60\u628A\u5B83\u6821\u51C6\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: LEAF_PICKUP
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: LF01
+      audioFileName: Chapter01/LF01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u53F3\u4FA7\u7684\u94DC\u53F6\u5323\u5F00\u4E86\u3002\u7528\u53F3\u624B\u634F\u4F4F\u5C3E\u73AF\uFF0C\u62FF\u8D77\u8FD9\u679A\u65B9\u5706\u89C4\u5370\u3002\u7B2C\u4E00\u679A\u94DC\u53F6\uFF0C\u5C31\u4EA4\u7ED9\u4F60\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: LEAF_SEAT
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: LF02
+      audioFileName: Chapter01/LF02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u628A\u94DC\u53F6\u7684\u5BFC\u5411\u5934\u5BF9\u51C6\u5DE6\u8155\u7684\u7A7A\u69FD\u3002\u9001\u5230\u69FD\u53E3\uFF0C\u677E\u5F00\u624B\uFF0C\u8BA9\u8155\u5323\u987A\u7740\u5BFC\u8F68\u81EA\u5DF1\u628A\u5B83\u6536\u7A33\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J2_WORKSHOPS
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: WS01
+      audioFileName: Chapter01/WS01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5EAD\u9662\u4E1C\u897F\u5317\u4E09\u9762\u662F\u6821\u77E9\u3001\u89C4\u5C3A\u3001\u6821\u5668\u4E09\u5EA7\u4F5C\u574A\uFF0C\u5317\u574A\u95E8\u53E3\u8FD8\u540A\u7740\u4E00\u5177\u68C0\u4FEE\u4E2D\u7684\u6B8B\u673A\u5076\u3002\u4E1C\u8FB9\u80FD\u76F4\u63A5\u7A7F\u5927\u8DE8\u77F3\u95E8\u98DE\u6E20\u8FC7\u53BB\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: WS02
+      audioFileName: Chapter01/WS02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4E09\u5EA7\u4F5C\u574A\u91CC\u5404\u6709\u4E00\u53EA\u8003\u5DE5\u6728\u5323\uFF0C\u6380\u5F00\u770B\u770B\uFF0C\u91CC\u5934\u8FD8\u7559\u7740\u5668\u7269\u3001\u58A8\u89C4\u7B14\u548C\u5E72\u7CAE\uFF0C\u6B63\u597D\u8865\u9F50\u8170\u5E26\u884C\u88C5\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J2_HYDRO_GEAR
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HY01
+      audioFileName: Chapter01/HY01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u77A7\u8FD9\u80A1\u4ECE\u98DE\u6E20\u65C1\u843D\u4E0B\u6765\u7684\u6C34\u67F1\uFF0C\u76F4\u51B2\u8FDB\u6C89\u6DC0\u6C60\uFF0C\u63A8\u7740\u94DC\u9F7F\u8F6E\u663C\u591C\u4E0D\u6B47\u3002\u8FD9\u4FBF\u662F\u5929\u5DE5\u53F8\u201C\u4EE5\u6C34\u4EE3\u529B\u201D\u7684\u6CD5\u95E8\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J2_EAST_B
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: EB01
+      audioFileName: Chapter01/EB01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4E1C\u5317\u8DE8\u6E20\u8FC7\u53BB\u90A3\u5904\u77F3\u53F0\uFF0C\u76D8\u8E1E\u7740\u4E00\u5177\u8FDC\u7A0B\u63B7\u706B\u6B8B\u673A\uFF0C\u53F0\u4FA7\u6728\u67B6\u4E0A\u8FD8\u6446\u7740\u9192\u795E\u677E\u58A8\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: EB02
+      audioFileName: Chapter01/EB02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5F53\u5FC3\u5934\u9876\u98DE\u706B\uFF01\u63B7\u706B\u6B8B\u673A\u5C04\u5F97\u6025\uFF0C\u5FEB\u8D77\u62A4\u4F53\u76FE\u6321\u4E0B\u706B\u5F39\uFF0C\u8D81\u5B83\u84C4\u529B\u95F4\u9699\u8FD8\u51FB\uFF01"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+    - lineId: EB03
+      audioFileName: Chapter01/EB03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u597D\u6837\u7684\u3002\u4ECE\u6728\u67B6\u781A\u6258\u4E0A\u53D6\u8D70\u90A3\u622A\u677E\u58A8\u952D\u5427\uFF0C\u63A8\u5F00\u94DC\u5957\u51D1\u8FD1\u9F3B\u5C16\u8F7B\u55C5\uFF0C\u677E\u70DF\u6E05\u6C14\u80FD\u5E2E\u4F60\u8FC5\u901F\u56DE\u8865\u5EA6\u529B\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: GATE_CHECK
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: LF03
+      audioFileName: Chapter01/LF03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u88C5\u7A33\u4E86\u3002\u987A\u77F3\u9636\u6216\u7F13\u5761\u8D70\u5230\u5317\u9762\u6821\u9A8C\u95F8\u524D\uFF0C\u628A\u5DE6\u8155\u5323\u9760\u8FD1\u95E8\u65C1\u6821\u9A8C\u5EA7\uFF0C\u8BA9\u5B83\u9A8C\u4E00\u9A8C\u8FD9\u679A\u65B9\u5706\u89C4\u5370\u3002"
+      advanceMode: 0
+      delayAfter: 0.8
+      nextLineId: 
+  - sectionId: GATE_OPEN
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: LF04
+      audioFileName: Chapter01/LF04.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FD9\u9053\u6821\u9A8C\u95F8\u8BA4\u5F97\u4F60\u7684\u94DC\u53F6\u4E86\u3002\u65B9\u624D\u5728\u8BD5\u70BC\u5BA4\u7EC3\u8FC7\u7684\u90A3\u4E9B\u672F\u6CD5\uFF0C\u5F80\u540E\u90FD\u80FD\u968F\u4F60\u65BD\u5C55\u3002\u62AC\u6B65\u4E0A\u4E09\u8FDB\u9AD8\u53F0\u5427\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: WATER_PATH
+    defaultPriority: 2
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: WA01
+      audioFileName: Chapter01/WA01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FC7\u4E86\u8FD9\u9053\u95F8\uFF0C\u5C31\u767B\u4E0A\u4E86\u4E09\u8FDB\u9AD8\u53F0\u3002\u4E1C\u4FA7\u77F3\u6E20\u4E09\u7EA7\u8DCC\u6C34\u5165\u69FD\uFF0C\u987A\u5761\u76F4\u5954\u5D16\u53E3\uFF1B\u6B63\u4E2D\u90A3\u5EA7\u91CD\u53F0\u5927\u6BBF\uFF0C\u4FBF\u662F\u5929\u4EEA\u9601\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+    - lineId: WA02
+      audioFileName: Chapter01/WA02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u9601\u5185\u4F9B\u7740\u65AD\u4E86\u8F74\u7684\u6D4B\u5019\u5929\u4EEA\u3002\u897F\u8FB9\u576A\u5916\u80FD\u770B\u89C1\u754C\u5916\u5931\u7A33\u7684\u6D6E\u77F3\uFF0C\u4E1C\u8FB9\u8FC7\u4E24\u5EA7\u9752\u77F3\u5E73\u6865\uFF0C\u8FD8\u6709\u4E00\u5EA7\u89C2\u666F\u94DC\u9274\u53F0\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J3_TIANYI
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: TY01
+      audioFileName: Chapter01/TY01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FD9\u4FBF\u662F\u5929\u4EEA\u9601\u91CC\u7684\u6D4B\u5019\u5929\u4EEA\u3002\u5927\u8131\u6263\u90A3\u4E00\u523B\uFF0C\u4E2D\u67A2\u4E3B\u8F74\u5D29\u65AD\uFF0C\u5916\u73AF\u50F5\u6B7B\uFF0C\u53EA\u5269\u5185\u73AF\u8FD8\u5728\u5B64\u96F6\u96F6\u5730\u8F6C\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+    - lineId: TY02
+      audioFileName: Chapter01/TY02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u897F\u8FB9\u5D16\u680F\u5916\u90A3\u4E9B\u6D6E\u7A7A\u7684\u5CA9\u5757\u548C\u8131\u69AB\u91CD\u6881\uFF0C\u5C31\u662F\u754C\u5916\u7684\u5931\u5EA6\u771F\u76F8\u3002\u79BB\u4E86\u5B9A\u754C\u57FA\u77F3\uFF0C\u5929\u5730\u8FDE\u8F7B\u91CD\u4E0A\u4E0B\u90FD\u6CA1\u4E86\u51C6\u5934\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J3_OPTICAL_VISTA
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: VS01
+      audioFileName: Chapter01/VS01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FC7\u5E73\u6865\u5230\u4E1C\u89C2\u666F\u53F0\u4E86\u3002\u524D\u9762\u8FD9\u5C0A\u94DC\u67B6\uFF0C\u662F\u4F9D\u300A\u58A8\u7ECF\u300B\u5149\u8DEF\u9020\u7684\u4E09\u955C\u6298\u5149\u94DC\u9274\u53F0\u2014\u2014\u9AD8\u955C\u91C7\u666F\uFF0C\u4E2D\u955C\u6298\u5C04\uFF0C\u4E0B\u955C\u76F4\u5165\u4F60\u773C\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: VS02
+      audioFileName: Chapter01/VS02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4F38\u624B\u8F7B\u89E6\u76EE\u955C\u6846\uFF0C\u7B49\u5B9A\u76EE\u5E18\u6697\u5408\u518D\u7741\u773C\uFF0C\u4FBF\u80FD\u501F\u5149\u8DEF\u4FEF\u77B0\u5168\u9662\u3002\u89C2\u666F\u65F6\u8F7B\u634F\u677E\u6307\u53EF\u5207\u4E09\u5904\u955C\u89D2\uFF0C\u63E1\u62F3\u62D6\u8F6C\u5FAE\u8C03\u89C6\u91CE\uFF0C\u5F20\u5F00\u624B\u638C\u4FBF\u9000\u56DE\u539F\u5730\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: VS03
+      audioFileName: Chapter01/VS03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u770B\u89C1\u5168\u9662\u4E09\u8FDB\u3001\u5929\u4EEA\u9AD8\u9601\uFF0C\u8FD8\u6709\u5317\u8C37\u4E91\u6D77\u6DF1\u5904\u90A3\u9053\u6A2A\u7A7A\u65AD\u8861\u4E86\u4E48\uFF1F\u90A3\u5C31\u662F\u54B1\u4EEC\u4E0B\u4E00\u7A0B\u2014\u2014\u65AD\u8861\u60AC\u9053\u3002"
+      advanceMode: 0
+      delayAfter: 0.8
+      nextLineId: 
+  - sectionId: CHAPTER_END
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: EN01
+      audioFileName: Chapter01/EN01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8D70\u8FC7\u51CC\u865A\u77F3\u6865\uFF0C\u524D\u9762\u5C31\u662F\u54AC\u5408\u5C71\u5CA9\u7684\u5D16\u7AEF\u5173\u95E8\u3002\u63A8\u5F00\u95E8\uFF0C\u5916\u5934\u518D\u65E0\u5B9A\u754C\u57FA\u77F3\u5E87\u62A4\uFF0C\u5168\u51ED\u4F60\u5DE6\u8155\u51C6\u671B\u5323\u62A4\u51FA\u4E00\u4E08\u65B9\u5706\u754C\u3002"
+      advanceMode: 0
+      delayAfter: 0.9
+      nextLineId: 
+    - lineId: EN02
+      audioFileName: Chapter01/EN02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6C88\u5546\uFF0C\u5E08\u5085\u6559\u5F97\u4E86\u4F60\u7528\u5C3A\uFF0C\u524D\u5934\u7684\u8DEF\uFF0C\u8FD8\u5F97\u4F60\u4EB2\u624B\u91CF\u3002"
+      advanceMode: 0
+      delayAfter: 1
+      nextLineId: 
+  - sectionId: HINT_MOVE
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HM01
+      audioFileName: Chapter01/HM01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4F38\u76F4\u5DE6\u624B\u98DF\u6307\u6307\u5411\u767D\u77F3\u65B9\u5411\u5C31\u80FD\u5F80\u524D\u8D70\uFF0C\u8D70\u52A8\u65F6\u63E1\u62F3\u52A0\u5FEB\uFF0C\u5230\u4E86\u77F3\u4E0A\u5F20\u624B\u6536\u6307\u505C\u7A33\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_FIRE
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HF01
+      audioFileName: Chapter01/HF01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4E0D\u6025\uFF0C\u7B49\u638C\u5FC3\u7684\u706B\u6838\u6210\u4E86\u5F62\u518D\u63E1\u4F4F\u3002\u671D\u9776\u5B50\u5411\u524D\u7529\u624B\uFF0C\u7529\u51FA\u53BB\u65F6\u677E\u5F00\u624B\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_DODGE
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HD01
+      audioFileName: Chapter01/HD01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u628A\u53F3\u624B\u817E\u51FA\u6765\uFF0C\u6536\u5230\u80F8\u524D\uFF0C\u518D\u671D\u524D\u5FEB\u63A8\u4E00\u4E0B\u3002\u8EAB\u540E\u8981\u7559\u51FA\u4E9B\u5730\u65B9\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_FIGHT
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HT01
+      audioFileName: Chapter01/HT01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5C0F\u5FC3\uFF0C\u5148\u8BA9\u8FC7\u8FD9\u4E00\u51FB\uFF01\u7B49\u5B83\u6536\u4E86\u52BF\u518D\u8FD8\u624B\u3002\u8981\u662F\u5EA6\u529B\u89C1\u5E95\uFF0C\u5C31\u62C9\u5F00\u8DDD\u79BB\u5598\u53E3\u6C14\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_PLUMB_SCALE
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HPS1
+      audioFileName: Chapter01/HPS1.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5148\u8F7B\u62E8\u5782\u9524\u770B\u5B83\u7A33\u6446\uFF0C\u518D\u6293\u8D77\u53F0\u4E0A\u7684\u9752\u94DC\u781D\u7801\u653E\u8FDB\u5DE6\u76D8\uFF0C\u7B49\u79E4\u6746\u5F52\u5E73\u5C31\u884C\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_PUZZLE1
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HP01
+      audioFileName: Chapter01/HP01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u518D\u77A7\u77A7\u5DE6\u8FB9\u7684\u6821\u89C4\u7891\u3002\u8BD5\u7740\u7528\u773C\u775B\u987A\u7740\u523B\u7EBF\u8D70\uFF0C\u770B\u770B\u54EA\u4E24\u622A\u539F\u672C\u8BE5\u8FDE\u5728\u4E00\u5904\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_PUZZLE2
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HP02
+      audioFileName: Chapter01/HP02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u54B1\u4EEC\u5148\u770B\u5916\u5706\u76D8\u3002\u8F6C\u4E00\u8F6C\u5B83\uFF0C\u8BA9\u90A3\u6761\u6A2A\u69FD\u8FDE\u4E0A\u57FA\u5EA7\u4E24\u5934\u7684\u8BB0\u53F7\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_PUZZLE3
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HP03
+      audioFileName: Chapter01/HP03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5916\u76D8\u5BF9\u597D\uFF0C\u518D\u8F6C\u91CC\u9762\u7684\u65B9\u76D8\u3002\u8BA9\u65B9\u5B54\u7684\u56DB\u6761\u8FB9\u90FD\u5BF9\u4E0A\u65B9\u9500\uFF0C\u677E\u624B\u770B\u770B\u7A33\u4E0D\u7A33\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_LEAF
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HL01
+      audioFileName: Chapter01/HL01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u63E1\u4F4F\u5C3E\u73AF\uFF0C\u628A\u94DC\u53F6\u9001\u5230\u5DE6\u8155\u7684\u69FD\u53E3\u3002\u8BD5\u7740\u677E\u5F00\u624B\uFF0C\u8BA9\u5B83\u987A\u7740\u5BFC\u8F68\u81EA\u5DF1\u5F52\u4F4D\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_PINE_INK
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HPI1
+      audioFileName: Chapter01/HPI1.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u62FF\u8D77\u677E\u58A8\u952D\u540E\u63A8\u5F00\u94DC\u5957\uFF0C\u51D1\u8FD1\u9F3B\u5C16\u8F7B\u55C5\uFF0C\u5C31\u80FD\u501F\u677E\u70DF\u6E05\u6C14\u8FC5\u901F\u56DE\u8865\u5EA6\u529B\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: HINT_VISTA
+    defaultPriority: 0
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: HVS1
+      audioFileName: Chapter01/HVS1.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5728\u6298\u5149\u53F0\u91CC\uFF0C\u98DF\u6307\u62C7\u6307\u8F7B\u634F\u4E00\u4E0B\u677E\u5F00\u5C31\u6362\u955C\u89D2\uFF0C\u63E1\u7D27\u62F3\u5934\u62D6\u8F6C\u89C6\u91CE\uFF0C\u5F20\u5F00\u6574\u53EA\u624B\u638C\u7ACB\u523B\u9000\u51FA\u3002"
+      advanceMode: 0
+      delayAfter: 0
+      nextLineId: 
+  - sectionId: ZONE0_WAKE_MOVE
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: MV01
+      audioFileName: Chapter01/MV01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u62AC\u8D77\u5DE6\u624B\uFF0C\u4F38\u76F4\u98DF\u6307\u671D\u54EA\u513F\u6307\uFF0C\u811A\u4E0B\u4FBF\u671D\u54EA\u513F\u8D70\u3002\u8D70\u52A8\u65F6\u63E1\u7D27\u5DE6\u62F3\u80FD\u5FEB\u6B65\u5954\u884C\uFF0C\u5F20\u5F00\u624B\u6216\u6536\u6307\u5C31\u505C\u4E0B\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: J1_PLUMB_SCALE_INTRO
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: PS01
+      audioFileName: Chapter01/PS01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4F60\u770B\uFF0C\u8FD9\u679A\u94DC\u94C5\u9524\u5782\u5F97\u7B14\u76F4\uFF0C\u8BF4\u660E\u5B9A\u754C\u94DC\u57FA\u77F3\u8FD8\u7A33\u7740\u3002\u4F38\u624B\u8F7B\u62E8\u4E00\u4E0B\u9524\u5934\uFF0C\u518D\u770B\u770B\u65C1\u8FB9\u7684\u94DC\u6746\u79E4\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: PS02
+      audioFileName: Chapter01/PS02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6746\u79E4\u5DE6\u76D8\u7A7A\u7740\uFF0C\u9752\u94DC\u781D\u7801\u5DF2\u7ECF\u5907\u5728\u53F0\u9762\u4E0A\u3002\u7528\u624B\u6293\u8D77\u781D\u7801\u653E\u8FDB\u79E4\u76D8\uFF0C\u8BA9\u8861\u6746\u5F52\u5230\u6C34\u51C6\u523B\u7EBF\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J1_PLUMB_SCALE_DONE
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: PS03
+      audioFileName: Chapter01/PS03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u597D\uFF0C\u79E4\u6746\u5E73\u4E86\u3002\u7ACB\u8005\u4E2D\u53BF\uFF0C\u8861\u8005\u4E2D\u6C34\uFF0C\u8FD9\u4E00\u5957\u5DE5\u77E9\u57FA\u51C6\uFF0C\u4F60\u4EB2\u624B\u9A8C\u8FC7\u4E86\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J1_LIBRARY_INTRO
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: LB01
+      audioFileName: Chapter01/LB01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u897F\u53A2\u655E\u5ECA\u91CC\u662F\u8003\u5DE5\u56FE\u7C4D\u5BA4\uFF0C\u7ECF\u6848\u4E0A\u644A\u7740\u524D\u4EBA\u7559\u4E0B\u7684\u300A\u8003\u5DE5\u56FE\u5F55\u300B\u3002\u8D70\u8FD1\u4E86\uFF0C\u4F38\u624B\u634F\u4F4F\u7EB8\u9875\u8FB9\u89D2\u5C31\u80FD\u6162\u6162\u7FFB\u9605\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J1_LIBRARY_OPENED
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: LB02
+      audioFileName: Chapter01/LB02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5927\u8131\u6263\u524D\u7684\u5DE5\u574A\u89C4\u5236\u3001\u6C34\u8F6E\u673A\u62EC\u3001\u673A\u5076\u4E09\u9636\uFF0C\u8FD8\u6709\u8170\u95F4\u4E94\u53E3\u5DE5\u5177\u5E26\uFF0C\u5377\u91CC\u90FD\u8BB0\u7740\u3002\u5F97\u7A7A\u7FFB\u4E24\u9875\uFF0C\u5F80\u524D\u8D70\u5FC3\u91CC\u66F4\u6709\u5E95\u3002"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: J1_EAST_A_INTRO
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: EA01
+      audioFileName: Chapter01/EA01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u9AD8\u67B6\u98DE\u6E20\u5E95\u4E0B\u80FD\u76F4\u63A5\u7A7F\u8FC7\u53BB\u3002\u4E1C\u8FB9\u7EC3\u5175\u53F0\u8FD8\u6E38\u8361\u7740\u4E24\u5177\u5931\u63A7\u7684\u6B8B\u673A\u5076\uFF0C\u53F0\u5C3E\u9501\u7740\u4E00\u53EA\u884C\u65C5\u5E72\u7CAE\u7BB1\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J1_EAST_A_COMBAT
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: EA02
+      audioFileName: Chapter01/EA02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5C0F\u5FC3\uFF01\u4E24\u5177\u673A\u5076\u4E00\u5757\u6251\u4E0A\u6765\u4E86\uFF01\u522B\u8D2A\u653B\uFF0C\u770B\u51C6\u8D77\u624B\u5148\u64A4\u518D\u8FD8\u51FB\uFF01"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: J1_EAST_A_DONE
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: EA03
+      audioFileName: Chapter01/EA03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u6E05\u5E72\u51C0\u4E86\u3002\u6380\u5F00\u90A3\u53EA\u94DC\u77F3\u8865\u7ED9\u7BB1\uFF0C\u91CC\u9762\u7559\u7740\u884C\u65C5\u5E72\u7CAE\u888B\u548C\u9EA6\u67A3\u997C\uFF0C\u6536\u8FDB\u8170\u95F4\u5DE5\u5177\u5E26\u5907\u7740\uFF0C\u6C14\u8840\u4F4E\u4E86\u968F\u65F6\u80FD\u5403\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J2_WORKSHOPS_INTRO
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: WS01
+      audioFileName: Chapter01/WS01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5EAD\u9662\u4E1C\u897F\u5317\u4E09\u9762\u662F\u6821\u77E9\u3001\u89C4\u5C3A\u3001\u6821\u5668\u4E09\u5EA7\u4F5C\u574A\uFF0C\u5317\u574A\u95E8\u53E3\u8FD8\u540A\u7740\u4E00\u5177\u68C0\u4FEE\u4E2D\u7684\u6B8B\u673A\u5076\u3002\u4E1C\u8FB9\u80FD\u76F4\u63A5\u7A7F\u5927\u8DE8\u77F3\u95E8\u98DE\u6E20\u8FC7\u53BB\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J2_WORKSHOPS_CHEST
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: WS02
+      audioFileName: Chapter01/WS02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4E09\u5EA7\u4F5C\u574A\u91CC\u5404\u6709\u4E00\u53EA\u8003\u5DE5\u6728\u5323\uFF0C\u6380\u5F00\u770B\u770B\uFF0C\u91CC\u5934\u8FD8\u7559\u7740\u5668\u7269\u3001\u58A8\u89C4\u7B14\u548C\u5E72\u7CAE\uFF0C\u6B63\u597D\u8865\u9F50\u8170\u5E26\u884C\u88C5\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J2_EAST_B_INTRO
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: EB01
+      audioFileName: Chapter01/EB01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4E1C\u5317\u8DE8\u6E20\u8FC7\u53BB\u90A3\u5904\u77F3\u53F0\uFF0C\u76D8\u8E1E\u7740\u4E00\u5177\u8FDC\u7A0B\u63B7\u706B\u6B8B\u673A\uFF0C\u53F0\u4FA7\u6728\u67B6\u4E0A\u8FD8\u6446\u7740\u9192\u795E\u677E\u58A8\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J2_EAST_B_COMBAT
+    defaultPriority: 2
+    defaultConflictPolicy: 0
+    lines:
+    - lineId: EB02
+      audioFileName: Chapter01/EB02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u5F53\u5FC3\u5934\u9876\u98DE\u706B\uFF01\u63B7\u706B\u6B8B\u673A\u5C04\u5F97\u6025\uFF0C\u5FEB\u8D77\u62A4\u4F53\u76FE\u6321\u4E0B\u706B\u5F39\uFF0C\u8D81\u5B83\u84C4\u529B\u95F4\u9699\u8FD8\u51FB\uFF01"
+      advanceMode: 0
+      delayAfter: 0.5
+      nextLineId: 
+  - sectionId: J2_EAST_B_DONE
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: EB03
+      audioFileName: Chapter01/EB03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u597D\u6837\u7684\u3002\u4ECE\u6728\u67B6\u781A\u6258\u4E0A\u53D6\u8D70\u90A3\u622A\u677E\u58A8\u952D\u5427\uFF0C\u63A8\u5F00\u94DC\u5957\u51D1\u8FD1\u9F3B\u5C16\u8F7B\u55C5\uFF0C\u677E\u70DF\u6E05\u6C14\u80FD\u5E2E\u4F60\u8FC5\u901F\u56DE\u8865\u5EA6\u529B\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J3_TIANYI_MAIN
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: TY01
+      audioFileName: Chapter01/TY01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FD9\u4FBF\u662F\u5929\u4EEA\u9601\u91CC\u7684\u6D4B\u5019\u5929\u4EEA\u3002\u5927\u8131\u6263\u90A3\u4E00\u523B\uFF0C\u4E2D\u67A2\u4E3B\u8F74\u5D29\u65AD\uFF0C\u5916\u73AF\u50F5\u6B7B\uFF0C\u53EA\u5269\u5185\u73AF\u8FD8\u5728\u5B64\u96F6\u96F6\u5730\u8F6C\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J3_TIANYI_WEST
+    defaultPriority: 1
+    defaultConflictPolicy: 2
+    lines:
+    - lineId: TY02
+      audioFileName: Chapter01/TY02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u897F\u8FB9\u5D16\u680F\u5916\u90A3\u4E9B\u6D6E\u7A7A\u7684\u5CA9\u5757\u548C\u8131\u69AB\u91CD\u6881\uFF0C\u5C31\u662F\u754C\u5916\u7684\u5931\u5EA6\u771F\u76F8\u3002\u79BB\u4E86\u5B9A\u754C\u57FA\u77F3\uFF0C\u5929\u5730\u8FDE\u8F7B\u91CD\u4E0A\u4E0B\u90FD\u6CA1\u4E86\u51C6\u5934\u3002"
+      advanceMode: 0
+      delayAfter: 0.7
+      nextLineId: 
+  - sectionId: J3_OPTICAL_VISTA_INTRO
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: VS01
+      audioFileName: Chapter01/VS01.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u8FC7\u5E73\u6865\u5230\u4E1C\u89C2\u666F\u53F0\u4E86\u3002\u524D\u9762\u8FD9\u5C0A\u94DC\u67B6\uFF0C\u662F\u4F9D\u300A\u58A8\u7ECF\u300B\u5149\u8DEF\u9020\u7684\u4E09\u955C\u6298\u5149\u94DC\u9274\u53F0\u2014\u2014\u9AD8\u955C\u91C7\u666F\uFF0C\u4E2D\u955C\u6298\u5C04\uFF0C\u4E0B\u955C\u76F4\u5165\u4F60\u773C\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+    - lineId: VS02
+      audioFileName: Chapter01/VS02.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u4F38\u624B\u8F7B\u89E6\u76EE\u955C\u6846\uFF0C\u7B49\u5B9A\u76EE\u5E18\u6697\u5408\u518D\u7741\u773C\uFF0C\u4FBF\u80FD\u501F\u5149\u8DEF\u4FEF\u77B0\u5168\u9662\u3002\u89C2\u666F\u65F6\u8F7B\u634F\u677E\u6307\u53EF\u5207\u4E09\u5904\u955C\u89D2\uFF0C\u63E1\u62F3\u62D6\u8F6C\u5FAE\u8C03\u89C6\u91CE\uFF0C\u5F20\u5F00\u624B\u638C\u4FBF\u9000\u56DE\u539F\u5730\u3002"
+      advanceMode: 0
+      delayAfter: 0.6
+      nextLineId: 
+  - sectionId: J3_OPTICAL_VISTA_DONE
+    defaultPriority: 1
+    defaultConflictPolicy: 1
+    lines:
+    - lineId: VS03
+      audioFileName: Chapter01/VS03.wav
+      speaker: "\u7533\u5C60\uFF08\u8001\u8003\u5DE5\u5B98\uFF09"
+      text: "\u770B\u89C1\u5168\u9662\u4E09\u8FDB\u3001\u5929\u4EEA\u9AD8\u9601\uFF0C\u8FD8\u6709\u5317\u8C37\u4E91\u6D77\u6DF1\u5904\u90A3\u9053\u6A2A\u7A7A\u65AD\u8861\u4E86\u4E48\uFF1F\u90A3\u5C31\u662F\u54B1\u4EEC\u4E0B\u4E00\u7A0B\u2014\u2014\u65AD\u8861\u60AC\u9053\u3002"
+      advanceMode: 0
+      delayAfter: 0.8
+      nextLineId: 

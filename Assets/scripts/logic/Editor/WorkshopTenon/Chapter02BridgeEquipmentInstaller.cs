@@ -20,9 +20,9 @@ namespace NarutoVR.SealCombat.Editor
         public const string DrawId = "CH02_BRIDGE_DRAW";
         const string SourceSha256 = "e82f24bdef5532e0a39fc9551860a00f7de6aa9c7a15277f842b1d1c8a33681f";
         const string StageFolder = "Assets/ScriptableObjects/Chapter02Workshop";
-        const string BeltPath = "Assets/Art/Props/ShenShangToolBelt/ChapterToolBelt.prefab";
+        const string BeltPath = "Assets/Art/Prefabs/Props/ShenShangToolBelt/ChapterToolBelt.prefab";
         const string PassagePath = "Assets/Art/Glyphs/Passage.asset";
-        const string BronzePath = "Assets/Art/Environment/Opening/ConcentricGauge/Bronze/CG_A1_Bronze.mat";
+        const string BronzePath = "Assets/Art/Models/Mechanisms/ConcentricGauge/Bronze/CG_A1_Bronze.mat";
         const string StandName = "画符站位";
         const string TableName = "墨规画符石案";
         const string BarrierName = "断裂态 · 跨岸阻挡";

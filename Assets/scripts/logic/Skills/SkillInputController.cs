@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using NarutoVR.SealLab;
 using NarutoVR.SealCombat.Events;
@@ -57,6 +58,8 @@ namespace NarutoVR.SealCombat
         [InspectorName("状态采样间隔（秒）"), Min(.2f)] public float castTraceInterval = .5f;
         SkillCastTrace castTrace;
         double nextCastSnapshot, nextVoiceSnapshot, nextThrowSnapshot;
+        int hengProbeRemaining;
+        double lastHengProbeAt = double.NegativeInfinity;
         long castAttempt;
         string activatingSkill;
         public SkillMatchEngine Engine { get; private set; }
@@ -73,17 +76,48 @@ namespace NarutoVR.SealCombat
         }
         public event Action<string,double> SealConfirmed;
         [InspectorName("稳定成印时（印名）")] public UnityEngine.Events.UnityEvent<string> onSealConfirmed = new();
-        void ForwardSeal(string seal, double capturedAt)
+        readonly Dictionary<string, SealProfile> sealProfilesByName = new(StringComparer.Ordinal);
+        Lab cachedProfileLab;
+        SkillCatalog cachedProfileCatalog;
+
+        internal SealProfile ResolveSealProfile(string sealName)
         {
-            if (effects && lab)
+            if (string.IsNullOrWhiteSpace(sealName)) return null;
+            var currentLab = lab;
+            if (cachedProfileLab != currentLab || cachedProfileCatalog != catalog ||
+                (currentLab && currentLab.profiles != null && sealProfilesByName.Count == 0 && currentLab.profiles.Count > 0))
+                RebuildSealProfileLookup(currentLab);
+            return sealProfilesByName.TryGetValue(sealName, out var found) ? found : null;
+        }
+
+        void RebuildSealProfileLookup(Lab currentLab)
+        {
+            cachedProfileLab = currentLab;
+            cachedProfileCatalog = catalog;
+            sealProfilesByName.Clear();
+            if (currentLab && currentLab.profiles != null)
             {
-                foreach (var profile in lab.profiles)
+                foreach (var profile in currentLab.profiles)
+                    if (profile && !string.IsNullOrWhiteSpace(profile.sealName))
+                        sealProfilesByName.TryAdd(profile.sealName, profile);
+            }
+            if (catalog && catalog.skills != null)
+            {
+                foreach (var skill in catalog.skills)
                 {
-                    if (!profile || profile.sealName != seal || !profile.confirmationPrefab) continue;
-                    effects.PlaySealConfirmation(profile.confirmationPrefab, profile.handMode);
-                    break;
+                    if (!skill) continue;
+                    foreach (var profile in skill.GetSealProfiles())
+                        if (profile && !string.IsNullOrWhiteSpace(profile.sealName))
+                            sealProfilesByName.TryAdd(profile.sealName, profile);
                 }
             }
+        }
+
+        void ForwardSeal(string seal, double capturedAt)
+        {
+            var profile = ResolveSealProfile(seal);
+            if (effects && profile && profile.confirmationPrefab)
+                effects.PlaySealConfirmation(profile.confirmationPrefab, profile.handMode);
             EventCenter.Publish(PlayerEvents.SealConfirmed, new SealConfirmedNotice(this, seal, capturedAt));
             SealConfirmed?.Invoke(seal, capturedAt);
             onSealConfirmed.Invoke(seal);
@@ -207,7 +241,7 @@ namespace NarutoVR.SealCombat
             IReadOnlyList<SkillDefinition> recipes=definitions?definitions.skills:ConfiguredSkills;
             if(!lab||!effects)issues.Add("请配置骨骼实验台和效果执行器");
             if(recipes==null||recipes.Count==0)issues.Add("技能列表为空");
-            if(definitions&&definitions.matching!=null&&lab && definitions.matching.capacity<Math.Ceiling(definitions.matching.historySeconds*lab.maximumSampleRate)+2)
+            if(definitions&&definitions.matching!=null&&lab && definitions.matching.capacity<Math.Ceiling(definitions.matching.historySeconds*lab.EffectiveMaximumSampleRate)+2)
                 issues.Add("缓存容量不足以覆盖当前采样频率和历史时长，请增加目录中的容量");
             return issues;
         }
@@ -224,6 +258,12 @@ namespace NarutoVR.SealCombat
             TraceCast("controller_start","初始化技能目录与接线");
             var errors=MatcherConfigurationErrors(catalog);
             if(errors.Count>0)throw new InvalidOperationException(string.Join("；",errors));
+            bool traceHeng = lab.PicoMatching;
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+            traceHeng |= lab.TrackingSource.IndexOf("SteamVR", StringComparison.OrdinalIgnoreCase) >= 0;
+#endif
+            if (Debug.isDebugBuild && traceHeng && File.Exists(Path.Combine(Application.persistentDataPath, "pico-heng-trace.enable")))
+                hengProbeRemaining = 160;
             lab.recordOnStart=false;lab.SetTestMode(true);
             effects.BindDefinitions(ConfiguredSkills);
             BuildMatcher(SelectAvailableSkills());
@@ -235,8 +275,8 @@ namespace NarutoVR.SealCombat
             Report($"技能训练已启动：{Recipes.Count} 个有效配方。取消口令：{Engine.CancelPhrase}。");
         }
 
-        IReadOnlyList<SkillDefinition> SelectAvailableSkills() => HasSkillPermission == null ? ConfiguredSkills :
-            ConfiguredSkills.Where(skill => HasSkillPermission(skill.skillId)).ToArray();
+        IReadOnlyList<SkillDefinition> SelectAvailableSkills() => ConfiguredSkills
+            .Where(skill => skill && skill.castEnabled && (HasSkillPermission == null || HasSkillPermission(skill.skillId))).ToArray();
 
         internal void RefreshAvailableSkills()
         {
@@ -263,7 +303,7 @@ namespace NarutoVR.SealCombat
             Engine.IsCastConditionMet = skill => effects && effects.IsMouthConditionMet(skill, false);
             Engine.SealConfirmed += ForwardSeal;
             Engine.Tick(InputNow);
-            voicePhrases=Recipes.Where(r=>r.Mode!=SkillTriggerMode.GestureOnly).Select(r=>r.Phrase).Append(Engine.CancelPhrase).Distinct().ToArray();
+            voicePhrases=Engine.SpokenPhrases.Append(Engine.CancelPhrase).ToArray();
         }
 
         // 调用方先停用组件，OnDisable 已退订传输和表现。本次装配之后只接纳新输入。
@@ -328,6 +368,7 @@ namespace NarutoVR.SealCombat
             if(now>=nextCastSnapshot) {
                 nextCastSnapshot=now+Math.Max(.2,castTraceInterval);
                 TraceCast("match_snapshot",$"状态={Engine.Status}；截止={Engine.PendingDeadline:F3}；帧间隔={Time.unscaledDeltaTime:F4}；追踪={(lab?lab.TrackingSource:"无")}",Engine.PendingSkillId,lab.Frame?.time??0);
+                RecordHengProbe(frame);
             }
             sealHintView?.Refresh(now);
             if(voice && now>=nextVoiceSnapshot) { nextVoiceSnapshot=now+2; TraceCast("voice_health",voice.BuildDebugDetails()); }
@@ -342,11 +383,23 @@ namespace NarutoVR.SealCombat
                 nextDiagnostic=now+Math.Max(.5,diagnosticInterval);
                 var pending=Recipes.First(r=>r.Id==Engine.PendingSkillId);
                 var expected = Engine.NextSeal(pending.Id);
-                var score=lab.Scores.FirstOrDefault(s=>s.profile&&s.profile.sealName==expected);
+                var expectedProfile = ResolveSealProfile(expected);
+                var score=lab.Scores.FirstOrDefault(s=>s.profile && (expectedProfile ? s.profile == expectedProfile : s.profile.sealName == expected));
                 if(score!=null)Debug.Log($"[技能等待] 本次有效阈值 {Math.Max(pending.Floor,score.profile.threshold-pending.Discount)*100:F1} 分；实际触发门槛：\n"+Engine.ObservationDiagnostics+"\n以下为基础模板明细：\n"+SealTestDiagnostics.Explain(score),this);
                 else Report($"等待 {expected}，但骨骼实验台中未找到该模板的评分，请检查印模板接线。");
             }
         }
+        void RecordHengProbe(SealFrame frame)
+        {
+            if (hengProbeRemaining <= 0 || frame?.left == null || !frame.left.fresh ||
+                !frame.left.tracked || frame.left.observedAt <= lastHengProbeAt) return;
+            var score = lab.Scores.FirstOrDefault(item => item.profile && item.profile.enableDiagnosticProbe);
+            if (score == null) return;
+            lastHengProbeAt = frame.left.observedAt;
+            hengProbeRemaining--;
+            TraceCast("pico_heng_features", SealTestDiagnostics.Explain(score), "shield.left", frame.left.observedAt);
+        }
+
         private bool OpenCancelPose()
         {
             var f=lab.Frame;

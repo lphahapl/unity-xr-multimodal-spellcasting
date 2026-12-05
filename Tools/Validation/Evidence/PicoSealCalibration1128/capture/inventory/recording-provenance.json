@@ -1,0 +1,1593 @@
+{
+  "classesByDistinctFileSha": {
+    "original-no-tracked-joints": 5,
+    "original": 15,
+    "selected-display-frames": 1,
+    "synthetic-fixture": 2,
+    "surrogate-left-guard-replay": 1,
+    "selected-teaching-frame": 3,
+    "original-excerpt": 3,
+    "artificial-mask-replay": 17
+  },
+  "rows": [
+    {
+      "sha256": "a2167e441c4df0006e0f8e0d9d2fbd7b844fa50c18c6c2233b6edd3bf6ac6b2b",
+      "bytes": 1737174,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261028-095723-175d3254e77442d0ac0ff1cce2779cf5.jsonl"
+      ],
+      "frames": 180,
+      "labels": {
+        "unlabelled": 180
+      },
+      "sources": {
+        "": 180
+      },
+      "leftJointCounts": {
+        "26": 180
+      },
+      "rightJointCounts": {
+        "26": 180
+      },
+      "leftTrackedValidFrames": 0,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "original-no-tracked-joints",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "": 180
+        }
+      }
+    },
+    {
+      "sha256": "d81328f4d3e53aef58b9de0c65f1fc998c795cde11b4311d7f120dec0964bfa4",
+      "bytes": 1717395,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261028-102434-3a352be8e3a249f7a3dfb1dd601a75f7.jsonl"
+      ],
+      "frames": 178,
+      "labels": {
+        "unlabelled": 178
+      },
+      "sources": {
+        "": 178
+      },
+      "leftJointCounts": {
+        "26": 178
+      },
+      "rightJointCounts": {
+        "26": 178
+      },
+      "leftTrackedValidFrames": 0,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "original-no-tracked-joints",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "": 178
+        }
+      }
+    },
+    {
+      "sha256": "db1b47d506cbaf6a18114b1774ef6c356e75374df664901f2a8f26a4a68ad2e3",
+      "bytes": 4449032,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-035523-fac6a7efd4d34a0fb9c3ea6fec13a7e9.jsonl"
+      ],
+      "frames": 208,
+      "labels": {
+        "unlabelled": 208
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 208
+      },
+      "leftJointCounts": {
+        "26": 208
+      },
+      "rightJointCounts": {
+        "26": 208
+      },
+      "leftTrackedValidFrames": 208,
+      "rightTrackedValidFrames": 208,
+      "bothTrackedValidFrames": 208,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 208
+        }
+      }
+    },
+    {
+      "sha256": "d9c2ff921e7216aa5bcdfc4553a58b2b604ce121a94e9fdaa0555b65703423c8",
+      "bytes": 4386018,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-035858-a1465a5ef8cc44dd93a3096505fc163d.jsonl"
+      ],
+      "frames": 205,
+      "labels": {
+        "unlabelled": 205
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 205
+      },
+      "leftJointCounts": {
+        "26": 205
+      },
+      "rightJointCounts": {
+        "26": 205
+      },
+      "leftTrackedValidFrames": 205,
+      "rightTrackedValidFrames": 205,
+      "bothTrackedValidFrames": 205,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 205
+        }
+      }
+    },
+    {
+      "sha256": "7aac76006a72c31f16c6110444b4e07e12e9e4096bd25272050016107e7dde16",
+      "bytes": 4435449,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-104916-15760e3226ca44c783464ce19ef071b6.jsonl"
+      ],
+      "frames": 207,
+      "labels": {
+        "unlabelled": 207
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 207
+      },
+      "leftJointCounts": {
+        "26": 207
+      },
+      "rightJointCounts": {
+        "26": 207
+      },
+      "leftTrackedValidFrames": 207,
+      "rightTrackedValidFrames": 207,
+      "bothTrackedValidFrames": 207,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 207
+        }
+      }
+    },
+    {
+      "sha256": "87b9e8ae9eed373403e708eb3b6aa3864e01cefea2a46713addf35e008fae798",
+      "bytes": 4021972,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-105107-f62459f7f01146ea8448a54bc1aa3a97.jsonl"
+      ],
+      "frames": 189,
+      "labels": {
+        "unlabelled": 189
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 189
+      },
+      "leftJointCounts": {
+        "26": 189
+      },
+      "rightJointCounts": {
+        "26": 189
+      },
+      "leftTrackedValidFrames": 189,
+      "rightTrackedValidFrames": 189,
+      "bothTrackedValidFrames": 189,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 189
+        }
+      }
+    },
+    {
+      "sha256": "0b862ad5216d05348fc23243a6bd60514029ad26dfd8fa94070940d78d1d2116",
+      "bytes": 4169225,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-105235-f3ed7245b8f8465baa8f57a40d4f1043.jsonl"
+      ],
+      "frames": 195,
+      "labels": {
+        "unlabelled": 195
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 195
+      },
+      "leftJointCounts": {
+        "26": 195
+      },
+      "rightJointCounts": {
+        "26": 195
+      },
+      "leftTrackedValidFrames": 195,
+      "rightTrackedValidFrames": 195,
+      "bothTrackedValidFrames": 195,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 195
+        }
+      }
+    },
+    {
+      "sha256": "b260454bf1ca0d032199a0450e0ebd5390dd1b6b208f405dfe24a30889383ccf",
+      "bytes": 4419125,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-105330-7ac48112e3cc43629317f14d15bb4744.jsonl"
+      ],
+      "frames": 207,
+      "labels": {
+        "unlabelled": 207
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 207
+      },
+      "leftJointCounts": {
+        "26": 207
+      },
+      "rightJointCounts": {
+        "26": 207
+      },
+      "leftTrackedValidFrames": 207,
+      "rightTrackedValidFrames": 207,
+      "bothTrackedValidFrames": 207,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 207
+        }
+      }
+    },
+    {
+      "sha256": "d26c04293249a2c7672dcc9183ae54c9168b999311cf3f06a18099f1c724058f",
+      "bytes": 4462307,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-105427-42d8750e4fca44e19a7135776ca052bd.jsonl"
+      ],
+      "frames": 209,
+      "labels": {
+        "unlabelled": 209
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 209
+      },
+      "leftJointCounts": {
+        "26": 209
+      },
+      "rightJointCounts": {
+        "26": 209
+      },
+      "leftTrackedValidFrames": 209,
+      "rightTrackedValidFrames": 209,
+      "bothTrackedValidFrames": 209,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 209
+        }
+      }
+    },
+    {
+      "sha256": "2136f9430c25696b5d7d2d8cfa3c99e3fd1d254f2ca5982990950989a1e1a3a0",
+      "bytes": 166661,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-110555-0911da225b36456ca1ae3ed4bb1927de.jsonl"
+      ],
+      "frames": 17,
+      "labels": {
+        "子": 17
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 17
+      },
+      "leftJointCounts": {
+        "26": 17
+      },
+      "rightJointCounts": {
+        "26": 17
+      },
+      "leftTrackedValidFrames": 0,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "original-no-tracked-joints",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 17
+        }
+      }
+    },
+    {
+      "sha256": "1ea78bc4c1475e0ba176fedccdb67ef1d7c1945e7be4a7b965e6bc7800d64b2c",
+      "bytes": 29419,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-110639-b5b88eed58cb4c678123a5d47ff925c4.jsonl"
+      ],
+      "frames": 3,
+      "labels": {
+        "子": 3
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 2,
+        "OpenXR / XR Hands / 尚未初始化": 1
+      },
+      "leftJointCounts": {
+        "26": 3
+      },
+      "rightJointCounts": {
+        "26": 3
+      },
+      "leftTrackedValidFrames": 0,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "original-no-tracked-joints",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 2,
+          "OpenXR / XR Hands / 尚未初始化": 1
+        }
+      }
+    },
+    {
+      "sha256": "8f7047eb1bf012f46bb284dd5386fac3c3b390a922391ffa50b0fd11330f53f4",
+      "bytes": 4467138,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-110658-fd229e44523247eaa611376f682b5752.jsonl"
+      ],
+      "frames": 210,
+      "labels": {
+        "unlabelled": 210
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 210
+      },
+      "leftJointCounts": {
+        "26": 210
+      },
+      "rightJointCounts": {
+        "26": 210
+      },
+      "leftTrackedValidFrames": 210,
+      "rightTrackedValidFrames": 210,
+      "bothTrackedValidFrames": 210,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 210
+        },
+        "historicalTemplateCorrespondence": "规",
+        "evidence": "D:/Temp/NarutoVR-T01Seal-20261124/handposes/index.json"
+      }
+    },
+    {
+      "sha256": "ec742ba0efbef7ba3749fecdb85e031bb17280f9354573039a94cc37d51be0e8",
+      "bytes": 6735149,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-111313-32f70570cc12410aae878f193b7f5e6d.jsonl",
+        "D:\\Temp\\HengDraft1127\\other-ju.jsonl"
+      ],
+      "frames": 315,
+      "labels": {
+        "丑": 315
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 315
+      },
+      "leftJointCounts": {
+        "26": 315
+      },
+      "rightJointCounts": {
+        "26": 315
+      },
+      "leftTrackedValidFrames": 315,
+      "rightTrackedValidFrames": 315,
+      "bothTrackedValidFrames": 315,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 315
+        },
+        "historicalTemplateCorrespondence": "矩",
+        "evidence": "D:/Temp/NarutoVR-T01Seal-20261124/handposes/index.json"
+      }
+    },
+    {
+      "sha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+      "bytes": 6705056,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261029-111525-15c3311412d144d394b80739c969e095.jsonl",
+        "D:\\Temp\\HengDraft1127\\other-lv.jsonl"
+      ],
+      "frames": 314,
+      "labels": {
+        "寅": 314
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 314
+      },
+      "leftJointCounts": {
+        "26": 314
+      },
+      "rightJointCounts": {
+        "26": 314
+      },
+      "leftTrackedValidFrames": 314,
+      "rightTrackedValidFrames": 314,
+      "bothTrackedValidFrames": 314,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 314
+        },
+        "historicalTemplateCorrespondence": "律",
+        "evidence": "D:/Temp/NarutoVR-T01Seal-20261124/handposes/index.json"
+      }
+    },
+    {
+      "sha256": "e55610ca28acd883becb317ef995ddb2579087e3a8aa06358ac2228803d76aec",
+      "bytes": 107952,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261122-171807-459542d24e1c4c7ea41eba128e2ff3c0.jsonl"
+      ],
+      "frames": 11,
+      "labels": {
+        "unlabelled": 11
+      },
+      "sources": {
+        "OpenXR / XR Hands / 尚未初始化": 11
+      },
+      "leftJointCounts": {
+        "26": 11
+      },
+      "rightJointCounts": {
+        "26": 11
+      },
+      "leftTrackedValidFrames": 0,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "original-no-tracked-joints",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / 尚未初始化": 11
+        }
+      }
+    },
+    {
+      "sha256": "56a24d921b726099086d269013c351962a94433512a4bb51f21a8fd78ccf4e3c",
+      "bytes": 4120038,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261122-171949-71e3c4dd87524d5d9d08045d0c09ca3e.jsonl",
+        "D:\\Temp\\HengDraft1127\\old-heng.jsonl"
+      ],
+      "frames": 195,
+      "labels": {
+        "unlabelled": 195
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 195
+      },
+      "leftJointCounts": {
+        "26": 195
+      },
+      "rightJointCounts": {
+        "26": 195
+      },
+      "leftTrackedValidFrames": 195,
+      "rightTrackedValidFrames": 195,
+      "bothTrackedValidFrames": 195,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 195
+        }
+      }
+    },
+    {
+      "sha256": "f718c00c6ee3f0b58cba52ff89add5f201954f4d139c36a8544aa00e303ebb62",
+      "bytes": 4474423,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261127-112457-f02bdf2cf996478a835f1029765cd63a.jsonl",
+        "D:\\Temp\\HengDraft1127\\new.jsonl"
+      ],
+      "frames": 210,
+      "labels": {
+        "unlabelled": 210
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 210
+      },
+      "leftJointCounts": {
+        "26": 210
+      },
+      "rightJointCounts": {
+        "26": 210
+      },
+      "leftTrackedValidFrames": 210,
+      "rightTrackedValidFrames": 210,
+      "bothTrackedValidFrames": 210,
+      "classification": {
+        "kind": "original",
+        "hardware": "Quest 3 via Steam Link; contemporaneous vrserver and HMD",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 210
+        },
+        "evidence": "D:/Temp/QuestHandReview1127/frames/provenance.json"
+      }
+    },
+    {
+      "sha256": "a92c5a173bd1e5d795d9ec738eb0ed2391f26abd71a67ea27c92663a17295b91",
+      "bytes": 4202457,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-091651-83eb203c8ff84303bd20b5ceac2c872f.jsonl"
+      ],
+      "frames": 197,
+      "labels": {
+        "规印": 197
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 197
+      },
+      "leftJointCounts": {
+        "26": 197
+      },
+      "rightJointCounts": {
+        "26": 197
+      },
+      "leftTrackedValidFrames": 197,
+      "rightTrackedValidFrames": 197,
+      "bothTrackedValidFrames": 197,
+      "classification": {
+        "kind": "original",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 197
+        },
+        "evidence": "headset-time-correlation.json",
+        "intention": "recording label 规印"
+      }
+    },
+    {
+      "sha256": "134aab238225c12e5b68dd66abf45cc163497e62b77335e2458a4d9928e50f97",
+      "bytes": 2349975,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-100959-35b4fd1c502b4a43a36cbd1c790060ea.jsonl"
+      ],
+      "frames": 110,
+      "labels": {
+        "衡印": 110
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 110
+      },
+      "leftJointCounts": {
+        "26": 110
+      },
+      "rightJointCounts": {
+        "26": 110
+      },
+      "leftTrackedValidFrames": 110,
+      "rightTrackedValidFrames": 110,
+      "bothTrackedValidFrames": 110,
+      "classification": {
+        "kind": "original",
+        "hardware": "PICO 4 Ultra Enterprise via Steam Link",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 110
+        },
+        "evidence": "headset-time-correlation.json",
+        "intention": "recording label 衡印"
+      }
+    },
+    {
+      "sha256": "94bd41191eecdb3a15844fc6fc3803d4bde7b79617d81ad2f4d4a8649262a15a",
+      "bytes": 4187860,
+      "paths": [
+        "C:\\Users\\鲁迅\\AppData\\LocalLow\\DefaultCompany\\NarutoVR\\SealRecordings\\hands-20261128-101012-796469d7246d42b7a503c9979643c01c.jsonl"
+      ],
+      "frames": 196,
+      "labels": {
+        "衡印": 196
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 196
+      },
+      "leftJointCounts": {
+        "26": 196
+      },
+      "rightJointCounts": {
+        "26": 196
+      },
+      "leftTrackedValidFrames": 196,
+      "rightTrackedValidFrames": 196,
+      "bothTrackedValidFrames": 196,
+      "classification": {
+        "kind": "original",
+        "hardware": "PICO 4 Ultra Enterprise via Steam Link",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 196
+        },
+        "evidence": "headset-time-correlation.json",
+        "intention": "recording label 衡印"
+      }
+    },
+    {
+      "sha256": "6d21393628ecf11675b3f76c472e070452bf4490400df42b9c4b5af3a45d7c1b",
+      "bytes": 172906,
+      "paths": [
+        "D:\\Temp\\Naruto-ChapterEntry-QA-1126\\Project\\Assets\\QuestHandTrial\\RecordedFrames.txt",
+        "D:\\Temp\\QuestHandReview1127\\frames\\selected.ndjson",
+        "D:\\Temp\\QuestHandReview1127\\trial\\Assets\\QuestHandTrial\\RecordedFrames.txt"
+      ],
+      "frames": 8,
+      "labels": {
+        "unlabelled": 6,
+        "丑": 1,
+        "寅": 1
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 8
+      },
+      "leftJointCounts": {
+        "26": 8
+      },
+      "rightJointCounts": {
+        "26": 8
+      },
+      "leftTrackedValidFrames": 8,
+      "rightTrackedValidFrames": 8,
+      "bothTrackedValidFrames": 8,
+      "classification": {
+        "kind": "selected-display-frames",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 8
+        },
+        "evidence": "D:/Temp/QuestHandReview1127/frames/provenance.json"
+      }
+    },
+    {
+      "sha256": "4571d99a24875cdde21fe45bd14ca4efbda5fac08f513762af5c3eaa3ad18fa3",
+      "bytes": 13884,
+      "paths": [
+        "D:\\Temp\\NarutoHandRig20261121\\UnityProject\\Logs\\SealLabChecks\\hands-20261122-162753-095ce41f0d694c1582d0712bd34eacc5.jsonl",
+        "D:\\Temp\\NarutoHandRig20261121\\UnityProject\\Logs\\SealLabChecks\\hands-20261122-165537-f4c53a96584d433abbe1ee22e57ff0c0.jsonl",
+        "D:\\Temp\\NarutoVR-PicoHengBuild1127\\Logs\\SealLabChecks\\hands-20261127-153452-079f6c01f3d74b0695b9976ce319cbb4.jsonl",
+        "D:\\Temp\\NarutoVR-PicoHengBuild1127\\Logs\\SealLabChecks\\hands-20261127-153543-1c3c49c6b44648cc9a48b11ffb245bf5.jsonl",
+        "D:\\Temp\\NarutoVR-PicoHengBuild1127\\Logs\\SealLabChecks\\hands-20261127-154115-bcb048bcd7f8412e99a07cb622f3eb32.jsonl",
+        "D:\\Temp\\NarutoVR-PicoHengBuild1127\\Logs\\SealLabChecks\\hands-20261127-154425-cca5559fc7f04b0792d9222e171f7bc0.jsonl",
+        "D:\\Temp\\NarutoVR-SkillPermission-20261119\\Logs\\SealLabChecks\\hands-20261122-124114-bbba3cb5fe4e42a582beb6d6dd3d4619.jsonl",
+        "D:\\Temp\\NarutoVR-SkillPermission-20261119\\Logs\\SealLabChecks\\hands-20261122-125332-6a08f42d8e48453d9431c33acbf70b6c.jsonl",
+        "D:\\UnityProjects\\NarutoVR\\Logs\\SealLabChecks\\hands-20261118-151308-9bf330ff0c75418cbb1f20a68c8a1623.jsonl",
+        "D:\\UnityProjects\\NarutoVR\\Logs\\SealLabChecks\\hands-20261118-152101-2cf560baa37a4b0784cd8db37844a696.jsonl"
+      ],
+      "frames": 1,
+      "labels": {
+        "synthetic-test-only": 1
+      },
+      "sources": {
+        "XR Hands test fixture": 1
+      },
+      "leftJointCounts": {
+        "26": 1
+      },
+      "rightJointCounts": {
+        "26": 1
+      },
+      "leftTrackedValidFrames": 1,
+      "rightTrackedValidFrames": 1,
+      "bothTrackedValidFrames": 1,
+      "classification": {
+        "kind": "synthetic-fixture",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "XR Hands test fixture": 1
+        }
+      }
+    },
+    {
+      "sha256": "5144d8f4399d5aab32210cb745a863f614bd1f5f62abe8a09444ec3e05b880aa",
+      "bytes": 13831,
+      "paths": [
+        "D:\\Temp\\NarutoHandRig20261121\\UnityProject\\Logs\\SealLabChecks\\nonfinite.jsonl",
+        "D:\\Temp\\NarutoVR-PicoHengBuild1127\\Logs\\SealLabChecks\\nonfinite.jsonl",
+        "D:\\Temp\\NarutoVR-SkillPermission-20261119\\Logs\\SealLabChecks\\nonfinite.jsonl",
+        "D:\\UnityProjects\\NarutoVR\\Logs\\SealLabChecks\\nonfinite.jsonl"
+      ],
+      "frames": 1,
+      "labels": {
+        "synthetic-test-only": 1
+      },
+      "sources": {
+        "XR Hands test fixture": 1
+      },
+      "leftJointCounts": {
+        "26": 1
+      },
+      "rightJointCounts": {
+        "26": 1
+      },
+      "leftTrackedValidFrames": 1,
+      "rightTrackedValidFrames": 1,
+      "bothTrackedValidFrames": 1,
+      "classification": {
+        "kind": "synthetic-fixture",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "XR Hands test fixture": 1
+        }
+      }
+    },
+    {
+      "sha256": "169724f68afa124821cee6cfcfb4af0faa5d52d890e6d4711be0b27e91f5fb86",
+      "bytes": 466352,
+      "paths": [
+        "D:\\Temp\\NarutoVR-LeftShield-20261122\\ball-calibration\\hands-20261122-125641-421f13b8b272488eac13698139f6e30e.jsonl",
+        "D:\\Temp\\NarutoVR-LeftShield-20261122\\solo-calibration\\hands-20261122-124822-7ab5be8f61df435991aed69169db2043.jsonl",
+        "D:\\Temp\\NarutoVR-LeftShield-20261122\\solo-calibration\\hands-20261122-125510-2b58199740a747daa1facc4962756fc3.jsonl",
+        "D:\\Temp\\NarutoVR-LeftShield-20261122\\sword-calibration\\hands-20261122-125810-a729ba4814bc41f4a26792233a595f53.jsonl"
+      ],
+      "frames": 30,
+      "labels": {
+        "左手护印": 30
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 30
+      },
+      "leftJointCounts": {
+        "26": 30
+      },
+      "rightJointCounts": {
+        "26": 30
+      },
+      "leftTrackedValidFrames": 30,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "surrogate-left-guard-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 30
+        },
+        "evidence": "D:/Temp/NarutoVR-LeftShield-20261122/LeftGuardScenePlay20261122.cs:65-76; cropped old 丑, blank right hand and assigned 左手护印"
+      }
+    },
+    {
+      "sha256": "8c8f40b0123d58120eff3f4c76a02a7042cadff03e37b9a57ffa1ae378c05a2f",
+      "bytes": 21251,
+      "paths": [
+        "D:\\Temp\\NarutoVR-LongSealMovie-20261122\\handposes\\gui.json",
+        "D:\\Temp\\NarutoVR-SealHintCards-20261122\\handposes\\gui.json",
+        "D:\\Temp\\NarutoVR-T01Seal-20261124\\handposes\\gui.json"
+      ],
+      "frames": 1,
+      "labels": {
+        "unlabelled": 1
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 1
+      },
+      "leftJointCounts": {
+        "26": 1
+      },
+      "rightJointCounts": {
+        "26": 1
+      },
+      "leftTrackedValidFrames": 1,
+      "rightTrackedValidFrames": 1,
+      "bothTrackedValidFrames": 1,
+      "classification": {
+        "kind": "selected-teaching-frame",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 1
+        },
+        "evidence": "D:/Temp/NarutoVR-T01Seal-20261124/handposes/index.json"
+      }
+    },
+    {
+      "sha256": "49139d9b5e49125881c19c534c0b902603e907407aec802493c06d515a6c8da9",
+      "bytes": 21341,
+      "paths": [
+        "D:\\Temp\\NarutoVR-LongSealMovie-20261122\\handposes\\ju.json",
+        "D:\\Temp\\NarutoVR-SealHintCards-20261122\\handposes\\ju.json",
+        "D:\\Temp\\NarutoVR-T01Seal-20261124\\handposes\\ju.json"
+      ],
+      "frames": 1,
+      "labels": {
+        "丑": 1
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 1
+      },
+      "leftJointCounts": {
+        "26": 1
+      },
+      "rightJointCounts": {
+        "26": 1
+      },
+      "leftTrackedValidFrames": 1,
+      "rightTrackedValidFrames": 1,
+      "bothTrackedValidFrames": 1,
+      "classification": {
+        "kind": "selected-teaching-frame",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 1
+        },
+        "evidence": "D:/Temp/NarutoVR-T01Seal-20261124/handposes/index.json"
+      }
+    },
+    {
+      "sha256": "deb3d5e29316f62df2d209d675cbd1b5a5ac9406b6591e5e4a7874f52f2b14ee",
+      "bytes": 21385,
+      "paths": [
+        "D:\\Temp\\NarutoVR-LongSealMovie-20261122\\handposes\\lv.json",
+        "D:\\Temp\\NarutoVR-SealHintCards-20261122\\handposes\\lv.json",
+        "D:\\Temp\\NarutoVR-T01Seal-20261124\\handposes\\lv.json"
+      ],
+      "frames": 1,
+      "labels": {
+        "寅": 1
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 1
+      },
+      "leftJointCounts": {
+        "26": 1
+      },
+      "rightJointCounts": {
+        "26": 1
+      },
+      "leftTrackedValidFrames": 1,
+      "rightTrackedValidFrames": 1,
+      "bothTrackedValidFrames": 1,
+      "classification": {
+        "kind": "selected-teaching-frame",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 1
+        },
+        "evidence": "D:/Temp/NarutoVR-T01Seal-20261124/handposes/index.json"
+      }
+    },
+    {
+      "sha256": "6dbb4f3fe6ff445ebde8c7d39fbd23fab763bfdaaa60efcb6c7764e0462435c9",
+      "bytes": 1020663,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-gui-baseline.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "original-excerpt",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "8f7047eb1bf012f46bb284dd5386fac3c3b390a922391ffa50b0fd11330f53f4",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "b1838ecc499f60df6a6e02868d53b2a6965fb6f7238e2e89cde2c325396f875a",
+      "bytes": 1020672,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-gui-brief-ring-loss.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "8f7047eb1bf012f46bb284dd5386fac3c3b390a922391ffa50b0fd11330f53f4",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "54e6b94585127c13561dea2912466f246249d04e8af170fd3211e783cc1845a6",
+      "bytes": 1022231,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-gui-repeated-observation.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "8f7047eb1bf012f46bb284dd5386fac3c3b390a922391ffa50b0fd11330f53f4",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "713ce57ff0e026247b3b1743a8f0b8fff8bcd40cb201f9db0aec8e7dad155bdd",
+      "bytes": 1022295,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-gui-right-untracked.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "8f7047eb1bf012f46bb284dd5386fac3c3b390a922391ffa50b0fd11330f53f4",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "b69ec21e30e50394dab48c05861ac62cc236c4c3b03aca900c421c66dce501dc",
+      "bytes": 1020807,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-gui-ring-tip-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "8f7047eb1bf012f46bb284dd5386fac3c3b390a922391ffa50b0fd11330f53f4",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "ba8f972a9f6c7cee6cba0004f470c01de856add401afea591c9631f4d2bd0c4b",
+      "bytes": 1020951,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-gui-two-index-tips-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "8f7047eb1bf012f46bb284dd5386fac3c3b390a922391ffa50b0fd11330f53f4",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "f29bc4537a6ba026e4d9839934ff27de425a9c8f1840fd9ef413f3a2e54435a1",
+      "bytes": 1025946,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-baseline.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "original-excerpt",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "5f0d4b9dfab4546bdca22fe5057d8b70189a7d6544ae1a6117a6e5a6bb42f9cb",
+      "bytes": 1025955,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-brief-ring-loss.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "e09cfb19514b9e7f4f98315fd31d3639a45cfe4ff1e9220082175fdda0103964",
+      "bytes": 1026090,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-left-index-tip-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "Compared all 48 decoded frames to historical-lv-baseline, differing only in three confidence/validity flags of the nominated hand."
+      }
+    },
+    {
+      "sha256": "f31ea0600de7f7d3418f09eea60fad6156475ef6e3119f2d8e6b7112884fc240",
+      "bytes": 1026748,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-repeated-observation.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "0f8a8fb42f1b5ce9dbc2e35ba3c97ad3ef1cdbb033a72c501f07473a71064729",
+      "bytes": 1026090,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-right-index-tip-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "Compared all 48 decoded frames to historical-lv-baseline, differing only in three confidence/validity flags of the nominated hand."
+      }
+    },
+    {
+      "sha256": "eba2c39a9b17054ffa0d633ac6282d232cf6103d3af84b8751e7ca451d34c628",
+      "bytes": 1027578,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-right-untracked.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "1b8bbb7a0aa2c6557a0870a9fd6f98efb5666e64334c742d335b9355500344db",
+      "bytes": 1026090,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-ring-tip-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "31ebb848b2f5309c50f8addf2222948bdec427f8b08228a7b6f23f4ba0454a36",
+      "bytes": 1026234,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\historical-lv-two-index-tips-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "寅": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "eb2fca20e4e23e502ecdf48c4c7b7520192eb34682bd7ca7a14d05485c5257ca",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "4dc99615beee0add7733dd6496dbac4d4c97e7ed7c19358bdfcb6e4b1ddbc7f8",
+      "bytes": 1022499,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\quest3-1127-start-baseline.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "original-excerpt",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "f718c00c6ee3f0b58cba52ff89add5f201954f4d139c36a8544aa00e303ebb62",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "070d7c21a91c7653519644b4fbe3507ca4ab177f205848266914e00629330a7e",
+      "bytes": 1022508,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\quest3-1127-start-brief-ring-loss.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "f718c00c6ee3f0b58cba52ff89add5f201954f4d139c36a8544aa00e303ebb62",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "17c950ca126900af538ec6e44a96d02dad2495ca4cd1542b722b4bb3b7b6c6ba",
+      "bytes": 1021782,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\quest3-1127-start-repeated-observation.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "f718c00c6ee3f0b58cba52ff89add5f201954f4d139c36a8544aa00e303ebb62",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "ad2cebbbf07ddcfae0b926c5bbf063df5ace6e6aa412ad254935504e2cd1a0a4",
+      "bytes": 1024131,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\quest3-1127-start-right-untracked.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 0,
+      "bothTrackedValidFrames": 0,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "f718c00c6ee3f0b58cba52ff89add5f201954f4d139c36a8544aa00e303ebb62",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "909e9bff4b96ad1c1907495e472badd525858f308dac060ee63f59d5a1eef695",
+      "bytes": 1022643,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\quest3-1127-start-ring-tip-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "f718c00c6ee3f0b58cba52ff89add5f201954f4d139c36a8544aa00e303ebb62",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    },
+    {
+      "sha256": "4bbb02e2117aaf9c3f62ae711a65fe07f2f92adb22cf2bbbe60365aa7cc3487c",
+      "bytes": 1022787,
+      "paths": [
+        "D:\\Temp\\QuestPicoHands1127\\masked-replay\\quest3-1127-start-two-index-tips-missing.jsonl"
+      ],
+      "frames": 48,
+      "labels": {
+        "unlabelled": 48
+      },
+      "sources": {
+        "OpenXR / XR Hands / SteamVR/OpenXR": 48
+      },
+      "leftJointCounts": {
+        "26": 48
+      },
+      "rightJointCounts": {
+        "26": 48
+      },
+      "leftTrackedValidFrames": 48,
+      "rightTrackedValidFrames": 48,
+      "bothTrackedValidFrames": 48,
+      "classification": {
+        "kind": "artificial-mask-replay",
+        "hardware": "unconfirmed",
+        "runtimeRecorded": {
+          "OpenXR / XR Hands / SteamVR/OpenXR": 48
+        },
+        "sourceSha256": "f718c00c6ee3f0b58cba52ff89add5f201954f4d139c36a8544aa00e303ebb62",
+        "sourceLines": [
+          1,
+          48
+        ],
+        "evidence": "D:/Temp/QuestPicoHands1127/masked-replay/manifest.json"
+      }
+    }
+  ]
+}

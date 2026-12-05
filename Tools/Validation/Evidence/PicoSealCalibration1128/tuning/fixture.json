@@ -1,0 +1,56 @@
+{
+  "variants": [
+    "baseline",
+    "heng-hold110"
+  ],
+  "trials": [
+    {
+      "id": "ProtocolFixture.1.1",
+      "expected": "衡印",
+      "split": "development",
+      "trialKind": "standard",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\ProtocolFixture\\trial-0.jsonl",
+      "window": true,
+      "start": 10.0,
+      "end": 17,
+      "enter": 11.0,
+      "hold": 12.0,
+      "cover": 13.0,
+      "reveal": 14.0,
+      "nearMiss": 15.0,
+      "exit": 16.0
+    },
+    {
+      "id": "ProtocolFixture.2.1",
+      "expected": "衡印",
+      "split": "development",
+      "trialKind": "standard",
+      "file": "",
+      "window": true,
+      "start": 10.0,
+      "end": 14,
+      "enter": 11.0,
+      "hold": 12.0,
+      "cover": 13.0,
+      "reveal": 13.0,
+      "nearMiss": 13.0,
+      "exit": 13.0
+    },
+    {
+      "id": "ProtocolFixture.3.1",
+      "expected": "none",
+      "split": "development",
+      "trialKind": "standard",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\ProtocolFixture\\trial-2.jsonl",
+      "window": true,
+      "start": 10.0,
+      "end": 14,
+      "enter": 11.0,
+      "hold": 12.0,
+      "cover": 13.0,
+      "reveal": 13.0,
+      "nearMiss": 13.0,
+      "exit": 13.0
+    }
+  ]
+}

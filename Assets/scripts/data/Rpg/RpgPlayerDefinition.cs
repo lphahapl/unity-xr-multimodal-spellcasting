@@ -24,6 +24,12 @@ namespace NarutoVR.SealCombat.Rpg
         [Header("受击反馈")]
         [InspectorName("视口边缘提示强度"), Range(0, 1), Tooltip("实际损失生命时在视野边缘显示短暂朱砂色。设为 0 可关闭。")]
         public float hitVignetteIntensity = 1;
+        [InspectorName("本体受击音效")]
+        public AudioClip hitClip;
+        [InspectorName("护盾吸收音效")]
+        public AudioClip shieldHitClip;
+        [InspectorName("受击音量"), Range(0, 1)]
+        public float hitVolume = .85f;
 
         internal IEnumerable<string> StartingSkillIds => startingSkills.Select(skill => skill ? skill.skillId : null);
 

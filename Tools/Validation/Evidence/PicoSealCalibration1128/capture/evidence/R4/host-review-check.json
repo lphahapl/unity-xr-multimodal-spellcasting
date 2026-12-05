@@ -1,0 +1,22 @@
+{
+  "scope": "Synthetic images, session and observations; no device",
+  "decoded": 101,
+  "movieDecoded": true,
+  "matchedLeft": {
+    "matched": 101,
+    "unmatched": 0,
+    "distanceMs": {
+      "count": 101,
+      "median": 1.000000000000334,
+      "p95": 1.000000000000334,
+      "max": 1.000000000000334
+    }
+  },
+  "missingRight": {
+    "matched": 0,
+    "unmatched": 101,
+    "distanceMs": null
+  },
+  "crossAttemptMatches": 0,
+  "toleranceMs": 100
+}

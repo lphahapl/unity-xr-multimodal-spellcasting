@@ -1,0 +1,162 @@
+{
+ "tcn": {
+  "blind75": {
+   "name": "V3ML-tcn",
+   "stdDenom": 50,
+   "strictFirst": 5,
+   "stableHold": 39,
+   "eqFirstPct": 16.67,
+   "eqStablePct": 83.33,
+   "duplicateEntries": 11,
+   "prematureEntries": 54,
+   "wrongSealEntries": 2,
+   "verifiedNoSeal": {
+    "valid": 7,
+    "affected": 0,
+    "enterEvents": 0,
+    "activeMs": 0.0,
+    "abstainedMs": 0.0
+   },
+   "intentNegativesHold": {
+    "total": 20,
+    "affected": 4,
+    "activeMs": 4566.3
+   },
+   "p03First5": {
+    "strict": 0,
+    "holdSeen": 5,
+    "denom": 5
+   },
+   "exitSticky150": "41/41",
+   "byPerson": {
+    "P01": {
+     "denom": 10,
+     "strict": 0,
+     "stable": 10
+    },
+    "P02": {
+     "denom": 10,
+     "strict": 5,
+     "stable": 8
+    },
+    "P03": {
+     "denom": 30,
+     "strict": 0,
+     "stable": 21
+    }
+   }
+  },
+  "live_s2": {
+   "name": "V3ML-tcn",
+   "split": "s2",
+   "posTrials": 10,
+   "holdPct": 100.0,
+   "stable18s": "10/10",
+   "strictFirst": "1/10",
+   "prematurePos": 9,
+   "wrongEdgesPos": 0,
+   "neutralFpTrials": 9,
+   "neutralFpFrames": 457,
+   "negTrialsFp": "0/4",
+   "negHoldFpTrials": "0/4",
+   "exitStickyMeanMs": 784.9,
+   "exitStickyMaxMs": 2154.2
+  },
+  "live_s1_insample": {
+   "name": "V3ML-tcn",
+   "split": "s1",
+   "posTrials": 10,
+   "holdPct": 98.72,
+   "stable18s": "9/10",
+   "strictFirst": "2/10",
+   "prematurePos": 8,
+   "wrongEdgesPos": 0,
+   "neutralFpTrials": 8,
+   "neutralFpFrames": 235,
+   "negTrialsFp": "0/4",
+   "negHoldFpTrials": "0/4",
+   "exitStickyMeanMs": 816.3,
+   "exitStickyMaxMs": 1588.1
+  }
+ },
+ "gru": {
+  "blind75": {
+   "name": "V3ML-gru",
+   "stdDenom": 50,
+   "strictFirst": 5,
+   "stableHold": 40,
+   "eqFirstPct": 16.67,
+   "eqStablePct": 84.44,
+   "duplicateEntries": 11,
+   "prematureEntries": 52,
+   "wrongSealEntries": 2,
+   "verifiedNoSeal": {
+    "valid": 7,
+    "affected": 0,
+    "enterEvents": 0,
+    "activeMs": 0.0,
+    "abstainedMs": 0.0
+   },
+   "intentNegativesHold": {
+    "total": 20,
+    "affected": 6,
+    "activeMs": 8585.2
+   },
+   "p03First5": {
+    "strict": 0,
+    "holdSeen": 5,
+    "denom": 5
+   },
+   "exitSticky150": "42/42",
+   "byPerson": {
+    "P01": {
+     "denom": 10,
+     "strict": 0,
+     "stable": 10
+    },
+    "P02": {
+     "denom": 10,
+     "strict": 5,
+     "stable": 8
+    },
+    "P03": {
+     "denom": 30,
+     "strict": 0,
+     "stable": 22
+    }
+   }
+  },
+  "live_s2": {
+   "name": "V3ML-gru",
+   "split": "s2",
+   "posTrials": 10,
+   "holdPct": 97.78,
+   "stable18s": "9/10",
+   "strictFirst": "1/10",
+   "prematurePos": 9,
+   "wrongEdgesPos": 0,
+   "neutralFpTrials": 9,
+   "neutralFpFrames": 441,
+   "negTrialsFp": "0/4",
+   "negHoldFpTrials": "0/4",
+   "exitStickyMeanMs": 800.5,
+   "exitStickyMaxMs": 2266.0
+  },
+  "live_s1_insample": {
+   "name": "V3ML-gru",
+   "split": "s1",
+   "posTrials": 10,
+   "holdPct": 99.23,
+   "stable18s": "9/10",
+   "strictFirst": "2/10",
+   "prematurePos": 8,
+   "wrongEdgesPos": 0,
+   "neutralFpTrials": 8,
+   "neutralFpFrames": 207,
+   "negTrialsFp": "0/4",
+   "negHoldFpTrials": "0/4",
+   "exitStickyMeanMs": 936.1,
+   "exitStickyMaxMs": 1610.6
+  }
+ }
+}

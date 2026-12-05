@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "checks": [
+    "requires-frozen-selection",
+    "A/B reads zero held-out raw files",
+    "A/B choice frozen",
+    "already frozen",
+    "C contains R4.1 templates, current baseline and locked choice only",
+    "input plan changed",
+    "Frozen development contract changed"
+  ]
+}

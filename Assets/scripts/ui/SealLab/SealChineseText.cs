@@ -14,6 +14,8 @@ namespace NarutoVR.SealLab
                 "Both.MiddleTipDistance" => "双中指尖间距",
                 "Both.ThumbTipDistance" => "双拇指尖间距",
                 "Both.IndexDirectionAngle" => "双食指方向夹角",
+                SealProfile.FourFingerLateralGapId => "两手四指最大相邻侧向间距",
+                SealProfile.FourFingerAxisSpreadId => "两手四指最大相邻方向差",
                 "Both.RightWristInLeft.X" => "右腕相对左腕·横向偏移",
                 "Both.RightWristInLeft.Y" => "右腕相对左腕·纵向偏移",
                 "Both.RightWristInLeft.Z" => "右腕相对左腕·前后偏移",
@@ -29,7 +31,7 @@ namespace NarutoVR.SealLab
             return (parts[0] == "L" ? "左手·" : "右手·") + finger + "·" + shape;
         }
         public static string Unit(string unit) => unit switch
-        { "deg" => "度", "m" => "米", "m@scale1" => "米（标准手尺度）", _ => unit ?? "" };
+        { "deg" => "度", "m" => "米", "m@scale1" => "米（标准手尺度）", "palm-width" => "倍掌宽", _ => unit ?? "" };
         public static string SampleLabel(string label) => label switch
         { "unlabelled" => "未标注", "none" => "无印（负样本）", "transition" => "换印过程", "near_miss" => "相近错误印", _ => label ?? "" };
         public static string Reason(string reason) => reason switch
@@ -42,6 +44,8 @@ namespace NarutoVR.SealLab
             "No positive weights" => "没有大于零的权重",
             "No profile" => "尚未选择模板",
             "Required feature missing" => "必需特征缺失",
+            "Four fingers not together" => "两手食指至小指未并拢",
+            "Invalid four-finger setting" => "双手四指并拢设置无效",
             "Insufficient tracking coverage" => "有效特征覆盖率不足",
             "Below score threshold" => "低于得分阈值",
             "Score passed; waiting for hold time" => "单帧达标，等待保持时间与歧义检查",

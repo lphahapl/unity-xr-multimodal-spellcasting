@@ -43,7 +43,7 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("驻留提示进度"), Range(.5f,.95f)] public float dwellCueThreshold = .75f;
         [InspectorName("启用投掷拒绝音")] public bool playThrowRejectedCue = true;
 
-        public string LastFeedback { get; private set; } = "左食指伸直后移动选方向，保持至金圈填满；右掌独立短划闪避";
+        public string LastFeedback { get; private set; } = "左食指指向行走，握拳快跑；空着的右手从胸前快推闪避";
         public bool PathVisible => path && path.enabled && path.gameObject.activeInHierarchy;
         public float VisibleDwellProgress { get; private set; }
         public int CueCount { get; private set; }
@@ -134,7 +134,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (!controller || !movement || !visuals) return;
             bool active = controller.CanAct;
-            bool chapterWalking = controller.chapter && controller.chapter.UsesWorldNavigationMarks && movement.UsesEncounterModes && !movement.EncounterCombat;
+            bool chapterWalking = controller.chapter && controller.chapter.UsesWorldNavigationMarks && movement.UsesEncounterModes && !movement.UsingCombatNodes;
             if (active && !chapterWalking && movement.NavigationActive && !wasNavigating)
                 Present(RpgActionCue.NavigationReady);
             if (active && movement.SealProtectionActive && !wasProtected)
@@ -200,7 +200,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (openingMarks != null && movement.UsesEncounterModes)
             {
                 feet.enabled = landing.enabled = progress.enabled = flow.enabled = false;
-                bool showMarks = visible && movement.isActiveAndEnabled && (movement.EncounterCombat || movement.PickingGround) &&
+                bool showMarks = visible && movement.isActiveAndEnabled && (movement.UsingCombatNodes || movement.PickingGround) &&
                     !movement.EncounterSlideActive && !movement.SealProtectionActive && !controller.UiInputOwned;
                 bool selected = showMarks && pointing;
                 path.enabled = showMarks && (pointing || guide);
@@ -320,7 +320,7 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 case RpgActionCue.NavigationReady:
                     LastFeedback = movement.PickingGround ? movement.ExplorationHint :
-                        openingMarks != null && movement.EncounterCombat ? "看向地面圆规并伸出左食指，金圈填满后到达选中落点" : "导航已准备：左食指前后左右移动选择落点";
+                        openingMarks != null && movement.EncounterCombat ? "看向地面圆规并伸出左食指，金圈填满后到达选中落点" : "导航已准备：左食指指向行走，握拳快跑";
                     break;
                 case RpgActionCue.TargetSelected: LastFeedback = "落点已选中：保持方向至金色进度圈填满"; break;
                 case RpgActionCue.Moved:
@@ -348,8 +348,13 @@ namespace NarutoVR.SealCombat.Rpg
                     cue == RpgActionCue.CastReady && effects.LastActivationAudioHandled ||
                     cue == RpgActionCue.Launched && effects.LastLaunchAudioHandled ||
                     cue == RpgActionCue.Hit && effects.LastImpactAudioHandled);
-                if (!skillHandled) speaker.PlayOneShot(sound, volume);
-                SoundCount++;
+                bool interactionHandled = controller && controller.LastInteractionAudioHandled &&
+                    (cue == RpgActionCue.Progress || cue == RpgActionCue.Blocked);
+                if (!skillHandled && !interactionHandled)
+                {
+                    speaker.PlayOneShot(sound, volume);
+                    SoundCount++;
+                }
             }
             if (openingMarks != null && movement.UsesEncounterModes && (cue == RpgActionCue.NavigationReady || cue == RpgActionCue.TargetSelected ||
                 cue == RpgActionCue.Moved || cue == RpgActionCue.DwellNearComplete)) return;

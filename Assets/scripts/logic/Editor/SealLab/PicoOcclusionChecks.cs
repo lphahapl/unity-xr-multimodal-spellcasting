@@ -21,7 +21,7 @@ namespace NarutoVR.Editor
             var gui = LoadSeal("规印");
             var heng = LoadSeal("衡印");
             var dragon = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/ScriptableObjects/技能定义配置/龙火之术.asset");
-            Check(dragon && dragon.sealName == lv.sealName && dragon.castCondition == SkillCastCondition.SealNearMouth,
+            Check(dragon && dragon.sealSequence is { Length: 1 } && dragon.sealSequence[0] == lv && dragon.castCondition == SkillCastCondition.SealNearMouth,
                 "production dragon uses Lv and the mouth condition");
             Check(new[] {lv, gui, heng}.All(p => p.pico != null && p.pico.minimumCoverage > 0),
                 "three production profiles opt into PICO");

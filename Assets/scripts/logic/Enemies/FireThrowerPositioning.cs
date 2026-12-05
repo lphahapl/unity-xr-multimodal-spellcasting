@@ -83,10 +83,27 @@ namespace NarutoVR.SealCombat.Enemies
             for (int bearingIndex = 0; bearingIndex < 3; bearingIndex++)
             {
                 float bearing = (bearingIndex - 1) * 65f + jitter;
+                CollectBearing(bearing, firstRing + bearingIndex);
+            }
+            // Narrow gaps behind cover can sit between the three preferred bearings.
+            // Try those gaps only after the usual selection fails, keeping the same sight and path rules.
+            if (count == 0)
+            {
+                for (int bearing = -60; bearing <= 60; bearing += 15)
+                    CollectBearing(bearing, firstRing);
+            }
+            if (count == 0) return false;
+            point = destination = accepted[UnityEngine.Random.Range(0, count)];
+            actor.Entity.RequestRepath();
+            hasDestination = true;
+            return true;
+
+            void CollectBearing(float bearing, int startingRing)
+            {
                 Vector3 direction = Quaternion.AngleAxis(bearing, Vector3.up) * forward;
                 for (int offset = 0; offset < 3; offset++)
                 {
-                    int ring = (firstRing + bearingIndex + offset) % 3;
+                    int ring = (startingRing + offset) % 3;
                     float radius = Mathf.Max(MinRange, actor.attackDistance * (.6f + ring * .2f));
                     if (!TryReach(actor.Agent, floor + direction * radius, out var sample) ||
                         !IsFiringPoint(actor, floor, forward, sample) ||
@@ -100,11 +117,6 @@ namespace NarutoVR.SealCombat.Enemies
                     if (separated) accepted[count++] = sample;
                 }
             }
-            if (count == 0) return false;
-            point = destination = accepted[UnityEngine.Random.Range(0, count)];
-            actor.Entity.RequestRepath();
-            hasDestination = true;
-            return true;
         }
 
         static bool IsFiringPoint(EnemyController actor, Vector3 floor, Vector3 forward, Vector3 p)

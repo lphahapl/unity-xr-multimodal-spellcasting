@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "sessionVersion": "Read session.protocolVersion. Absent means original v1. SealFrame.schema remains 1 on both versions.",
+  "package": "com.narutovr.pico.sealcapture",
+  "deviceRoot": "/sdcard/Android/data/com.narutovr.pico.sealcapture/files/SealRecordings/",
+  "sessionId": "Original native-YYYYMMDD-HHmmss-<8 hex> directory basename. Preserve it when pulling. Random seed and build GUID are separate fields.",
+  "sessionFile": "session.json",
+  "provenance": ["platform", "device", "package", "build", "appVersion", "engine", "utc", "seed", "requested", "trials"],
+  "eventFile": "events.jsonl",
+  "attemptKey": ["sessionId", "round", "trial", "attempt"],
+  "intention": ["target", "trialKind", "phase", "label", "repetition", "split"],
+  "holdout": "round 3, split=holdout. Keep whole trials together.",
+  "phaseEvents": ["cue", "phase-end"],
+  "attemptEndEvents": ["trial-complete", "aborted-pause", "aborted-clock-gap", "aborted-close"],
+  "rawAndFeatureJoin": "Use event file and featureFile paths and cumulative rows. Within each attempt join frame.time and left/right.version to features.time and leftVersion/rightVersion.",
+  "timebase": "time and observedAt are seconds since app start on Unity realtime clock. Each event has separate UTC ISO 8601. Across application launches join by sessionId; do not equate clocks of gameplay and capture.",
+  "negativeLabels": ["none", "none/natural-open", "none/fist", "near_miss/左食指指地", "covered-neutral/衡印"],
+  "hengChallengeLabels": ["covered/衡印", "revealed/衡印", "covered-entry/衡印", "covered-hold/衡印"],
+  "version1Default": {"rounds": 3, "trials": 30, "intervals": 129, "holdoutTrials": 10},
+  "expectedDefault": {"rounds": 3, "trials": 33, "intervals": 147, "holdoutTrials": 11},
+  "addedTrial": {
+    "trialKind": "heng-covered-entry",
+    "target": "衡印",
+    "repetition": 3,
+    "placement": "Last trial of each round, only if 衡印 is requested. Ordinary trials carry trialKind=standard.",
+    "orderedPhases": ["Neutral", "PreCover", "CoveredEnter", "CoveredHold", "Reveal", "Exit"],
+    "labels": ["none", "covered-neutral/衡印", "covered-entry/衡印", "covered-hold/衡印", "revealed/衡印", "exit/衡印"],
+    "seconds": [2.0, 3.0, 2.6, 2.4, 2.0, 1.8],
+    "videoAnchor": "CoveredEnter: 540 Hz then 990 Hz and on-screen 先遮再摆 3/6. Match trial+phase to cue.time; audio/render latency is not measured."
+  },
+  "providerStateOnEachHandV2": {
+    "xrProviderSampleState": {"0":"no Dynamic sample","1":"fresh observation","2":"retained stale observation","3":"lost/disconnected after observation or reported tracking loss"},
+    "xrJointTrackingState": "26 SDK flag integers when sample state=1/2, empty when 0/3; index order is recorded Meta IHand, palm=0, wrist=1.",
+    "xrJointPoseValidMask": "same Dynamic observation; Pose flag, TryGetPose and finite pose",
+    "xrJointLayoutKnownMask": "bit set when provider layout support was available for that joint",
+    "xrJointInLayoutMask": "supported joint within known mask; unknown and unsupported are separate",
+    "confidenceSource": "quality inferred from joint visibility; no proprietary confidence probability"
+  },
+  "privateImportRoot": "Library/SealCalibration1128/Received",
+  "verifier": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/verify_capture.py"
+}

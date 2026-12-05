@@ -1,0 +1,941 @@
+{
+  "inputs": [
+    {
+      "wearer": "P01",
+      "trial": 14,
+      "attempt": 1,
+      "source": [
+        {
+          "name": "hands-20261128-171418-b2408d46925749919c2cc7727e3f381e.jsonl",
+          "sha256": "f15c140ecb4cd41dbb742ec577ff118883de50e989593aed739f2d90025b4c33"
+        },
+        {
+          "name": "hands-20261128-171418-b2408d46925749919c2cc7727e3f381e.features.jsonl",
+          "sha256": "3c977bd3b08634f16d912203fb5a67b1d0c811367195a6aacfec509e1c3a7204"
+        }
+      ]
+    },
+    {
+      "wearer": "P01",
+      "trial": 22,
+      "attempt": 1,
+      "source": [
+        {
+          "name": "hands-20261128-171552-d8bd07db33114160bd0363a0049d0cda.jsonl",
+          "sha256": "e5b2a8d0fa0b709745a865cd2139698b397a4ec27417279aec1f0bffc4176064"
+        },
+        {
+          "name": "hands-20261128-171552-d8bd07db33114160bd0363a0049d0cda.features.jsonl",
+          "sha256": "089e19bb8b6837c13ecfe90f1035924d9a074c41142a572e076f6df32ab72d93"
+        }
+      ]
+    },
+    {
+      "wearer": "P02",
+      "trial": 1,
+      "attempt": 1,
+      "source": [
+        {
+          "name": "hands-20261128-181128-2dc68f00e4fc4e51b503b943a8ea5eeb.jsonl",
+          "sha256": "925591b9cb2a3570ee1cae626dd744d1bf09f37792ef28758c77609562d4d006"
+        },
+        {
+          "name": "hands-20261128-181128-2dc68f00e4fc4e51b503b943a8ea5eeb.features.jsonl",
+          "sha256": "e5ef5f3ba4a173f160cea472c9c368dda6f5fa89bb9c6ea08db568f2109ea8d4"
+        }
+      ]
+    },
+    {
+      "wearer": "P02",
+      "trial": 1,
+      "attempt": 2,
+      "source": [
+        {
+          "name": "hands-20261128-181141-5649bad82747447c8157d70c0c4e33ca.jsonl",
+          "sha256": "fe78eb89ef8256bf54bba07348474c76f4bc8ea435c40364e993b03447b66e22"
+        },
+        {
+          "name": "hands-20261128-181141-5649bad82747447c8157d70c0c4e33ca.features.jsonl",
+          "sha256": "b39ed9cfc75007dbd633a6f14b96eb1d2381eb99892da00bb7372a1c84b444fa"
+        }
+      ]
+    },
+    {
+      "wearer": "P02",
+      "trial": 12,
+      "attempt": 1,
+      "source": [
+        {
+          "name": "hands-20261128-181347-0f76031c531e4e58b83fcbdeaf112a16.jsonl",
+          "sha256": "34e2e697c87762740fb1c92ab9de22f6a3f9b8d1e504ebd301c59d05f515d0e2"
+        },
+        {
+          "name": "hands-20261128-181347-0f76031c531e4e58b83fcbdeaf112a16.features.jsonl",
+          "sha256": "a83f00e0e3067d5eabef2a6c056bdf0feaea227f00492ed2e9863c3a7cf4a3a5"
+        }
+      ]
+    },
+    {
+      "wearer": "P02",
+      "trial": 22,
+      "attempt": 1,
+      "source": [
+        {
+          "name": "hands-20261128-181538-1022ce37ebe2443d9ad39767eae0b42b.jsonl",
+          "sha256": "9cea8c1d76c5c51af40f65b591f750cfcc8f51ada47e8fc8a7080f9c8d8c1af0"
+        },
+        {
+          "name": "hands-20261128-181538-1022ce37ebe2443d9ad39767eae0b42b.features.jsonl",
+          "sha256": "1f31e9518c4c952a91b5b7884914a068eed9f35ec5e756c4615ddfcb52920d91"
+        }
+      ]
+    },
+    {
+      "wearer": "P02",
+      "trial": 24,
+      "attempt": 1,
+      "source": [
+        {
+          "name": "hands-20261128-181556-60ba189d49184065b9f2410d9af6b503.jsonl",
+          "sha256": "701dd65d1ba4bd81123a5237dd7103f8da3cf39eb7e99c7799e00db0d1b9988f"
+        },
+        {
+          "name": "hands-20261128-181556-60ba189d49184065b9f2410d9af6b503.features.jsonl",
+          "sha256": "f9bfb42f9457991d04ff081d4b613fe8643ce02c05afa8d911959c7b76301804"
+        }
+      ]
+    }
+  ],
+  "referenceHashes": {
+    "Library/SealCalibration1128/ThreeWearers/P01Review/phone/development-cues.json": "7e35512432d3dedfa3f2c830a42dddd2f8a0fcbfdbe50419c0307d159d69da4b",
+    "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/phone-visual-review.md": "12366218668737dcc8e74ab79000d42550278807f3ac5bda4e09e3301ad23f84",
+    "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/paired-14.jpg": "3ae2720b3884694f9265e709a0db2bee9413b0a154ef45d1e94e4c53dcf36a04",
+    "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/paired-22.jpg": "c98636761c96eb7b51b7de3f51fe1b23bc48af9affadac69fcbacc524066a562",
+    "Library/SealCalibration1128/ThreeWearers/P02Review/visual/review.md": "3984eaddc92030b945602081099cbeb991e009a051c50d70abfc446424bf1f95",
+    "Library/SealCalibration1128/ThreeWearers/P02Review/visual/midpoints-index.json": "d8d2a3b2df1633912b4037b4d66cb8ad23e0a73066c48a79520374deda4879ca",
+    "Library/SealCalibration1128/ThreeWearers/P02Review/visual/sample-index.json": "d92ee5bc4cc3b11880c02b1cc78fc77590d1820bbb22bf3ffca839d13899679a",
+    "Assets/scripts/data/SealLab/SealProfile.cs": "4f11fd1b82e82b3ce37baff74e46f43470f470039d184db34e72ae6ae2966d00",
+    "Library/SealCalibration1128/TuningProject/Assets/Runtime/SealProfile.cs": "4f11fd1b82e82b3ce37baff74e46f43470f470039d184db34e72ae6ae2966d00",
+    "Tools/Validation/Evidence/PicoSealCalibration1128/tuning/frozen-profiles/current/律印.asset.txt": "47fe5a5d13d39a15811eb86cf2ae662f2aea23c366ce03657065e13becbefc73",
+    "Assets/ScriptableObjects/手印识别配置/律印.asset": "47fe5a5d13d39a15811eb86cf2ae662f2aea23c366ce03657065e13becbefc73"
+  },
+  "geometryMaximumAbsoluteResidual": {
+    "residual_Both.WristDistance": 7.600147913788824e-09,
+    "residual_Both.IndexTipDistance": 5.697764787759851e-09,
+    "residual_Both.IndexDirectionAngle": 2.1090979640092655e-05,
+    "residual_L.Index.ProximalBend": 0.013942739473821696,
+    "residual_R.Index.ProximalBend": 0.024092888275561327
+  },
+  "windows": [
+    {
+      "window": "P01-14-a1-externalConfirmed",
+      "trial": 14,
+      "attempt": 1,
+      "lo": 130.33859,
+      "hi": 132.08871,
+      "rows": 79,
+      "pair": 79,
+      "left_full": 79,
+      "right_full": 79,
+      "gate": 1,
+      "template_entry": 0,
+      "combo_shape": 0,
+      "wrists_fail": 35,
+      "left_index_fail": 23,
+      "right_index_fail": 27,
+      "pair_index_fail": 76,
+      "score_min_med_max": [
+        0.22678,
+        0.35996,
+        0.56253
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        190.40536,
+        193.81332,
+        197.42267
+      ],
+      "R.Index.Curl_min_med_max": [
+        184.92204,
+        187.20456,
+        200.21777
+      ],
+      "L.Middle.Curl_min_med_max": [
+        208.66602,
+        211.5986,
+        220.70099
+      ],
+      "R.Middle.Curl_min_med_max": [
+        184.7121,
+        186.32068,
+        188.77411
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.02974,
+        0.04811,
+        0.07623
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        59.68152,
+        74.79833,
+        104.11722
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        12.39115,
+        17.05257,
+        20.8997
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        8.77617,
+        12.04277,
+        30.65406
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        52.11461,
+        66.45478,
+        91.8047
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.05848,
+        0.06644,
+        0.07544
+      ],
+      "Both.PalmAngle_min_med_max": [
+        130.42242,
+        144.29936,
+        157.05791
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.06973,
+        0.08153,
+        0.09823
+      ],
+      "uniqueLeft": 79,
+      "uniqueRight": 79
+    },
+    {
+      "window": "P01-22-a1-externalConfirmed",
+      "trial": 22,
+      "attempt": 1,
+      "lo": 225.14539,
+      "hi": 226.7255,
+      "rows": 71,
+      "pair": 71,
+      "left_full": 71,
+      "right_full": 71,
+      "gate": 0,
+      "template_entry": 0,
+      "combo_shape": 0,
+      "wrists_fail": 55,
+      "left_index_fail": 71,
+      "right_index_fail": 0,
+      "pair_index_fail": 71,
+      "score_min_med_max": [
+        0.22062,
+        0.36446,
+        0.46514
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        196.83215,
+        230.41515,
+        239.70447
+      ],
+      "R.Index.Curl_min_med_max": [
+        183.54648,
+        185.28018,
+        190.60745
+      ],
+      "L.Middle.Curl_min_med_max": [
+        203.31015,
+        222.65623,
+        242.7283
+      ],
+      "R.Middle.Curl_min_med_max": [
+        183.08421,
+        188.01987,
+        197.65504
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.05987,
+        0.08703,
+        0.12209
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        63.53091,
+        108.37225,
+        141.46809
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        19.88774,
+        64.19753,
+        77.53342
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        5.92344,
+        8.42459,
+        16.34958
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        51.92936,
+        85.5499,
+        115.45419
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.04446,
+        0.06024,
+        0.07795
+      ],
+      "Both.PalmAngle_min_med_max": [
+        134.27069,
+        153.85634,
+        167.24753
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.0508,
+        0.09056,
+        0.14476
+      ],
+      "uniqueLeft": 71,
+      "uniqueRight": 71
+    },
+    {
+      "window": "P02-1-a1-ownHold",
+      "trial": 1,
+      "attempt": 1,
+      "lo": 47.76261,
+      "hi": 50.17131,
+      "rows": 55,
+      "pair": 41,
+      "left_full": 55,
+      "right_full": 41,
+      "gate": 1,
+      "template_entry": 1,
+      "combo_shape": 1,
+      "wrists_fail": 54,
+      "left_index_fail": 0,
+      "right_index_fail": 14,
+      "pair_index_fail": 14,
+      "score_min_med_max": [
+        0.58066,
+        0.76143,
+        0.84434
+      ],
+      "coverage_min_med_max": [
+        0.2,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        177.55661,
+        179.67847,
+        189.75258
+      ],
+      "R.Index.Curl_min_med_max": [
+        179.31036,
+        180.68518,
+        183.79315
+      ],
+      "L.Middle.Curl_min_med_max": [
+        179.24017,
+        180.7332,
+        189.1203
+      ],
+      "R.Middle.Curl_min_med_max": [
+        179.93365,
+        181.41171,
+        185.13199
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.00892,
+        0.02033,
+        0.07249
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        12.70543,
+        17.50282,
+        28.51717
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        0.0,
+        1.17553,
+        12.61926
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        0.0,
+        1.35537,
+        4.99277
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        13.48362,
+        17.84597,
+        26.246
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.0566,
+        0.06084,
+        0.06617
+      ],
+      "Both.PalmAngle_min_med_max": [
+        144.81306,
+        149.41708,
+        156.62416
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.00879,
+        0.01856,
+        0.07722
+      ],
+      "uniqueLeft": 55,
+      "uniqueRight": 42
+    },
+    {
+      "window": "P02-1-a2-ownHold",
+      "trial": 1,
+      "attempt": 2,
+      "lo": 61.10281,
+      "hi": 63.50237,
+      "rows": 107,
+      "pair": 107,
+      "left_full": 107,
+      "right_full": 107,
+      "gate": 73,
+      "template_entry": 31,
+      "combo_shape": 59,
+      "wrists_fail": 29,
+      "left_index_fail": 8,
+      "right_index_fail": 0,
+      "pair_index_fail": 5,
+      "score_min_med_max": [
+        0.3167,
+        0.78352,
+        0.84513
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        179.94098,
+        184.28943,
+        203.20731
+      ],
+      "R.Index.Curl_min_med_max": [
+        177.51389,
+        178.84457,
+        184.1367
+      ],
+      "L.Middle.Curl_min_med_max": [
+        180.68753,
+        183.88388,
+        227.73367
+      ],
+      "R.Middle.Curl_min_med_max": [
+        179.87402,
+        181.35318,
+        182.70724
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.00936,
+        0.02171,
+        0.09577
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        17.37104,
+        29.93013,
+        74.0207
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        0.01978,
+        5.67837,
+        22.05431
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        0.03956,
+        1.67958,
+        6.37148
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        17.52213,
+        28.43392,
+        62.42577
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.03693,
+        0.07235,
+        0.09473
+      ],
+      "Both.PalmAngle_min_med_max": [
+        112.70074,
+        147.08411,
+        159.64297
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.00348,
+        0.02014,
+        0.10359
+      ],
+      "uniqueLeft": 107,
+      "uniqueRight": 107
+    },
+    {
+      "window": "P02-1-a2-leftRgbSingleMidpoint",
+      "trial": 1,
+      "attempt": 2,
+      "lo": 62.32551,
+      "hi": 62.35951,
+      "rows": 1,
+      "pair": 1,
+      "left_full": 1,
+      "right_full": 1,
+      "gate": 1,
+      "template_entry": 0,
+      "combo_shape": 0,
+      "wrists_fail": 0,
+      "left_index_fail": 0,
+      "right_index_fail": 0,
+      "pair_index_fail": 0,
+      "score_min_med_max": [
+        0.72409,
+        0.72409,
+        0.72409
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        184.47733,
+        184.47733,
+        184.47733
+      ],
+      "R.Index.Curl_min_med_max": [
+        178.09561,
+        178.09561,
+        178.09561
+      ],
+      "L.Middle.Curl_min_med_max": [
+        183.98065,
+        183.98065,
+        183.98065
+      ],
+      "R.Middle.Curl_min_med_max": [
+        180.30179,
+        180.30179,
+        180.30179
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.03444,
+        0.03444,
+        0.03444
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        26.1777,
+        26.1777,
+        26.1777
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        6.30565,
+        6.30565,
+        6.30565
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        1.93583,
+        1.93583,
+        1.93583
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        25.34042,
+        25.34042,
+        25.34042
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.07301,
+        0.07301,
+        0.07301
+      ],
+      "Both.PalmAngle_min_med_max": [
+        150.5316,
+        150.5316,
+        150.5316
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.03282,
+        0.03282,
+        0.03282
+      ],
+      "uniqueLeft": 1,
+      "uniqueRight": 1
+    },
+    {
+      "window": "P02-12-a1-ownHold",
+      "trial": 12,
+      "attempt": 1,
+      "lo": 187.05175,
+      "hi": 189.45216,
+      "rows": 108,
+      "pair": 108,
+      "left_full": 108,
+      "right_full": 108,
+      "gate": 13,
+      "template_entry": 0,
+      "combo_shape": 7,
+      "wrists_fail": 91,
+      "left_index_fail": 3,
+      "right_index_fail": 0,
+      "pair_index_fail": 1,
+      "score_min_med_max": [
+        0.57763,
+        0.78434,
+        0.86816
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        179.49332,
+        181.0666,
+        213.99628
+      ],
+      "R.Index.Curl_min_med_max": [
+        179.55887,
+        180.31287,
+        181.16139
+      ],
+      "L.Middle.Curl_min_med_max": [
+        180.29056,
+        181.19753,
+        219.56065
+      ],
+      "R.Middle.Curl_min_med_max": [
+        181.00682,
+        181.4828,
+        181.9543
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.01194,
+        0.02033,
+        0.06177
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        13.5602,
+        20.35137,
+        52.32348
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        0.71244,
+        2.67569,
+        36.05786
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        0.01978,
+        0.86502,
+        1.81359
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        13.39074,
+        19.91038,
+        46.03389
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.05019,
+        0.05962,
+        0.09988
+      ],
+      "Both.PalmAngle_min_med_max": [
+        141.86313,
+        151.41727,
+        162.64262
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.00901,
+        0.02109,
+        0.05623
+      ],
+      "uniqueLeft": 108,
+      "uniqueRight": 108
+    },
+    {
+      "window": "P02-12-a1-leftRgbPartial",
+      "trial": 12,
+      "attempt": 1,
+      "lo": 187.915,
+      "hi": 188.115,
+      "rows": 9,
+      "pair": 9,
+      "left_full": 9,
+      "right_full": 9,
+      "gate": 0,
+      "template_entry": 0,
+      "combo_shape": 0,
+      "wrists_fail": 9,
+      "left_index_fail": 0,
+      "right_index_fail": 0,
+      "pair_index_fail": 0,
+      "score_min_med_max": [
+        0.78559,
+        0.79594,
+        0.81376
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        180.73508,
+        181.07565,
+        181.19566
+      ],
+      "R.Index.Curl_min_med_max": [
+        180.44443,
+        180.5795,
+        180.64548
+      ],
+      "L.Middle.Curl_min_med_max": [
+        181.21295,
+        181.33234,
+        181.42993
+      ],
+      "R.Middle.Curl_min_med_max": [
+        181.41727,
+        181.51212,
+        181.63434
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.01461,
+        0.01772,
+        0.01951
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        19.58488,
+        20.4959,
+        21.16448
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        2.34535,
+        2.69755,
+        2.83144
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        1.11592,
+        1.33472,
+        1.43026
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        19.14808,
+        20.10075,
+        20.77209
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.05737,
+        0.05795,
+        0.05807
+      ],
+      "Both.PalmAngle_min_med_max": [
+        151.1548,
+        151.56883,
+        152.45036
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.0157,
+        0.01661,
+        0.01767
+      ],
+      "uniqueLeft": 9,
+      "uniqueRight": 9
+    },
+    {
+      "window": "P02-22-a1-ownHold",
+      "trial": 22,
+      "attempt": 1,
+      "lo": 297.42212,
+      "hi": 299.82917,
+      "rows": 108,
+      "pair": 108,
+      "left_full": 108,
+      "right_full": 108,
+      "gate": 80,
+      "template_entry": 3,
+      "combo_shape": 8,
+      "wrists_fail": 20,
+      "left_index_fail": 10,
+      "right_index_fail": 0,
+      "pair_index_fail": 8,
+      "score_min_med_max": [
+        0.30836,
+        0.66786,
+        0.8526
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        179.91385,
+        182.43383,
+        213.51442
+      ],
+      "R.Index.Curl_min_med_max": [
+        181.90536,
+        184.31633,
+        187.66516
+      ],
+      "L.Middle.Curl_min_med_max": [
+        180.44031,
+        184.22792,
+        241.4086
+      ],
+      "R.Middle.Curl_min_med_max": [
+        182.01103,
+        184.61421,
+        224.44223
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.01283,
+        0.04229,
+        0.1012
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        21.23466,
+        43.19438,
+        80.94582
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        0.04423,
+        1.21708,
+        34.96011
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        2.97328,
+        5.66052,
+        9.50312
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        19.67272,
+        40.55637,
+        65.53035
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.04722,
+        0.06932,
+        0.14865
+      ],
+      "Both.PalmAngle_min_med_max": [
+        85.49811,
+        148.99895,
+        160.25613
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.01922,
+        0.05556,
+        0.13455
+      ],
+      "uniqueLeft": 108,
+      "uniqueRight": 108
+    },
+    {
+      "window": "P02-24-a1-ownHold",
+      "trial": 24,
+      "attempt": 1,
+      "lo": 315.99965,
+      "hi": 318.39967,
+      "rows": 108,
+      "pair": 108,
+      "left_full": 108,
+      "right_full": 108,
+      "gate": 103,
+      "template_entry": 5,
+      "combo_shape": 48,
+      "wrists_fail": 2,
+      "left_index_fail": 3,
+      "right_index_fail": 0,
+      "pair_index_fail": 3,
+      "score_min_med_max": [
+        0.44333,
+        0.74141,
+        0.82661
+      ],
+      "coverage_min_med_max": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "L.Index.Curl_min_med_max": [
+        178.91727,
+        183.51087,
+        197.63164
+      ],
+      "R.Index.Curl_min_med_max": [
+        177.23889,
+        179.39408,
+        193.196
+      ],
+      "L.Middle.Curl_min_med_max": [
+        178.771,
+        182.72451,
+        185.97986
+      ],
+      "R.Middle.Curl_min_med_max": [
+        180.23502,
+        181.48506,
+        216.23882
+      ],
+      "Both.IndexTipDistance_min_med_max": [
+        0.00997,
+        0.02753,
+        0.05877
+      ],
+      "Both.IndexDirectionAngle_min_med_max": [
+        15.67352,
+        32.3909,
+        66.62613
+      ],
+      "L.Index.ProximalBend_min_med_max": [
+        0.01978,
+        5.09453,
+        26.29604
+      ],
+      "R.Index.ProximalBend_min_med_max": [
+        0.0,
+        1.47748,
+        14.78207
+      ],
+      "Both.IndexProximalDirectionAngle_min_med_max": [
+        15.8928,
+        32.02425,
+        60.10167
+      ],
+      "Both.WristDistance_min_med_max": [
+        0.06404,
+        0.0756,
+        0.08084
+      ],
+      "Both.PalmAngle_min_med_max": [
+        119.64512,
+        135.652,
+        153.11726
+      ],
+      "Both.MiddleTipDistance_min_med_max": [
+        0.016,
+        0.03036,
+        0.05637
+      ],
+      "uniqueLeft": 108,
+      "uniqueRight": 108
+    }
+  ]
+}

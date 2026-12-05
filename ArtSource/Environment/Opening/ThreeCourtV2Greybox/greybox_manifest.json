@@ -1,0 +1,307 @@
+[
+  {
+    "id": "GB01_BackMountainRetainingWall",
+    "name_zh": "GB01 · 背山阶梯挡土墙与塌断旧道",
+    "vertices": 104,
+    "triangles": 156,
+    "size_m": {
+      "width_x": 26.418,
+      "depth_y": 12.205,
+      "height_z": 12.773
+    },
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB01_BackMountainRetainingWall.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB01_BackMountainRetainingWall.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB01_BackMountainRetainingWall.png"
+  },
+  {
+    "id": "GB02_RockCulvertBronzeWaterwheel",
+    "name_zh": "GB02 · 山岩涵洞与 3.2m 青铜水轮",
+    "vertices": 588,
+    "triangles": 908,
+    "size_m": {
+      "width_x": 5.6,
+      "depth_y": 7.9,
+      "height_z": 4.8
+    },
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB02_RockCulvertBronzeWaterwheel.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB02_RockCulvertBronzeWaterwheel.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB02_RockCulvertBronzeWaterwheel.png"
+  },
+  {
+    "id": "GB02b_RockCulvertSluiceOnly",
+    "name_zh": "GB02b · 山岩涵洞与水槽（无轮占位）",
+    "vertices": 80,
+    "triangles": 120,
+    "size_m": {
+      "width_x": 5.6,
+      "depth_y": 7.9,
+      "height_z": 4.8
+    },
+    "materials": [
+      "Mat_QinHan_Stone",
+      "Mat_Mountain_Rock",
+      "Mat_Canal_Water"
+    ],
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB02b_RockCulvertSluiceOnly.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB02b_RockCulvertSluiceOnly.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB02b_RockCulvertSluiceOnly.png"
+  },
+  {
+    "id": "GB03_SteppedTerraceStairs",
+    "name_zh": "GB03 · 9.09° 宽石阶抬升模块",
+    "vertices": 120,
+    "triangles": 180,
+    "size_m": {
+      "width_x": 4.16,
+      "depth_y": 5.02,
+      "height_z": 2.0
+    },
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB03_SteppedTerraceStairs.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB03_SteppedTerraceStairs.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB03_SteppedTerraceStairs.png"
+  },
+  {
+    "id": "GB04_WorkshopHoistAutomatonRack",
+    "name_zh": "GB04 · 木铜吊架与残机偶检修台",
+    "vertices": 384,
+    "triangles": 612,
+    "size_m": {
+      "width_x": 3.72,
+      "depth_y": 2.2,
+      "height_z": 3.395
+    },
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB04_WorkshopHoistAutomatonRack.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB04_WorkshopHoistAutomatonRack.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB04_WorkshopHoistAutomatonRack.png"
+  },
+  {
+    "id": "GB05_FortifiedCliffGatehouse",
+    "name_zh": "GB05 · 12m 崖端关隘石门楼",
+    "vertices": 110,
+    "triangles": 164,
+    "size_m": {
+      "width_x": 12.0,
+      "depth_y": 3.6,
+      "height_z": 6.53
+    },
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB05_FortifiedCliffGatehouse.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB05_FortifiedCliffGatehouse.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB05_FortifiedCliffGatehouse.png"
+  },
+  {
+    "id": "GB06_CliffSpillway",
+    "name_zh": "GB06 · 崖口泄水石槽与水堰",
+    "vertices": 80,
+    "triangles": 120,
+    "size_m": {
+      "width_x": 3.4,
+      "depth_y": 5.39,
+      "height_z": 2.4
+    },
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB06_CliffSpillway.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB06_CliffSpillway.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB06_CliffSpillway.png"
+  },
+  {
+    "id": "GB07_AqueductTroughModule",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB07_AqueductTroughModule.fbx",
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB07_AqueductTroughModule.blend",
+    "vertices": 344,
+    "triangles": 516,
+    "size_m": {
+      "width_x": 2.68,
+      "depth_z": 6.5,
+      "height_y": 5.15
+    },
+    "note": "Refined Qin-Han aqueduct without opaque water"
+  },
+  {
+    "id": "GB07b_AqueductWideSpanPortal",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB07b_AqueductWideSpanPortal.fbx",
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB07b_AqueductWideSpanPortal.blend",
+    "vertices": 512,
+    "triangles": 768,
+    "size_m": {
+      "width_x": 2.68,
+      "depth_z": 8.64,
+      "height_y": 5.15
+    },
+    "note": "Refined Qin-Han aqueduct without opaque water"
+  },
+  {
+    "id": "GB08_HydroBronzeDriveShaft",
+    "name_zh": "GB08 · 水力青铜传动轴与水尺柱",
+    "vertices": 304,
+    "triangles": 504,
+    "size_m": {
+      "width_x": 4.5,
+      "depth_y": 2.4,
+      "height_z": 2.2
+    },
+    "materials": [
+      "Mat_Stone",
+      "Mat_Slate",
+      "Mat_Timber",
+      "Mat_Bronze"
+    ],
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB08_HydroBronzeDriveShaft.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB08_HydroBronzeDriveShaft.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB08_HydroBronzeDriveShaft.png"
+  },
+  {
+    "id": "GB09_BrokenSupplyRoadSection",
+    "name_zh": "GB09 · 西南塌断补给栈道段",
+    "vertices": 96,
+    "triangles": 144,
+    "size_m": {
+      "width_x": 6.0,
+      "depth_y": 12.0,
+      "height_z": 2.6
+    },
+    "materials": [
+      "Mat_Stone",
+      "Mat_Slate",
+      "Mat_Cliff"
+    ],
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB09_BrokenSupplyRoadSection.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB09_BrokenSupplyRoadSection.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB09_BrokenSupplyRoadSection.png"
+  },
+  {
+    "id": "GB10_BoundaryCopperCornerstone",
+    "name_zh": "GB10 · 青铜定界角石",
+    "vertices": 80,
+    "triangles": 120,
+    "size_m": {
+      "width_x": 2.4,
+      "depth_y": 2.4,
+      "height_z": 0.85
+    },
+    "materials": [
+      "Mat_Stone",
+      "Mat_Slate",
+      "Mat_Bronze"
+    ],
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB10_BoundaryCopperCornerstone.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB10_BoundaryCopperCornerstone.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB10_BoundaryCopperCornerstone.png"
+  },
+  {
+    "id": "GB11_TianyiDoubleTierDais",
+    "name_zh": "GB11 · 天一阁双层焊接石台基",
+    "vertices": 104,
+    "triangles": 120,
+    "size_m": {
+      "width_x": 26.0,
+      "depth_y": 22.0,
+      "height_z": 1.44
+    },
+    "materials": [
+      "Mat_Stone",
+      "Mat_Slate"
+    ],
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB11_TianyiDoubleTierDais.blend",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB11_TianyiDoubleTierDais.fbx",
+    "render": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\_renders\\GB11_TianyiDoubleTierDais.png"
+  },
+  {
+    "id": "GB12_LecternLoreBook",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB12_LecternLoreBook.fbx",
+    "vertices": 104,
+    "triangles": 78,
+    "size_m": {
+      "width_x": 1.16,
+      "depth_z": 0.8,
+      "height_y": 1.287
+    },
+    "note": "Copied from NarutoVR GB07_LecternLoreBook (Empty Slot 2)"
+  },
+  {
+    "id": "GB13_PlumbScalePlinth",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB13_PlumbScalePlinth.fbx",
+    "vertices": 224,
+    "triangles": 146,
+    "size_m": {
+      "width_x": 3.0,
+      "depth_z": 3.0,
+      "height_y": 2.1
+    },
+    "note": "Copied from NarutoVR GB08_PlumbScalePlinth (Empty Slot 1)"
+  },
+  {
+    "id": "GB14_FlatStoneCanalBridge",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB14_FlatStoneCanalBridge.fbx",
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB14_FlatStoneCanalBridge.blend",
+    "vertices": 208,
+    "triangles": 312,
+    "size_m": {
+      "width_x": 5.4,
+      "depth_z": 4.72,
+      "height_y": 1.25
+    },
+    "note": "Refined dressed stone bridge"
+  },
+  {
+    "id": "GB15_BronzeSightingScopePost",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB15_BronzeSightingScopePost.fbx",
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB15_BronzeSightingScopePost.blend",
+    "vertices": 124,
+    "triangles": 208,
+    "size_m": {
+      "width_x": 0.96,
+      "depth_z": 1.157,
+      "height_y": 1.625
+    },
+    "bounds_blender_xyz": {
+      "min": [
+        -0.48,
+        -0.578,
+        -0.0
+      ],
+      "max": [
+        0.48,
+        0.578,
+        1.625
+      ]
+    }
+  },
+  {
+    "id": "GB16_SunkenCanalModule",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB16_SunkenCanalModule.fbx",
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB16_SunkenCanalModule.blend",
+    "vertices": 88,
+    "triangles": 132,
+    "size_m": {
+      "width_x": 3.02,
+      "depth_z": 4.45,
+      "height_y": 0.72
+    },
+    "note": "Refined 3rd Jin sunken stone canal liner"
+  },
+  {
+    "id": "GB17_SideDropSpoutAndBasin",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB17_SideDropSpoutAndBasin.fbx",
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB17_SideDropSpoutAndBasin.blend",
+    "vertices": 136,
+    "triangles": 204,
+    "size_m": {
+      "width_x": 3.015,
+      "depth_z": 2.64,
+      "height_y": 3.04
+    },
+    "note": "Refined diversion spout and stone settling basin"
+  },
+  {
+    "id": "GB18_CascadeWeir3Tier",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Greybox\\GB18_CascadeWeir3Tier.fbx",
+    "blend": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2Greybox\\GB18_CascadeWeir3Tier.blend",
+    "vertices": 72,
+    "triangles": 108,
+    "size_m": {
+      "width_x": 2.56,
+      "depth_z": 3.24,
+      "height_y": 2.47
+    },
+    "note": "Refined 3-tier stepped cascade weir"
+  }
+]

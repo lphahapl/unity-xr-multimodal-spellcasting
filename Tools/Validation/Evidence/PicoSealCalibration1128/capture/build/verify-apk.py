@@ -1,0 +1,51 @@
+"""Read the emitted APK and Android tools output, including IL2CPP content and actual built scenes."""
+from pathlib import Path
+import hashlib, json, re, subprocess, zipfile
+root = Path("D:/UnityProjects/NarutoVR-PICO")
+capture = root/"Tools/Validation/Evidence/PicoSealCalibration1128/capture"
+staging = root/"Library/SealCalibration1128"
+apk = root/"Builds/Pico/PicoSealCalibration1128.apk"
+android = Path("D:/unity_hub/6000.3.10f1/Editor/Data/PlaybackEngines/AndroidPlayer")
+bt = android/"SDK/build-tools/36.0.0"
+ev=capture/"evidence"
+def tool(name, args):
+    cp=subprocess.run([str(arg) for arg in args], capture_output=True, check=True)
+    out=cp.stdout.decode("utf-8","replace")
+    (ev/name).write_text(out,encoding="utf-8")
+    return out
+sign=tool("signature.txt",[android/"OpenJDK/bin/java.exe","-jar",bt/"lib/apksigner.jar","verify","--verbose","--print-certs",apk])
+badging=tool("apk-badging.txt",[bt/"aapt2.exe","dump","badging",apk])
+manifest=tool("apk-manifest.txt",[bt/"aapt2.exe","dump","xmltree","--file","AndroidManifest.xml",apk])
+assert "Verified using v2 scheme (APK Signature Scheme v2): true" in sign
+assert "package: name='com.narutovr.pico.sealcapture'" in badging and "native-code: 'arm64-v8a'" in badging
+assert "launchable-activity: name='com.unity3d.player.UnityPlayerGameActivity'" in badging
+assert "com.picovr.permission.HAND_TRACKING" in manifest and re.search(r'Hand_Tracking_HighFrequency[^\n]*\n[^\n]*value[^\n]*=(?:0x1|1)\b',manifest)
+with zipfile.ZipFile(apk) as z:
+    paths=z.namelist()
+    for lib in ("libunity", "libil2cpp", "libopenxr_pico", "libopenxr_loader"):
+        assert z.getinfo(f"lib/arm64-v8a/{lib}.so").file_size>10240
+    meta=z.read("assets/bin/Data/Managed/Metadata/global-metadata.dat")
+    symbols=["SealCalibrationSession","SealXRHandsSource","PICO_SEAL_CAPTURE_WAIT ","PICO_SEAL_CAPTURE_TRIAL ","PICO_SEAL_CAPTURE_COMPLETE ","seal-capture-plan.json","near_miss/左食指指地","covered/衡印","revealed/衡印","natural-open","Both.FourFingerLateralGap","Both.FourFingerAxisSpread"]
+    for sym in symbols: assert sym.encode() in meta, sym
+    managers=z.read("assets/bin/Data/globalgamemanagers")
+    scene=b"Assets/Scene/PicoSealCapture.unity"
+    assert scene in managers
+    assert all(name.encode() not in managers for name in ["Assets/Scene/Chapter02_SuspendedPath.unity","Assets/Scene/Chapter01_Courtyard.unity","Assets/Scene/Chapter01_Awakening.unity"])
+    assert any(re.search(r"assets/bin/Data/level0(?:\.split\d+)?$",p) for p in paths)
+    assert not any(re.search(r"assets/bin/Data/level[1-9]",p) for p in paths)
+    assert z.testzip() is None
+assert (capture/"source/SealCalibrationSession.cs").read_bytes()==(staging/"CaptureProject/Assets/scripts/logic/SealLab/SealCalibrationSession.cs").read_bytes()
+raw_log=(ev/"unity.log") if (ev/"unity.log").exists() else staging/"logs/unity.log"
+log=raw_log.read_text(encoding="utf-8",errors="replace")
+checks=[l for l in log.splitlines() if l.startswith("SEAL_CAPTURE_")]
+assert any("30 trials, 129 windows" in l for l in checks), checks
+assert any("Chinese font packed" in l for l in checks)
+(ev/"unity-checks.txt").write_text("\n".join(checks)+"\n",encoding="utf-8")
+def digest(path):
+    with path.open("rb") as f: return hashlib.file_digest(f, "sha256").hexdigest()
+out={"package":"com.narutovr.pico.sealcapture","apk":str(apk),"sha256":digest(apk),"size":apk.stat().st_size,"signature_v2":True,"signer_sha256":re.search(r"certificate SHA-256 digest: (\w+)",sign).group(1),"native":"arm64-v8a","package_scene":"Assets/Scene/PicoSealCapture.unity","runtime_symbols":symbols,"source_sha256":digest(capture/"source/SealCalibrationSession.cs"),"android_xr_settings_sha256":digest(staging/"CaptureProject/Assets/XR/XRGeneralSettingsPerBuildTarget.asset"),"input_source_sha256":digest(staging/"CaptureProject/Assets/scripts/logic/SealLab/SealXRHandsSource.cs"),"device_actions":"none (offline build)"}
+(ev/"apk-readback.json").write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding="utf-8")
+print(json.dumps(out,ensure_ascii=False))
+
+
+

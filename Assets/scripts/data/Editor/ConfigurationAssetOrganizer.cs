@@ -15,10 +15,17 @@ namespace NarutoVR.SealCombat.Editor
         internal static string FolderName(string className) => className switch
         {
             "BasicHandPoseSettings" => "基础手形配置",
+            "ContainerConfigSO" => "容器配置",
             "EnemyCatalog" => "敌人目录配置",
             "EnemyCombatDefinition" => "敌人战斗配置",
             "EnemyDefinition" => "敌人定义配置",
+            "FlowNodeSO" => "流程节点配置",
+            "FootstepAudioProfile" => "脚步音频配置",
+            "InteractableAudioProfile" => "交互音频配置",
+            "NarrationScriptSO" => "旁白台本配置",
+            "OpticalVistaConfigSO" => "观景配置",
             "ProjectileEffectDefinition" => "投射物效果配置",
+            "RestoreDuLiItemEffectSO" => "物品效果配置",
             "RpgPlayerDefinition" => "玩家定义配置",
             "RpgStageDefinition" => "关卡阶段配置",
             "SealProfile" => "手印识别配置",

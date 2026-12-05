@@ -325,7 +325,7 @@ namespace NarutoVR.SealCombat.Editor
             for (int i = 0; i < 8; i++) Sample(.1f, navigation:true, other:.95f);
             True(casts == 1, "旧双手印仍需双手，左手专属的导航门控不会拦截其正常输入");
 
-            f.Skill.followingSeals = new[] { f.Competitor.sealName };
+            f.SetSeals(f.Skill, f.Target.sealName, f.Competitor.sealName);
             engine = Matcher(f.Skill);
             for (int i = 0; i < 8; i++) Sample(change: NoRight);
             for (int i = 0; i < 8; i++) Sample(.1f, other:.95f);
@@ -334,7 +334,7 @@ namespace NarutoVR.SealCombat.Editor
             for (int i = 0; i < 10; i++) Sample(.1f, other:.95f);
             Equal(1, casts);
 
-            f.Skill.followingSeals = Array.Empty<string>();
+            f.SetSeals(f.Skill, f.Target.sealName);
             engine = Matcher(f.Skill);
             void LowConfidence(SealFrame frame) { frame.left.highConfidence = false; frame.right = null; }
             var current = f.Frame(index * .02);
@@ -426,18 +426,18 @@ namespace NarutoVR.SealCombat.Editor
 
         private static int CheckSequences()
         {
-            void Pair(SkillDefinition skill) => skill.followingSeals = new[] { "规印" };
+            void Pair(Fixture f) => f.SetSeals(f.Skill, "律印", "规印");
             void Second(Fixture f, double t) => f.Hold(t, .1f, 1, .95f);
             Check("连续三印与快速切回第一印", SkillTriggerMode.GestureOnly, f =>
             {
                 f.Hold(0); Equal(0, f.Activations); Second(f, .12); Equal(0, f.Activations);
                 f.Hold(.24); Equal(1, f.Activations); f.Hold(.36); Equal(1, f.Activations);
-            }, s => s.followingSeals = new[] { "规印", "律印" });
+            }, f => f.SetSeals(f.Skill, "律印", "规印", "律印"));
             Check("同印须主动退出", SkillTriggerMode.GestureOnly, f =>
             {
                 f.Hold(0); f.Hold(.12); f.Hold(.24); Equal(0, f.Activations);
                 f.Exit(.36); f.Hold(.56); Equal(1, f.Activations);
-            }, s => s.followingSeals = new[] { s.sealName });
+            }, f => f.SetSeals(f.Skill, f.Skill.sealSequence[0].sealName, f.Skill.sealSequence[0].sealName));
             Check("先咒后序列", SkillTriggerMode.VoiceAndGesture, f =>
             { f.Voice(0, 0); f.Hold(.02); Equal(0, f.Activations); Second(f, .14); Equal(1, f.Activations); }, Pair);
             Check("迟到口令匹配且消费整串", SkillTriggerMode.VoiceAndGesture, f =>
@@ -505,7 +505,7 @@ namespace NarutoVR.SealCombat.Editor
         private static void CheckSealEventCenter()
         {
             using var f = new Fixture(SkillTriggerMode.VoiceAndGesture,
-                skill => skill.followingSeals = new[] { "规印" });
+                fix => fix.SetSeals(fix.Skill, "律印", "规印"));
             var catalog = ScriptableObject.CreateInstance<SkillCatalog>();
             var root = new GameObject("成印事件回归") { hideFlags = HideFlags.HideAndDontSave };
             try
@@ -570,8 +570,7 @@ namespace NarutoVR.SealCombat.Editor
         private static void CheckSharedSequenceInput()
         {
             using var f = new Fixture(SkillTriggerMode.VoiceAndGesture);
-            var pair = f.MakeSkill("pair", "双印", SkillTriggerMode.VoiceAndGesture, "双印术", "规印");
-            pair.followingSeals = new[] { "律印" };
+            var pair = f.MakeSkill("pair", "双印", SkillTriggerMode.VoiceAndGesture, "双印术", "规印", "律印");
             var engine = new SkillMatchEngine(new[] { f.Skill, pair });
             int attempts = 0;
             engine.TryActivate = _ => { attempts++; return true; };
@@ -597,9 +596,8 @@ namespace NarutoVR.SealCombat.Editor
         private static void CheckSharedPrefix()
         {
             using var f = new Fixture(SkillTriggerMode.VoiceAndGesture,
-                skill => skill.followingSeals = new[] { "规印" });
-            var longer = f.MakeSkill("long", "三印", SkillTriggerMode.VoiceAndGesture, "三印术", "律印");
-            longer.followingSeals = new[] { "规印", "律印" };
+                fix => fix.SetSeals(fix.Skill, "律印", "规印"));
+            var longer = f.MakeSkill("long", "三印", SkillTriggerMode.VoiceAndGesture, "三印术", "律印", "规印", "律印");
             foreach (var chosen in new[] { f.Skill, longer })
             {
                 var engine = new SkillMatchEngine(new[] { longer, f.Skill });
@@ -623,9 +621,8 @@ namespace NarutoVR.SealCombat.Editor
 
         private static void CheckPurePrefix()
         {
-            using var f = new Fixture(SkillTriggerMode.GestureOnly, s => s.followingSeals = new[] { "规印" });
-            var longer = f.MakeSkill("long", "长术", SkillTriggerMode.GestureOnly, "", "律印");
-            longer.followingSeals = new[] { "规印", "律印" };
+            using var f = new Fixture(SkillTriggerMode.GestureOnly, fix => fix.SetSeals(fix.Skill, "律印", "规印"));
+            var longer = f.MakeSkill("long", "长术", SkillTriggerMode.GestureOnly, "", "律印", "规印", "律印");
             var settings = new SkillMatchSettings { shortSealHoldSeconds = .4f };
             var hints = new List<SkillSealHint>();
             var casts = new List<SkillDefinition>();
@@ -715,8 +712,7 @@ namespace NarutoVR.SealCombat.Editor
             True(hints.Count == 1 && hints[0].Skill == longer && hints[0].Matched == 2, "明确离开旧印后只保留可续的长术");
             Pose(29,33,false,false); Pose(34,42,false);
             True(casts.Count == 1 && casts[0] == longer, "换印过渡中短暂遮挡也能接上长术");
-            var voicePair = f.MakeSkill("separate.voice", "旁路语音术", SkillTriggerMode.VoiceAndGesture, "旁路术", "规印");
-            voicePair.followingSeals = new[] { "矩印" };
+            var voicePair = f.MakeSkill("separate.voice", "旁路语音术", SkillTriggerMode.VoiceAndGesture, "旁路术", "规印", "矩印");
             Start(f.Skill, longer, voicePair);
             Pose(0,5,false); Pose(6,10,true); Pose(11,14,true,false);
             for (int i = 15; i <= 22; i++)
@@ -748,8 +744,8 @@ namespace NarutoVR.SealCombat.Editor
             Start(f.Skill); Pose(0,5,false); Pose(6,10,true);
             True(casts.Count==1 && casts[0]==f.Skill,"没有可用长术时保持原有瞬发");
 
-            f.Skill.followingSeals = Array.Empty<string>();
-            longer.followingSeals = new[] { "律印", "规印" };
+            f.SetSeals(f.Skill, "律印");
+            f.SetSeals(longer, "律印", "律印", "规印");
             // Re-enter the same first seal after leaving it without confirming another seal.
             Start(f.Skill,longer); Pose(0,5,false);
             for (int i=6;i<=15;i++)
@@ -769,8 +765,7 @@ namespace NarutoVR.SealCombat.Editor
             var alternatives = new SkillDefinition[4];
             for (int i = 0; i < alternatives.Length; i++)
             {
-                alternatives[i] = f.MakeSkill("choice" + i, "候选" + i, SkillTriggerMode.VoiceAndGesture, "咒" + i, "律印");
-                alternatives[i].followingSeals = new[] { "规印" };
+                alternatives[i] = f.MakeSkill("choice" + i, "候选" + i, SkillTriggerMode.VoiceAndGesture, "咒" + i, "律印", "规印");
             }
             Start(alternatives); Pose(0,5,false);
             engine.GetSealHints(hints);
@@ -815,6 +810,12 @@ namespace NarutoVR.SealCombat.Editor
             try { action(fixture); }
             catch (Exception ex) { throw new InvalidOperationException("核心回归失败：" + name + "。" + ex.Message, ex); }
         }
+        private static void Check(string name, SkillTriggerMode mode, Action<Fixture> action, Action<Fixture> configure, SkillMatchSettings settings = null)
+        {
+            using var fixture = new Fixture(mode, configure, settings);
+            try { action(fixture); }
+            catch (Exception ex) { throw new InvalidOperationException("核心回归失败：" + name + "。" + ex.Message, ex); }
+        }
         private static void Equal(int expected, int actual) { if (expected != actual) throw new InvalidOperationException($"预期 {expected}，实际 {actual}"); }
         private static void True(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
 
@@ -830,9 +831,13 @@ namespace NarutoVR.SealCombat.Editor
             double inputNow;
             public List<SealScore> LastScores;
             public Fixture(SkillTriggerMode mode, Action<SkillDefinition> configure = null, SkillMatchSettings settings = null)
+                : this(mode, configure == null ? (Action<Fixture>)null : f => configure(f.Skill), settings)
+            {
+            }
+            public Fixture(SkillTriggerMode mode, Action<Fixture> configure, SkillMatchSettings settings = null)
             {
                 Target = Profile("律印"); Competitor = Profile("规印"); Other = Profile("矩印");
-                Skill = MakeSkill("fire", "火球", mode, "火球术", "律印"); configure?.Invoke(Skill);
+                Skill = MakeSkill("fire", "火球", mode, "火球术", "律印"); configure?.Invoke(this);
                 Engine = new SkillMatchEngine(new[] { Skill }, settings);
                 Engine.TryActivate = skill =>
                 {
@@ -845,11 +850,29 @@ namespace NarutoVR.SealCombat.Editor
                 };
                 Engine.Tick(0);
             }
-            public SkillDefinition MakeSkill(string id, string display, SkillTriggerMode mode, string phrase, string seal)
+            public SkillDefinition MakeSkill(string id, string display, SkillTriggerMode mode, string phrase, params string[] seals)
             {
                 var item = ScriptableObject.CreateInstance<SkillDefinition>(); objects.Add(item);
                 item.effectDefinition = ScriptableObject.CreateInstance<ShieldEffectDefinition>(); objects.Add(item.effectDefinition);
-                item.skillId = id; item.displayName = display; item.triggerMode = mode; item.phrase = phrase; item.sealName = seal; return item;
+                item.skillId = id; item.displayName = display; item.triggerMode = mode; item.phrase = phrase;
+                SetSeals(item, seals);
+                return item;
+            }
+            public SealProfile ResolveProfile(string name)
+            {
+                if (string.IsNullOrWhiteSpace(name)) return null;
+                if (Target.sealName == name) return Target;
+                if (Competitor.sealName == name) return Competitor;
+                if (Other.sealName == name) return Other;
+                return Profile(name);
+            }
+            public void SetSeals(SkillDefinition skill, params string[] seals)
+            {
+                if (seals == null || seals.Length == 0) { skill.sealSequence = Array.Empty<SealProfile>(); return; }
+                var list = new List<SealProfile>(seals.Length);
+                for (int i = 0; i < seals.Length; i++)
+                    if (!string.IsNullOrWhiteSpace(seals[i])) list.Add(ResolveProfile(seals[i]));
+                skill.sealSequence = list.ToArray();
             }
             private SealProfile Profile(string name)
             {

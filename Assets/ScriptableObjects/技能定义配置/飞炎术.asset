@@ -17,9 +17,9 @@ MonoBehaviour:
   triggerMode: 2
   phrase: 飞炎术
   phraseTokens: f ēi y án sh ù
-  sealName: 律印
-  followingSeals:
-  - 规印
+  sealSequence:
+  - {fileID: 11400000, guid: b0d19c69885729744adc10f17598df2c, type: 2}
+  - {fileID: 11400000, guid: 18f748b511d540d4b98b4973636be1e1, type: 2}
   reserveFinalSeal: 1
   matchWindow: 4
   voiceDiscount: 0.05

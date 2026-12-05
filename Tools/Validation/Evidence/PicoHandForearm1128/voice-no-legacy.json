@@ -1,0 +1,158 @@
+{
+    "utc": "2026-11-28T04:36:34.5874572+08:00",
+    "unityVersion": "6000.3.10f1",
+    "error": "System.InvalidOperationException: Actual C API inference on synthetic TTS WAV: joined_no_gap\r\n  at NarutoVR.SealCombat.Editor.NativeVoiceChecks.Check (System.Boolean condition, System.String name) [0x0002c] in D:\\Temp\\PicoCombatFollow1128\\Project\\Assets\\scripts\\logic\\Editor\\Skills\\Checks\\NativeVoiceChecks.cs:108 \r\n  at NarutoVR.SealCombat.Editor.NativeVoiceChecks.CheckNativeFixtures (System.String keywords) [0x0013f] in D:\\Temp\\PicoCombatFollow1128\\Project\\Assets\\scripts\\logic\\Editor\\Skills\\Checks\\NativeVoiceChecks.cs:317 \r\n  at NarutoVR.SealCombat.Editor.NativeVoiceChecks.Run () [0x000ea] in D:\\Temp\\PicoCombatFollow1128\\Project\\Assets\\scripts\\logic\\Editor\\Skills\\Checks\\NativeVoiceChecks.cs:83 ",
+    "fixtureRoot": "D:\\UnityProjects\\NarutoVR\\tools\\SkillVoice\\fixtures",
+    "nativeVersion": "2.0.1",
+    "passed": false,
+    "sceneUnchanged": true,
+    "syntheticTelemetry": true,
+    "syntheticTtsOnly": true,
+    "microphoneOpened": false,
+    "headsetTested": false,
+    "androidRuntimeTested": false,
+    "totalChecks": 132,
+    "existingAudioChecks": 13,
+    "existingDiagnosticsChecks": 6,
+    "existingClockChecks": 15,
+    "wristMenuChecks": 52,
+    "wristLifecycleChecks": 7,
+    "checks": [
+        "Packaged manifest contains exactly four model/token files",
+        "Packaged bytes/hash: encoder-epoch-13-avg-2-chunk-8-left-64.int8.onnx",
+        "Packaged bytes/hash: decoder-epoch-13-avg-2-chunk-8-left-64.onnx",
+        "Packaged bytes/hash: joiner-epoch-13-avg-2-chunk-8-left-64.int8.onnx",
+        "Packaged bytes/hash: tokens.txt",
+        "Manifest version cannot escape its cache directory",
+        "Manifest entry rejects path traversal",
+        "Manifest rejects duplicated file entries",
+        "Manifest rejects duplicated required names",
+        "Manifest rejects malformed SHA256",
+        "Manifest rejects invalid file length",
+        "Real Chapter01 dependencies contain an authored skill catalog or resource manifest",
+        "Native vocabulary matches all voice recipes and cancellation: 首章技能资源清单",
+        "Cancellation keyword appears exactly once: 首章技能资源清单",
+        "Chapter vocabulary contains the existing three WAV fixture labels",
+        "Acoustic token absent from model is rejected",
+        "Missing acoustic tokens are rejected",
+        "Edit-only native facade creates neither UDP nor microphone source",
+        "Ready without captured audio is not microphone liveness",
+        "Results before fresh microphone telemetry are rejected",
+        "Fresh synthetic native microphone energy activates the ducking gate",
+        "Native result normalizes and passes current catalog whitelist",
+        "Duplicate, unknown, old-generation, future and nonfinite results are rejected",
+        "Old-generation status cannot stop the current capture session",
+        "A current-generation keyword older than maximumEventAge is rejected",
+        "Expired capture telemetry releases the ducking gate",
+        "Fresh-looking result without fresh capture cannot activate a skill",
+        "New capture session clears liveness and changes generation",
+        "Late old-worker result cannot cross into a new session",
+        "New-generation result remains usable after restart",
+        "Clearing configuration closes all keyword acceptance including cancellation",
+        "Ended generation rejects late status, telemetry and results",
+        "Unity Mono loads actual sherpa-onnx 2.0.1 C API with a UTF8 keyword path",
+        "Actual C API inference on synthetic TTS WAV: shield",
+        "Actual C API inference on synthetic TTS WAV: fireball",
+        "Actual C API inference on synthetic TTS WAV: cancel",
+        "Actual C API inference on synthetic TTS WAV: negative",
+        "Actual C API inference on synthetic TTS WAV: sequence_and_repeat",
+        "Actual C API inference on synthetic TTS WAV: silence"
+    ],
+    "catalogPaths": [
+        "Assets/ScriptableObjects/技能目录配置/首章技能资源清单.asset"
+    ],
+    "fixtureCatalogPath": "Assets/ScriptableObjects/技能目录配置/首章技能资源清单.asset",
+    "nativeFixtures": [
+        {
+            "name": "shield",
+            "expected": [
+                "衡印"
+            ],
+            "actual": [
+                "衡印"
+            ],
+            "endedAt": [],
+            "detectedAt": [],
+            "passed": true
+        },
+        {
+            "name": "fireball",
+            "expected": [
+                "火球术"
+            ],
+            "actual": [
+                "火球术"
+            ],
+            "endedAt": [],
+            "detectedAt": [],
+            "passed": true
+        },
+        {
+            "name": "cancel",
+            "expected": [
+                "取消施法"
+            ],
+            "actual": [
+                "取消施法"
+            ],
+            "endedAt": [],
+            "detectedAt": [],
+            "passed": true
+        },
+        {
+            "name": "negative",
+            "expected": [],
+            "actual": [],
+            "endedAt": [],
+            "detectedAt": [],
+            "passed": true
+        },
+        {
+            "name": "sequence_and_repeat",
+            "expected": [
+                "衡印",
+                "火球术",
+                "取消施法",
+                "衡印"
+            ],
+            "actual": [
+                "衡印",
+                "火球术",
+                "取消施法",
+                "衡印"
+            ],
+            "endedAt": [],
+            "detectedAt": [],
+            "passed": true
+        },
+        {
+            "name": "silence",
+            "expected": [],
+            "actual": [],
+            "endedAt": [],
+            "detectedAt": [],
+            "passed": true
+        },
+        {
+            "name": "joined_no_gap",
+            "expected": [
+                "衡印",
+                "火球术",
+                "取消施法"
+            ],
+            "actual": [
+                "衡印",
+                "火球术"
+            ],
+            "endedAt": [
+                101.6,
+                102.17999999999999
+            ],
+            "detectedAt": [
+                100.8,
+                101.6
+            ],
+            "passed": false
+        }
+    ]
+}

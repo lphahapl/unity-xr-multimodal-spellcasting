@@ -1,0 +1,78 @@
+{
+  "revision": "R3",
+  "files": [
+    {
+      "source": "SealCalibrationGuide.cs",
+      "target": "Assets/scripts/logic/SealLab/SealCalibrationGuide.cs",
+      "sha256": "7ff27aabd71d21a1c261b1574acf52ed361c1037c2e2f60c93767d953435342f"
+    },
+    {
+      "source": "SealCalibrationSession.cs",
+      "target": "Assets/scripts/logic/SealLab/SealCalibrationSession.cs",
+      "sha256": "d313fd417b7cd953e390e9cf1abf278b78300eb63474f38a21bea8935ed3e59f"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/gui.png",
+      "target": "Assets/Resources/SealCaptureGuide/gui.png",
+      "sha256": "9187d304517540bfcf52109b1963002f7ef75922403c41ac1bd525c3c1cf99e8"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/gui.png.meta",
+      "target": "Assets/Resources/SealCaptureGuide/gui.png.meta",
+      "sha256": "9bfeb9229ea2d7dfd6a85fa56006de4aa00c3b092cbf17ab5995a38509e04827"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/heng.png",
+      "target": "Assets/Resources/SealCaptureGuide/heng.png",
+      "sha256": "eba2fe40f78833df1488a55caa236b4416f8355e61c7d00ab879322fb93634b3"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/heng.png.meta",
+      "target": "Assets/Resources/SealCaptureGuide/heng.png.meta",
+      "sha256": "9e8131b3e38123cf541ca2f35dc3c3e22d45963d969eec6d5aaf1cc06ee51a48"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/ju.png",
+      "target": "Assets/Resources/SealCaptureGuide/ju.png",
+      "sha256": "b6af1aa6339d119d57ed03fb18cfe13a100acaf39fe6c9f929e5cb1c02cfd2a9"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/ju.png.meta",
+      "target": "Assets/Resources/SealCaptureGuide/ju.png.meta",
+      "sha256": "5c6c5261293d85480e35d44b0cefa2185cd38199f8d4621715a376ebb3bd6e6e"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/lv.png",
+      "target": "Assets/Resources/SealCaptureGuide/lv.png",
+      "sha256": "8840a28615d7769a2deaf00eaa88a2b7524087f175c3dc3f75e9f15a4a97a015"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/lv.png.meta",
+      "target": "Assets/Resources/SealCaptureGuide/lv.png.meta",
+      "sha256": "c827e1aeb7507838be13e41cba7dcde8dc25ddedd6df2098fab362faa04af060"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/sheng.png",
+      "target": "Assets/Resources/SealCaptureGuide/sheng.png",
+      "sha256": "84b936a1d1aad89b1b8e49da06c111980932438f1753520ad456f56de2c438ec"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/sheng.png.meta",
+      "target": "Assets/Resources/SealCaptureGuide/sheng.png.meta",
+      "sha256": "8f6bcec7f904193c0fc374490776eda45bb666c65585669f865cd2f6e9f12117"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/zhun.png",
+      "target": "Assets/Resources/SealCaptureGuide/zhun.png",
+      "sha256": "db604e57d3848a47616b385c006ee0bea1263a1e60ca7ad8e6a5a47997f232c1"
+    },
+    {
+      "source": "Resources/SealCaptureGuide/zhun.png.meta",
+      "target": "Assets/Resources/SealCaptureGuide/zhun.png.meta",
+      "sha256": "5200ad70119e1b658deb50a20e8c0437c29d2123f6b90d792c82393485d9e976"
+    }
+  ],
+  "additionalRuntime": "CaptureContinuation.cs supplied separately by integration",
+  "fiveSealPlan": "plans/五印三人.json copied to persistentDataPath/seal-capture-plan.json",
+  "fallback": "三印沿用 R2"
+}

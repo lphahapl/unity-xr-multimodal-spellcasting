@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 
 namespace NarutoVR.SealCombat
@@ -26,22 +25,15 @@ namespace NarutoVR.SealCombat
             this.renderer = renderer;
         }
 
-        public static ShieldWristPulse Create(GameObject owner)
+        public static ShieldWristPulse Create(GameObject owner, MeshRenderer pulsePrefab)
         {
-            var material = Resources.Load<Material>("ShieldWristPulse");
-            var quad = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
-            if (!material || !quad) return null;
-            var root = new GameObject("护盾反馈 · 度纹", typeof(MeshFilter), typeof(MeshRenderer));
+            if (!owner || !pulsePrefab) return null;
+            var renderer = Object.Instantiate(pulsePrefab);
+            var root = renderer.gameObject;
+            root.name = "护盾反馈 · 度纹";
             var scene = owner.scene;
             if (scene.IsValid() && scene.isLoaded && root.scene != scene)
                 SceneManager.MoveGameObjectToScene(root, scene);
-            root.GetComponent<MeshFilter>().sharedMesh = quad;
-            var renderer = root.GetComponent<MeshRenderer>();
-            renderer.sharedMaterial = material;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            renderer.lightProbeUsage = LightProbeUsage.Off;
-            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
             renderer.enabled = false;
             return new ShieldWristPulse(root, renderer);
         }

@@ -11,7 +11,7 @@ namespace NarutoVR.SealCombat.Editor
     /// <summary>在独立预览场景中查看天空。只操作材质副本，不更改正式场景、灯光或材质资产。</summary>
     public sealed class ThinCloudSkyPreview : EditorWindow
     {
-        public const string MaterialPath = "Assets/Art/Environment/Opening/Skybox/青灰薄云.mat";
+        public const string MaterialPath = "Assets/Art/Models/Exterior/Skybox/青灰薄云.mat";
         Material source, instance;
         Scene previewScene;
         Camera camera;

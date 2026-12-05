@@ -16,8 +16,8 @@ namespace NarutoVR.SealCombat
         public MeshRenderer bodyPrefab;
         [InspectorName("附加腕部视觉预置体"), Tooltip("附加在左腕的表现；周身护盾独立跟随玩家。")]
         public GameObject visualPrefab;
-        [InspectorName("基础光环材质"), Tooltip("没有视觉预置体时使用；留空自动创建基础材质。")]
-        public Material material;
+        [InspectorName("腕部度纹脉冲预制体"), Tooltip("自带 MeshRenderer 与 ShieldWristPulse 材质的预制体；破盾时可独立播完余光。")]
+        public MeshRenderer wristPulsePrefab;
         public override string Summary => $"自身护盾 {capacity:0} 点";
         public override string ValidateDefinition() => !float.IsFinite(capacity) || capacity < 1 ? "护盾容量必须是至少1的有限数值" :
             !float.IsFinite(fireCoreParrySeconds) || fireCoreParrySeconds < 0 ? "弹反窗口须为非负有限秒数" : null;

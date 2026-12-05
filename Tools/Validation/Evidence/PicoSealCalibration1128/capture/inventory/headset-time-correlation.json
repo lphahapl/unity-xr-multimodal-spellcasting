@@ -1,0 +1,47 @@
+{
+  "localTimezone": "Asia/Shanghai (UTC+08:00)",
+  "nameTimestamp": "UTC from SealRecording.Start",
+  "previous": "D:\\Netease\\steam\\logs\\vrserver.previous.txt",
+  "sha256AtInspection": "3ef7d462a76368682351c76dbff7f241e0066491bc91aeced655c3750cf28e3a",
+  "excerpts": [
+    {
+      "line": 1,
+      "text": "Sat Nov 28 2026 17:53:36.800 [Info] - //=============================================================================================="
+    },
+    {
+      "line": 1474,
+      "text": "Sat Nov 28 2026 18:03:51.886 [Info] - vrlink: ManufacturerName Pico"
+    },
+    {
+      "line": 1475,
+      "text": "Sat Nov 28 2026 18:03:51.886 [Info] - vrlink: ModelNumber pico_4_ultra_enterprise"
+    },
+    {
+      "line": 1507,
+      "text": "Sat Nov 28 2026 18:03:51.891 [Info] - vrlink: ModelNumber VRLink Hand Tracker (Left Hand)"
+    },
+    {
+      "line": 1530,
+      "text": "Sat Nov 28 2026 18:03:51.895 [Info] - vrlink: ModelNumber VRLink Hand Tracker (Right Hand)"
+    },
+    {
+      "line": 1970,
+      "text": "Sat Nov 28 2026 18:05:10 [sanitized command line] Unity.exe -projectpath D:\\UnityProjects\\NarutoVR-PICO"
+    },
+    {
+      "line": 1980,
+      "text": "Sat Nov 28 2026 18:05:10.296 [Info] - Changing app type for 42440: Unity: Transition from VRApplication_OpenXRInstance to VRApplication_OpenXRScene"
+    },
+    {
+      "line": 2020,
+      "text": "Sat Nov 28 2026 18:10:36.944 [Info] - vrlink: Connection inactive at 410.073667"
+    },
+    {
+      "line": 2030,
+      "text": "Sat Nov 28 2026 18:12:15.907 [Info] - Changing app type for 42440: Unity: Transition from VRApplication_OpenXRScene to VRApplication_OpenXRInstance"
+    }
+  ],
+  "current": "D:\\Netease\\steam\\logs\\vrserver.txt",
+  "currentStarts": "Sat Nov 28 2026 18:41:45",
+  "conclusion": "18:09:59 and 18:10:12 are in the PICO Steam Link session. The 17:16:51 Gui capture predates both surviving vrserver sessions."
+}

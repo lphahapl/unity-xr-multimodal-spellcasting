@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c75fe9d2a506b04409a70cb3479eabdd, type: 3}
+  m_Name: "\u9636\u6BB5_pico_new_interactions"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.RpgStageDefinition
+  stageId: pico.new_interactions
+  displayName: "\u65B0\u4EA4\u4E92\u5B9E\u673A\u4F53\u9A8C\u573A"
+  instructions: "\u4F38\u624B\u634F\u5408\u9762\u524D\u5404\u5C0A\u673A\u5173\u4E0E\u94DC\u5323\u4F53\u9A8C\u4EA4\u4E92\uFF1B\u5728\u6298\u5149\u53F0\u4E0A\u634F\u5408\u6362\u89D2\u3001\u63E1\u62F3\u8C03\u955C\u3001\u5F20\u638C\u5F52\u4F4D\u3002"
+  enableHazards: 0
+  startsInCombat: 0
+  rewardCurrency: 0
+  unlockSkills: []
+  unlockSkillIds: []

@@ -19,16 +19,15 @@ MonoBehaviour:
     - fireball
     actionHint: 成形后握住火球，向前甩手并松开
   - entryId: shield
-    displayName: 衡印
+    displayName: 规印护盾
     skillIds:
-    - shield.left
-    - buff.voice
-    actionHint: 用左手结衡印，或直接念「衡印」，任选其一
+    - buff.zi
+    actionHint: 双手结规印开盾；火核及身的瞬间开盾可将火核弹回
   - entryId: breath.burst
     displayName: 飞炎术
     skillIds:
     - breath.burst
-    actionHint: 念「飞炎术」，结律印在掌上蓄起火苗。看向目标，用准心瞄准，再结规印发射火球。
+    actionHint: 念「飞炎术」，结律印在掌上蓄起火苗。准心瞄准目标，双手各四指并拢，按图结规印，发射火球。
   - entryId: breath.stream
     displayName: 龙火之术
     skillIds:

@@ -14,7 +14,8 @@ namespace NarutoVR.Editor
         [SerializeField] WatchMountProfile profile;
         string report;
         Vector2 scroll;
-        const string Art=PlayerHandRig.Art;
+        const string ModelsArt=PlayerHandRig.ModelsArt;
+        const string PrefabsArt=PlayerHandRig.PrefabsArt;
         [MenuItem("Tools/NarutoVR/首章/玩家手模与准望匣")]
         static void Open() => GetWindow<PlayerHandWindow>("玩家手模与准望匣");
         static T Load<T>(string path) where T:UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(path);
@@ -22,20 +23,20 @@ namespace NarutoVR.Editor
         {
             if (!master) SetSide(right);
             string side=right ? "Right" : "Left";
-            if (!body) body=Load<Material>(Art+side+"Hand.mat");
-            if (!end) end=Load<Material>(Art+side+"Cuff.mat");
-            if (!profile) profile=Load<WatchMountProfile>(Art+"ZhunwangFit.asset");
-            if (!leftPrefab) leftPrefab=Load<GameObject>(Art+"PlayerLeftHand.prefab");
-            if (!rightPrefab) rightPrefab=Load<GameObject>(Art+"PlayerRightHand.prefab");
+            if (!body) body=Load<Material>(ModelsArt+side+"Hand.mat");
+            if (!end) end=Load<Material>(ModelsArt+side+"Cuff.mat");
+            if (!profile) profile=Load<WatchMountProfile>(ModelsArt+"ZhunwangFit.asset");
+            if (!leftPrefab) leftPrefab=Load<GameObject>(PrefabsArt+"PlayerLeftHand.prefab");
+            if (!rightPrefab) rightPrefab=Load<GameObject>(PrefabsArt+"PlayerRightHand.prefab");
         }
         void SetSide(bool useRight)
         {
             right=useRight;
             string side=right?"Right":"Left";
             master=Load<GameObject>(PlayerHandRig.Master(side));
-            model=Load<GameObject>(Art+"Player"+side+"Hand.fbx");
-            body=Load<Material>(Art+side+"Hand.mat");
-            end=Load<Material>(Art+side+"Cuff.mat");
+            model=Load<GameObject>(ModelsArt+"Player"+side+"Hand.fbx");
+            body=Load<Material>(ModelsArt+side+"Hand.mat");
+            end=Load<Material>(ModelsArt+side+"Cuff.mat");
             report=null;
         }
         static T Field<T>(string name,T value) where T:UnityEngine.Object =>
@@ -62,7 +63,7 @@ namespace NarutoVR.Editor
             });
             if (GUILayout.Button("生成玩家手 Prefab…")) Run(()=>{
                 string side=PlayerHandRig.Side(master);
-                string path=EditorUtility.SaveFilePanelInProject("保存玩家手","Player"+side+"Hand","prefab","选择输出位置",Art.TrimEnd('/'));
+                string path=EditorUtility.SaveFilePanelInProject("保存玩家手","Player"+side+"Hand","prefab","选择输出位置",PrefabsArt.TrimEnd('/'));
                 if (string.IsNullOrEmpty(path)) return "已取消";
                 var prefab=PlayerHandAssembly.Build(master,model,body,end,profile,path);
                 if (side=="Left") leftPrefab=prefab; else rightPrefab=prefab;

@@ -1,0 +1,102 @@
+{
+  "session": "rgb-check-20261128-180505-2a381b83",
+  "streams": [
+    "XR_PICO_camera_image/left/1"
+  ],
+  "closed": true,
+  "phasesWithRgb": [
+    "Enter",
+    "Exit",
+    "Hold",
+    "Neutral"
+  ],
+  "jointRows": 531,
+  "freshObservations": {
+    "left": 439,
+    "right": 410
+  },
+  "decodedJpegs": 151,
+  "uniqueJpegHashes": 151,
+  "activeImages": 121,
+  "mappedActiveImages": 121,
+  "sourceTimestampSemantics": [
+    "XrCameraImagePICO.captureTime (runtime capture instant); exposure start and duration unknown"
+  ],
+  "captureToObservedJointMs": {
+    "left": {
+      "matched": 104,
+      "unmatched": 17,
+      "distanceMs": {
+        "count": 104,
+        "median": 5.682771000032005,
+        "p95": 26.439401550013738,
+        "max": 48.81828400007748
+      }
+    },
+    "right": {
+      "matched": 101,
+      "unmatched": 20,
+      "distanceMs": {
+        "count": 101,
+        "median": 5.744007500055659,
+        "p95": 29.359838499942725,
+        "max": 95.83431949998555
+      }
+    }
+  },
+  "trialCoverage": [
+    {
+      "result": "passed",
+      "reason": "mapped camera and hand clocks",
+      "trial": 1,
+      "attempt": 1,
+      "accepted": 121,
+      "committed": 121,
+      "jointRows": 531,
+      "mapped": 121,
+      "arrivalOnly": 0,
+      "start": 78.7761618479388,
+      "end": 90.79935189593886,
+      "rgbMaxGap": 0.13333658849998642,
+      "handMaxGap": 0.24457791600002565,
+      "seconds": 12.02319004800006
+    }
+  ],
+  "writerReports": [
+    {
+      "schema": 1,
+      "queueCapacity": 4,
+      "state": "closed",
+      "utc": "2026-11-28T18:06:31.3183840Z",
+      "lastError": "",
+      "targetHz": 10.0,
+      "accepted": 151,
+      "written": 151,
+      "dropped": 0,
+      "queueFull": 0,
+      "invalid": 0,
+      "writeFailed": 0,
+      "rateLimited": 1,
+      "duplicate": 0,
+      "inactive": 0,
+      "diskBytes": 3522477
+    }
+  ],
+  "reviewedUtc": "2026-11-28T18:09:03.685394+00:00",
+  "model": "A9210",
+  "os": "5.15.8",
+  "cameraWidth": 640,
+  "cameraHeight": 480,
+  "realEyesReview": "真实房间与显示器前出现两只裸手；抽帧可见手腕位置及手指姿势变化。屏幕逆光令手呈剪影。仅从头显单侧前向视角可辨的内容可复核。",
+  "raw": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\R4\\device-checks\\rgb-check-20261128-180505-2a381b83",
+  "preview": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\R4\\device-checks\\review-20261128-180505-2a381b83\\rgb-preview.mp4",
+  "details": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\R4\\device-checks\\review-20261128-180505-2a381b83\\rgb-hand-review.json",
+  "freeSpaceKiB": 206105324,
+  "packageSha256": "6a986b02c2263786ad070c0e26fd971b1ac2f3eb8e1fa215ca4347a21f099358",
+  "filesVerified": 311,
+  "formalPlanSha256": "61d6692665c2d61a328391daaab1f0dab96a8598ab4cd50b410f0c78134db87e",
+  "previewSha256": "06d051acda84467f89fa2d16be4e036023a700bc5519c20c57957895c9f419ff",
+  "detailsSha256": "036f63be365e63f5e3e4ed7073b451f4f7d0d9aa43f2fdae16f55455edcc26cf",
+  "wearer": "P01",
+  "purpose": "additional short device check separate from formal 45 trials"
+}

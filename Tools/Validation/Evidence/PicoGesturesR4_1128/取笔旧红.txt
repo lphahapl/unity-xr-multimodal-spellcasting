@@ -1,0 +1,8 @@
+2026-11-28T13:36:14.5435855+08:00 Assets/Scene/Chapter02_SuspendedPath.unity 6000.3.10f1
+PASS fresh chapter pen remains story locked
+PASS PICO gap fixture hit actual pen from far
+RED XR channel change took the pen without same-channel open evidence
+FAIL System.InvalidOperationException: channel change cannot synthesize pinch
+  at NarutoVR.SealCombat.Editor.HandPickupPlayChecks.Check (System.Boolean result, System.String label) [0x00010] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\Interaction\HandPickupPlayChecks.cs:139 
+  at NarutoVR.SealCombat.Editor.HandPickupPlayChecks+<TestItem>d__23.MoveNext () [0x00292] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\Interaction\HandPickupPlayChecks.cs:275 
+  at NarutoVR.SealCombat.Editor.HandPickupPlayChecks.Tick () [0x00028] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\Interaction\HandPickupPlayChecks.cs:110 

@@ -135,7 +135,7 @@ namespace NarutoVR.SealCombat.Editor
                 workshopStrip.GetComponentsInChildren<MonoBehaviour>(true).Length != 0)
                 throw new InvalidOperationException("旧导引嵌条的用途已变化，请复核其组件。");
 
-            const string geometryPack = "Assets/Art/Environment/SuspendedPath/SuspendedPathGeometry.asset";
+            const string geometryPack = "Assets/Art/Models/Exterior/CliffPathData/SuspendedPathGeometry.asset";
             var sourceMeshes = AssetDatabase.LoadAllAssetsAtPath(geometryPack).OfType<Mesh>().ToArray();
             var banks = new[] { "A", "B" }.Select(bank =>
             {
@@ -143,7 +143,7 @@ namespace NarutoVR.SealCombat.Editor
                 var filter = bankNode.GetComponent<MeshFilter>();
                 var original = sourceMeshes.Single(mesh => mesh.name == bankNode.name);
                 var visual = AssetDatabase.LoadAssetAtPath<Mesh>(
-                    "Assets/Art/Environment/SuspendedPath/CH02Bank" + bank + "WithoutFloorGuide.asset");
+                    "Assets/Art/Models/Exterior/CliffPathData/CH02Bank" + bank + "WithoutFloorGuide.asset");
                 var materials = bankNode.GetComponent<MeshRenderer>().sharedMaterials;
                 Require(filter && visual && (filter.sharedMesh == original || filter.sharedMesh == visual) &&
                     visual.vertexCount == original.vertexCount && visual.subMeshCount == 6 && original.subMeshCount == 6 &&
@@ -230,10 +230,10 @@ namespace NarutoVR.SealCombat.Editor
                 SetHints(leg, route, points[points.Length - 1]);
                 return route;
             }
-            var encounter = Offset("入祭坛守备区域", altarLine, 0f, -.85f);
+            var encounter = Offset("入祭坛守备区域", altarLine, 0f, -.35f);
             Route(Leg.BridgeApproach, entry, stand);
             Route(Leg.BridgeToAltar, entry, stand, altarLine, encounter);
-            var altarShoulder = Offset("祭坛侧行", altarLine, 1.55f, -4f);
+            var altarShoulder = Offset("祭坛侧行", topDoor, 1.55f, 15f);
             var topApproach = Offset("A 篮门前", topDoor, 0f, .30f);
             Route(Leg.AltarToA, encounter, altarShoulder, Offset("镇石侧行", topDoor, 1.55f, 2.30f),
                 topApproach, Offset("上层乘员侧板", topDoor, .83f, -.49f));

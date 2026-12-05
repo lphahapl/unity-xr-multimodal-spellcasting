@@ -1,0 +1,10 @@
+{
+  "parent": "b063420a6ad1a6a69a67e5b44eb0c8632cbd973518887284376a25b20efe0fc7",
+  "training": "no new fit; same causal-linear held-person weights, normalized geometry, support and fold policies",
+  "controls": [
+    "original frozen single-fold method",
+    "exitS=0 from physical reset"
+  ],
+  "change": "For active Lu, Gui, Ju only: two distinct fresh synchronized pairs with all 52 joints valid and minimum cross-hand distance >=1 mean palm width force one exit. Latch only the exited class until two distinct fresh pairs <=0.5 palm width; then require full entry dwell again. No human interval or cue is used online.",
+  "adoption": "To submit volume two, rescue at least two of the eight confirmed >=150 ms windows, with original target still active at last held bound and no >=150 ms post target occupation or re-entry. Per-person strict first, full hold, previously full human windows must not decrease; cue-negative wrong items, verified-no-seal wrong duration, wrong entries and repeats must not increase. Report cue and observed results separately. No parameter sweep after this test."
+}

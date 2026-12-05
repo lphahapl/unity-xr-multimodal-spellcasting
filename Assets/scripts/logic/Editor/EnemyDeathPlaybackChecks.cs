@@ -14,7 +14,7 @@ namespace NarutoVR.SealCombat.Editor
     public static class EnemyDeathPlaybackChecks
     {
         const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
-        const string PrefabPath = "Assets/Art/Enemies/CanJiOu/CanJiOu_Enemy.prefab";
+        const string PrefabPath = "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_Enemy.prefab";
         static readonly int Dead = Animator.StringToHash("Base Layer.Dead");
 
         /// <summary>在隔离 Play 场景使用正式模型和 NavMesh，推进 Animator、自队列和出生租约。</summary>

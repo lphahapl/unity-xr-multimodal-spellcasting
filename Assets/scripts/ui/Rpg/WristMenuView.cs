@@ -60,10 +60,10 @@ namespace NarutoVR.SealCombat.Rpg
         public GameObject OwnedRoot => _ownedRoot;
 
         private const float LauncherWidth = 720f;
-        private const float LauncherHeight = 476f;
+        private const float LauncherHeight = 650f;
         private const float PanelWidth = 1120f;
         private const float PanelHeight = 824f;
-        private const int TargetCount = 14;
+        private const int TargetCount = 16;
         private const float GlanceWidth = 516f;
         private const float GlanceHeight = 276f;
 
@@ -111,7 +111,7 @@ namespace NarutoVR.SealCombat.Rpg
         private RectTransform _panel;
         private RectTransform _statusPage, _rightGlance;
         private SkillStatusRows _pageRows, _glanceRows;
-        private ButtonVisual _previous, _next, _glanceToggle, _sealHintsToggle, _exploration;
+        private ButtonVisual _previous, _next, _glanceToggle, _sealHintsToggle, _exploration, _combatMovement, _aimAssist;
         private Text _emptyStatus;
         public bool RightHandStatusVisible => _rightGlance && _rightGlance.gameObject.activeInHierarchy;
         private RectTransform _microphoneRetry;
@@ -123,7 +123,7 @@ namespace NarutoVR.SealCombat.Rpg
         private LineRenderer _pointer;
         private Text _launcherVitals, _launcherProgress;
         private string _launcherIdleHint;
-        private int shownHp, shownMp;
+        private int shownHp = -1, shownMaxHp = -1, shownMp = -1, shownMaxMp = -1;
         private Text _panelTitle;
         private Text _panelBody;
         private Text _panelFooter;
@@ -472,41 +472,56 @@ namespace NarutoVR.SealCombat.Rpg
 
             if (usesCase)
                 _launcherVitals = AddText("气血与度力 · 大字读数", _launcher, 360f, 280f, 620f, 56f,
-                    "", 38, TextAnchor.MiddleCenter, Ink.Text);
+                    "", 32, TextAnchor.MiddleCenter, Ink.Text);
             else
                 AddText("交互提示", _launcher, 360f, 280f, 620f, 40f,
                     "右食指点按圭牌 · 远距射线轻捏", 23, TextAnchor.MiddleCenter, Ink.Muted);
 
             _exploration = AddButton(_launcher, "exploration", 360f, 354f, 620f, 76f, "探索移动", null, 28);
-            explorationHelp = AddText("探索操作", _launcher, 360f, 416f, 620f, 36f, "", 21, TextAnchor.MiddleCenter, Ink.Muted);
+            _combatMovement = AddButton(_launcher, "combat-movement", 360f, 440f, 620f, 76f, "战斗移动", null, 28);
+            _aimAssist = AddButton(_launcher, "aim-assist", 360f, 526f, 620f, 76f, "轻辅助瞄准", null, 28);
+            movementHelp = AddText("当前移动操作", _launcher, 360f, 600f, 620f, 66f, "", 21, TextAnchor.MiddleCenter, Ink.Muted);
         }
 
-        private Text explorationHelp;
-        private string shownExplorationMode;
-
-        internal void SetExplorationChoice(RpgLocomotionController movement)
+        internal void SetAimAssist(bool enabled)
         {
-            string mode = movement && movement.UsesEncounterModes ? movement.ExplorationModeName : null;
-            if (_exploration.rect.gameObject.activeSelf != (mode != null))
-                _exploration.rect.gameObject.SetActive(mode != null);
-            if (mode == shownExplorationMode) return;
-            if (mode != null) _exploration.label.text = "切换探索移动 · " + mode;
-            explorationHelp.text = mode != null ? movement.ExplorationHint : "";
-            shownExplorationMode = mode;
+            _aimAssist.label.text = enabled ? "轻辅助瞄准 · 开" : "轻辅助瞄准 · 关";
+        }
+
+        private Text movementHelp;
+        private string shownExplorationMode, shownCombatMode;
+
+        internal void SetMovementChoices(RpgLocomotionController movement)
+        {
+            bool available = movement && movement.UsesEncounterModes;
+            if (_exploration.rect.gameObject.activeSelf != available)
+            {
+                _exploration.rect.gameObject.SetActive(available);
+                _combatMovement.rect.gameObject.SetActive(available);
+            }
+            string hint = available ? (movement.EncounterCombat ? movement.CombatHint : movement.ExplorationHint) : "";
+            if (movementHelp.text != hint) movementHelp.text = hint;
+            if (!available) return;
+            if (shownExplorationMode != movement.ExplorationModeName)
+                _exploration.label.text = "探索移动 · " + (shownExplorationMode = movement.ExplorationModeName);
+            if (shownCombatMode != movement.CombatModeName)
+                _combatMovement.label.text = "战斗移动 · " + (shownCombatMode = movement.CombatModeName);
         }
 
         public void SetLauncherVitals(WristGauge health, WristGauge power)
         {
-            if (health && power) SetLauncherVitals(health.Value, power.Value);
+            if (health && power) SetLauncherVitals(health.Value, power.Value, health.Maximum, power.Maximum);
         }
 
-        internal void SetLauncherVitals(float health, float mana)
+        internal void SetLauncherVitals(float health, float mana, float maxHealth = 100f, float maxMana = 100f)
         {
             if (!_launcherVitals) return;
             int hp = Mathf.CeilToInt(health), mp = Mathf.CeilToInt(mana);
-            if (hp == shownHp && mp == shownMp && _launcherVitals.text.Length != 0) return;
-            shownHp = hp; shownMp = mp;
-            _launcherVitals.text = $"气血 {hp}    ·    度力 {mp}";
+            int maxHp = Mathf.Max(1, Mathf.CeilToInt(maxHealth)), maxMp = Mathf.Max(1, Mathf.CeilToInt(maxMana));
+            if (hp == shownHp && maxHp == shownMaxHp && mp == shownMp && maxMp == shownMaxMp &&
+                _launcherVitals.text.Length != 0) return;
+            shownHp = hp; shownMaxHp = maxHp; shownMp = mp; shownMaxMp = maxMp;
+            _launcherVitals.text = $"气血 {hp}/{maxHp}   ·   度力 {mp}/{maxMp}";
         }
 
         internal void SetLauncherProgress(string progress)
@@ -1232,8 +1247,9 @@ namespace NarutoVR.SealCombat.Rpg
             _launcher = _panel = _microphoneRetry = _openingHint = _openingFill = null;
             _statusPage = _rightGlance = null;
             _pageRows = _glanceRows = null;
-            _previous = _next = _glanceToggle = _sealHintsToggle = _exploration = null;
-            shownExplorationMode = null;
+            _previous = _next = _glanceToggle = _sealHintsToggle = _exploration = _combatMovement = _aimAssist = null;
+            shownExplorationMode = shownCombatMode = null;
+            shownHp = shownMaxHp = shownMp = shownMaxMp = -1;
             _emptyStatus = null;
             _launcherVitals = _panelTitle = _panelBody = _panelFooter = _openingText = null;
             _decoration = _reticle = null;

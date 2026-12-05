@@ -11,7 +11,7 @@ namespace NarutoVR.SealCombat.Rpg
         [Min(.01f)] public float damage = 5;
         [Min(.1f)] public float escapeDistance = .35f;
         Action passed;
-        bool shield, flying;
+        bool shield, flying, retreat;
         float elapsed;
         Vector3 origin, aim, floor, forward;
         int shot;
@@ -31,22 +31,47 @@ namespace NarutoVR.SealCombat.Rpg
         }
         public void BeginRetreat(Action success)
         {
-            StopDrill(); passed = success;
-            floor = rpg.locomotion.PlayerFloorPosition;
-            forward = Vector3.ProjectOnPlane(rpg.locomotion.head.forward, Vector3.up).normalized;
-            dangerBand.SetPositionAndRotation(floor + Vector3.up * .018f, Quaternion.LookRotation(forward));
-            dangerBand.gameObject.SetActive(true);
+            StopDrill(); passed = success; retreat = true;
+            AnchorDangerBand();
+            if (dangerBand) dangerBand.gameObject.SetActive(true);
             rpg.locomotion.Dodged += OnDodged;
+        }
+        Vector3 HorizontalForward()
+        {
+            if (!rpg || !rpg.locomotion || !rpg.locomotion.head) return Vector3.forward;
+            Transform head = rpg.locomotion.head;
+            Vector3 projected = Vector3.ProjectOnPlane(head.forward, Vector3.up);
+            if (projected.sqrMagnitude < .001f)
+                projected = Vector3.ProjectOnPlane(-head.up, Vector3.up);
+            return projected.sqrMagnitude >= .001f ? projected.normalized : Vector3.forward;
+        }
+        void AnchorDangerBand()
+        {
+            floor = rpg && rpg.locomotion ? rpg.locomotion.PlayerFloorPosition : transform.position;
+            forward = HorizontalForward();
+            if (dangerBand) dangerBand.SetPositionAndRotation(floor + Vector3.up * .018f, Quaternion.LookRotation(forward));
+        }
+        internal void TickRetreatReanchor()
+        {
+            if (passed == null || !retreat || !rpg || !rpg.locomotion || rpg.locomotion.EncounterSlideActive) return;
+            Vector3 deltaFromAnchor = Vector3.ProjectOnPlane(rpg.locomotion.PlayerFloorPosition - floor, Vector3.up);
+            if (deltaFromAnchor.sqrMagnitude > .55f * .55f) AnchorDangerBand();
         }
         void OnDodged(Vector3 delta)
         {
-            Vector3 current = rpg.locomotion.PlayerFloorPosition;
-            if (Vector3.Dot(delta, forward) < -.02f && Vector3.Dot(floor - current, forward) >= escapeDistance)
-                Succeed();
+            if (passed == null || !retreat) return;
+            Vector3 flatDelta = Vector3.ProjectOnPlane(delta, Vector3.up);
+            if (flatDelta.magnitude < escapeDistance) return;
+            bool accepted = (rpg && rpg.locomotion && rpg.locomotion.UsesEncounterModes) ||
+                (forward.sqrMagnitude > .001f && Vector3.Dot(flatDelta, forward) <= -escapeDistance * .5f) ||
+                Vector3.Dot(flatDelta, HorizontalForward()) <= -escapeDistance * .5f;
+            if (accepted) Succeed();
         }
         void Update()
         {
-            if (passed == null || !shield || !rpg.CanAct) return;
+            if (passed == null || !rpg || !rpg.CanAct) return;
+            TickRetreatReanchor();
+            if (!shield) return;
             if (rpg.PlayerView.ShieldPoints < damage) { flying = false; bolt.gameObject.SetActive(false); return; }
             if (!flying)
             {
@@ -67,7 +92,7 @@ namespace NarutoVR.SealCombat.Rpg
         void Succeed() { var callback = passed; StopDrill(); callback?.Invoke(); }
         public void StopDrill()
         {
-            passed = null; flying = shield = false;
+            passed = null; flying = shield = retreat = false;
             if (bolt) bolt.gameObject.SetActive(false);
             if (dangerBand) dangerBand.gameObject.SetActive(false);
             if (rpg && rpg.locomotion) rpg.locomotion.Dodged -= OnDodged;

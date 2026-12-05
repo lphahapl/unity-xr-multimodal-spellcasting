@@ -4,6 +4,10 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using UnityEngine;
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+#endif
 
 namespace NarutoVR.SealCombat
 {
@@ -274,6 +278,13 @@ namespace NarutoVR.SealCombat
             }
             OpenSocket();
         }
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+        private const uint HandleFlagInherit = 1;
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        [return: MarshalAs(UnmanagedType.Bool)]
+        private static extern bool SetHandleInformation(IntPtr handle, uint mask, uint flags);
+#endif
         void OpenSocket()
         {
             socket?.Close(); socket=null;
@@ -282,6 +293,11 @@ namespace NarutoVR.SealCombat
             {
                 service = new IPEndPoint(IPAddress.Loopback, servicePort);
                 socket = new UdpClient(AddressFamily.InterNetwork);
+#if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
+                // The desktop service is launched with redirected streams. It must not retain a scene's socket.
+                if (!SetHandleInformation(socket.Client.Handle, HandleFlagInherit, 0))
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
+#endif
                 socket.ExclusiveAddressUse = true;
                 socket.Client.Bind(new IPEndPoint(IPAddress.Loopback, receivePort));
                 socket.Client.Blocking = false;

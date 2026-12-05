@@ -20,7 +20,7 @@ namespace NarutoVR.SealCombat.Rpg
         // The original authored mesh has a two-part static base and a separate rod and cross grip.
         static readonly Vector3 Pivot = new Vector3(-.11f, .52f, 0);
         const float ThrowAngle = 34f;
-        const float GripRadius = .145f;
+        const float GripRadius = .22f;
         Mesh original, moving;
         Vector3[] rest, positions, restNormals, normals;
         int[] rodVertices;
@@ -87,6 +87,9 @@ namespace NarutoVR.SealCombat.Rpg
             if (normals.Length == positions.Length) moving.normals = normals;
             moving.RecalculateBounds();
         }
+
+        string observedPinchSource;
+        double lastPinchAt = double.NegativeInfinity;
 
         void ReleaseGrip()
         {
@@ -166,7 +169,15 @@ namespace NarutoVR.SealCombat.Rpg
                 return;
             }
 
-            if (hand.PinchUp(.045f))
+            if (observedPinchSource != hand.pinchSource || hand.rightObserved < lastPinchAt ||
+                hand.rightObserved - lastPinchAt > player.handSampleMaxAge)
+            {
+                ReleaseGrip();
+                SetThrow(0);
+            }
+            observedPinchSource = hand.pinchSource;
+            lastPinchAt = hand.rightObserved;
+            if (hand.PinchUp(.055f))
             {
                 if (claim != 0) ReleaseGrip();
                 SetThrow(0);
@@ -198,7 +209,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
             if (claim == 0)
             {
-                if (!openObserved || !hand.PinchDown(.03f)) return;
+                if (!openObserved || !hand.PinchDown(.040f)) return;
                 openObserved = false;
                 bool remote = (hand.rightTip - GripPosition).sqrMagnitude > GripRadius * GripRadius;
                 if ((remote && !CanStartRemote(hand, now)) || !player.Input.TryAcquireInteraction(this, out claim))
@@ -225,14 +236,14 @@ namespace NarutoVR.SealCombat.Rpg
             var stroke = Rotated(leverGrip.localPosition, 1f) - leverGrip.localPosition;
             var offset = here - initialTip;
             var progress = Vector3.Dot(offset, stroke) / stroke.sqrMagnitude;
-            if ((offset - Mathf.Clamp01(progress) * stroke).sqrMagnitude > .18f * .18f)
+            if ((offset - Mathf.Clamp01(progress) * stroke).sqrMagnitude > .30f * .30f)
             {
                 ReleaseGrip();
                 SetThrow(0);
                 return;
             }
             SetThrow(Mathf.Clamp01(progress));
-            if (progress < .82f) return;
+            if (progress < .65f) return;
             ArmDeparture();
         }
 

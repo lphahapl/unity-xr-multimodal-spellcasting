@@ -1,0 +1,59 @@
+{
+  "scope": "Unity Play using synthetic hand input, accelerated cue boundaries, no XR display or real device",
+  "protocol": 2,
+  "trials": 33,
+  "usable_frames_for_IO_smoke": 147,
+  "fresh_player_samples": 0,
+  "aborted_attempts": 1,
+  "heldout_trials": 11,
+  "special_trials": [
+    {
+      "round": 1,
+      "repetition": 3,
+      "target": "衡印",
+      "split": "development",
+      "trialKind": "heng-covered-entry"
+    },
+    {
+      "round": 2,
+      "repetition": 3,
+      "target": "衡印",
+      "split": "development",
+      "trialKind": "heng-covered-entry"
+    },
+    {
+      "round": 3,
+      "repetition": 3,
+      "target": "衡印",
+      "split": "holdout",
+      "trialKind": "heng-covered-entry"
+    }
+  ],
+  "special_raw_labels": {
+    "11": [
+      "none",
+      "covered-neutral/衡印",
+      "covered-entry/衡印",
+      "covered-hold/衡印",
+      "revealed/衡印",
+      "exit/衡印"
+    ],
+    "22": [
+      "none",
+      "covered-neutral/衡印",
+      "covered-entry/衡印",
+      "covered-hold/衡印",
+      "revealed/衡印",
+      "exit/衡印"
+    ],
+    "33": [
+      "none",
+      "covered-neutral/衡印",
+      "covered-entry/衡印",
+      "covered-hold/衡印",
+      "revealed/衡印",
+      "exit/衡印"
+    ]
+  },
+  "private_root": "Library\\SealCalibration1128\\R2\\synthetic-disk-smoke\\native-20261128-152629-649b3da7"
+}

@@ -1,13 +1,21 @@
 using System;
 using System.Collections.Generic;
 using NeuGameMRTools.Runtime.Components;
+using NarutoVR.Audio;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
 {
+    /// <summary>
+    /// 首章“同心双盘 + 奖励铜叶 + 腕匣校验”向后兼容协调器：
+    /// 保留原有序列化字段与脚本 GUID 供既有正式场景复用，内部全部委托给独立的
+    /// ConcentricDiscPuzzleInteractable、CopperLeafPickupInteractable 与 WristVerifierTrigger 模块，
+    /// 并以事件同步盒盖显隐及向上层派发 Solved / Collected / Seated / Verified 事件。
+    /// </summary>
     [DefaultExecutionOrder(330)]
     public sealed class OpeningLeafPuzzle : QuestGestureCondition, IHandPickupSource
     {
+        [Header("一、场景与核心引用（兼容旧正式场景序列化）")]
         public LinearRpgController rpg;
         public Transform outerDisc, innerDisc, outerHandle, innerHandle, prizeRest, verifier, slotEntry;
         public GameObject leaf, lid;
@@ -18,285 +26,307 @@ namespace NarutoVR.SealCombat.Rpg
         public RpgStageDefinition solvedStage;
         /// <summary>实际物品进度的来源，机关不读取通用会话内部存档结构。</summary>
         public RpgItemInventory inventory;
-        [Min(.005f)] public float grabRadius = .055f, slotRadius = .026f, verifyRadius = .14f;
+        [Min(.005f)] public float grabRadius = .095f, slotRadius = .055f, verifyRadius = .20f;
+
         [Header("机关捏合手感")]
-        [Min(.001f)] public float pinchClose = .03f, pinchOpen = .045f;
+        [Min(.001f)] public float pinchClose = .038f, pinchOpen = .052f;
+
         [Header("铜叶入匣手感")]
         [InspectorName("导向头本地坐标（米）")] public Vector3 leafGuideLocal = new Vector3(0, .07f, 0);
-        [InspectorName("铜叶松手指距（米）"), Min(.01f)] public float leafReleaseDistance = .035f;
-        [InspectorName("入槽后松手宽限（秒）"), Min(0)] public float slotReleaseGrace = .25f;
-        [InspectorName("松手时指尖退让距离（米）"), Min(.01f)] public float releaseFingerTravel = .10f;
-        [InspectorName("短暂追踪丢失宽限（秒）"), Min(0)] public float leafTrackingGrace = .35f;
-        [Range(1,15)] public float tolerance = 5;
+        [InspectorName("铜叶松手指距（米）"), Min(.01f)] public float leafReleaseDistance = .045f;
+        [InspectorName("入槽后松手宽限（秒）"), Min(0)] public float slotReleaseGrace = .55f;
+        [InspectorName("松手时指尖退让距离（米）"), Min(.01f)] public float releaseFingerTravel = .16f;
+        [InspectorName("短暂追踪丢失宽限（秒）"), Min(0)] public float leafTrackingGrace = .65f;
+        [InspectorName("转身/边缘丢追保护宽限（秒）"), Min(0)] public float turnTrackingGrace = 1.4f;
+        [Range(1, 15)] public float tolerance = 8;
         public float outerStartDegrees = 45, innerStartDegrees = 20;
-        [Min(.1f)] public float settleSeconds = .6f;
-        public event Action Solved, Collected;
-        public bool IsSeated { get; private set; }
-        public bool VerifiesWrist => IsSeated && slot.gameObject.activeInHierarchy &&
-            Vector3.Distance(slot.transform.position, verifier.position) <= verifyRadius;
+        [Min(.1f)] public float settleSeconds = .4f;
 
-        enum Grip { None, Outer, Inner, Leaf }
-        Grip grip;
-        bool heldInLeft, reconfirmLeaf;
-        long gripClaim;
-        readonly DiscAlignmentState discs = new();
-        float lastAngle, dropTime;
-        Vector3 restingLeafScale;
-        float appliedLeafScale = 1f;
-        bool activePuzzle, canCollect, taken, canInsert, pinchReleased;
+        [Header("圆盘磁吸与防抖")]
+        [InspectorName("磁吸吸附角度（度）"), Range(0, 20)] public float snapCaptureDegrees = 15f;
+        [InspectorName("目标附近阻尼倍率"), Range(.15f, 1f)] public float nearSlotDamping = .42f;
+        [InspectorName("转动角度死区（度）"), Range(0, 3)] public float turnJitterDeadzone = .6f;
+        [InspectorName("松手防漂移捏距阈值（米）"), Min(.005f)] public float releaseFreezePinch = .036f;
+
+        [Header("二、拆解子模块引用（留空自动在子物体装配）")]
+        [InspectorName("双盘校准模块")] public ConcentricDiscPuzzleInteractable discPuzzle;
+        [InspectorName("铜叶拾取入匣模块")] public CopperLeafPickupInteractable leafPickup;
+        [InspectorName("腕匣近距校验模块")] public WristVerifierTrigger wristVerifier;
+
+        [Header("三、可选音效与流程节点增强")]
+        [InspectorName("统一交互音效配置（可选）")] public InteractableAudioProfile audioProfile;
+        [InspectorName("双盘解开流程节点（可选）")] public FlowNodeSO solvedFlowNode;
+        [InspectorName("铜叶取得流程节点（可选）")] public FlowNodeSO collectedFlowNode;
+        [InspectorName("铜叶入匣流程节点（可选）")] public FlowNodeSO seatedFlowNode;
+        [InspectorName("腕匣校验流程节点（可选）")] public FlowNodeSO verifiedFlowNode;
+
+        public event Action Solved;
+        public event Action Collected;
+        public event Action<GameObject> Seated;
+        public event Action Verified;
+
+        public ConcentricDiscPuzzleInteractable DiscModule
+        {
+            get { EnsureModules(); return discPuzzle; }
+        }
+
+        public CopperLeafPickupInteractable LeafModule
+        {
+            get { EnsureModules(); return leafPickup; }
+        }
+
+        public WristVerifierTrigger VerifierModule
+        {
+            get { EnsureModules(); return wristVerifier; }
+        }
+
+        public bool IsSeated => leafPickup ? leafPickup.IsSeated : LeafModule.IsSeated;
+        public bool VerifiesWrist => wristVerifier ? wristVerifier.IsVerifiedNow : VerifierModule.IsVerifiedNow;
+
+        bool modulesBound;
+        Action onDiscSolvedHandler;
+        Action<bool> onDiscRestoredHandler;
+        Action onLeafCollectedHandler;
+        Action<GameObject> onLeafSeatedHandler;
+        Action onWristVerifiedHandler;
+
         public override bool CanDemonstrate(Transform target)
         {
-            if (IsSeated) return false;
+            EnsureModules();
             if (target == outerHandle || target == innerHandle)
-                return activePuzzle && !discs.Solved && grip == Grip.None &&
-                    target == (discs.OuterAligned(tolerance) ? innerHandle : outerHandle);
-            if (target == slotEntry)
-                return canInsert && grip == Grip.Leaf && slot.isActiveAndEnabled && !AtSlot(leaf.transform.position);
-            return leaf && target == leaf.transform && (canCollect || canInsert) && grip == Grip.None;
+                return discPuzzle.CanDemonstrate(target);
+            return leafPickup.CanDemonstrate(target);
         }
-        double trackingLostAt = double.NaN, slotContactAt = double.NegativeInfinity;
-        Vector3 slotContactLocal;
+
+        void Awake()
+        {
+            EnsureModules();
+        }
+
+        void OnEnable()
+        {
+            HandPickupQuery.Register(this);
+            EnsureModules();
+            SetModulesEnabled(true);
+        }
+
+        void OnDisable()
+        {
+            HandPickupQuery.Unregister(this);
+            if (discPuzzle) { discPuzzle.ResetInteractionState(); discPuzzle.enabled = false; }
+            if (leafPickup) { leafPickup.ResetInteractionState(); leafPickup.enabled = false; }
+            if (wristVerifier) wristVerifier.enabled = false;
+        }
+
+        void OnDestroy()
+        {
+            UnbindModuleEvents();
+        }
 
         public void Restore(IReadOnlyList<string> completed)
         {
-            if (slot.SnappedObject) slot.ReleaseObject();
-            discs.Restore(System.Linq.Enumerable.Contains(completed, solvedStage.stageId), outerStartDegrees, innerStartDegrees);
-            var state = inventory ? inventory.GetState(leafId) : ProgressionItemState.Missing;
-            taken = state != ProgressionItemState.Missing;
-            IsSeated = state == ProgressionItemState.Activated;
-            DropTracking();
-            activePuzzle = canCollect = canInsert = pinchReleased = false;
-            dropTime = 0;
-            SetDiscs();
-            lid.SetActive(!discs.Solved);
-            leaf.SetActive(true);
-            PoseLeaf(IsSeated ? slot.transform : prizeRest);
-            slot.enabled = false;
-            // The leaf is moved by this custom pinch driver, not a Meta Grabbable.
-            // Trigger auto-snap cannot infer its held state; only this driver's release may insert it.
-            slot.AutomaticSnapping = false;
+            EnsureModules();
+            discPuzzle.Restore(completed);
+            leafPickup.Restore(discPuzzle.IsSolved);
+            wristVerifier.ResetVerificationState();
         }
 
-        public void EnablePuzzle() { activePuzzle = true; }
-        public void EnableReward() { canCollect = discs.Solved; }
-        public void EnableInsertion() { canInsert = taken; }
-        public bool IsEarnedLeaf(GameObject item) => taken && leaf == item;
+        public void EnablePuzzle()
+        {
+            EnsureModules();
+            discPuzzle.EnablePuzzle();
+        }
+
+        public void EnableReward()
+        {
+            EnsureModules();
+            leafPickup.EnableReward();
+        }
+
+        public void EnableInsertion()
+        {
+            EnsureModules();
+            leafPickup.EnableInsertion();
+        }
+
+        public bool IsEarnedLeaf(GameObject item)
+        {
+            EnsureModules();
+            return leafPickup.IsEarnedLeaf(item);
+        }
+
         public void Seat(GameObject item)
         {
-            if (!IsEarnedLeaf(item)) return;
-            IsSeated = true;
-            DropTracking();
-            PoseLeaf(slot.transform);
+            EnsureModules();
+            leafPickup.Seat(item);
         }
-
-        void EnlargeHeldLeaf()
-        {
-            if (appliedLeafScale > 1f) return;
-            restingLeafScale = leaf.transform.localScale;
-            appliedLeafScale = Mathf.Max(1f, heldSizeMultiplier);
-            leaf.transform.localScale = restingLeafScale * appliedLeafScale;
-        }
-
-        void PoseLeaf(Transform anchor)
-        {
-            if (appliedLeafScale > 1f)
-            {
-                leaf.transform.localScale = restingLeafScale;
-                appliedLeafScale = 1f;
-            }
-            leaf.transform.SetPositionAndRotation(anchor.position, anchor.rotation);
-        }
-        void SetDiscs()
-        {
-            outerDisc.localRotation = Quaternion.Euler(0, discs.OuterDegrees, 0);
-            innerDisc.localRotation = Quaternion.Euler(0, discs.InnerDegrees, 0);
-        }
-        float Angle(Vector3 tip)
-        {
-            var local = outerDisc.parent.InverseTransformPoint(tip) - outerDisc.localPosition;
-            return Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
-        }
-        bool Near(Vector3 point, Transform handle) => (point - handle.position).sqrMagnitude <= grabRadius * grabRadius;
-
-        bool LeafAvailable => isActiveAndEnabled && leaf && leaf.activeInHierarchy &&
-            !IsSeated && grip == Grip.None && (canCollect || canInsert) && discs.Solved && slot && !slot.SnappedObject;
-
-        void OnEnable() => HandPickupQuery.Register(this);
 
         public void CollectPickups(HandPickupQuery query)
         {
-            if (query.Player == rpg && LeafAvailable)
-                query.Offer(this, leaf.transform, leaf.transform.position, grabRadius);
+            if (!isActiveAndEnabled) return;
+            EnsureModules();
+            leafPickup.CollectPickups(query);
         }
 
         public bool TryPickup(Transform target, bool left, PlayerHandObservation hand)
         {
-            if (!LeafAvailable || target != leaf.transform || hand.tipUnavailable ||
-                !hand.PinchDown(pinchClose) || !TryGrip(Grip.Leaf)) return false;
-            heldInLeft = left;
-            reconfirmLeaf = false;
-            trackingLostAt = double.NaN;
-            slotContactAt = double.NegativeInfinity;
-            dropTime = 0;
-            EnlargeHeldLeaf();
-            leaf.transform.position = hand.rightTip;
-            if (!taken) { taken = true; Collected?.Invoke(); }
-            return true;
+            if (!isActiveAndEnabled) return false;
+            EnsureModules();
+            return leafPickup.TryPickup(target, left, hand);
         }
 
         void LateUpdate()
         {
-            if (IsSeated)
-            {
-                bool visible = slot.gameObject.activeInHierarchy;
-                if (leaf.activeSelf != visible) leaf.SetActive(visible);
-                if (visible) PoseLeaf(slot.transform);
-                return;
-            }
-            if (!rpg || !rpg.CanAct || rpg.UiInputOwned ||
-                (grip != Grip.None && !rpg.Input.OwnsInteraction(this, gripClaim))) { DropTracking(); return; }
-            var hand = heldInLeft ? rpg.Input.LeftPickupHand : rpg.Input.LatestHand;
-            double now = Time.realtimeSinceStartupAsDouble;
-            bool valid = !hand.tipUnavailable && PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved,
-                now, rpg.handSampleMaxAge);
-            if (!valid)
-            {
-                if (grip == Grip.Leaf)
-                {
-                    reconfirmLeaf = true;
-                    if (double.IsNaN(trackingLostAt)) trackingLostAt = now;
-                    // Freeze the last valid pose. Missing samples are neither release nor movement.
-                    if (now - trackingLostAt <= leafTrackingGrace) return;
-                }
-                DropTracking(); CheckAlignment(); Recall(); return;
-            }
-            if (!double.IsNaN(trackingLostAt) && now - trackingLostAt > leafTrackingGrace) DropTracking();
-            trackingLostAt = double.NaN;
-            if (reconfirmLeaf && grip == Grip.Leaf)
-            {
-                if (!hand.PinchDown(pinchClose)) return;
-                reconfirmLeaf = false;
-            }
-            var tip = hand.rightTip;
-            bool release = grip == Grip.Leaf ? LeafReleased(hand) : hand.PinchUp(pinchOpen);
-            if (release)
-            {
-                if (grip == Grip.Outer || grip == Grip.Inner) discs.Release();
-                if (grip == Grip.Leaf) TryInsertReleasedLeaf(tip, now);
-                ReleaseGrip();
-                slotContactAt = double.NegativeInfinity;
-                pinchReleased = true;
-            }
-            else if (pinchReleased && hand.PinchDown(pinchClose))
-            {
-                pinchReleased = false;
-                if (activePuzzle && !discs.Solved)
-                {
-                    if (Near(tip, outerHandle)) TryGrip(Grip.Outer);
-                    else if (Near(tip, innerHandle)) TryGrip(Grip.Inner);
-                    if (grip != Grip.None) discs.BeginTurn();
-                    lastAngle = Angle(tip);
-                }
-            }
-            if (grip == Grip.Outer || grip == Grip.Inner)
-            {
-                float angle = Angle(tip);
-                float delta = Mathf.DeltaAngle(lastAngle, angle);
-                discs.Turn(grip == Grip.Outer, delta);
-                lastAngle = angle;
-                SetDiscs();
-            }
-            if (grip == Grip.Leaf)
-            {
-                leaf.transform.position = tip;
-                if (canInsert && slot.isActiveAndEnabled && Vector3.Distance(tip, slotEntry.position) <= grabRadius * 2)
-                    leaf.transform.rotation = slot.transform.rotation;
-                if (canInsert && slot.isActiveAndEnabled)
-                {
-                    if (AtSlot(leaf.transform.position))
-                    {
-                        slotContactAt = now;
-                        slotContactLocal = slot.transform.InverseTransformPoint(leaf.transform.position);
-                    }
-                    else if (Vector3.Distance(tip, slot.transform.TransformPoint(slotContactLocal)) > releaseFingerTravel)
-                        slotContactAt = double.NegativeInfinity;
-                }
-                dropTime = 0;
-            }
-            else Recall();
-            CheckAlignment();
+            EnsureModules();
+            discPuzzle.TickPuzzle(Time.deltaTime);
+            leafPickup.TickLeaf(Time.deltaTime);
+            wristVerifier.TickVerification();
         }
 
-        void CheckAlignment()
+        void EnsureModules()
         {
-            if (!activePuzzle || !discs.TrySettle(grip == Grip.None, tolerance, settleSeconds, Time.deltaTime)) return;
-            SetDiscs();
-            lid.SetActive(false);
-            Solved?.Invoke();
+            bool createdDisc = false, createdLeaf = false, createdVerifier = false;
+            if (!discPuzzle)
+                discPuzzle = FindOrCreateModule<ConcentricDiscPuzzleInteractable>("__Module_ConcentricDiscs", out createdDisc);
+            if (!leafPickup)
+                leafPickup = FindOrCreateModule<CopperLeafPickupInteractable>("__Module_CopperLeaf", out createdLeaf);
+            if (!wristVerifier)
+                wristVerifier = FindOrCreateModule<WristVerifierTrigger>("__Module_WristVerifier", out createdVerifier);
+
+            SyncModuleBindings();
+            if (createdDisc && discPuzzle) discPuzzle.gameObject.SetActive(true);
+            if (createdLeaf && leafPickup) leafPickup.gameObject.SetActive(true);
+            if (createdVerifier && wristVerifier) wristVerifier.gameObject.SetActive(true);
+            BindModuleEvents();
         }
 
-        bool LeafReleased(PlayerHandObservation hand) => hand.systemPinch
-            ? hand.PinchUp(pinchOpen)
-            : hand.pinchValid && !hand.pinchTransition &&
-              hand.pinchDistance >= Mathf.Max(leafReleaseDistance, pinchClose + .005f);
-
-        // slotEntry and slot are the start and end poses of the leaf root along the rail.
-        // A player can release anywhere along that stroke, including after pushing all the way in.
-        bool AtSlot(Vector3 rootPosition)
+        T FindOrCreateModule<T>(string childName, out bool created) where T : Component
         {
-            Vector3 fromEntry = rootPosition - slotEntry.position;
-            Vector3 travel = slot.transform.position - slotEntry.position;
-            Vector3 axis = travel.normalized;
-            float depth = Mathf.Clamp(Vector3.Dot(fromEntry, axis), 0f, travel.magnitude);
-            float radiusSquared = slotRadius * slotRadius;
-            return (fromEntry - axis * depth).sqrMagnitude <= radiusSquared ||
-                (fromEntry + leaf.transform.TransformVector(leafGuideLocal) / appliedLeafScale).sqrMagnitude <= radiusSquared;
-        }
-
-        void TryInsertReleasedLeaf(Vector3 finger, double now)
-        {
-            if (!canInsert || !slot.isActiveAndEnabled || slot.SnappedObject) return;
-            float reach = releaseFingerTravel + .0001f;
-            bool lastHeldPose = AtSlot(leaf.transform.position) && Vector3.Distance(finger, leaf.transform.position) <= reach;
-            bool recentContact = now - slotContactAt <= slotReleaseGrace &&
-                Vector3.Distance(finger, slot.transform.TransformPoint(slotContactLocal)) <= reach;
-            if (AtSlot(finger) || lastHeldPose || recentContact) slot.TrySnapObject(leaf);
-        }
-
-        bool TryGrip(Grip requested)
-        {
-            if (!rpg.Input.TryAcquireInteraction(this, out long claim)) return false;
-            gripClaim = claim;
-            grip = requested;
-            return true;
-        }
-        void ReleaseGrip()
-        {
-            if (rpg && gripClaim != 0) rpg.Input.ReleaseInteraction(this, gripClaim);
-            gripClaim = 0;
-            grip = Grip.None;
-            heldInLeft = reconfirmLeaf = false;
-        }
-        void DropTracking()
-        {
-            ReleaseGrip(); pinchReleased = false;
-            trackingLostAt = double.NaN; slotContactAt = double.NegativeInfinity;
-        }
-        void OnDisable()
-        {
-            HandPickupQuery.Unregister(this);
-            DropTracking();
-        }
-        void Recall()
-        {
-            if (!taken || IsSeated || slot.SnappedObject) return;
-            if (Vector3.Distance(leaf.transform.position, prizeRest.position) < .01f)
+            T existing = GetComponentInChildren<T>(true);
+            if (existing)
             {
-                if (appliedLeafScale > 1f) PoseLeaf(prizeRest);
-                return;
+                created = false;
+                return existing;
             }
-            dropTime += Time.deltaTime;
-            if (dropTime >= 2) { PoseLeaf(prizeRest); dropTime = 0; }
+
+            var helper = new GameObject(childName);
+            helper.SetActive(false);
+            helper.transform.SetParent(transform, false);
+            created = true;
+            return helper.AddComponent<T>();
+        }
+
+        void SyncModuleBindings()
+        {
+            discPuzzle.managedByCoordinator = true;
+            discPuzzle.requireManualEnable = true;
+            discPuzzle.rpg = rpg;
+            discPuzzle.outerDisc = outerDisc;
+            discPuzzle.innerDisc = innerDisc;
+            discPuzzle.outerHandle = outerHandle;
+            discPuzzle.innerHandle = innerHandle;
+            discPuzzle.solvedStage = solvedStage;
+            if (!discPuzzle.solvedFlowNode) discPuzzle.solvedFlowNode = solvedFlowNode;
+            if (!discPuzzle.audioProfile) discPuzzle.audioProfile = audioProfile;
+            discPuzzle.grabRadius = grabRadius;
+            discPuzzle.pinchClose = pinchClose;
+            discPuzzle.pinchOpen = pinchOpen;
+            discPuzzle.tolerance = tolerance;
+            discPuzzle.outerStartDegrees = outerStartDegrees;
+            discPuzzle.innerStartDegrees = innerStartDegrees;
+            discPuzzle.settleSeconds = settleSeconds;
+            discPuzzle.snapCaptureDegrees = snapCaptureDegrees;
+            discPuzzle.nearSlotDamping = nearSlotDamping;
+            discPuzzle.turnJitterDeadzone = turnJitterDeadzone;
+            discPuzzle.releaseFreezePinch = releaseFreezePinch;
+            discPuzzle.publishInteractionFeedback = false;
+
+            leafPickup.managedByCoordinator = true;
+            leafPickup.requireManualEnable = true;
+            leafPickup.autoCommitInventoryAndSeat = false;
+            leafPickup.rpg = rpg;
+            leafPickup.prizeRest = prizeRest;
+            leafPickup.slotEntry = slotEntry;
+            leafPickup.leaf = leaf;
+            leafPickup.leafId = leafId;
+            leafPickup.heldSizeMultiplier = heldSizeMultiplier;
+            leafPickup.slot = slot;
+            leafPickup.inventory = inventory;
+            if (!leafPickup.collectedFlowNode) leafPickup.collectedFlowNode = collectedFlowNode;
+            if (!leafPickup.seatedFlowNode) leafPickup.seatedFlowNode = seatedFlowNode;
+            if (!leafPickup.audioProfile) leafPickup.audioProfile = audioProfile;
+            leafPickup.grabRadius = grabRadius;
+            leafPickup.slotRadius = slotRadius;
+            leafPickup.pinchClose = pinchClose;
+            leafPickup.pinchOpen = pinchOpen;
+            leafPickup.leafGuideLocal = leafGuideLocal;
+            leafPickup.leafReleaseDistance = leafReleaseDistance;
+            leafPickup.slotReleaseGrace = slotReleaseGrace;
+            leafPickup.releaseFingerTravel = releaseFingerTravel;
+            leafPickup.leafTrackingGrace = leafTrackingGrace;
+            leafPickup.turnTrackingGrace = turnTrackingGrace;
+
+            wristVerifier.managedByCoordinator = true;
+            wristVerifier.rpg = rpg;
+            wristVerifier.wristSlot = slot;
+            wristVerifier.verifierAnchor = verifier;
+            wristVerifier.verifyRadius = verifyRadius;
+            wristVerifier.requireSlotActive = true;
+            wristVerifier.requiredSeatedLeaf = leafPickup;
+            wristVerifier.retriggerOnReenter = true;
+            if (!wristVerifier.verifiedFlowNode) wristVerifier.verifiedFlowNode = verifiedFlowNode;
+            if (!wristVerifier.audioProfile) wristVerifier.audioProfile = audioProfile;
+        }
+
+        void BindModuleEvents()
+        {
+            if (modulesBound) return;
+            modulesBound = true;
+
+            onDiscSolvedHandler = () =>
+            {
+                if (lid) lid.SetActive(false);
+                Solved?.Invoke();
+            };
+            onDiscRestoredHandler = solved =>
+            {
+                if (lid) lid.SetActive(!solved);
+            };
+            onLeafCollectedHandler = () => Collected?.Invoke();
+            onLeafSeatedHandler = item => Seated?.Invoke(item);
+            onWristVerifiedHandler = () => Verified?.Invoke();
+
+            discPuzzle.Solved += onDiscSolvedHandler;
+            discPuzzle.StateRestored += onDiscRestoredHandler;
+            leafPickup.Collected += onLeafCollectedHandler;
+            leafPickup.Seated += onLeafSeatedHandler;
+            wristVerifier.Verified += onWristVerifiedHandler;
+        }
+
+        void UnbindModuleEvents()
+        {
+            if (!modulesBound) return;
+            modulesBound = false;
+
+            if (discPuzzle)
+            {
+                discPuzzle.Solved -= onDiscSolvedHandler;
+                discPuzzle.StateRestored -= onDiscRestoredHandler;
+            }
+            if (leafPickup)
+            {
+                leafPickup.Collected -= onLeafCollectedHandler;
+                leafPickup.Seated -= onLeafSeatedHandler;
+            }
+            if (wristVerifier)
+                wristVerifier.Verified -= onWristVerifiedHandler;
+        }
+
+        void SetModulesEnabled(bool state)
+        {
+            if (discPuzzle) discPuzzle.enabled = state;
+            if (leafPickup) leafPickup.enabled = state;
+            if (wristVerifier) wristVerifier.enabled = state;
         }
     }
 }

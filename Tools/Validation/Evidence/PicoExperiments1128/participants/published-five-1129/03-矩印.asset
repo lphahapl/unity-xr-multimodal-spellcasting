@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ded8d36033895084d9c31d38f587f102, type: 3}
+  m_Name: "\u77E9\u5370"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealLab.SealProfile
+  sealName: "\u77E9\u5370"
+  confirmationPrefab: {fileID: 479509920300367230, guid: 16eb38d1abce414eb92f2cad86ca4766, type: 3}
+  calibrated: 1
+  threshold: 0.8
+  minimumCoverage: 0.8
+  allowLowConfidence: 0
+  holdSeconds: 0.07
+  rules:
+  - featureId: L.Index.Curl
+    min: 205.54865
+    max: 221.5678
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: L.Middle.Curl
+    min: 210.6943
+    max: 226.72137
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: L.Ring.Curl
+    min: 207.08862
+    max: 222.13976
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: L.Max.Curl
+    min: 202.79118
+    max: 218.8737
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: R.Index.Curl
+    min: 210.0644
+    max: 225.94682
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: R.Middle.Curl
+    min: 217.00548
+    max: 232.58481
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: R.Ring.Curl
+    min: 211.52559
+    max: 226.32793
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: R.Max.Curl
+    min: 207.60957
+    max: 223.01732
+    tolerance: 22
+    weight: 1.25
+    required: 0
+  - featureId: Both.WristDistance
+    min: 0.08353673
+    max: 0.10535644
+    tolerance: 0.024
+    weight: 6
+    required: 0
+  - featureId: Both.PalmAngle
+    min: 131.94554
+    max: 149.25827
+    tolerance: 18
+    weight: 4
+    required: 0
+  - featureId: Both.IndexDirectionAngle
+    min: 132.53456
+    max: 150.41087
+    tolerance: 22
+    weight: 4
+    required: 0
+  - featureId: Both.IndexTipDistance
+    min: 0.0676264
+    max: 0.08592752
+    tolerance: 0.025
+    weight: 3
+    required: 0
+  - featureId: Both.MiddleTipDistance
+    min: 0.054306883
+    max: 0.07316618
+    tolerance: 0.025
+    weight: 3
+    required: 0
+  - featureId: Both.ThumbTipDistance
+    min: 0.032953925
+    max: 0.05266127
+    tolerance: 0.025
+    weight: 1
+    required: 0
+  pico:
+    minimumCoverage: 0.65
+    toleranceMultiplier: 1.05
+    releaseMargin: 0.03
+    evidenceMatch: 0.45
+    evidence:
+    - anyOf:
+      - L.Index.Curl
+      - L.Middle.Curl
+    - anyOf:
+      - R.Index.Curl
+      - R.Middle.Curl
+    - anyOf:
+      - Both.IndexDirectionAngle
+      - Both.PalmAngle
+    - anyOf:
+      - Both.WristDistance
+    - anyOf:
+      - Both.IndexTipDistance
+      - Both.MiddleTipDistance
+    additionalRules: []

@@ -14,9 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.SkillDefinition
   skillId: shield.left
   displayName: 衡印
+  castEnabled: 0
   triggerMode: 0
-  sealName: 衡印
-  followingSeals: []
+  sealSequence:
+  - {fileID: 11400000, guid: 13776311a4667bc40b417dfaa8be2e76, type: 2}
   matchWindow: 8
   voiceDiscount: 0
   thresholdFloor: 0.65

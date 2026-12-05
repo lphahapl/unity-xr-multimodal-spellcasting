@@ -10,6 +10,12 @@ namespace NarutoVR.SealCombat
         public virtual string Summary => GetType().Name;
         public virtual string ValidateDefinition() => null;
         public virtual float CooldownOnActivation(float configuredSeconds) => configuredSeconds;
+        /// <summary>在提交施法前由具体效果自行校验额外的前置条件（如持续喷射所需度力）。</summary>
+        public virtual bool CanCommit(Rpg.RpgPlayerState player, float manaCost, out string reason)
+        {
+            reason = null;
+            return true;
+        }
         /// <summary>本效果是否实现可购买的等级成长；商店不能向无等级规则的效果出售升级。</summary>
         public virtual bool SupportsLevels => false;
         /// <summary>在玩家副本上从原始配置重建等级参数，不能修改 original 或累乘本次副本。</summary>

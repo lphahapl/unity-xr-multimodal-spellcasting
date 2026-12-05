@@ -8,16 +8,17 @@ namespace NarutoVR.SealCombat.Rpg
     [DisallowMultipleComponent, RequireComponent(typeof(LinearRpgController))]
     public sealed class GlyphPenController : MonoBehaviour, IHandPickupSource
     {
+        [SerializeField, InspectorName("千钧食指控制试用")] bool qianjunIndexTest;
         [InspectorName("主动面板模板")] public GlyphTemplate[] activeTemplates = Array.Empty<GlyphTemplate>();
         [InspectorName("主动面板，可留空使用灰盒")] public GlyphBoard activeBoard;
         [InspectorName("笔杆根节点")] public Transform penRoot;
         [InspectorName("笔尖采样点，本地 +Z 朝前")] public Transform nib;
         [InspectorName("上腹笔套抓取点，可绑定角色骨骼")] public Transform holster;
         [InspectorName("笔套相对眼位（右、上、前）")] public Vector3 beltOffset = new(.13f, -.39f, .16f);
-        [InspectorName("取笔距离（米）"), Min(.01f)] public float pickupRadius = .095f;
-        [InspectorName("放下持笔手：低于头部（米）"), Min(.15f)] public float lowerBelowHead = .54f;
-        [InspectorName("失追退出间隔（秒）"), Min(.15f)] public float trackingTimeout = 1.2f;
-        [InspectorName("已牵引：收笔低于头部（米）"), Min(.15f)] public float tetherReleaseBelowHead = .65f;
+        [InspectorName("取笔距离（米）"), Min(.01f)] public float pickupRadius = .15f;
+        [InspectorName("放下持笔手：低于头部（米）"), Min(.15f)] public float lowerBelowHead = .68f;
+        [InspectorName("失追退出间隔（秒）"), Min(.15f)] public float trackingTimeout = 1.8f;
+        [InspectorName("已牵引：收笔低于头部（米）"), Min(.15f)] public float tetherReleaseBelowHead = .78f;
         [InspectorName("已牵引：低手收笔保持（秒）"), Min(.05f)] public float tetherReleaseHold = .45f;
         [InspectorName("已牵引：完全丢手后收笔（秒）"), Min(.15f)] public float tetherTrackingTimeout = 6f;
         [InspectorName("主动板相对眼位（右、上、前）")] public Vector3 boardOffset = new(0, -.18f, .42f);
@@ -37,6 +38,9 @@ namespace NarutoVR.SealCombat.Rpg
         GlyphTemplate matchedTemplate;
         bool AllowsEmptyHand => matchedTemplate && matchedTemplate.effect && matchedTemplate.effect.AllowsEmptyHand;
         GlyphEffectInstance effect;
+        QianjunEffectDefinition.IndexControl indexControl;
+        PlayerHandObservation indexObservation;
+        string reportedIndexState;
         GlyphEffectContext context;
         Transform sleeve, actorRoot;
         Transform observedNib;
@@ -63,6 +67,8 @@ namespace NarutoVR.SealCombat.Rpg
             carriedBelt.DrivenByGlyph = isActiveAndEnabled;
         }
         bool pinchArmed;
+        string pinchSource;
+        double lastPinchAt = double.NegativeInfinity;
         int releasedFrame = -1;
         double lastTracked;
         double lowSince = double.NaN;
@@ -105,7 +111,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         void OnMovementStarting()
         {
-            if (!AllowsEmptyHand && effect?.IsTethered != true) Finish();
+            if (!AllowsEmptyHand && effect?.SurvivesLocomotion != true) Finish();
         }
 
         void EnsureTools()
@@ -161,6 +167,7 @@ namespace NarutoVR.SealCombat.Rpg
         // Called before wrist and locomotion arbitration; matching runs after movement.
         internal void Observe(PlayerHandObservation hand, double now)
         {
+            indexObservation = hand;
             if (carriedBelt) carriedBelt.StepFromGlyph(hand, now);
             if (carriedBelt && carriedBelt.OwnsHeldItem(carriedPen))
                 heldInLeftHand = carriedBelt.HeldInLeftHand;
@@ -185,10 +192,11 @@ namespace NarutoVR.SealCombat.Rpg
                 if (!carriedBelt.OwnsHeldItem(carriedPen))
                 {
                     if (!beltSession || !AllowsEmptyHand || carriedBelt.Held ||
-                        !hand.pinchValid || hand.pinchTransition || !hand.PinchUp(.045f) ||
-                        !PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved, now, player.handSampleMaxAge) ||
                         !player.Input.TryAcquireInteraction(this, out claim)) { Finish(); return; }
                     beltSession = false;
+                    // The chapter teaches the right index after the writing hand returns the pen.
+                    heldInLeftHand = false;
+                    hand = indexObservation;
                 }
                 else if (!beltSession)
                 {
@@ -203,8 +211,9 @@ namespace NarutoVR.SealCombat.Rpg
             bool tethered = effect?.IsTethered == true;
             bool wristTracked = PlayerHandObservation.Fresh(hand.rightValid,hand.rightObserved,now,player.handSampleMaxAge) &&
                 PlayerHandObservation.Finite(hand.rightWrist);
-            bool wristOnly = tethered && wristTracked && !hand.gripPoseValid;
-            bool tracked = wristTracked && (hand.gripPoseValid || wristOnly);
+            bool wristOnly = (tethered || (AllowsEmptyHand && effect != null)) && wristTracked && !hand.gripPoseValid;
+            bool beltPoseTracked = !beltSession || !carriedBelt || !carriedBelt.HeldPosePaused;
+            bool tracked = wristTracked && (hand.gripPoseValid || wristOnly) && beltPoseTracked;
             if (IsHeld && !AllowsEmptyHand && (tethered || !tracked) && now - lastTracked >= (tethered ? tetherTrackingTimeout : trackingTimeout))
             {
                 Finish();
@@ -229,8 +238,13 @@ namespace NarutoVR.SealCombat.Rpg
                 context.rebaseHand = false;
                 return;
             }
-            if (hand.PinchUp(.040f)) pinchArmed = true;
-            bool pressed = pinchArmed && hand.PinchDown(.027f);
+            if (!hand.pinchValid || hand.pinchSource != pinchSource || hand.rightObserved < lastPinchAt ||
+                hand.rightObserved - lastPinchAt > player.handSampleMaxAge)
+                pinchArmed = false;
+            pinchSource = hand.pinchSource;
+            lastPinchAt = hand.rightObserved;
+            if (hand.PinchUp(.052f)) pinchArmed = true;
+            bool pressed = pinchArmed && hand.PinchDown(.038f);
             if (pressed) pinchArmed = false;
             if (!IsHeld)
             {
@@ -301,9 +315,9 @@ namespace NarutoVR.SealCombat.Rpg
                 matchedTemplate = null;
             }
             if (drawing && (drawing != activeBoard || drawing.PointCount > 0)) return;
-            var nearby = GlyphStoryPanel.FindNear(nib.position, .8f);
+            var nearby = GlyphStoryPanel.FindNear(nib.position, 1.1f);
             // After pressing a story board's button, the held nib starts back at the belt.
-            if (!nearby) nearby = GlyphStoryPanel.FindNear(hand.headPosition, 1.2f);
+            if (!nearby) nearby = GlyphStoryPanel.FindNear(hand.headPosition, 1.5f);
             if (drawing && !nearby) return;
             if (drawing) drawing.Close();
             contactBoard = null; // 同一个板对象重新展开也需要新的一次正面接近。
@@ -376,6 +390,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         internal void Advance(double now)
         {
+            AdvanceIndexControl(now);
             if (!IsHeld) return;
             if (!OwnsPen || !player.CanAct) { Finish(); return; }
             ObserveNibVisual(now);
@@ -400,7 +415,7 @@ namespace NarutoVR.SealCombat.Rpg
                     var resolved = story;
                     drawing = null;
                     story = null;
-                    if (matchedTemplate && matchedTemplate.effect) effect = matchedTemplate.effect.Begin(context);
+                    if (matchedTemplate) BeginEffect(matchedTemplate.effect, now);
                     resolved.Complete();
                 }
                 return;
@@ -419,8 +434,52 @@ namespace NarutoVR.SealCombat.Rpg
             var completedBoard = drawing;
             completedBoard.Close();
             drawing = null;
-            if (match.effect) effect = match.effect.Begin(context);
+            BeginEffect(match.effect, now);
             match.RaiseCompleted(completedBoard);
+        }
+
+        void BeginEffect(GlyphEffectDefinition definition, double now)
+        {
+            if (qianjunIndexTest && definition is QianjunEffectDefinition qianjun)
+            {
+                CancelIndexControl();
+                indexControl = qianjun.BeginIndexControl(context.owner, penRoot, now);
+                Status = indexControl.Status(now);
+                player.skills.TraceCast("qianjun_begin", Status, "glyph.qianjun", now);
+                return;
+            }
+            if (definition) effect = definition.Begin(context);
+        }
+
+        void AdvanceIndexControl(double now)
+        {
+            if (indexControl == null) return;
+            if (!player || !player.IsReady || player.Player == null || !player.Player.Alive || indexControl.Complete(now))
+            {
+                CancelIndexControl();
+                if (!IsHeld) Status = "千钧符牵引结束";
+                return;
+            }
+            bool hasRightHand = IsHeld ? heldInLeftHand : !player.Input.InteractionOwnsHand;
+            bool allowed = hasRightHand && player.CanAct && !player.UiInputOwned && !player.Input.PassengerTransitActive &&
+                !player.skills.effects.HasOccupiedHand && effect == null;
+            indexControl.Observe(indexObservation, allowed, player.handSampleMaxAge, now);
+            if (reportedIndexState != indexControl.AimState)
+            {
+                reportedIndexState = indexControl.AimState;
+                player.skills.TraceCast("qianjun_ray", reportedIndexState + "；目标=" + indexControl.TargetName,
+                    "glyph.qianjun", indexObservation.rightObserved);
+            }
+            if (!drawing && effect == null) Status = indexControl.Status(now);
+        }
+
+        internal void CancelIndexControl()
+        {
+            if (indexControl == null) return;
+            indexControl.End();
+            indexControl = null;
+            reportedIndexState = null;
+            if (player && player.skills) player.skills.TraceCast("qianjun_end", "镇石射线已结束", "glyph.qianjun");
         }
 
         void ObserveNibVisual(double now)
@@ -439,8 +498,9 @@ namespace NarutoVR.SealCombat.Rpg
 
         void FixedUpdate()
         {
-            if (IsHeld && player && player.CanAct && OwnsPen)
-                effect?.FixedTick(Time.fixedDeltaTime);
+            if (!player || !player.CanAct) return;
+            indexControl?.FixedTick(Time.realtimeSinceStartupAsDouble, Time.fixedDeltaTime);
+            if (IsHeld && OwnsPen) effect?.FixedTick(Time.fixedDeltaTime);
         }
 
         public void Finish()
@@ -490,6 +550,7 @@ namespace NarutoVR.SealCombat.Rpg
         void OnDisable()
         {
             HandPickupQuery.Unregister(this);
+            CancelIndexControl();
             Finish();
             pinchArmed = false;
             if (carriedBelt) carriedBelt.DrivenByGlyph = false;

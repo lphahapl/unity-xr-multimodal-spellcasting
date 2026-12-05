@@ -34,6 +34,7 @@ namespace NarutoVR.SealCombat.Rpg
     /// <summary>单个玩家的手部采样、输入占用和跨帧请求代次。</summary>
     public sealed class PlayerInputController
     {
+        const float PointingPinchClearDistance = .035f;
         readonly LinearRpgController player;
         UnityEngine.Object interactionOwner;
         UnityEngine.Object passengerTransitOwner;
@@ -60,6 +61,7 @@ namespace NarutoVR.SealCombat.Rpg
         public bool UiOwnsInput => player.wristMenu && player.wristMenu.OwnsInput;
         public bool InteractionOwnsHand => interactionOwner;
         public HandPickupQuery Pickups { get; }
+        public HeadTurnAndFovGuard TurnGuard { get; } = new();
         public PlayerHandObservation LeftPickupHand { get; internal set; }
         public PlayerHandObservation LatestHand { get; private set; }
         NarutoVR.SealLab.SealLab Tracking => player.handTracking ? player.handTracking : player.skills ? player.skills.lab : null;
@@ -67,6 +69,8 @@ namespace NarutoVR.SealCombat.Rpg
         internal bool RightHandBlocksMotionGesture => InteractionOwnsHand || (RightHandHeld && !player.skills.effects.HasRightThrowObject);
         internal NavigationHandInput SampleHands(double now)
         {
+            if (player && player.locomotion && player.locomotion.head)
+                TurnGuard.UpdateHead(player.locomotion.head.position, player.locomotion.head.rotation, now);
             var frame = Tracking ? Tracking.Frame : null;
             if (frame != null && frame.source != null)
             {
@@ -74,6 +78,8 @@ namespace NarutoVR.SealCombat.Rpg
                 observationSource = frame.source;
             }
             var navigation = ReadNavigationFrame(frame, now);
+            if (navigation.leftValid) TurnGuard.ObserveHand(true, navigation.leftWrist, now);
+            if (navigation.rightValid) TurnGuard.ObserveHand(false, navigation.rightWrist, now);
             LatestHand = ReadHandFrame(navigation, frame, now);
             var left = ReadHandFrame(navigation, frame, now, true);
             Pickups.Evaluate(left, LatestHand, now);
@@ -97,6 +103,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
             LatestHand = LeftPickupHand = default;
             Pickups.Reset();
+            TurnGuard.Reset();
             handPoses?.Reset();
         }
 
@@ -168,21 +175,28 @@ namespace NarutoVR.SealCombat.Rpg
             var result = new NavigationHandInput();
             if (frame == null) { handPoses?.Reset(); return result; }
             if (handPoses == null) handPoses = new OfficialHandPoseDetector(player.handPoseSettings);
-            handPoses.Update(frame, Tracking.Features, now, player.locomotion.gestures.sampleMaxAge, player.locomotion.gestures.sampleMaxGap, inputReadyAt);
+            bool picoLocalTracking = Tracking.PicoMatching;
+            handPoses.Update(frame, Tracking.Features, now, player.locomotion.gestures.sampleMaxAge,
+                player.locomotion.gestures.sampleMaxGap, inputReadyAt, picoLocalTracking, picoLocalTracking);
+            result.leftPartialEvidence = picoLocalTracking;
+            result.steamVrSprintTransition = Tracking.SteamVrSprintTransition;
             result.leftObserved = frame.left.observedAt; result.rightObserved = frame.right.observedAt;
-            result.leftValid = Wrist(frame.left, now, out result.leftWrist);
-            result.rightValid = Wrist(frame.right, now, out result.rightWrist);
+            result.leftValid = Wrist(frame.left, now, picoLocalTracking, out result.leftWrist);
+            result.rightValid = Wrist(frame.right, now, picoLocalTracking, out result.rightWrist);
             int index = (int)HandJointId.HandIndexTip;
             if (result.leftValid && frame.left.jointValid[index]) result.leftIndex = World(frame.left.joints[index].position);
-            bool leftPoseReady = result.leftValid && frame.left.jointValid[index] && handPoses.Left.valid;
-            result.leftPointing = leftPoseReady && handPoses.Left.pointing;
-            result.leftNavigationPointing = leftPoseReady && handPoses.Left.navigationPointing;
+            bool hasIndexTip = frame.left.jointValid[index];
+            bool leftPoseReady = result.leftValid && (hasIndexTip || picoLocalTracking) && handPoses.Left.valid;
+            result.leftPointing = leftPoseReady && hasIndexTip && handPoses.Left.pointing;
+            result.leftNavigationPointing = leftPoseReady && hasIndexTip && handPoses.Left.navigationPointing;
             result.leftPoseUnconfirmed = !leftPoseReady;
             result.leftClosed = leftPoseReady && handPoses.Left.closed;
-            result.leftOpen = leftPoseReady && handPoses.Left.open;
+            result.leftOpen = leftPoseReady && (handPoses.Left.open || (picoLocalTracking && handPoses.Left.releaseOpen));
+            result.leftClenching = leftPoseReady && picoLocalTracking && handPoses.Left.clenching;
+            result.leftArmedFist = leftPoseReady && picoLocalTracking && handPoses.Left.armedFist;
             int indexBase = (int)HandJointId.HandIndex1;
             int middleBase = (int)HandJointId.HandMiddle1;
-            if (result.leftClosed && frame.left.jointValid[indexBase] && frame.left.jointValid[middleBase])
+            if ((result.leftClosed || result.leftArmedFist) && frame.left.jointValid[indexBase] && frame.left.jointValid[middleBase])
             {
                 Vector3 knuckles = (World(frame.left.joints[indexBase].position) + World(frame.left.joints[middleBase].position)) * .5f;
                 Vector3 direction = knuckles - result.leftWrist;
@@ -233,6 +247,7 @@ namespace NarutoVR.SealCombat.Rpg
                 rightClosed = handPoses != null && handPoses.Right.valid && handPoses.Right.closed,
                 headPosition = player.locomotion.head.position, headForward = player.locomotion.head.forward };
             if (frame == null) return f;
+            bool localEvidence = Tracking.PicoMatching;
             f.source = frame.source;
             int wrist = (int)HandJointId.HandWristRoot, index = (int)HandJointId.HandIndex1,
                 pinky = (int)HandJointId.HandPinky1, tip = (int)HandJointId.HandIndexTip, thumb = (int)HandJointId.HandThumbTip;
@@ -256,6 +271,13 @@ namespace NarutoVR.SealCombat.Rpg
                     // Both dorsal/palmar conventions are accepted; vendor-specific wrist axes stay in this adapter.
                     f.wristFacing = normal.sqrMagnitude > .0000001f && Mathf.Abs(Vector3.Dot(normal.normalized,(f.headPosition-f.leftWrist).normalized)) >= .2f;
                 }
+                if (localEvidence && !f.mountValid && SealFeatureExtractor.TryPicoPalmAxes(leftHand, out var axis, out var palmNormal, out _))
+                {
+                    var worldNormal = origin * palmNormal;
+                    f.mountRotation = Quaternion.LookRotation(origin * axis, -worldNormal);
+                    f.mountValid = true;
+                    f.wristFacing = Mathf.Abs(Vector3.Dot(worldNormal, (f.headPosition - f.leftWrist).normalized)) >= .2f;
+                }
             }
             // Menu input needs only the joints used by each channel. Navigation's confidence
             // includes every finger and must not suppress a valid wrist when one tip is occluded.
@@ -274,7 +296,13 @@ namespace NarutoVR.SealCombat.Rpg
             Vector3 wristWorld=World(hand.joints[wrist].position);
             if(!PlayerHandObservation.Finite(wristWorld)){f.rightValid=false;return f;}
             f.rightWrist = wristWorld;
-            if (SealFeatureExtractor.PalmNormal(hand, forLeft, out var normalInTrackingSpace))
+            bool hasNormal = SealFeatureExtractor.PalmNormal(hand, forLeft, out var normalInTrackingSpace);
+            if (!hasNormal && localEvidence && SealFeatureExtractor.TryPicoPalmAxes(hand, out _, out var alternateNormal, out _))
+            {
+                normalInTrackingSpace = forLeft ? alternateNormal : -alternateNormal;
+                hasNormal = true;
+            }
+            if (hasNormal)
             {
                 f.rightPalmNormal = origin * normalInTrackingSpace;
                 f.rightPalmValid = PlayerHandObservation.Finite(f.rightPalmNormal) && f.rightPalmNormal.sqrMagnitude > .9f;
@@ -319,21 +347,31 @@ namespace NarutoVR.SealCombat.Rpg
             }
             WristHandChannels.Apply(ref f,Tracking.recordingOrigin,wristWorld,player.handSampleMaxAge,
                 Tracking.xrHandsSource,(forLeft ? Tracking.leftTrackedHand : Tracking.rightTrackedHand) as IHand,forLeft);
+            if (localEvidence)
+            {
+                var shape = forLeft ? handPoses.Left : handPoses.Right;
+                // A measured pinch or fist wins over a temporarily straight index ray.
+                f.rightPointing = PicoIndexPointing(shape, f);
+            }
             f.rayAnchorValid=f.rayValid;
             return f;
         }
+        internal static bool PicoIndexPointing(OfficialHandPoseDetector.Result shape, in PlayerHandObservation hand) =>
+            shape.navigationPointing && hand.rightIndexRayValid && !shape.closed &&
+            (!hand.pinchValid || hand.PinchUp(PointingPinchClearDistance));
+
         public ThrowGripSample ReadThrowGrip(bool left, HandThrowSettings settings, double now)
         {
             var tracking = Tracking;
             var frame = tracking ? tracking.Frame : null;
             if (frame == null || handPoses == null) return default;
             return ThrowGripSample.Read(left ? frame.left : frame.right, tracking.recordingOrigin, left ? handPoses.Left : handPoses.Right,
-                settings, now, player.locomotion.gestures.sampleMaxAge, inputReadyAt);
+                settings, now, player.locomotion.gestures.sampleMaxAge, inputReadyAt, tracking.PicoMatching);
         }
-        bool Wrist(HandSnapshot h, double now, out Vector3 position)
+        bool Wrist(HandSnapshot h, double now, bool allowLocalWrist, out Vector3 position)
         {
             position = default; int wrist = (int)HandJointId.HandWristRoot;
-            if (h == null || !h.connected || !h.tracked || !h.fresh || !h.highConfidence || !h.jointValid[wrist] ||
+            if (h == null || !h.connected || !h.tracked || !h.fresh || (!allowLocalWrist && !h.highConfidence) || !h.jointValid[wrist] ||
                 h.observedAt <= inputReadyAt || now - h.observedAt < 0 || now - h.observedAt > player.locomotion.gestures.sampleMaxAge) return false;
             position = World(h.joints[wrist].position); return float.IsFinite(position.x) && float.IsFinite(position.y) && float.IsFinite(position.z);
         }

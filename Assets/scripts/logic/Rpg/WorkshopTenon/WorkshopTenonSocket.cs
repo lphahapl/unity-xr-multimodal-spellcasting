@@ -8,6 +8,11 @@ namespace NarutoVR.SealCombat.Rpg
     {
         public WorkshopTenonObjective objective;
         public Transform mouth, align, bottom;
+        [Min(.01f)] public float horizontalTolerance = .16f;
+        public float minVerticalOffset = -.22f;
+        [Min(.01f)] public float maxVerticalOffset = .30f;
+        [Range(5f, 89f)] public float maxTiltDegrees = 55f;
+
         public bool TryInsert(GameItemBase item)
         {
             if (!item || !objective || !objective.Accepts(item) || !mouth || !align || !bottom) return false;
@@ -16,23 +21,33 @@ namespace NarutoVR.SealCombat.Rpg
             return TrySnapObject(item.gameObject);
         }
 
+        public bool IsWithinInsertionZone(GameItemBase item) =>
+            item && mouth && align && bottom && MatchesPose(item.transform, out _);
+
         Quaternion IndexedRotation(Transform part)
         {
-            var direction = Vector3.ProjectOnPlane(part.forward, mouth.up);
-            float yaw = Vector3.SignedAngle(mouth.forward, direction, mouth.up);
+            var forward = Vector3.ProjectOnPlane(part.forward, mouth.up);
+            if (forward.sqrMagnitude < .0001f) forward = Vector3.ProjectOnPlane(part.right, mouth.up);
+            float yaw = Vector3.SignedAngle(mouth.forward, forward, mouth.up);
             return mouth.rotation * Quaternion.Euler(0, 90 * Mathf.Round(yaw / 90), 0);
+        }
+
+        bool MatchesPose(Transform candidate, out Quaternion rotation)
+        {
+            var p = mouth.InverseTransformPoint(candidate.position);
+            rotation = IndexedRotation(candidate);
+            return Mathf.Abs(p.x) <= horizontalTolerance &&
+                   Mathf.Abs(p.z) <= horizontalTolerance &&
+                   p.y >= minVerticalOffset && p.y <= maxVerticalOffset &&
+                   Quaternion.Angle(candidate.rotation, rotation) <= maxTiltDegrees;
         }
 
         protected override bool TryPrepareSnap(GameObject candidate, Quaternion? requested, ref Pose target, out string reason)
         {
-            reason = "工坊主榫须由玩家持至插口正上方并松手";
+            reason = "工坊主榫须持至或轻落至插口附近";
             if (!objective || !objective.Accepts(candidate.GetComponent<GameItemBase>()) || !mouth || !bottom || !align || requested.HasValue)
                 return false;
-            var p = mouth.InverseTransformPoint(candidate.transform.position);
-            var rotation = IndexedRotation(candidate.transform);
-            if (Mathf.Abs(p.x) > .012f || Mathf.Abs(p.z) > .012f || p.y < .016f || p.y > .12f ||
-                Quaternion.Angle(candidate.transform.rotation, rotation) > 12f ||
-                Quaternion.Angle(align.rotation,rotation) > .1f) return false;
+            if (!MatchesPose(candidate.transform, out var rotation)) return false;
             target = new Pose(bottom.position, rotation);
             reason = null;
             return true;

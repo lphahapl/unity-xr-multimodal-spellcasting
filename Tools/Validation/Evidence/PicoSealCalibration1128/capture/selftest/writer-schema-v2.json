@@ -1,0 +1,33 @@
+{
+  "scope": "Readback of Unity writer probe only. No live headset trials or accuracy measurement.",
+  "report": "Tools\\Validation\\Evidence\\PicoSealCalibration1128\\capture\\evidence\\R2\\provider-wire.json",
+  "reportSha256": "3de5e5b4d623c41c32d17a96b4b3272ff1431a4b022040f98b30736f89d6d8ca",
+  "verifierSha256": "c55fabb52d56eeab87c57f18f28d2451ef4fc42f471dcdff0b1174a15ffe8b1a",
+  "raw": "Library\\SealCalibration1128\\R2\\synthetic-disk-smoke\\native-20261128-152629-649b3da7\\provider-wire-synthetic\\hands-20261128-152630-4732a2d5bfff4c899effeb33df60e57a.jsonl",
+  "rawSha256": "78f7625dbeb26e773cde7d6f5655ccec06b79602cc443206d1078bc42c0a17f8",
+  "features": "Library\\SealCalibration1128\\R2\\synthetic-disk-smoke\\native-20261128-152629-649b3da7\\provider-wire-synthetic\\hands-20261128-152630-4732a2d5bfff4c899effeb33df60e57a.features.jsonl",
+  "featureSha256": "4c22ed98182a30fd25247b4c2618f00dd0937a2addc68cdd6742246e9373eb86",
+  "protocol": 2,
+  "joinedRows": 6,
+  "uniqueCanonicalFeatureIdsPerRow": 50,
+  "originalAliasCounts": {
+    "L.Max.Curl": 6,
+    "L.Max.Flexion": 6,
+    "L.Max.Opposition": 6,
+    "R.Max.Curl": 6,
+    "R.Max.Flexion": 6,
+    "R.Max.Opposition": 6
+  },
+  "providerStates": {
+    "left": {
+      "0": 1,
+      "1": 3,
+      "2": 1,
+      "3": 1
+    },
+    "right": {
+      "0": 6
+    }
+  },
+  "result": "PASS"
+}

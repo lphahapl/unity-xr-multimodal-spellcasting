@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using NarutoVR.SealLab;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat
@@ -14,9 +16,8 @@ namespace NarutoVR.SealCombat
         [SerializeField, Min(0)] float staggerSeconds = .065f;
 
         readonly List<SealHintCard> cards = new(6);
-        readonly Dictionary<string, Sprite> illustrations = new();
 
-        internal void Present(List<SkillSealHint> hints, double now)
+        internal void Present(List<SkillSealHint> hints, Func<SkillSealHint, SealProfile> resolveProfile, double now)
         {
             if (hints.Count > 0 && !gameObject.activeSelf) gameObject.SetActive(true);
             int arriving = 0;
@@ -27,7 +28,8 @@ namespace NarutoVR.SealCombat
                 if (!card.Wanted)
                     card.Enter(hint.Skill, now, arriving++ * staggerSeconds);
                 var slot = new Vector2(-i * rowOffsetX, -i * rowSpacing);
-                card.Bind(hint, slot, Illustration(hint.NextSeal), now);
+                var profile = resolveProfile?.Invoke(hint);
+                card.Bind(hint, slot, profile ? profile.teachingSprite : null, now);
             }
             foreach (var card in cards)
             {
@@ -53,14 +55,6 @@ namespace NarutoVR.SealCombat
             var instance = Instantiate(cardPrefab, transform, false);
             cards.Add(instance);
             return instance;
-        }
-
-        Sprite Illustration(string seal)
-        {
-            if (string.IsNullOrEmpty(seal)) return null;
-            if (!illustrations.TryGetValue(seal, out var sprite))
-                illustrations[seal] = sprite = Resources.Load<Sprite>("Teaching/Seals/" + seal);
-            return sprite;
         }
 
         internal void Retract(double now)

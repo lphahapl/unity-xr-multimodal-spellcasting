@@ -16,6 +16,9 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("房间敌人")] public EnemyController[] enemies = Array.Empty<EnemyController>();
         [Header("二、进出判定")]
         [InspectorName("退出边界余量（米）"), Min(0)] public float exitHysteresis = .3f;
+        [InspectorName("入场要求已完成的阶段")] public RpgStageDefinition entryPrerequisite;
+        [InspectorName("通关流程节点（可选）"), Tooltip("配置后，房间通关会写入流程存档；读档或恢复检查点时若已完成则直接保持已清空状态，不再刷怪。")]
+        public FlowNodeSO clearedFlowNode;
         [Header("三、运行状态")]
         [SerializeField, InspectorName("遭遇状态（运行时）")] string status = "等待接线";
         public string Status => status;
@@ -38,6 +41,8 @@ namespace NarutoVR.SealCombat.Rpg
         IDisposable detectionSubscription;
         bool captured, started, complete, inside, pausedEnemies = true, resetting, ticking;
         int revision;
+        bool completedInRestoredCheckpoint;
+        bool HasSavedClear => clearedFlowNode && rpg && rpg.IsFlowDone(clearedFlowNode);
 
         void Awake() => EnsureSetup();
         void OnEnable()
@@ -105,7 +110,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (subscribed)
             {
-                subscribed.CheckpointRestored -= ResetEncounter;
+                subscribed.CheckpointRestored -= RestoreCheckpointEncounter;
                 subscribed.RequestEncounterCombat(this, false);
             }
             subscribed = null;
@@ -120,7 +125,12 @@ namespace NarutoVR.SealCombat.Rpg
             }
             if (!rpg || !area || !rpg.roomControlsEncounter)
             { status = "未接线：需要玩家、范围及玩家的房间管理开关"; return false; }
-            if (UsesEnemyManager) return EnsureManagedSetup();
+            if (UsesEnemyManager)
+            {
+                if (!EnsureManagedSetup()) return false;
+                if (!complete && HasSavedClear) ResetEncounter(true);
+                return true;
+            }
             if (!captured)
             {
                 if (enemies == null || enemies.Length == 0) { status = "未配置房间敌人"; return false; }
@@ -135,12 +145,16 @@ namespace NarutoVR.SealCombat.Rpg
                         Rotation = enemy.transform.rotation, Summoned = enemy.isSpawnedEnemy });
                 }
                 captured = true;
-                ResetEncounter();
+                ResetEncounter(HasSavedClear);
+            }
+            else if (!complete && HasSavedClear)
+            {
+                ResetEncounter(true);
             }
             if (subscribed != rpg)
             {
-                if (subscribed) subscribed.CheckpointRestored -= ResetEncounter;
-                subscribed = rpg; subscribed.CheckpointRestored += ResetEncounter;
+                if (subscribed) subscribed.CheckpointRestored -= RestoreCheckpointEncounter;
+                subscribed = rpg; subscribed.CheckpointRestored += RestoreCheckpointEncounter;
             }
             return true;
         }
@@ -205,12 +219,16 @@ namespace NarutoVR.SealCombat.Rpg
             complete = true; inside = false; pausedEnemies = true;
             rpg.RequestEncounterCombat(this, false);
             status = "房间敌人已全部击败";
+            if (clearedFlowNode && rpg)
+                rpg.MarkFlowCompleted(clearedFlowNode);
+            WorldTriggerEvents.Publish(this, WorldTriggerVerbs.Cleared, clearedFlowNode ? clearedFlowNode.EffectiveId : null);
             Cleared?.Invoke();
             if (complete) CompletionChanged?.Invoke();
         }
 
         bool ContainsFloor(Vector3 world, bool wasInside)
         {
+            if (entryPrerequisite && rpg.Model?.Chapter.IsComplete(entryPrerequisite.stageId) != true) return false;
             if (!float.IsFinite(world.x) || !float.IsFinite(world.y) || !float.IsFinite(world.z)) return false;
             Vector3 local = area.transform.InverseTransformPoint(world) - area.center;
             Vector3 half = area.size * .5f;
@@ -244,22 +262,34 @@ namespace NarutoVR.SealCombat.Rpg
         }
 
         /// <summary>回到首次捕获的出生位置，清除遭遇完成标记；敌人关闭，下一次进入才生成新运行态。</summary>
-        public void ResetEncounter()
+        public void ResetEncounter() => ResetEncounter(false);
+
+        // The chapter restores its durable completion before CheckpointRestored is broadcast.
+        internal void ReadCheckpointCompletion(bool cleared) => completedInRestoredCheckpoint = cleared;
+
+        void RestoreCheckpointEncounter()
         {
-            bool previouslyCleared = complete;
-            if (UsesEnemyManager) ResetManagedEncounter();
-            else ResetSceneEncounter();
-            if (previouslyCleared && !complete) CompletionChanged?.Invoke();
+            bool cleared = completedInRestoredCheckpoint || HasSavedClear;
+            completedInRestoredCheckpoint = false;
+            ResetEncounter(cleared);
         }
 
-        void ResetSceneEncounter()
+        void ResetEncounter(bool cleared)
+        {
+            bool previouslyCleared = complete;
+            if (UsesEnemyManager) ResetManagedEncounter(cleared);
+            else ResetSceneEncounter(cleared);
+            if (previouslyCleared != complete) CompletionChanged?.Invoke();
+        }
+
+        void ResetSceneEncounter(bool cleared)
         {
             if (resetting) return;
             if (!captured) { EnsureSetup(); return; }
             resetting = true; ++revision;
             try
             {
-                started = complete = inside = false; pausedEnemies = true;
+                started = inside = false; complete = cleared; pausedEnemies = true;
                 foreach (var spawn in spawns)
                 {
                     if (!spawn.Enemy) continue;
@@ -267,7 +297,7 @@ namespace NarutoVR.SealCombat.Rpg
                     spawn.Enemy.transform.SetPositionAndRotation(spawn.Position, spawn.Rotation);
                 }
                 if (rpg) rpg.RequestEncounterCombat(this, false);
-                status = "遭遇已重置，等待进入房间";
+                status = cleared ? "房间已完成，探索中" : "遭遇已重置，等待进入房间";
             }
             finally { resetting = false; }
         }

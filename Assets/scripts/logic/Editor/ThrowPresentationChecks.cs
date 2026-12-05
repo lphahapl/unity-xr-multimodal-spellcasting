@@ -17,11 +17,11 @@ namespace NarutoVR.SealCombat.Editor
             {
                 var effects=root.AddComponent<SkillController>(); effects.head=root.transform;
                 effects.WristPoseOverride=_=>null;
-                typeof(SkillController).GetField("buffObject",BindingFlags.NonPublic|BindingFlags.Instance).SetValue(effects,ring);
-                var update=typeof(SkillController).GetMethod("UpdateBuffVisual",BindingFlags.NonPublic|BindingFlags.Instance);
-                update.Invoke(effects,null);
+                effects.ShieldRuntime.SetBuffObjectForTest(ring);
+                effects.ShieldRuntime.UpdateBuffVisual(effects.Now);
                 if(ring.activeSelf) throw new Exception("左手无追踪时护盾腕饰仍在头显前方悬空显示");
-                effects.WristPoseOverride=_=>new Pose(Vector3.one,Quaternion.identity); update.Invoke(effects,null);
+                effects.WristPoseOverride=_=>new Pose(Vector3.one,Quaternion.identity);
+                effects.ShieldRuntime.UpdateBuffVisual(effects.Now);
                 if(!ring.activeSelf || ring.transform.position!=Vector3.one) throw new Exception("恢复有效左腕后应重新贴腕显示");
                 return 2 + CheckGazePreview();
             }
@@ -50,7 +50,7 @@ namespace NarutoVR.SealCombat.Editor
                 Vector3 wrist=root.transform.position+new Vector3(.5f,-.24f,.32f);
                 effects.WristPoseOverride=_=>tracked?new Pose(wrist,Quaternion.Euler(0,130,0)):(Pose?)null;
                 effects.ThrowGripProvider=(_,__)=>new ThrowGripSample{observed=clock,fistValid=true,fistOpen=true};
-                definition.releaseMode=ProjectileReleaseMode.GripThrow; definition.throwLocalOffset=Vector3.zero;
+                definition.throwLocalOffset=Vector3.zero;
                 definition.visualPrefab=visual; skill.effectDefinition=definition;
                 Require(effects.TryCast(skill),"生成持球失败");
                 ball=(GameObject)UnityEditor.EditorUtility.EntityIdToObject(effects.HeldProjectileInstanceId);

@@ -1,0 +1,255 @@
+{
+  "synthetic": true,
+  "validation": {
+    "development": {
+      "rows": 66,
+      "groups": {
+        "visible": {
+          "promptedAttempts": 2,
+          "completedAttempts": 2,
+          "primaryHits": 2,
+          "primaryMisses": 0,
+          "outcomes": {
+            "visible-confirmed": 2
+          },
+          "firstHitMaskAtConfirmation": {
+            "tips-valid": 2
+          },
+          "observedCoverByHand": {
+            "left": {
+              "no-cover-prompt": 2
+            },
+            "right": {
+              "no-cover-prompt": 2
+            }
+          },
+          "continuationEligible": 0,
+          "continuationOutcomes": {},
+          "revealOnly": 0
+        },
+        "visible-then-cover": {
+          "promptedAttempts": 2,
+          "completedAttempts": 2,
+          "primaryHits": 2,
+          "primaryMisses": 0,
+          "outcomes": {
+            "confirmed-before-cover": 2
+          },
+          "firstHitMaskAtConfirmation": {
+            "tips-valid": 2
+          },
+          "observedCoverByHand": {
+            "left": {
+              "clear-then-tip-loss": 2
+            },
+            "right": {
+              "no-tip-loss-on-observed-samples": 2
+            }
+          },
+          "continuationEligible": 2,
+          "continuationOutcomes": {
+            "retained-through-cover": 2
+          },
+          "revealOnly": 0
+        },
+        "covered-onset": {
+          "promptedAttempts": 2,
+          "completedAttempts": 2,
+          "primaryHits": 1,
+          "primaryMisses": 1,
+          "outcomes": {
+            "confirmed-before-reveal": 1,
+            "first-after-reveal": 1
+          },
+          "firstHitMaskAtConfirmation": {
+            "tip-missing": 1
+          },
+          "observedCoverByHand": {
+            "left": {
+              "clear-then-tip-loss": 1,
+              "no-tip-loss-on-observed-samples": 1
+            },
+            "right": {
+              "no-tip-loss-on-observed-samples": 2
+            }
+          },
+          "continuationEligible": 0,
+          "continuationOutcomes": {},
+          "revealOnly": 1
+        }
+      },
+      "comparison": {
+        "r41-templates": {
+          "attempts": 6,
+          "completed": 6,
+          "hits": 0,
+          "misses": 6,
+          "wrongTrials": 0,
+          "duplicate": 0,
+          "zeroIntentFrames": 0,
+          "noFreshLeftInIntent": 0,
+          "latenciesMs": [],
+          "medianMs": null
+        },
+        "baseline": {
+          "attempts": 6,
+          "completed": 6,
+          "hits": 5,
+          "misses": 1,
+          "wrongTrials": 0,
+          "duplicate": 0,
+          "zeroIntentFrames": 0,
+          "noFreshLeftInIntent": 0,
+          "latenciesMs": [
+            155.0,
+            155.0,
+            155.0,
+            155.0,
+            155.0
+          ],
+          "medianMs": 155.0
+        },
+        "heng-hold110": {
+          "attempts": 6,
+          "completed": 6,
+          "hits": 5,
+          "misses": 1,
+          "wrongTrials": 0,
+          "duplicate": 0,
+          "zeroIntentFrames": 0,
+          "noFreshLeftInIntent": 0,
+          "latenciesMs": [
+            155.0,
+            155.0,
+            155.0,
+            155.0,
+            155.0
+          ],
+          "medianMs": 155.0
+        }
+      }
+    },
+    "holdout": {
+      "rows": 33,
+      "groups": {
+        "visible": {
+          "promptedAttempts": 1,
+          "completedAttempts": 1,
+          "primaryHits": 1,
+          "primaryMisses": 0,
+          "outcomes": {
+            "visible-confirmed": 1
+          },
+          "firstHitMaskAtConfirmation": {
+            "tips-valid": 1
+          },
+          "observedCoverByHand": {
+            "left": {
+              "no-cover-prompt": 1
+            },
+            "right": {
+              "no-cover-prompt": 1
+            }
+          },
+          "continuationEligible": 0,
+          "continuationOutcomes": {},
+          "revealOnly": 0
+        },
+        "visible-then-cover": {
+          "promptedAttempts": 1,
+          "completedAttempts": 1,
+          "primaryHits": 1,
+          "primaryMisses": 0,
+          "outcomes": {
+            "confirmed-before-cover": 1
+          },
+          "firstHitMaskAtConfirmation": {
+            "tips-valid": 1
+          },
+          "observedCoverByHand": {
+            "left": {
+              "clear-then-tip-loss": 1
+            },
+            "right": {
+              "no-tip-loss-on-observed-samples": 1
+            }
+          },
+          "continuationEligible": 1,
+          "continuationOutcomes": {
+            "retained-through-cover": 1
+          },
+          "revealOnly": 0
+        },
+        "covered-onset": {
+          "promptedAttempts": 1,
+          "completedAttempts": 1,
+          "primaryHits": 1,
+          "primaryMisses": 0,
+          "outcomes": {
+            "confirmed-before-reveal": 1
+          },
+          "firstHitMaskAtConfirmation": {
+            "tip-missing": 1
+          },
+          "observedCoverByHand": {
+            "left": {
+              "clear-then-tip-loss": 1
+            },
+            "right": {
+              "no-current-hand-observation": 1
+            }
+          },
+          "continuationEligible": 0,
+          "continuationOutcomes": {},
+          "revealOnly": 0
+        }
+      },
+      "comparison": {
+        "r41-templates": {
+          "attempts": 3,
+          "completed": 3,
+          "hits": 0,
+          "misses": 3,
+          "wrongTrials": 0,
+          "duplicate": 0,
+          "zeroIntentFrames": 0,
+          "noFreshLeftInIntent": 0,
+          "latenciesMs": [],
+          "medianMs": null
+        },
+        "baseline": {
+          "attempts": 3,
+          "completed": 3,
+          "hits": 3,
+          "misses": 0,
+          "wrongTrials": 0,
+          "duplicate": 0,
+          "zeroIntentFrames": 0,
+          "noFreshLeftInIntent": 0,
+          "latenciesMs": [
+            155.0,
+            155.0,
+            155.0
+          ],
+          "medianMs": 155.0
+        },
+        "heng-hold110": {
+          "attempts": 3,
+          "completed": 3,
+          "hits": 3,
+          "misses": 0,
+          "wrongTrials": 0,
+          "duplicate": 0,
+          "zeroIntentFrames": 0,
+          "noFreshLeftInIntent": 0,
+          "latenciesMs": [
+            155.0,
+            155.0,
+            155.0
+          ],
+          "medianMs": 155.0
+        }
+      }
+    }
+  }
+}

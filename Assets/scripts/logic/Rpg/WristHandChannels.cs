@@ -44,9 +44,7 @@ namespace NarutoVR.SealCombat.Rpg
                     SetRay(ref f,WorldPose(origin,pose.position,pose.rotation),wrist,"OpenXR EXT·系统射线");
                 if ((!preferJoints || !f.pinchValid) && hand.pinchReady.isPressed)
                 {
-                    float strength=hand.pinchValue.ReadValue();
-                    if(float.IsFinite(strength) && strength>=0 && strength<=1)
-                        SetPinch(ref f,strength>=.75f,strength>.35f && strength<.75f,"OpenXR EXT·捏合强度");
+                    ApplyExtPinch(ref f, hand.pinchValue.ReadValue());
                 }
                 break;
             }
@@ -61,6 +59,12 @@ namespace NarutoVR.SealCombat.Rpg
             SetPinch(ref f,(flags & MetaAimFlags.IndexPinching)!=0,false,"OpenXR FB·系统捏合");
             if ((flags & MetaAimFlags.Valid)!=0 && aim.isTracked.isPressed)
                 SetRay(ref f,WorldPose(origin,aim.devicePosition.ReadValue(),aim.deviceRotation.ReadValue()),wrist,"OpenXR FB·系统射线");
+        }
+
+        internal static void ApplyExtPinch(ref PlayerHandObservation f, float strength)
+        {
+            if (float.IsFinite(strength) && strength >= 0 && strength <= 1)
+                SetPinch(ref f, strength >= .75f, strength > .35f && strength < .75f, "OpenXR EXT·捏合强度");
         }
 
         static bool Fresh(InputDevice device,double observed,double maxAge) =>

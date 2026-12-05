@@ -48,7 +48,7 @@ namespace NarutoVR.SealCombat.Editor
             }
 
             var socket = Asset<GameObject>(GlyphDir + "PassageBankSocket.prefab");
-            var stone = Asset<Material>("Assets/Art/Environment/Opening/MountainPolish/FoundationStone.mat");
+            var stone = Asset<Material>("Assets/Art/Models/Exterior/MountainPolish/FoundationStone.mat");
             var ledge = floor.GetComponents<BoxCollider>().Single(c => c.size.x > 25 && c.size.z > 18);
             // Local -X is the open north edge of the altar. The encounter entrance lies further south.
             var lip = ledge.center + new Vector3(-ledge.size.x * .5f, ledge.size.y * .5f, 3.40f);

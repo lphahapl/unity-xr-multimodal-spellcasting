@@ -16,13 +16,15 @@ namespace NarutoVR.SealCombat.Items
         // When supplied, the chapter belt alone owns both the input claim and return-to-slot policy.
         [HideInInspector] public ToolBeltInteraction sharedBelt;
         public Vector3 beltOffset = new(0, -.39f, .16f);
-        public Vector3 mouthOffset = new(0, -.085f, .055f);
-        public float bagReach = .04f;
-        public float biscuitReach = .023f;
+        public Vector3 mouthOffset = new(0, -.085f, .095f);
+        public float bagReach = .08f;
+        public float biscuitReach = .05f;
         [Min(.01f), Tooltip("独立干粮样板的水平丢弃距离（米）。章节中使用共享工具带上的设置。")]
         public float discardReach = GameItemBase.DefaultDiscardReach;
 
         readonly bool[] armed = new bool[2];
+        readonly string[] armedSource = new string[2];
+        string bagPinchSource, servingPinchSource;
         int bagHand = -1;
         long claim;
         ConsumableItem serving;
@@ -36,9 +38,10 @@ namespace NarutoVR.SealCombat.Items
             public readonly Quaternion Rotation;
             public readonly float Span;
             public readonly bool Valid;
+            public readonly string Source;
 
-            public PinchSample(Vector3 position, Quaternion rotation, float span, Vector3? gripPosition = null)
-            { Position = position; GripPosition = gripPosition ?? position; Rotation = rotation; Span = span; Valid = true; }
+            public PinchSample(Vector3 position, Quaternion rotation, float span, Vector3? gripPosition = null, string source = null)
+            { Position = position; GripPosition = gripPosition ?? position; Rotation = rotation; Span = span; Valid = true; Source = source; }
         }
 
         public bool HasServing => serving;
@@ -73,9 +76,9 @@ namespace NarutoVR.SealCombat.Items
         public bool TryPickup(Transform target, bool left, PlayerHandObservation hand)
         {
             if (!Ready || !target || LocalPickupInput || !hand.gripPoseValid || hand.tipUnavailable ||
-                !hand.PinchDown(.03f)) return false;
+                !hand.PinchDown(.040f)) return false;
             int index = left ? 0 : 1;
-            var sample = new PinchSample(hand.rightTip, hand.gripRotation, .012f, hand.gripPosition);
+            var sample = new PinchSample(hand.rightTip, hand.gripRotation, .012f, hand.gripPosition, hand.pinchSource);
             if (target == pouch.transform) return CanLiftBag && TryLiftBag(index, sample);
             if (!CanLiftServing(index)) return false;
             return HoldServing(pouch.LiftBiscuit(target), sample);
@@ -85,6 +88,7 @@ namespace NarutoVR.SealCombat.Items
         {
             if (!piece) return false;
             serving = piece;
+            servingPinchSource = sample.Source;
             lostServing = false;
             if (sharedBelt) serving.transform.SetParent(player.locomotion.transform, true);
             serving.MoveHeld(sample.Position, sample.Rotation);
@@ -114,7 +118,8 @@ namespace NarutoVR.SealCombat.Items
                 initialised = true;
             }
             double now = Time.realtimeSinceStartupAsDouble;
-            Step(ReadHand(true, now), ReadHand(false, now), Time.deltaTime, LocalPickupInput);
+            var tracking = player.handTracking ? player.handTracking : player.skills ? player.skills.lab : null;
+            Step(ReadHand(true, now), ReadHand(false, now), Time.deltaTime, LocalPickupInput, tracking && tracking.PicoMatching);
         }
 
         protected virtual PinchSample ReadHand(bool left, double now)
@@ -123,7 +128,7 @@ namespace NarutoVR.SealCombat.Items
             if (!hand.FreshTip(now, player.handSampleMaxAge) || !hand.gripPoseValid ||
                 !hand.pinchValid || hand.pinchTransition) return default;
             float span = hand.systemPinch ? (hand.systemPressed ? 0 : .06f) : hand.pinchDistance;
-            return new PinchSample(hand.rightTip, hand.gripRotation, span, hand.gripPosition);
+            return new PinchSample(hand.rightTip, hand.gripRotation, span, hand.gripPosition, hand.pinchSource);
         }
 
         internal static PinchSample ObserveHand(LinearRpgController player, bool left, double now)
@@ -150,17 +155,25 @@ namespace NarutoVR.SealCombat.Items
             return new PinchSample((a + b) * .5f, Quaternion.LookRotation(axis, up), Vector3.Distance(a, b));
         }
 
-        internal void Step(PinchSample left, PinchSample right, float delta, bool allowLocalPickup = true)
+        internal void Step(PinchSample left, PinchSample right, float delta, bool allowLocalPickup = true, bool picoIndependentBite = false)
         {
             if (!pouch || !pouch.isActiveAndEnabled || !mouth || !player.CanAct || player.UiInputOwned || player.StateCommitInProgress ||
                 (bagHand >= 0 && sharedBelt && !sharedBelt.OwnsHeldItem(pouch)) ||
+                (picoIndependentBite && bagHand >= 0 && !pouch.IsHeld) ||
                 (claim != 0 && !player.Input.OwnsInteraction(this, claim)))
             { Release(false); armed[0] = armed[1] = false; return; }
 
             bool leftDown = allowLocalPickup && Pressed(0, left);
             bool rightDown = allowLocalPickup && Pressed(1, right);
-            // Re-confirm both pinches after a tracking gap before the last bite can commit.
-            if (finishing && (!left.Valid || !right.Valid || left.Span >= .045f || right.Span >= .045f))
+            var bag = bagHand == 0 ? left : right;
+            var free = bagHand == 0 ? right : left;
+            // Once the biscuit is out, PICO can finish on the serving hand alone.
+            // A known, same-source release of the pouch still cancels before settlement.
+            bool validBagSource = bag.Valid && bag.Source == bagPinchSource;
+            bool bagCancelsFinish = picoIndependentBite
+                ? validBagSource && !lostBag && bag.Span >= .054f
+                : !validBagSource || bag.Span >= .054f;
+            if (finishing && (bagCancelsFinish || !free.Valid || free.Span >= .054f || free.Source != servingPinchSource))
             {
                 FinishServing();
                 armed[0] = armed[1] = false;
@@ -175,11 +188,10 @@ namespace NarutoVR.SealCombat.Items
                 return;
             }
 
-            var bag = bagHand == 0 ? left : right;
-            var free = bagHand == 0 ? right : left;
             if (!pouch.IsHeld) { Release(false); return; }
-            lostBag = !bag.Valid || (lostBag && bag.Span > .03f);
-            if (!lostBag && bag.Span >= .045f)
+            lostBag = !bag.Valid || ((lostBag || bag.Source != bagPinchSource) && bag.Span > .040f);
+            if (!lostBag) bagPinchSource = bag.Source;
+            if (!lostBag && bag.Span >= .054f)
             {
                 HoldBag(bag);
                 // A newly collected world pouch has no withdrawal slot. Give the close-fitting
@@ -211,9 +223,12 @@ namespace NarutoVR.SealCombat.Items
                 if (serving.Remaining == 0 || (finishing && !mouth.GetComponent<SnapZone>().SnappedObject))
                 { FinishServing(); return; }
                 if (finishing) return;
-                lostServing = !free.Valid || (lostServing && free.Span > .03f);
-                if (lostBag || lostServing) { mouth.Observe(serving, player.Player, false, 0); return; }
-                if (free.Span >= .045f) { FinishServing(); return; }
+                bool servingSourceChanged = free.Valid && free.Source != servingPinchSource;
+                lostServing = !free.Valid || ((lostServing || servingSourceChanged) && free.Span > .040f);
+                if (!lostServing) servingPinchSource = free.Source;
+                if (lostServing || (picoIndependentBite ? servingSourceChanged : lostBag))
+                { mouth.Observe(serving, player.Player, false, 0); return; }
+                if (free.Span >= .054f) { FinishServing(); return; }
                 serving.MoveHeld(free.Position, free.Rotation);
                 finishing = mouth.Observe(serving, player.Player, true, delta);
                 return;
@@ -227,8 +242,10 @@ namespace NarutoVR.SealCombat.Items
         bool Pressed(int index, PinchSample sample)
         {
             if (!sample.Valid) { armed[index] = false; return false; }
-            if (sample.Span >= .045f) { armed[index] = true; return false; }
-            if (sample.Span > .03f || !armed[index]) return false;
+            if (armedSource[index] != sample.Source) armed[index] = false;
+            armedSource[index] = sample.Source;
+            if (sample.Span >= .054f) { armed[index] = true; return false; }
+            if (sample.Span > .040f || !armed[index]) return false;
             armed[index] = false;
             return true;
         }
@@ -260,6 +277,7 @@ namespace NarutoVR.SealCombat.Items
                 if (!pouch.Take()) { player.Input.ReleaseInteraction(this, claim); claim = 0; return false; }
             }
             bagHand = index;
+            bagPinchSource = sample.Source;
             pouchFromGrip = Quaternion.Inverse(sample.Rotation) * InitialPouchRotation(index);
             lostBag = false;
             HoldBag(sample);

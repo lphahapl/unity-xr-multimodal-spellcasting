@@ -26,12 +26,12 @@ namespace NarutoVR.SealCombat.Rpg
         internal const float ButtonY = -.179f;
         internal const float ButtonSpacing = .119f;
         internal const float ButtonHalfWidth = .051f;
-        internal const float ButtonHalfHeight = .015f;
+        internal const float ButtonHalfHeight = .024f;
 
         [Min(.1f), InspectorName("停笔自动辨符（秒）")] public float idleSeconds = .9f;
         [Min(.1f), InspectorName("剧情吸附与金闪总时长（秒）")] public float successDuration = .65f;
-        [Min(.001f), InspectorName("落笔距离（米）")] public float contactDistance = .009f;
-        [Min(.002f), InspectorName("离板距离（米）")] public float releaseDistance = .019f;
+        [Min(.001f), InspectorName("落笔距离（米）")] public float contactDistance = .016f;
+        [Min(.002f), InspectorName("离板距离（米）")] public float releaseDistance = .028f;
         [Min(.0005f), InspectorName("最小采点间隔（米）")] public float pointSpacing = .0025f;
         [Range(0f, .3f), InspectorName("不同符形的最低得分差")] public float minimumMargin = .055f;
         const int MaxPoints = 3072;

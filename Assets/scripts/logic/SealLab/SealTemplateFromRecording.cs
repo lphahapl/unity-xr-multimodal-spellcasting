@@ -45,7 +45,7 @@ namespace NarutoVR.SealLab
                 else extractor.Extract(frame, features);
                 foreach (var feature in features)
                 {
-                    if (!feature.valid || !feature.highConfidence) continue;
+                    if (!feature.valid || !feature.highConfidence || !SealProfile.AcceptsFeature(handMode, feature.id)) continue;
                     if (!samples.TryGetValue(feature.id, out var values))
                     { values = new List<float>(); samples.Add(feature.id, values); units.Add(feature.id, feature.unit); }
                     values.Add(feature.value);

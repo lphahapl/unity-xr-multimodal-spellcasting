@@ -72,6 +72,28 @@ namespace NarutoVR.SealCombat.Editor
                 root.SetActive(true); view.EnsureBuilt(); view.audioFeedback=false;
                 view.EnsureBuilt();
                 Check(HasExpectedTargets(view),"重复构建后各入口和面板按钮均应只存在一个");
+                var staleFallback = menu.BuildPage();
+                Check(!staleFallback.Contains("衡印") && !staleFallback.Contains("双手低位") && !staleFallback.Contains("指向落点"),
+                    "腕匣兜底文案不得残留过时手印或移动说明");
+                var caseDevice = new GameObject("准望匣测试") { hideFlags=HideFlags.HideAndDontSave };
+                try
+                {
+                    var zhunwang = caseDevice.AddComponent<ZhunwangPressButton>();
+                    menu.wornDevice = zhunwang;
+                    view.ReleaseVisuals(true);
+                    view.EnsureBuilt();
+                    view.SetLauncherVitals(85f, 60f, 100f, 100f);
+                    var vitalsText = view.OwnedRoot.transform.Find("术式启动器/气血与度力 · 大字读数")?.GetComponent<UnityEngine.UI.Text>()?.text;
+                    Check(vitalsText == "气血 85/100   ·   度力 60/100", "启动器大字读数应显示当前与上限：" + vitalsText);
+                }
+                finally
+                {
+                    menu.wornDevice = null;
+                    UnityEngine.Object.DestroyImmediate(caseDevice);
+                    view.ReleaseVisuals(true);
+                    view.EnsureBuilt();
+                    view.audioFeedback = false;
+                }
                 for (int i=0;i<10;i++) menu.Tick(Sample(10+i*.05),rpg,false,10+i*.05);
                 Check(menu.State.LauncherOpen,"完整控制器可通过输入DTO开启入口");
                 RectTransform seal=view.Targets.Single(t=>t.id=="seal").rect;
@@ -253,7 +275,8 @@ namespace NarutoVR.SealCombat.Editor
         internal static bool HasExpectedTargets(WristMenuView view)
         {
             string[] ids = { "seal", "glyph", "voice", "status", "follow", "drag", "retry-microphone",
-                "previous", "next", "relocate", "close", "right-status", "seal-hints", "exploration" };
+                "previous", "next", "relocate", "close", "right-status", "seal-hints",
+                "exploration", "combat-movement", "aim-assist" };
             return view.Targets.Count == ids.Length && ids.All(id => view.Targets.Count(target => target.id == id) == 1);
         }
 

@@ -1,0 +1,7 @@
+2026-11-28T13:56:16.1356887+08:00 Assets/Scene/Chapter02_SuspendedPath.unity 6000.3.10f1
+FAIL System.Exception: 点腕回归：前提：测试角色已完成装配，真实腕扣入口接受输入
+  at NarutoVR.SealCombat.Editor.WristTapChecks.<Run>g__Check|0_0 (System.Boolean v, System.String text, NarutoVR.SealCombat.Editor.WristTapChecks+<>c__DisplayClass0_0& ) [0x00024] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\WristTapChecks.cs:12 
+  at NarutoVR.SealCombat.Editor.WristTapChecks.Run () [0x00880] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\WristTapChecks.cs:85 
+  at NarutoVR.SealCombat.Editor.PicoGestureConsumerChecks.Run (NarutoVR.SealCombat.Rpg.LinearRpgController player, System.Action`1[T] pass) [0x00000] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\Interaction\PicoGestureConsumerChecks.cs:20 
+  at NarutoVR.SealCombat.Editor.HandPickupPlayChecks+<RunCase>d__21.MoveNext () [0x00095] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\Interaction\HandPickupPlayChecks.cs:145 
+  at NarutoVR.SealCombat.Editor.HandPickupPlayChecks.Tick () [0x00028] in D:\Temp\PicoGesturesFull1128\B\Project\Assets\scripts\logic\Editor\Interaction\HandPickupPlayChecks.cs:110 

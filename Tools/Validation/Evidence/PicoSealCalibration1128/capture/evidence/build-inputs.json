@@ -1,0 +1,211 @@
+{
+  "scene": "Assets/Scene/PicoSealCapture.unity",
+  "scene_sha256": "ab62d790d1b27005f2aec230ae28da47e50e82c5a85e044368c0f09aa3970bfb",
+  "session_runtime_sha256": "455e42db67d51a8e8f15af061695098f9823dbc9dfb8e3661c6df857373ee406",
+  "inputs": [
+    {
+      "file": "Assets/scripts/logic/SealLab/SealLab.cs",
+      "built": "f358ff9a3d249bf5e8a07c46064c4e5f47c970683d9a91ce9f565139f8de9448",
+      "formal": "f358ff9a3d249bf5e8a07c46064c4e5f47c970683d9a91ce9f565139f8de9448",
+      "same": true
+    },
+    {
+      "file": "Assets/scripts/logic/SealLab/SealXRHandsSource.cs",
+      "built": "575418251da123043a0cd94e6e51946daa85d4b1fbac13dc3912d7e29bb333da",
+      "formal": "575418251da123043a0cd94e6e51946daa85d4b1fbac13dc3912d7e29bb333da",
+      "same": true
+    },
+    {
+      "file": "Assets/scripts/logic/SealLab/SealFeatureExtractor.cs",
+      "built": "a687ce5628b626e4a16ce0abe371d5efaf8bb94030debb1020cd611ac18ab2d4",
+      "formal": "a687ce5628b626e4a16ce0abe371d5efaf8bb94030debb1020cd611ac18ab2d4",
+      "same": true
+    },
+    {
+      "file": "Assets/scripts/data/SealLab/SealProfile.cs",
+      "built": "4f11fd1b82e82b3ce37baff74e46f43470f470039d184db34e72ae6ae2966d00",
+      "formal": "4f11fd1b82e82b3ce37baff74e46f43470f470039d184db34e72ae6ae2966d00",
+      "same": true
+    },
+    {
+      "file": "Assets/scripts/data/SealLab/HandSnapshot.cs",
+      "built": "83338c20c6dd61f3b67fe7d438a6ae2bb8946d4c975e11015a6814bca89e11e7",
+      "formal": "83338c20c6dd61f3b67fe7d438a6ae2bb8946d4c975e11015a6814bca89e11e7",
+      "same": true
+    },
+    {
+      "file": "Assets/scripts/data/SealLab/SealRecording.cs",
+      "built": "9a1f681a6c0a823748daef3bd4074580e552b67a9da3685cacf12364342990e4",
+      "formal": "9a1f681a6c0a823748daef3bd4074580e552b67a9da3685cacf12364342990e4",
+      "same": true
+    },
+    {
+      "file": "Assets/scripts/ui/SealLab/SealLabView.cs",
+      "built": "3b76a42fa263fa707bdc8a9831e0122e1aad5f914e5ece6de7ca0eafdda31132",
+      "formal": "3b76a42fa263fa707bdc8a9831e0122e1aad5f914e5ece6de7ca0eafdda31132",
+      "same": true
+    },
+    {
+      "file": "Assets/Scene/SealLabSteamLink.unity",
+      "built": "5c3b96ac202a8d92a2620273a4ee4d7054e0c34b8eaefae29dbd1867414d4caa",
+      "formal": "5c3b96ac202a8d92a2620273a4ee4d7054e0c34b8eaefae29dbd1867414d4caa",
+      "same": true
+    },
+    {
+      "file": "Assets/SealLab/Resources/Fonts/NotoSansCJKsc-Regular.otf",
+      "built": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "formal": "2c76254f6fc379fddfce0a7e84fb5385bb135d3e399294f6eeb6680d0365b74b",
+      "same": true
+    },
+    {
+      "file": "Assets/XR/Settings/OpenXR Package Settings.asset",
+      "built": "db29120bcb50a0be8767e1f0e95a8d25ecad806f906206ca38d8b3453bb10f62",
+      "formal": "db29120bcb50a0be8767e1f0e95a8d25ecad806f906206ca38d8b3453bb10f62",
+      "same": true
+    }
+  ],
+  "unity": "6000.3.10f1",
+  "packages_pinned_from_cached_versions": [
+    {
+      "name": "com.meta.xr.sdk.core",
+      "version": "207.0.1",
+      "original": "207.0.1"
+    },
+    {
+      "name": "com.meta.xr.sdk.interaction",
+      "version": "207.0.1",
+      "original": "207.0.1"
+    },
+    {
+      "name": "com.meta.xr.sdk.interaction.ovr",
+      "version": "207.0.1",
+      "original": "207.0.1"
+    },
+    {
+      "name": "com.unity.addressables",
+      "version": "2.9.0",
+      "original": "2.9.0"
+    },
+    {
+      "name": "com.unity.ai.navigation",
+      "version": "2.0.10",
+      "original": "2.0.10"
+    },
+    {
+      "name": "com.unity.burst",
+      "version": "1.8.28",
+      "original": "1.8.28"
+    },
+    {
+      "name": "com.unity.cinemachine",
+      "version": "3.1.7",
+      "original": "3.1.7"
+    },
+    {
+      "name": "com.unity.collab-proxy",
+      "version": "2.11.3",
+      "original": "2.11.3"
+    },
+    {
+      "name": "com.unity.collections",
+      "version": "2.6.2",
+      "original": "2.6.2"
+    },
+    {
+      "name": "com.unity.ide.rider",
+      "version": "3.0.39",
+      "original": "3.0.39"
+    },
+    {
+      "name": "com.unity.ide.visualstudio",
+      "version": "2.0.26",
+      "original": "2.0.26"
+    },
+    {
+      "name": "com.unity.inputsystem",
+      "version": "1.18.0",
+      "original": "1.18.0"
+    },
+    {
+      "name": "com.unity.mathematics",
+      "version": "1.3.3",
+      "original": "1.3.3"
+    },
+    {
+      "name": "com.unity.nuget.mono-cecil",
+      "version": "1.11.6",
+      "original": "1.11.6"
+    },
+    {
+      "name": "com.unity.profiling.core",
+      "version": "1.0.3",
+      "original": "1.0.3"
+    },
+    {
+      "name": "com.unity.scriptablebuildpipeline",
+      "version": "2.6.0",
+      "original": "2.6.0"
+    },
+    {
+      "name": "com.unity.searcher",
+      "version": "4.9.4",
+      "original": "4.9.4"
+    },
+    {
+      "name": "com.unity.settings-manager",
+      "version": "2.1.1",
+      "original": "2.1.1"
+    },
+    {
+      "name": "com.unity.splines",
+      "version": "2.8.3",
+      "original": "2.8.3"
+    },
+    {
+      "name": "com.unity.test-framework.performance",
+      "version": "3.2.0",
+      "original": "3.2.0"
+    },
+    {
+      "name": "com.unity.timeline",
+      "version": "1.8.10",
+      "original": "1.8.10"
+    },
+    {
+      "name": "com.unity.visualscripting",
+      "version": "1.9.9",
+      "original": "1.9.9"
+    },
+    {
+      "name": "com.unity.xr.core-utils",
+      "version": "2.5.3",
+      "original": "2.5.3"
+    },
+    {
+      "name": "com.unity.xr.hands",
+      "version": "1.7.2",
+      "original": "1.7.2"
+    },
+    {
+      "name": "com.unity.xr.legacyinputhelpers",
+      "version": "2.1.13",
+      "original": "2.1.13"
+    },
+    {
+      "name": "com.unity.xr.management",
+      "version": "4.5.1",
+      "original": "4.5.1"
+    },
+    {
+      "name": "com.unity.xr.openxr",
+      "version": "1.15.1",
+      "original": "1.15.1"
+    },
+    {
+      "name": "com.unity.xr.openxr.picoxr",
+      "version": "1.4.1",
+      "original": "https://github.com/Pico-Developer/PICO-Unity-OpenXR-SDK.git#3aa3e62bff41df618529eeb60ff02c29a515dafe"
+    }
+  ],
+  "editor_build_script_sha256": "6c499ee5c9a060e275c442938669b9bdd1476af9dfd3e0843ac13f10e68d8328"
+}

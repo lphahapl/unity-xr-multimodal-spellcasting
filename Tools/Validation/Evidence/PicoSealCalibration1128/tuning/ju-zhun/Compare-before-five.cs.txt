@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NarutoVR.SealCombat;
+using NarutoVR.SealLab;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.XR;
+
+public sealed class ComparisonEffect : SkillEffectDefinition { }
+
+public static class Compare
+{
+    const string Root = "D:/UnityProjects/NarutoVR-PICO/Tools/Validation/Evidence/PicoSealCalibration1128/tuning";
+    [Serializable] public class Trial
+    {
+        public string id, split, role, file, following, expected, modification, voice;
+        public double start, enter, hold, cover, reveal, nearMiss, exit, end;
+        public bool window, mouth;
+    }
+    [Serializable] public class Plan { public string[] variants; public Trial[] trials; }
+    [Serializable] public class Event
+    {
+        public string key;
+        public double milliseconds;
+    }
+    [Serializable] public class PhaseStats
+    {
+        public int frames, freshLeft, partialLeft, missingKey, contraryKey, insufficientCoverage, belowEntry, passed;
+        public int[] invalidJoints = new int[26];
+        public double firstPassingMs = -1;
+    }
+    [Serializable] public class Output
+    {
+        public string trial, split, variant, expected;
+        public int frames, left, right, pair, ambiguous;
+        public List<Event> recognized = new(), confirmed = new(), skills = new(), labTransitions = new();
+        public List<float> peak = new();
+        public PhaseStats[] heng = {new(),new(),new(),new(),new(),new(),new()};
+    }
+    static readonly string[] Names = { "律印", "规印", "衡印", "矩印", "准印", "绳印" };
+
+    public static void Run()
+    {
+        try
+        {
+            var displays = new List<XRDisplaySubsystem>();
+            SubsystemManager.GetSubsystems(displays);
+            if (displays.Any(d => d.running)) throw new InvalidOperationException("XR display running");
+            string planPath = Environment.GetEnvironmentVariable("PICO_COMPARE_PLAN") ?? Root+"/offline.json";
+            var plan = JsonUtility.FromJson<Plan>(File.ReadAllText(planPath));
+            string resultPath = Path.ChangeExtension(planPath, "results.jsonl");
+            var defs = new[] { "规印加持", "飞炎术", "火球术", "龙火之术" }
+                .Select(n=>AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/Recipes/"+n+".asset")).ToArray();
+            if (defs.Any(d=>!d)) throw new InvalidOperationException("Missing gameplay recipe");
+            foreach (var d in defs) d.effectDefinition=ScriptableObject.CreateInstance<ComparisonEffect>();
+            var rows = new List<string>();
+            foreach (var variant in plan.variants)
+            {
+                string folder=variant=="r41-templates"?"Assets/R41Profiles/":"Assets/CurrentProfiles/";
+                var profiles = Names.Select(n=>AssetDatabase.LoadAssetAtPath<SealProfile>(folder+n+".asset"))
+                    .Where(p=>p && p.calibrated).Select(p=>UnityEngine.Object.Instantiate(p)).ToArray();
+                if(profiles.Length!=4) throw new InvalidOperationException("Expected four active profile competitors");
+                if(variant!="baseline" && variant!="r41-templates") Configure(variant,profiles);
+                if(profiles.Any(p=>p.ValidateRules()!=null)) throw new InvalidOperationException("Invalid profile variant "+variant);
+                foreach(var trial in plan.trials)
+                    rows.Add(JsonUtility.ToJson(RunTrial(trial,variant,profiles,defs)));
+                foreach(var p in profiles) UnityEngine.Object.DestroyImmediate(p);
+            }
+            File.WriteAllLines(resultPath,rows);
+            Debug.Log("PICO Compare PASS run, XR displays running=0; rows="+rows.Count+" file="+resultPath);
+            EditorApplication.Exit(0);
+        }
+        catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
+    }
+
+    // Both alternatives preserve the declared evidence groups, shape gates, freshness, thresholds and hold times.
+    static void Configure(string variant, SealProfile[] profiles)
+    {
+        if(variant.StartsWith("heng-"))
+        {
+            var h=profiles.Single(p=>p.sealName=="衡印");
+            if(variant=="heng-hold110") h.holdSeconds=.11f;
+            else if(variant=="heng-entry78"){ h.threshold=.78f; h.pico.releaseMargin=.02f; }
+            else if(variant=="heng-shape") foreach(var rule in h.rules)
+            {
+                if(rule.featureId.Contains(".Thumb.") || rule.featureId.EndsWith(".Opposition")) rule.weight*=.5f;
+                if(rule.featureId=="L.Index.Flexion" || rule.featureId=="L.Middle.Flexion") rule.weight*=1.5f;
+            }
+            else throw new ArgumentException(variant);
+            return;
+        }
+        if(variant!="shape-weight" && variant!="metric-tolerance" && variant!="wrist-and-tip") throw new ArgumentException(variant);
+        foreach(var p in profiles)
+        foreach(var r in p.rules.Where(r=>r.weight>0))
+        {
+            string id=r.featureId;
+            if(variant=="shape-weight")
+            {
+                // One unreliable thumb can affect four opposition measures on the same hand.
+                if(p.sealName=="规印" || p.sealName=="衡印")
+                {
+                    if(id.EndsWith(".Opposition") || id.Contains(".Thumb.")) r.weight*=.5f;
+                    if(id.EndsWith("Index.Flexion") || id.EndsWith("Middle.Flexion")) r.weight*=1.5f;
+                }
+                if(p.sealName=="律印")
+                {
+                    if(id=="Both.MiddleTipDistance") r.weight*=.5f;
+                    if(id=="Both.PalmAngle") r.weight*=1.2f;
+                }
+            }
+            else
+            {
+                // Test physical-size/placement sensitivity separately from finger direction evidence.
+                if((p.sealName=="规印" || p.sealName=="律印") &&
+                   (id=="Both.WristDistance" || id.StartsWith("Both.RightWristInLeft.") ||
+                    id=="Both.MiddleTipDistance" || id=="Both.IndexTipDistance")) r.tolerance+=.010f;
+                if(p.sealName=="衡印" && id.EndsWith(".Opposition")) r.tolerance+=.005f;
+                if(variant=="wrist-and-tip" && p.sealName=="规印" &&
+                   (id=="Both.WristDistance" || id.StartsWith("Both.RightWristInLeft."))) r.tolerance+=.012f;
+            }
+        }
+        if(variant=="wrist-and-tip")
+        {
+            var gui=profiles.Single(p=>p.sealName=="规印");
+            gui.pico.evidence=gui.pico.evidence.Concat(new[]{new PicoSealEvidence{anyOf=new[]{"Both.IndexTipDistance","Both.MiddleTipDistance"}}}).ToArray();
+        }
+    }
+
+    static Output RunTrial(Trial t,string variant,SealProfile[] profiles,SkillDefinition[] defs)
+    {
+        var result=new Output{trial=t.id,variant=variant,expected=t.expected,split=t.split};
+        var frames=string.IsNullOrEmpty(t.file)?new List<SealFrame>():SealRecording.Read(t.file);
+        if(t.window) frames.RemoveAll(f=>f.time<t.start || f.time>=t.end);
+        if(!string.IsNullOrEmpty(t.following))
+        {
+            var next=SealRecording.Read(t.following);
+            double delta=frames.Last().time+.045-next[0].time;
+            foreach(var f in next)
+            {
+                f.time+=delta; f.left.observedAt+=delta; f.right.observedAt+=delta;
+                f.left.version+=1000000; f.right.version+=1000000;
+            }
+            frames.AddRange(next);
+        }
+        if(frames.Count==0) return result;
+        var extractor=new SealFeatureExtractor(); var recognizer=new SealRecognizer();
+        var features=new List<SealFeature>();
+        var engine=new SkillMatchEngine(defs);
+        double origin=t.window?t.start:frames[0].time, now=origin;
+        Event Mark(string key,double time)=>new Event{key=key,milliseconds=Math.Round((time-origin)*1000,1)};
+        engine.SealConfirmed+=(k,time)=>result.confirmed.Add(Mark(k,time));
+        engine.IsCastConditionMet=d=>t.mouth;
+        engine.TryActivate=d=>{result.skills.Add(Mark(d.skillId,now));return true;};
+        double command=origin-.001;
+        engine.Tick(command);
+        if(!string.IsNullOrEmpty(t.voice))
+        {
+            engine.Voice(t.voice,command,command);
+            if(!engine.HasPendingCast) throw new InvalidOperationException("Unarmed recipe "+t.voice);
+        }
+        SealProfile prior=null;
+        var peaks=Names.Select(_=>0f).ToArray();
+        foreach(var f in frames)
+        {
+            now=f.time;
+            Alter(f,t.modification);
+            extractor.Extract(f,features,true);
+            bool l=f.left.connected && f.left.tracked && f.left.fresh;
+            bool r=f.right.connected && f.right.tracked && f.right.fresh;
+            bool pair=l && r && Math.Abs(f.left.observedAt-f.right.observedAt)<=SealFeatureExtractor.MaximumHandSkew;
+            bool currentL=NarutoVR.SealLab.SealLab.IsCurrentHand(f.left,now,.12);
+            bool currentR=NarutoVR.SealLab.SealLab.IsCurrentHand(f.right,now,.12);
+            result.frames++;if(currentL)result.left++;if(currentR)result.right++;if(pair && currentL && currentR)result.pair++;
+            recognizer.Update(profiles,features,now,pair,.05f,f.left,pico:true,pairFrame:f);
+            if(recognizer.Recognized && recognizer.Recognized!=prior)
+                result.recognized.Add(Mark(recognizer.Recognized.sealName,now));
+            if(prior!=recognizer.Recognized)
+                result.labTransitions.Add(Mark(recognizer.Recognized?recognizer.Recognized.sealName:"",now));
+            prior=recognizer.Recognized;
+            if(recognizer.State==SealRecognitionState.Ambiguous) result.ambiguous++;
+            foreach(var s in recognizer.Scores)
+            {
+                int i=Array.IndexOf(Names,s.profile.sealName);
+                peaks[i]=Math.Max(peaks[i],s.score);
+            }
+            var h=recognizer.Scores.Single(score=>score.profile.sealName=="衡印");
+            var stats=result.heng[!t.window?2:now<t.enter?0:now<t.hold?1:now<t.cover?2:now<t.reveal?3:now<t.nearMiss?4:now<t.exit?5:6];
+            stats.frames++;
+            if(currentL)
+            {
+                stats.freshLeft++;
+                if(f.left.jointValid.Any(v=>!v)) stats.partialLeft++;
+                for(int j=0;j<f.left.jointValid.Length;j++) if(!f.left.jointValid[j]) stats.invalidJoints[j]++;
+                if(h.picoEvidenceUnobserved) stats.missingKey++;
+                else if(h.picoEvidenceMissing) stats.contraryKey++;
+                else if(h.coverage<h.picoMinimumCoverage) stats.insufficientCoverage++;
+                else if(h.score<h.profile.threshold) stats.belowEntry++;
+                if(h.passes)
+                {
+                    stats.passed++;
+                    if(stats.firstPassingMs<0) stats.firstPassingMs=(now-origin)*1000;
+                }
+            }
+            engine.Tick(now);engine.Observe(f,recognizer.Scores);
+        }
+        result.peak=peaks.ToList();
+        return result;
+    }
+    static void Alter(SealFrame f,string modification)
+    {
+        if(string.IsNullOrEmpty(modification))return;
+        if(modification=="right-offset-18" || modification=="right-offset-65")
+        {
+            Vector3 dw=f.right.joints[1].position-f.left.joints[1].position;
+            dw=dw.normalized*(modification=="right-offset-18"?.018f:.065f);
+            for(int j=0;j<f.right.joints.Length;j++)f.right.joints[j].position+=dw;
+            return;
+        }
+        if(modification=="pinky-spread")
+        {
+            f.left.joints[25].position+=(f.left.joints[22].position-f.left.joints[7].position).normalized*.035f;
+            return;
+        }
+        if(modification=="left-thumb-tip" || modification=="right-ring-tip" || modification=="left-pinky-tip" || modification=="left-index-tip")
+        {
+            var h=modification=="right-ring-tip"?f.right:f.left;
+            int i=modification=="left-thumb-tip"?5:modification=="right-ring-tip"?20:modification=="left-index-tip"?10:25;
+            h.jointValid[i]=false; h.fingerConfidence[i/5-1]=false; h.highConfidence=false;
+            return;
+        }
+        if(modification=="left-index-root")
+        {
+            f.left.jointValid[7]=false;f.left.fingerConfidence[1]=false;f.left.highConfidence=false;return;
+        }
+        if(modification=="no-right")
+        {
+            f.right.tracked=false;f.right.highConfidence=false;f.right.fresh=false;f.right.wristPosesValid=false;
+            Array.Clear(f.right.jointValid,0,f.right.jointValid.Length);
+            Array.Clear(f.right.fingerConfidence,0,f.right.fingerConfidence.Length);return;
+        }
+        throw new ArgumentException(modification);
+    }
+}

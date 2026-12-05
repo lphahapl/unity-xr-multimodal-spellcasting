@@ -51,8 +51,11 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("地面向上搜索（米）"), Min(0.05f)] public float floorSearchUp = 0.5f;
         [InspectorName("地面向下搜索（米）"), Min(0.05f)] public float floorSearchDown = 0.6f;
         [InspectorName("最大楼层高度差（米）"), Min(0f)] public float maximumFloorStep = 0.35f;
+        [InspectorName("最大自动跨步高度（米）"), Min(0.01f)] public float stepOffset = 0.28f;
         [InspectorName("节点落地高度容差（米）"), Min(0.02f)] public float targetFloorTolerance = 0.12f;
         [InspectorName("最大地面坡度（度）"), Range(0f, 60f)] public float maximumSlope = 35f;
+
+        float EffectiveStepOffset => Mathf.Clamp(stepOffset, Mathf.Max(0.005f, skin), Mathf.Max(Mathf.Max(0.005f, skin), maximumFloorStep));
 
         RpgGestureState state;
         NavigationNode currentNode;
@@ -69,11 +72,13 @@ namespace NarutoVR.SealCombat.Rpg
         double lastSelectionObserved = double.NegativeInfinity;
         double lastNow, nextDodgeAt = double.NegativeInfinity;
 
-        public bool NavigationActive => UsesEncounterModes && !EncounterCombat ? walking || autoWalking || (PickingGround && rayState.Active) : (UsesEncounterModes || useRayNavigation) ? rayState.Active : state != null && state.NavigationActive;
+        public bool NavigationActive => UsesEncounterModes && !UsingCombatNodes ? walking || autoWalking || (PickingGround && rayState.Active) : (UsesEncounterModes || useRayNavigation) ? rayState.Active : state != null && state.NavigationActive;
         public bool SealProtectionActive => state != null && state.SealProtectionActive;
         internal bool LeftNavigationPoseActive => head && rawInput.leftValid &&
-            rawInput.leftWrist.y >= head.position.y - navigationDropBelowHead &&
+            rawInput.leftWrist.y >= head.position.y - EffectiveNavigationDropBelowHead(rawInput) &&
             (rawInput.leftPointing || (UsesEncounterModes && rawInput.leftNavigationPointing));
+        float EffectiveNavigationDropBelowHead(in NavigationHandInput input) =>
+            input.leftPartialEvidence ? Mathf.Max(navigationDropBelowHead, .90f) : navigationDropBelowHead;
         public Vector3 PlayerFloorPosition => ReferencesValid() ? ExpectedFloor : transform.position;
         public event Action<RpgActionCue> Feedback;
         public string CurrentNodeId => currentNode == null ? string.Empty : currentNode.nodeId;
@@ -94,7 +99,7 @@ namespace NarutoVR.SealCombat.Rpg
                 return isActiveAndEnabled && aimingAtGround && rayState.IsTracking(groundTarget);
             }
             floor = selectedRayFloor;
-            return isActiveAndEnabled && (UsesEncounterModes ? EncounterCombat : useRayNavigation) &&
+            return isActiveAndEnabled && (UsesEncounterModes ? UsingCombatNodes : useRayNavigation) &&
                 CandidateNode && rayState.IsTracking(CandidateNode);
         }
         readonly List<NavigationNode> connectedNodes = new();
@@ -140,7 +145,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (distance < nodeTolerance || distance > offNodeRange ||
                 !TryNodeDestination(node, from.point, out landing, out _)) return false;
             if (PickingGround)
-                return TrySmoothLeg(from, from.point, landing.point - from.point, 0f, out _, out _, out _);
+                return TrySmoothLeg(from, from.point, landing.point - from.point, 0f, out _, out _, out _, stepUpLimit: maximumFloorStep);
             int obstacles = node.overrideLayers ? node.obstacleLayers.value : obstacleLayers.value;
             return ClearCapsule(landing, from.point, obstacles, out _) && NavigationPathClear(from, landing, obstacles);
         }
@@ -177,7 +182,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (!ReferencesValid()) { ResetInput(); Status = "请指定有效的Rig根节点与头部锚点"; return; }
             RefreshCurrentNode();
             if (UsesEncounterModes) frame.leftPointing |= frame.leftNavigationPointing;
-            if (frame.leftWrist.y < head.position.y - navigationDropBelowHead) frame.leftPointing = false;
+            if (frame.leftWrist.y < head.position.y - EffectiveNavigationDropBelowHead(frame)) frame.leftPointing = false;
             if (blockActions) inputSmoother.Reset();
             else frame = inputSmoother.Process(frame, smoothing, gestures, now);
             filteredInput = frame;
@@ -269,7 +274,7 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>Cancel a pending node selection without rearming the held-low cancel gesture.</summary>
         public void CancelPendingNavigation()
         {
-            if (UsesEncounterModes && !EncounterCombat) StopExploration();
+            if (UsesEncounterModes && !UsingCombatNodes && !sliding) StopExploration();
             State.InterruptDwell(); rayState.Suspend(); CandidateNode = null; candidateDirection = Vector2.zero; ClearChallenger();
         }
 
@@ -735,9 +740,9 @@ namespace NarutoVR.SealCombat.Rpg
         public string BuildDebugDetails(double now)
         {
             var b = new System.Text.StringBuilder();
-            bool combatRay=UsesEncounterModes && EncounterCombat;
+            bool combatRay=UsingCombatNodes;
             bool rayMode=UsesEncounterModes ? combatRay || PickingGround : useRayNavigation;
-            string mode=UsesEncounterModes ? combatRay ? "战斗头向与手指融合选点" : ExplorationModeName :
+            string mode=UsesEncounterModes ? EncounterCombat ? CombatModeName : ExplorationModeName :
                 rayMode ? "射线直接选点（无需食指位移）" : "旧四向位移";
             b.AppendLine($"导航模式：{mode}；候选 {LandingDescription}");
             if (rayMode) b.AppendLine($"射线状态：{rayState.Status}；准备 {rayNavigation?.readySeconds:F2}s / 驻留 {rayNavigation?.dwellSeconds:F2}s；等待重备={rayState.NeedsRelease}");
@@ -763,7 +768,7 @@ namespace NarutoVR.SealCombat.Rpg
         static double Age(double now, double stamp) => double.IsFinite(now) && double.IsFinite(stamp) ? Math.Max(0,now-stamp)*1000 : -1;
 
         internal void RefreshAuthoredMarkers() =>
-            NavigationNode.SetExploring(gameObject.scene, isActiveAndEnabled && UsesEncounterModes && !EncounterCombat);
+            NavigationNode.SetExploring(gameObject.scene, isActiveAndEnabled && UsesEncounterModes && !UsingCombatNodes);
 
         void OnEnable() => RefreshAuthoredMarkers();
 

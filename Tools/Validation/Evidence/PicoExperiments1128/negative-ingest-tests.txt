@@ -1,0 +1,12 @@
+test_legacy_plan_remains_excluded (__main__.NegativeIngestTests.test_legacy_plan_remains_excluded) ... ok
+test_observation_bytes_must_match_selected_sha (__main__.NegativeIngestTests.test_observation_bytes_must_match_selected_sha) ... ok
+test_out_of_window_or_positive_promotion_rejected (__main__.NegativeIngestTests.test_out_of_window_or_positive_promotion_rejected) ... ok
+test_publication_mismatch_rejected (__main__.NegativeIngestTests.test_publication_mismatch_rejected) ... ok
+test_selected_review_counts_only_intervals_and_keeps_builds_separate (__main__.NegativeIngestTests.test_selected_review_counts_only_intervals_and_keeps_builds_separate) ... ok
+test_unreviewed_is_not_a_denominator (__main__.NegativeIngestTests.test_unreviewed_is_not_a_denominator) ... ok
+test_wrong_review_directory_and_duplicate_selection_rejected (__main__.NegativeIngestTests.test_wrong_review_directory_and_duplicate_selection_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.107s
+
+OK

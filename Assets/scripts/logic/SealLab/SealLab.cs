@@ -25,7 +25,7 @@ namespace NarutoVR.SealLab
         [InspectorName("XR Hands 追踪来源")]
         [Tooltip("独立Steam Link场景使用此来源；留空时保持原有Meta原生/Quest Link输入。质量标志由关节有效性推导，不等同于Meta原生置信度。")]
         public SealXRHandsSource xrHandsSource;
-        public string TrackingSource => xrHandsSource ? "OpenXR / XR Hands / " + xrHandsSource.RuntimeName : "Meta OVR";
+        public string TrackingSource => DescribeTrackingSource(xrHandsSource ? xrHandsSource.RuntimeName : null);
         public string TrackingSourceDisplay => xrHandsSource ? "通用手追踪 / 运行时：" + xrHandsSource.RuntimeName : "Meta 原生手追踪";
         [Header("二、参与识别的印模板")]
         [InspectorName("印模板列表")]
@@ -113,17 +113,44 @@ namespace NarutoVR.SealLab
         private static bool RawTrackingHand(MonoBehaviour source) => source && source.GetType() == typeof(Hand) &&
             source.GetComponent<FromOVRHandDataSource>() != null;
 
-        private bool PicoMatching => xrHandsSource && Application.platform == RuntimePlatform.Android &&
+        internal bool PicoMatching => xrHandsSource && Application.platform == RuntimePlatform.Android &&
             OpenXRSettings.Instance?.GetFeature<PICOFeature>()?.enabled == true;
+
+        internal int EffectiveMaximumSampleRate => PicoMatching ? Mathf.Max(maximumSampleRate, 90) : maximumSampleRate;
+
+        internal static bool ShouldSampleAt(double now, double nextSample, double period, double frameDelta)
+        {
+            if (!double.IsFinite(nextSample) || nextSample <= 0) return true;
+            double slack = Math.Min(period * 0.25, Math.Max(0.002, Math.Max(0.0, frameDelta) * 0.35));
+            return now + slack >= nextSample;
+        }
+
+        internal static double AdvanceNextSample(double now, double previousNext, double period)
+        {
+            if (!double.IsFinite(previousNext) || previousNext <= 0 || now - previousNext > period)
+                return now + period;
+            return previousNext + period;
+        }
+
+        internal bool SteamVrSprintTransition { get; private set; }
+
+        static string DescribeTrackingSource(string runtimeName) =>
+            runtimeName == null ? "Meta OVR" : "OpenXR / XR Hands / " + runtimeName;
+
+        internal static bool IsWindowsSteamVrRuntime(RuntimePlatform platform, string runtimeName) =>
+            (platform == RuntimePlatform.WindowsEditor || platform == RuntimePlatform.WindowsPlayer) &&
+            (string.Equals(runtimeName, "SteamVR", StringComparison.OrdinalIgnoreCase) ||
+             runtimeName?.StartsWith("SteamVR/", StringComparison.OrdinalIgnoreCase) == true);
 
         private void LateUpdate()
         {
             double now = Time.realtimeSinceStartupAsDouble;
             bool justStarted = AdvanceRecording(now);
             bool forced = forceEvaluation;
-            if (now < nextSample && !justStarted && !forced) return;
+            double period = 1.0 / Mathf.Clamp(EffectiveMaximumSampleRate, 10, 120);
+            if (!ShouldSampleAt(now, nextSample, period, Time.unscaledDeltaTime) && !justStarted && !forced) return;
             forceEvaluation = false;
-            nextSample = now + 1.0 / maximumSampleRate;
+            nextSample = AdvanceNextSample(now, nextSample, period);
             HandSnapshot xrLeft = null, xrRight = null;
             bool changedLeft, changedRight;
             if (xrHandsSource)
@@ -147,7 +174,9 @@ namespace NarutoVR.SealLab
                 Frame.right.fresh != (now - rightObserved <= staleAfterSeconds) || Frame.left.tracked != left.IsTrackedDataValid ||
                 Frame.right.tracked != right.IsTrackedDataValid || Frame.left.connected != left.IsConnected || Frame.right.connected != right.IsConnected);
             if (!changedLeft && !changedRight && !staleTransition && !justStarted && !forced && Frame != null) return;
-            Frame = new SealFrame { time = now, label = IsRecording ? recordingLabel : sampleLabel, source = TrackingSource,
+            string runtimeName = xrHandsSource ? xrHandsSource.RuntimeName : null;
+            SteamVrSprintTransition = IsWindowsSteamVrRuntime(Application.platform, runtimeName);
+            Frame = new SealFrame { time = now, label = IsRecording ? recordingLabel : sampleLabel, source = DescribeTrackingSource(runtimeName),
                 left = xrLeft ?? CaptureHand(left, recordingOrigin, leftObserved, now, staleAfterSeconds),
                 right = xrRight ?? CaptureHand(right, recordingOrigin, rightObserved, now, staleAfterSeconds) };
             bool pico = PicoMatching;

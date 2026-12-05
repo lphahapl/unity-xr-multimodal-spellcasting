@@ -51,6 +51,17 @@ namespace NarutoVR.SealCombat
         };
         public override float CooldownOnActivation(float seconds) => mode == BreathCastMode.Sustained ? 0 : seconds;
 
+        public override bool CanCommit(Rpg.RpgPlayerState player, float manaCost, out string reason)
+        {
+            if (mode == BreathCastMode.Sustained && (player == null || !player.CanSustain || player.Mana <= manaCost))
+            {
+                reason = "当前无法开始持续消耗度力";
+                return false;
+            }
+            reason = null;
+            return true;
+        }
+
         internal float CooldownAfterSpraying(double seconds) =>
             (float)System.Math.Min(maxCooldownSeconds, minCooldownSeconds + seconds * cooldownPerSecond);
 

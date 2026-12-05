@@ -15,6 +15,8 @@ namespace NarutoVR.SealCombat.Rpg
         public RpgRationCheckpoint ration;
         public RpgStakeCheckpoint stake;
         public RpgHearthFoodCheckpoint hearthFood;
+        public RpgPineInkCheckpoint pineInk;
+        public bool chapter02AltarCleared;
         public float health = 100;
         public float mana = 100;
         public float manaRegenDelayRemaining;
@@ -71,6 +73,20 @@ namespace NarutoVR.SealCombat.Rpg
                 float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(z) && norm > .98f && norm < 1.02f;
         }
     }
+    /// <summary>醒神松墨锭检查点快照；不存在或未持有时兼容旧档。</summary>
+    [Serializable] public sealed class RpgPineInkCheckpoint
+    {
+        public bool owned;
+        public int remainingSegments, pocket;
+        public float x, y, z, qx, qy, qz, qw;
+        public bool IsValid()
+        {
+            if (!owned) return remainingSegments == 0 && pocket == 0;
+            float norm = qx * qx + qy * qy + qz * qz + qw * qw;
+            return remainingSegments >= 0 && remainingSegments <= 3 && pocket >= 0 && pocket <= 5 &&
+                float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(z) && norm > .98f && norm < 1.02f;
+        }
+    }
     /// <summary>技能 ID 与已获得等级；实际数值由该技能效果解释。</summary>
     [Serializable] public sealed class RpgSkillLevelData
     {
@@ -108,6 +124,8 @@ namespace NarutoVR.SealCombat.Rpg
         public int currency;
         /// <summary>按实际完成顺序记录的阶段 ID。</summary>
         public List<string> completedStageIds = new();
+        /// <summary>已完成的可选流程节点 ID。</summary>
+        public List<string> completedFlowIds = new();
         /// <summary>已经领取的一次性奖励 ID，用于防止重复发奖。</summary>
         public List<string> claimedRewardIds = new();
         /// <summary>保存时对应的安全落点 ID。</summary>

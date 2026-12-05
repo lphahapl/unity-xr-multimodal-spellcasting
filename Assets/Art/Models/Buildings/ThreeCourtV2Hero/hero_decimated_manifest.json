@@ -1,0 +1,187 @@
+[
+  {
+    "id": "BookPage_SingleLeaf",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\BookPages\\BookPage_SingleLeaf.fbx",
+    "vertices": 546,
+    "triangles": 1088,
+    "shape_keys": [
+      "Basis",
+      "CurlMid",
+      "CornerLift"
+    ],
+    "size_m": {
+      "width_x": 0.24,
+      "depth_z": 0.34,
+      "height_y": 0.013
+    },
+    "source": "Blender 5.2 procedural deformable turning leaf"
+  },
+  {
+    "id": "BookPage_StackBlock_Left",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\BookPages\\BookPage_StackBlock_Left.fbx",
+    "vertices": 234,
+    "triangles": 464,
+    "size_m": {
+      "width_x": 0.24,
+      "depth_z": 0.34,
+      "height_y": 0.049
+    },
+    "source": "Blender 5.2 variable-thickness left stack"
+  },
+  {
+    "id": "BookPage_StackBlock_Right",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\BookPages\\BookPage_StackBlock_Right.fbx",
+    "vertices": 234,
+    "triangles": 464,
+    "size_m": {
+      "width_x": 0.24,
+      "depth_z": 0.34,
+      "height_y": 0.049
+    },
+    "source": "Blender 5.2 variable-thickness right stack"
+  },
+  {
+    "id": "Hero_BookCoverSpine",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_BookCoverSpine.fbx",
+    "vertices": 528,
+    "triangles": 984,
+    "size_m": {
+      "width_x": 0.551,
+      "depth_z": 0.384,
+      "height_y": 0.015
+    },
+    "source": "Blender5.2 Sculpted PBR"
+  },
+  {
+    "id": "Hero_BronzeSightingScope",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_BronzeSightingScope.fbx",
+    "vertices": 840,
+    "triangles": 1612,
+    "size_m": {
+      "width_x": 0.62,
+      "depth_z": 0.97,
+      "height_y": 1.716
+    },
+    "source": "Blender5.2 Sculpted PBR"
+  },
+  {
+    "id": "Hero_BronzeWaterwheel",
+    "source_glb": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_BronzeWaterwheel_v2\\Hero_BronzeWaterwheel.glb",
+    "fbx_path": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_BronzeWaterwheel.fbx",
+    "before_vertices": 338578,
+    "before_triangles": 500000,
+    "raw_dimensions_m": {
+      "x": 1.144,
+      "y": 0.5161,
+      "z": 1.144
+    },
+    "after_vertices": 2260,
+    "after_triangles": 5000,
+    "reduction_percent": 99.0,
+    "unity_dimensions_m": {
+      "width_x": 1.443,
+      "height_y": 3.2003,
+      "length_z": 3.2008
+    },
+    "unity_bounds_min": {
+      "x": -0.7215,
+      "y": 0.0,
+      "z": -1.6004
+    },
+    "unity_bounds_max": {
+      "x": 0.7215,
+      "y": 3.2003,
+      "z": 1.6004
+    },
+    "material_slot": "Mat_Hero_BronzeWaterwheel",
+    "textures": {
+      "Albedo": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Textures\\Hero_BronzeWaterwheel_Albedo.png",
+      "MetallicRoughness": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Textures\\Hero_BronzeWaterwheel_MetallicRoughness.png",
+      "Normal": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Textures\\Hero_BronzeWaterwheel_Normal.png"
+    },
+    "before_preview": "D:\\Temp\\hero_renders\\Hero_BronzeWaterwheel_before.png",
+    "after_preview": "D:\\Temp\\hero_renders\\Hero_BronzeWaterwheel_after.png"
+  },
+  {
+    "id": "Hero_LecternStand",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_LecternStand.fbx",
+    "vertices": 1136,
+    "triangles": 2124,
+    "size_m": {
+      "width_x": 1.155,
+      "depth_z": 0.538,
+      "height_y": 1.257
+    },
+    "book_anchor_blender": [
+      0.0,
+      0.0115,
+      1.0696
+    ],
+    "desk_slope_deg": 36.0,
+    "source": "Blender 5.2 Sculpted Pre-Qin PBR Stand (empty 36-deg deck; Hunyuan combined lectern reference kept in ThreeCourtV2HeroRaw/Hero_LecternCombined)"
+  },
+  {
+    "id": "Hero_PlumbScalePlinth",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_PlumbScalePlinth.fbx",
+    "raw_vertices": 289191,
+    "raw_triangles": 499518,
+    "vertices": 13890,
+    "triangles": 8500,
+    "size_m": {
+      "width_x": 3.011,
+      "depth_z": 1.949,
+      "height_y": 2.985
+    },
+    "source": "Hunyuan3D V3.6 (4-view Gemini Hydrogen turnaround -> Blender 5.2 watertight 8.5k decimate)"
+  },
+  {
+    "id": "Hero_RationsRewardChest",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_RationsRewardChest.fbx",
+    "vertices": 928,
+    "triangles": 1776,
+    "size_m": {
+      "width_x": 1.528,
+      "depth_z": 0.942,
+      "height_y": 0.89
+    },
+    "source": "Blender5.2 Sculpted PBR"
+  },
+  {
+    "id": "Hero_TimberTransportCart",
+    "source_glb": "D:\\UnityProjects\\NarutoVR-PICO\\ArtSource\\Environment\\Opening\\ThreeCourtV2HeroRaw\\Hero_TimberTransportCart\\Hero_TimberTransportCart.glb",
+    "fbx_path": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_TimberTransportCart.fbx",
+    "before_vertices": 388542,
+    "before_triangles": 495652,
+    "raw_dimensions_m": {
+      "x": 0.6427,
+      "y": 1.1239,
+      "z": 0.5341
+    },
+    "after_vertices": 1846,
+    "after_triangles": 5199,
+    "reduction_percent": 98.95,
+    "unity_dimensions_m": {
+      "width_x": 1.847,
+      "height_y": 1.5736,
+      "length_z": 3.2
+    },
+    "unity_bounds_min": {
+      "x": -0.9235,
+      "y": 0.0,
+      "z": -1.6
+    },
+    "unity_bounds_max": {
+      "x": 0.9235,
+      "y": 1.5736,
+      "z": 1.6
+    },
+    "material_slot": "Mat_Hero_TimberTransportCart",
+    "textures": {
+      "Albedo": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Textures\\Hero_TimberTransportCart_Albedo.png",
+      "MetallicRoughness": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Textures\\Hero_TimberTransportCart_MetallicRoughness.png",
+      "Normal": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Textures\\Hero_TimberTransportCart_Normal.png"
+    },
+    "before_preview": "D:\\Temp\\hero_renders\\Hero_TimberTransportCart_before.png",
+    "after_preview": "D:\\Temp\\hero_renders\\Hero_TimberTransportCart_after.png"
+  }
+]

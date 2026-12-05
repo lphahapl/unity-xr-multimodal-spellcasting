@@ -8,10 +8,10 @@ namespace NarutoVR.SealCombat.Rpg
     public sealed class PassageGlyphEffect : GlyphEffectDefinition
     {
         [InspectorName("最大连接距离（米，试验值）"), Min(.1f)] public float maxSpan = 7f;
-        [InspectorName("食指射线距离（米）"), Min(.1f)] public float reach = 12f;
-        [InspectorName("成路时长（秒，试验值）"), Min(.05f)] public float formationSeconds = 2.4f;
-        [InspectorName("主动取消：右腕低于头部（米）"), Min(.2f)] public float cancelBelowHead = .60f;
-        [InspectorName("主动取消：连续保持（秒）"), Min(.2f)] public float cancelHoldSeconds = 1f;
+        [InspectorName("食指射线距离（米）"), Min(.1f)] public float reach = 16f;
+        [InspectorName("成路时长（秒，试验值）"), Min(.05f)] public float formationSeconds = 1.6f;
+        [InspectorName("主动取消：右腕低于头部（米）"), Min(.2f)] public float cancelBelowHead = .72f;
+        [InspectorName("主动取消：连续保持（秒）"), Min(.2f)] public float cancelHoldSeconds = 1.2f;
         [Min(.1f)] public float deckWidth = 1.1f;
         public Material handGold, sigilGold, previewMaterial, deckMaterial;
         public override bool AllowsEmptyHand => true;
@@ -34,7 +34,10 @@ namespace NarutoVR.SealCombat.Rpg
             Vector3 candidateLocalHit;
             bool fistReady, cancelArmed;
             double lowSince = double.NaN;
+            double lastAimRayAt = double.NegativeInfinity;
+            Ray lastAimRay;
             bool complete;
+            const double AimRayGraceSeconds = .30;
 
             public override bool IsComplete => complete;
             public override string Status => !first ? "通路符：右食指指向第一岸标记" :
@@ -52,7 +55,7 @@ namespace NarutoVR.SealCombat.Rpg
                 ignition.SetFloat("_LitAt", Time.time);
                 foreach (int side in new[]{1,-1})
                 {
-                    var mark = Sigil(side > 0 ? "手背符光" : "掌心符光", palm, .084f);
+                    var mark = Sigil(side > 0 ? "手背符光" : "掌心符光", palm, .105f);
                     mark.transform.SetLocalPositionAndRotation(Vector3.up * (side * .019f),
                         Quaternion.LookRotation(Vector3.down * side, Vector3.forward));
                     mark.SetPropertyBlock(ignition);
@@ -149,6 +152,7 @@ namespace NarutoVR.SealCombat.Rpg
                 if (c.rightFist)
                 {
                     HideRay();
+                    lastAimRayAt = double.NegativeInfinity;
                     bool confirm = fistReady;
                     fistReady = false;
                     if (confirm && candidate && CanConfirm(c))
@@ -162,17 +166,31 @@ namespace NarutoVR.SealCombat.Rpg
                     }
                     return;
                 }
-                if (c.rightPointing || c.rightOpen) fistReady = true;
-                if (!c.rightPointing || !c.indexRayValid)
+                // In dedicated Passage-Glyph mode, accept relaxed index pointing (non-fist, non-open-palm
+                // with a valid index ray) so PICO hand tracking reliably emits the golden aiming beam.
+                bool aimingNow = !c.holdingBeltPen && c.indexRayValid && (c.rightPointing || !c.rightOpen);
+                if (c.rightOpen || aimingNow) fistReady = true;
+                Ray activeRay;
+                if (aimingNow)
+                {
+                    activeRay = c.indexRay;
+                    lastAimRay = activeRay;
+                    lastAimRayAt = c.observed;
+                }
+                else if (!c.holdingBeltPen && !c.rightOpen && c.observed >= lastAimRayAt && c.observed - lastAimRayAt <= AimRayGraceSeconds)
+                {
+                    activeRay = lastAimRay;
+                }
+                else
                 {
                     HideRay();
                     return;
                 }
-                var hit = Pick(c.indexRay, c, out var contact);
+                var hit = Pick(activeRay, c, out var contact);
                 var visibleMark = hit;
                 if (!visibleMark && contact.collider)
                     visibleMark = contact.collider.GetComponentInParent<PassageGlyphAnchor>();
-                ShowRay(c.indexRay, contact, visibleMark);
+                ShowRay(activeRay, contact, visibleMark);
                 if (!hit) return;
                 if (!first)
                 {
@@ -213,7 +231,10 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 // Recheck the selected mark from the current hand. The index ray disappears while closing the fist.
                 var delta = candidate.transform.TransformPoint(candidateLocalHit) - c.hand;
-                return delta.sqrMagnitude > .000001f && Pick(new Ray(c.hand, delta.normalized), c, out _) == candidate;
+                if (delta.sqrMagnitude > .000001f && Pick(new Ray(c.hand, delta.normalized), c, out _) == candidate)
+                    return true;
+                var centerDelta = candidate.transform.position - c.hand;
+                return centerDelta.sqrMagnitude > .000001f && Pick(new Ray(c.hand, centerDelta.normalized), c, out _) == candidate;
             }
 
             bool CancelHeld(GlyphEffectContext c)
@@ -225,7 +246,7 @@ namespace NarutoVR.SealCombat.Rpg
                     return false;
                 }
                 float depth = c.body.y - c.wrist.y;
-                if (c.rightPointing && depth < settings.cancelBelowHead - .08f) cancelArmed = true;
+                if ((c.rightPointing || (c.indexRayValid && !c.rightOpen && !c.rightFist)) && depth < settings.cancelBelowHead - .08f) cancelArmed = true;
                 if (!cancelArmed || !c.rightOpen || depth < settings.cancelBelowHead)
                 {
                     lowSince = double.NaN;

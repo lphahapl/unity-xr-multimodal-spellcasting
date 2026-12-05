@@ -47,7 +47,7 @@ namespace NarutoVR.Editor
             try
             {
                 GameObject Hand(string side) => AssetDatabase.LoadAssetAtPath<GameObject>(
-                    PlayerHandRig.Art + "Player" + side + "Hand.prefab");
+                    PlayerHandRig.PrefabsArt + "Player" + side + "Hand.prefab");
                 PlayerHandAssembly.Install(scene, Hand("Left"), Hand("Right"));
                 var observer = prior ? prior.spectator : null;
                 if (prior && PrefabUtility.GetCorrespondingObjectFromSource(prior.gameObject) != variant)

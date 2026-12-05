@@ -7,10 +7,7 @@ namespace NarutoVR.Audio
     [DisallowMultipleComponent, DefaultExecutionOrder(500)]
     public sealed class FootstepPlayer : MonoBehaviour
     {
-        [InspectorName("脚步音频")] public AudioClip clip;
-        [InspectorName("额外变奏（可选）")] public AudioClip[] variations = Array.Empty<AudioClip>();
-        [InspectorName("脚步音量"), Range(0,1)] public float volume = .22f;
-        [InspectorName("单步间距（米）"), Min(.15f)] public float stepDistance = .55f;
+        [InspectorName("脚步音效配置")] public FootstepAudioProfile profile;
         [InspectorName("计入父物体移动"), Tooltip("挂在行走根时保持关闭，以扣除父平台的平移和旋转。若本物体完全跟随一个行走的父角色，可开启。")]
         public bool includeParentMotion;
 
@@ -26,7 +23,9 @@ namespace NarutoVR.Audio
         bool reported, paused;
 
         public int StepCount { get; private set; }
-        public bool HasClips => clip || variations != null && Array.Exists(variations, v => v);
+        public float Volume => profile ? profile.volume : 0f;
+        public float StepDistance => profile ? profile.stepDistance : .55f;
+        public bool HasClips => profile && profile.HasClips;
         public event Action<Vector3> Stepped;
 
         void OnEnable()
@@ -95,10 +94,10 @@ namespace NarutoVR.Audio
         {
             toStep -= metres;
             if (toStep > .00001f) return;
-            float spacing = Mathf.Max(.15f, stepDistance);
+            float spacing = Mathf.Max(.15f, StepDistance);
             toStep = spacing - (Mathf.Max(0,-toStep) % spacing);
-            if (volume <= 0) return;
-            var next = ChooseClip();
+            if (!profile || Volume <= 0) return;
+            var next = profile.ChooseClip(lastClip, random);
             if (!next) return;
             if (!source)
             {
@@ -106,35 +105,24 @@ namespace NarutoVR.Audio
                 child.transform.SetParent(transform,false);
                 source = child.AddComponent<AudioSource>();
                 source.playOnAwake = false; source.loop = false; source.spatialBlend = 1;
-                source.priority = 160; source.dopplerLevel = 0; source.minDistance = .7f;
-                source.maxDistance = 18; source.rolloffMode = AudioRolloffMode.Linear;
+                source.priority = 160; source.dopplerLevel = 0;
+                source.rolloffMode = AudioRolloffMode.Linear;
             }
+            float minDist = Mathf.Max(.01f, profile.minDistance);
+            source.minDistance = minDist;
+            source.maxDistance = Mathf.Max(minDist + .01f, profile.maxDistance);
+            source.pitch = profile.NextPitch(random);
             Vector3 offset = Vector3.ProjectOnPlane(right,Vector3.up).normalized * (StepCount % 2 == 0 ? -.08f : .08f);
             lastContact = feet+offset;
             source.transform.position = lastContact;
-            source.volume = volume*gain; source.clip = next; source.Play();
+            source.volume = Volume * gain; source.clip = next; source.Play();
             lastClip = next; ++StepCount; Stepped?.Invoke(lastContact);
-        }
-
-        AudioClip ChooseClip()
-        {
-            AudioClip fallback = clip, pick = null;
-            int count = 0;
-            if (clip && clip != lastClip) { pick = clip; count = 1; }
-            if (variations != null)
-                foreach (var v in variations)
-                {
-                    if (!v || v == clip) continue;
-                    if (!fallback) fallback = v;
-                    if (v != lastClip && random.Next(++count) == 0) pick = v;
-                }
-            return pick ? pick : fallback;
         }
 
         public void SetGain(float value)
         {
             gain = Mathf.Clamp01(value);
-            if (source) source.volume = volume*gain;
+            if (source) source.volume = Volume * gain;
         }
 
         void StorePosition()

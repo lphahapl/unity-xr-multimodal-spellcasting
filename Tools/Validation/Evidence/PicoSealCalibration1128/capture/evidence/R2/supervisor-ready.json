@@ -1,0 +1,22 @@
+{
+  "verifiedAt": "2026-11-29T00:41:05.4614791+08:00",
+  "supervisorPid": 65720,
+  "archiverPid": 32492,
+  "state": {
+    "schema": 1,
+    "status": "waiting",
+    "slot": 0,
+    "bindings": {},
+    "timing": {
+      "P01": {}
+    },
+    "reason": "await manual P01 launch and verified WAIT",
+    "boot": "2026-11-27T01:57:29.168623Z"
+  },
+  "log": "Library/SealCalibration1128/ThreeWearers/Supervisor/events.jsonl",
+  "archiveLog": "Library/SealCalibration1128/ThreeWearers/Supervisor/archive-events.jsonl",
+  "supervisorHash": "2549be40d0f65160d383a7fb99addb11ef7b997bff5799719eeab9b603985c9c",
+  "adapterHash": "4c3e325fc24d25fb717cdf890428e5dd6323af84fe2322dcc1dce8880f73af27",
+  "isPhysicalHandoffTest": false,
+  "summary": "Background processes re-read after standalone launch. P01 is manually opened by the wearer; validated sessions and physical starts require future live events."
+}

@@ -10,14 +10,16 @@ namespace NarutoVR.Editor
 {
     public static class GrassSampleBaker
     {
-        private const string GrassFolder = "Assets/Art/Environment/Opening/Grass";
+        private const string GrassFolder = "Assets/Art/Models/Exterior/Grass";
         private const string SampleFolder = GrassFolder + "/Samples";
+        private const string SamplePrefabFolder = "Assets/Art/Prefabs/Exterior/Grass/Samples";
 
         [MenuItem("NarutoVR/Environment/Rebuild Grass Samples")]
         public static void Rebuild()
         {
-            if (!AssetDatabase.IsValidFolder(SampleFolder))
-                AssetDatabase.CreateFolder(GrassFolder, "Samples");
+            System.IO.Directory.CreateDirectory(SampleFolder);
+            System.IO.Directory.CreateDirectory(SamplePrefabFolder);
+            AssetDatabase.Refresh();
 
             var preview = EditorSceneManager.NewPreviewScene();
             try
@@ -82,9 +84,10 @@ namespace NarutoVR.Editor
             mesh.name = name;
             var patch = new GameObject(name);
             SceneManager.MoveGameObjectToScene(patch, preview);
-            string path = SampleFolder + "/" + name;
-            OpeningGrassBaker.SavePatch(patch, mesh, material, path + ".asset");
-            PrefabUtility.SaveAsPrefabAsset(patch, path + ".prefab", out bool saved);
+            string modelPath = SampleFolder + "/" + name + ".asset";
+            string prefabPath = SamplePrefabFolder + "/" + name + ".prefab";
+            OpeningGrassBaker.SavePatch(patch, mesh, material, modelPath);
+            PrefabUtility.SaveAsPrefabAsset(patch, prefabPath, out bool saved);
             if (!saved) throw new InvalidOperationException("Could not save grass sample " + name);
         }
     }

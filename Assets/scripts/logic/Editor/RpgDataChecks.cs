@@ -222,6 +222,11 @@ namespace NarutoVR.SealCombat.Editor
                 File.WriteAllText(path, JsonUtility.ToJson(new SaveEnvelope { version = RpgSaveStore.CurrentVersion, profileId = "test-profile", progress = new RpgProgressData { unlockedSkillIds = new System.Collections.Generic.List<string> { "unknown" } } }));
                 File.WriteAllText(path + ".bak", "bad backup");
                 True(!store.TryLoad(out _, out _), "未知技能载入应拒绝");
+                var overCap = new RpgProgressData { checkpoint = new RpgCheckpointData { health = 3029f, mana = 100f } };
+                True(!store.TrySave(overCap, out _), "保存超上限生命必须继续拒绝");
+                File.WriteAllText(path, JsonUtility.ToJson(new SaveEnvelope { version = RpgSaveStore.CurrentVersion, profileId = "test-profile", progress = overCap }));
+                True(store.TryLoad(out var clamped, out _), "历史旧档超上限生命应在载入时安全截断到上限");
+                Equal(100, clamped.checkpoint.health);
             }
             finally
             {

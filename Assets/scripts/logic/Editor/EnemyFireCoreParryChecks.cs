@@ -11,14 +11,17 @@ namespace NarutoVR.SealCombat.Editor
 {
     public static class EnemyFireCoreParryChecks
     {
-        [MenuItem("NarutoVR/战斗检查/衡印双射手弹反（Play）")]
+        [MenuItem("NarutoVR/战斗检查/规印双射手弹反（Play）")]
         public static void Run()
         {
             if (!Application.isPlaying) throw new InvalidOperationException("请在 Play 中运行弹反检查");
             Vector3 origin = new Vector3(120, 50, 180);
+            var catalog = AssetDatabase.LoadAssetAtPath<SkillCatalog>(SkillConfigurationSetup.CatalogPath);
+            var shield = (ShieldEffectDefinition)catalog.skills.Single(skill => skill.skillId == "buff.zi").effectDefinition;
+            float capacity = shield.capacity;
             using var player = new EnemyAttackChecks.RpgFixture(origin, "buff.zi", "buff.voice", "shield.left");
             var objects = new List<GameObject>();
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Enemies/ZhiHuoCanJi/ZhiHuoCanJi_Enemy.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Monsters/ZhiHuoCanJi/ZhiHuoCanJi_Enemy.prefab");
             var clock = typeof(LinearRpgController).GetProperty(nameof(LinearRpgController.GameTime));
             void TimeAt(double now) => clock.SetValue(player.Controller, now);
             EnemyController Shooter(Vector3 offset)
@@ -45,8 +48,8 @@ namespace NarutoVR.SealCombat.Editor
             }
             void Expect(bool ok, string label)
             {
-                if (!ok) throw new InvalidOperationException("衡印弹反失败：" + label);
-                Debug.Log("[衡印弹反通过] " + label);
+                if (!ok) throw new InvalidOperationException("规印弹反失败：" + label);
+                Debug.Log("[规印弹反通过] " + label);
             }
             try
             {
@@ -57,15 +60,18 @@ namespace NarutoVR.SealCombat.Editor
                 var second = Shoot(b, 9);
                 float mana = player.Controller.Player.Mana;
                 TimeAt(1);
-                Expect(player.Controller.DebugCast("shield.left") && player.Controller.Player.Mana == mana - 15 &&
-                    !player.Controller.DebugCast("buff.voice"), "手印开盾、扣 15 度力、口令服从共享冷却");
+                Expect(!player.Controller.IsSkillAvailable("shield.left") && !player.Controller.IsSkillAvailable("buff.voice") &&
+                    !player.Controller.DebugCast("shield.left") && !player.Controller.DebugCast("buff.voice") &&
+                    player.Controller.Player.Mana == mana, "衡印和旧护体咒都保持不可施放，且不耗度力");
+                Expect(player.Controller.DebugCast("buff.zi") && player.Controller.Player.Mana == mana - 15,
+                    "规印开盾并扣 15 度力");
                 TimeAt(1.30);
                 first.Advance(2); second.Advance(2);
                 Vector3 firstContact = first.transform.position, secondContact = second.transform.position;
                 first.Advance(.1f); second.Advance(.1f);
                 Expect(Mathf.Abs(Vector3.Distance(firstContact, first.transform.position) - .6f) < .001f &&
                     Mathf.Abs(Vector3.Distance(secondContact, second.transform.position) - .9f) < .001f &&
-                    player.Effects.ShieldPoints == 100, "两枚交叉来弹在 0.300 秒边界弹反，各自保持 6 / 9 m/s");
+                    player.Effects.ShieldPoints == 50, "两枚交叉来弹在 0.300 秒边界弹反，各自保持 6 / 9 m/s");
                 second.Advance(2);
                 Expect(b.Entity.Combat.Health == full - 80 && a.Entity.Combat.Health == full, "后发火核先返回，只扣射手 B 80 血");
                 first.Advance(2); first.Advance(2);
@@ -87,17 +93,17 @@ namespace NarutoVR.SealCombat.Editor
                 Expect(a.CurrentBehaviour == EnemyController.Behaviour.Idle, "3 秒后可恢复行动");
                 TimeAt(1.301);
                 Shoot(a, 6).Advance(2);
-                Expect(player.Effects.ShieldPoints == 100 - a.Entity.Attacks[0].damage && player.Controller.Player.Health == 100,
+                Expect(player.Effects.ShieldPoints == 50 - a.Entity.Attacks[0].damage && player.Controller.Player.Health == 100,
                     "0.301 秒的地面火核只扣原始攻击伤害对应的盾量");
                 TimeAt(5);
-                Expect(player.Controller.DebugCast("buff.voice"), "口令衡印成功开盾");
+                Expect(player.Controller.DebugCast("buff.zi"), "规印在冷却完成后可以重新开盾");
                 var miss = Shoot(a, 6);
                 miss.Advance(2);
                 var original = a.transform.position;
                 a.transform.position += Vector3.right * 2;
                 Physics.SyncTransforms();
                 miss.Advance(2);
-                Expect(a.Entity.Combat.Health == full - 80 && player.Effects.ShieldPoints == 100, "原主移开后直线火核脱靶");
+                Expect(a.Entity.Combat.Health == full - 80 && player.Effects.ShieldPoints == 50, "原主移开后直线火核脱靶");
                 a.transform.position = original;
                 var blocked = Shoot(a, 6); blocked.Advance(2);
                 var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -109,7 +115,6 @@ namespace NarutoVR.SealCombat.Editor
                 var orphan = Shoot(b, 9); orphan.Advance(2); b.gameObject.SetActive(false); orphan.Advance(2);
                 Expect(a.Entity.Combat.Health == full - 80, "原主退场后不转给另一名射手");
                 TimeAt(9);
-                Expect(player.Controller.DebugCast("buff.zi"), "规印护盾仍可用");
                 Shoot(a, 6).Advance(2);
                 Expect(player.Effects.ShieldPoints == 50 - a.Entity.Attacks[0].damage && a.Entity.Combat.Health == full - 80, "规印沿用普通挡伤");
                 player.Effects.CancelLatest();
@@ -118,6 +123,7 @@ namespace NarutoVR.SealCombat.Editor
             }
             finally
             {
+                shield.capacity = capacity;
                 for (int i = objects.Count - 1; i >= 0; i--)
                     if (objects[i]) Object.DestroyImmediate(objects[i]);
             }

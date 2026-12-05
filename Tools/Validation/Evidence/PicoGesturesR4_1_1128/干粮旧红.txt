@@ -1,0 +1,16 @@
+2026-11-28T14:54:43.6081423+08:00 Assets/Scene/Chapter02_SuspendedPath.unity 6000.3.10f1
+PASS 干粮远抓：左手从中央袋口远取原干粮包，沿用原所有者
+PASS 干粮远抓：未展开时不能隔袋取饼
+PASS 干粮远抓：持袋时另一手射线取出一块，尚未消耗
+PASS 干粮远抓：短时失追后张手不会误吃或放掉饼
+PASS 干粮远抓：重新确认捏合再松手，原饼归包
+PASS 干粮远抓：远取归还的同一饼
+PASS 干粮远抓：嘴部停留后进入原有最后吸附
+PASS 干粮远抓：一块仅结算一次 +15 气血，持续捏合不重发
+PASS 干粮远抓：袋手失追时不能取出新饼
+PASS 干粮远抓：实际远取下一块并保持工具带所有权
+PASS 干粮远抓：Quest 对照保持双手追踪原判定
+FAIL System.InvalidOperationException: 干粮远抓：PICO 只遮持袋手仍累积停留并进入真实末口吸附
+  at NarutoVR.SealCombat.Editor.RationPickupChecks+<>c__DisplayClass0_0.<Run>g__Check|1 (System.Boolean ok, System.String what) [0x0002a] in D:\Temp\PicoGesturesFull1128\R4_1_Ration\Project\Assets\scripts\logic\Editor\Interaction\RationPickupChecks.cs:49 
+  at NarutoVR.SealCombat.Editor.RationPickupChecks+<Run>d__0.MoveNext () [0x00a61] in D:\Temp\PicoGesturesFull1128\R4_1_Ration\Project\Assets\scripts\logic\Editor\Interaction\RationPickupChecks.cs:151 
+  at NarutoVR.SealCombat.Editor.HandPickupPlayChecks.Tick () [0x00028] in D:\Temp\PicoGesturesFull1128\R4_1_Ration\Project\Assets\scripts\logic\Editor\Interaction\HandPickupPlayChecks.cs:125 

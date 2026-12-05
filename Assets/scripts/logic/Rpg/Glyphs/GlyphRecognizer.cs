@@ -9,7 +9,7 @@ namespace NarutoVR.SealCombat.Rpg
     {
         const int Span = 48;
         const float CornerTolerance = .018f;
-        const float MinDirectionDot = .82f; // 同向或逆向，相差约 35 度以内。
+        const float MinDirectionDot = .78f; // 同向或逆向，相差约 38 度以内。
         const float MinGuideEdge = .12f;
         const float MinInkEdge = .30f;
 
@@ -37,8 +37,11 @@ namespace NarutoVR.SealCombat.Rpg
                 float required = Coverage(guide, ink, MinGuideEdge, true);
                 return required <= 0f ? 0f : Mathf.Min(required, Coverage(ink, guide, MinInkEdge, false));
             }
-            float straight = ScoreAt(0);
-            return straight >= 1f ? straight : Mathf.Max(straight, Mathf.Max(ScoreAt(-7), ScoreAt(7)));
+            float best = ScoreAt(0);
+            if (best >= 1f) return best;
+            foreach (float angle in new[] { -5f, 5f, -10f, 10f })
+                best = Mathf.Max(best, ScoreAt(angle));
+            return best;
         }
 
         static List<Edge> Edges(IReadOnlyList<Vector2[]> strokes, float degrees)
@@ -208,8 +211,8 @@ namespace NarutoVR.SealCombat.Rpg
                 float endGap = Mathf.Max(-projection, projection - edge.length);
                 float sideGap = Mathf.Abs(offset.x * edge.unit.y - offset.y * edge.unit.x);
                 // 手绘边可以平移；沿边只宽容短缺口，防止断掉半根边也被认全。
-                if (endGap <= .003f && sideGap <= .18f) covered = true;
-                float distanceMiss = Mathf.Max((sideGap - .135f) / .13f, (endGap - .045f) / .15f);
+                if (endGap <= .003f && sideGap <= .20f) covered = true;
+                float distanceMiss = Mathf.Max((sideGap - .155f) / .145f, (endGap - .030f) / .11f);
                 best = Mathf.Min(best, Mathf.Max(angleMiss, distanceMiss));
                 if (best == 0f && covered) return 0f;
             }

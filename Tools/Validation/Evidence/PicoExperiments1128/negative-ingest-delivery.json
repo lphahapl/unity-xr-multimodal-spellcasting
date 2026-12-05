@@ -1,0 +1,119 @@
+{
+  "version": "pico-negative-ingest-v1",
+  "time": "2026-11-29T00:41:18.056511+08:00",
+  "acceptance": {
+    "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-acceptance.json",
+    "sha256": "0eb105aa8c14b41fee6a2237274dd832b2f69982959c2c6cc5670874688a19d6"
+  },
+  "files": [
+    {
+      "path": "Tools/Experiments/negative_review.py",
+      "sha256": "d8ef30c3c7251bd1cda013f4f366a1062810ebb754f57c71c28dfa644b9d950b"
+    },
+    {
+      "path": "Tools/Experiments/participant_manifest.py",
+      "sha256": "07c67e8aeb0a3440b04dfbb1ca0e70f9a16cda58dda46d8e01d9981ba67856a6"
+    },
+    {
+      "path": "Tools/Experiments/test_negative_ingest.py",
+      "sha256": "87fa3c7485a6ffc83c783ee0612388a01bc74ab631cf601b63748e7716c2656c"
+    },
+    {
+      "path": "docs/guides/PICO_PARTICIPANT_MAPPING_ZH.md",
+      "sha256": "3c697e692631b7f65ed907610fc9a759a022b1272f9d17d449c67b132781e91b"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/participants.json",
+      "sha256": "191abc881ed0874a1c5ff65af6e457776694886ecb41599a5709ca18d21c8f5a"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-acceptance.json",
+      "sha256": "0eb105aa8c14b41fee6a2237274dd832b2f69982959c2c6cc5670874688a19d6"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-tests.txt",
+      "sha256": "600fc60b809cfbd4a961a2d747cc050300a57b5c5cf6ff14ad58e29688ab44ab"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participant-tests.txt",
+      "sha256": "048f52e2d40baf46fb56b841c1f9d20ed6b37885d1d7d17f4fd6c1b13c375392"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-export-regression.txt",
+      "sha256": "56a4c4592dadfe218c6e8481303fd7c569eb038fa74332d744ae8463afaa10a2"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/STATUS.md",
+      "sha256": "cfa4c0288887f4b82274ce41bca44954c597b8ffdd917f664fa7267eef7addc6"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/00-衡印.asset",
+      "sha256": "f9aca9838622e0f291751f8a318a25d347a4cfdbca742f0bedab6ee6bd88aa4a"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/00-衡印.asset.meta",
+      "sha256": "f2a24e52c5b25c79bf55db4e9f11273263a306a14d9a6dd3986df09a4deaf9b6"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/01-律印.asset",
+      "sha256": "47fe5a5d13d39a15811eb86cf2ae662f2aea23c366ce03657065e13becbefc73"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/01-律印.asset.meta",
+      "sha256": "d738410bab3dc9522bd258d1824041bb2b988f99550d52220ab5fd7a1774255e"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/02-规印.asset",
+      "sha256": "fc24841b82c0311b454470904c8e16f1498e82b74e0b8cd66f592b32d008c2da"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/02-规印.asset.meta",
+      "sha256": "3d4bec738f35dd17c29c0de855b7ea097dffd820a50797c7b08399261d7f3df1"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/03-矩印.asset",
+      "sha256": "1255b87090de337b898b61e8e81727d0bf2587485463294c0eb4ed44c1e9b6e1"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/03-矩印.asset.meta",
+      "sha256": "f56a4d349bfb7451bb570b252642da840a748e1cb95edf73b50e1ce39f78f933"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/04-准印.asset",
+      "sha256": "a8d4ab5fe24a6f9c4f75aaba5dd907ef09a10ea3ad34cffdad1d4664d6a6aea3"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/04-准印.asset.meta",
+      "sha256": "2d50bc924a30b2dfaa0978c15c49e559200e594b57eb4ec3ec251163c71dd011"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/publication.json",
+      "sha256": "b4a2c243fb6f88034a6e85a6796e9bc70c9f763b2c135c180a9f3af0de405154"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/published-five-1129/templates.json",
+      "sha256": "d05479456a6f8c19e5d98f7703479e049adbb14f07c5f9c245f3dd71f2f766c2"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-synthetic-example/report-final/mapping-input.json",
+      "sha256": "70700ae251fa2f930e580fc3630f014861c0cac1b38bbfcca7ec297c59f16a3a"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-synthetic-example/report-final/mapping-report.json",
+      "sha256": "b704cccf8e2f82340df6e8f175188bdadcd9219717851dc1b20e6cc9fd9d9aa2"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-synthetic-example/report-final/negative-eligible-intervals.csv",
+      "sha256": "2b6982fe8d4b8eb2ec2ae79102994f8b625f6e691ac35842ae9dec97beec3815"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-synthetic-example/report-final/participant-trials.csv",
+      "sha256": "75435e2a9f164bae51c58de733915747b9a9e63878fac32a48bd3c4c51e8fcc8"
+    }
+  ],
+  "handoffs": [
+    "docs/模型交火/代码审阅交接.md#PICO-NEGATIVE-INGEST-1129",
+    "docs/模型交火/需求变更交接.md#PICO-NEGATIVE-INGEST-1129"
+  ],
+  "scope": "PICO offline ingestion increment only; existing game log implementation remains unchanged"
+}

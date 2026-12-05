@@ -1,0 +1,14 @@
+2026-11-28T13:52:42.8874909+08:00 Assets/Scene/Chapter02_SuspendedPath.unity 6000.3.10f1
+PASS fresh chapter pen remains story locked
+PASS PICO gap fixture hit actual pen from far
+PASS channel change cannot synthesize pinch
+PASS measured index ray still previews without pinch data
+PASS first closed pose after missing pinch does not select
+PASS same-channel open then close takes real pen once with opposite hand untracked
+PASS source switch alone cannot put a held pen away
+PASS held chapter pen accepts confirmed pinch
+PASS thumb occlusion pauses the actual held nib without releasing the pen or allowing submit
+PASS first open pose after thumb occlusion cannot put the pen away
+PASS fresh reconfirmed pinch restores held nib
+PASS Standalone init=false, configured loaders=0, active loader=null, running XR displays=0 in Play
+PASS END

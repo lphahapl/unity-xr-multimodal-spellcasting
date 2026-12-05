@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44f8eaba161c4df0a1b4d78778c18fd4, type: 3}
+  m_Name: "PICO\u65B0\u4EA4\u4E92\u6298\u5149\u89C2\u666F\u914D\u7F6E"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.OpticalVistaConfigSO
+  presets:
+  - presetId: playground_full
+    label: "\u5168\u573A\u5168\u666F"
+    rigWorldPosition: {x: 0, y: 14, z: -7.5}
+    rigBaseYawDegrees: 0
+    scopeYawDegrees: -32
+    scopePitchDegrees: -14
+    description: 
+  - presetId: tianyi_close
+    label: "\u5929\u4EEA\u9AD8\u9601"
+    rigWorldPosition: {x: -7.5, y: 9.5, z: 11}
+    rigBaseYawDegrees: 38
+    scopeYawDegrees: -52
+    scopePitchDegrees: 12
+    description: 
+  - presetId: ch02_beam
+    label: "\u8FDC\u5D16\u65AD\u8861"
+    rigWorldPosition: {x: 9.5, y: 11.5, z: 22}
+    rigBaseYawDegrees: -24
+    scopeYawDegrees: 22
+    scopePitchDegrees: -6
+    description: 
+  blackoutHalfSeconds: 0.25
+  filterStrength: 0.85
+  overlayMaterial: {fileID: 2100000, guid: c906b093d2a24c3faaebf18cc0187691, type: 2}
+  lightBeamMaterial: {fileID: 2100000, guid: 007d800389e34eb09a81c55d80c6d052, type: 2}
+  manualYawLimit: 65
+  manualPitchLimit: 25
+  manualDragSpeedDegPerMeter: 160
+  pinchCooldownSeconds: 0.45
+  exitOpenPalmHoldSeconds: 0.55
+  audioProfile: {fileID: 11400000, guid: 2a3ae560908543e68c782986c1f78f82, type: 2}
+  completionFlowNode: {fileID: 11400000, guid: 805f3591d7454115838af7f6e6886490, type: 2}

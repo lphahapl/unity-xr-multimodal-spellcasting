@@ -7,8 +7,8 @@ namespace NarutoVR.SealCombat.Rpg
     public sealed partial class Chapter02BasketBControl
     {
         [Header("站立远拉")]
-        [InspectorName("最大瞄准距离（米）"), Min(.25f)] public float remoteReach = 3f;
-        [InspectorName("回拉行程（米）"), Min(.04f)] public float remoteStroke = .14f;
+        [InspectorName("最大瞄准距离（米）"), Min(.25f)] public float remoteReach = 4.5f;
+        [InspectorName("回拉行程（米）"), Min(.04f)] public float remoteStroke = .10f;
         public bool RemoteHighlighted => remoteRay && remoteRay.enabled;
         public float PullFraction => throwFraction;
 
@@ -112,8 +112,8 @@ namespace NarutoVR.SealCombat.Rpg
 
         bool CanStartRemote(PlayerHandObservation hand, double now)
         {
-            if (now < lastAimTime || now - lastAimTime > .22 ||
-                (hand.rightTip - aimedTip).sqrMagnitude > .12f * .12f) return false;
+            if (now < lastAimTime || now - lastAimTime > .45 ||
+                (hand.rightTip - aimedTip).sqrMagnitude > .20f * .20f) return false;
             if (hand.rightIndexRayValid || hand.rayValid)
             {
                 if (!TryAimGrip(hand, out _, out var hit)) return false;
@@ -141,7 +141,7 @@ namespace NarutoVR.SealCombat.Rpg
             var toward = -initialHandOffset.normalized;
             float along = Vector3.Dot(offset, toward);
             if ((useGripAnchor && !hand.gripPoseValid) || !PlayerHandObservation.Finite(anchor) ||
-                (offset - along * toward).sqrMagnitude > .15f * .15f || along < -.09f)
+                (offset - along * toward).sqrMagnitude > .28f * .28f || along < -.16f)
             {
                 ReleaseGrip();
                 SetThrow(0);

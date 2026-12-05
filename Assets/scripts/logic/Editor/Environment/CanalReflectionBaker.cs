@@ -10,7 +10,7 @@ namespace NarutoVR.Editor
 {
     public static class CanalReflectionBaker
     {
-        private const string CourtFolder = "Assets/Art/Environment/Opening/CourtLayout/";
+        private const string CourtFolder = "Assets/Art/Models/Exterior/CourtLayout/";
         private const int Size = 128;
 
         [MenuItem("NarutoVR/Environment/Bake Canal Gauge Reflection")]

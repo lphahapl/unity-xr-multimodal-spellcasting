@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using NarutoVR.SealLab;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat
@@ -25,6 +27,8 @@ namespace NarutoVR.SealCombat
         public string skillId;
         [InspectorName("技能显示名"), Tooltip("用于头显提示和施法日志。")]
         public string displayName;
+        [InspectorName("参与施法"), Tooltip("关闭时保留技能 ID 和存档兼容，但不会参与口令或施法。")]
+        public bool castEnabled = true;
         [Header("二、输入配方")]
         [InspectorName("触发方式"), Tooltip("纯结印、纯咒语，或口令与结印组合。")]
         public SkillTriggerMode triggerMode;
@@ -32,10 +36,10 @@ namespace NarutoVR.SealCombat
         public string phrase;
         [InspectorName("口令声学拼音 tokens"), Tooltip("用于导出本机KWS词表；修改口令后一起更新。纯结印不需要填写。")]
         public string phraseTokens;
-        [InspectorName("第一印"), Tooltip("填写模板的完整印名。")]
-        public string sealName;
-        [InspectorName("后续手印（按顺序）"), Tooltip("单印留空。重复同印需要先退出手势再结。")]
-        public string[] followingSeals = Array.Empty<string>();
+        [InspectorName("备用口令")]
+        public VoiceKeyword[] voiceAliases = Array.Empty<VoiceKeyword>();
+        [InspectorName("手印配方序列（SO 引用）"), Tooltip("按结印顺序配置手印模板；纯咒语留空。重复同印须先退出手势再结。")]
+        public SealProfile[] sealSequence = Array.Empty<SealProfile>();
         [InspectorName("蓄势后占用末印"), Tooltip("已通过口令和前置手印后，此次末印用于本术。单独结末印仍可触发原单印术。")]
         public bool reserveFinalSeal;
         [InspectorName("组合窗口（秒）"), Tooltip("口令结束与整个有效保持区间必须落在此窗口内。10秒缓存和2秒延迟预算允许最大8秒。"), Range(0.1f, 8)]
@@ -66,13 +70,40 @@ namespace NarutoVR.SealCombat
         [InspectorName("效果持续时间（秒）"), Tooltip("自身加持等效果的生效时长；扩展武器可按此值定义持续时间。投射物未发射的储存超时由投射物效果单独配置。"), Min(0)]
         public float durationSeconds = 10;
 
+        [Serializable]
+        public struct VoiceKeyword
+        {
+            public string phrase;
+            public string tokens;
+        }
+
+        public IEnumerable<VoiceKeyword> GetVoiceKeywords()
+        {
+            if (!castEnabled || triggerMode == SkillTriggerMode.GestureOnly) yield break;
+            yield return new VoiceKeyword { phrase = phrase, tokens = phraseTokens };
+            if (voiceAliases == null) yield break;
+            foreach (var alias in voiceAliases) yield return alias;
+        }
+
+        public SealProfile[] GetSealProfiles()
+        {
+            if (triggerMode == SkillTriggerMode.VoiceOnly || sealSequence == null || sealSequence.Length == 0)
+                return Array.Empty<SealProfile>();
+            return sealSequence;
+        }
+
         public string[] GetSealSequence()
         {
-            if (triggerMode == SkillTriggerMode.VoiceOnly) return Array.Empty<string>();
-            var sequence = new string[1 + (followingSeals?.Length ?? 0)];
-            sequence[0] = sealName;
-            if (followingSeals != null) followingSeals.CopyTo(sequence, 1);
-            return sequence;
+            if (triggerMode == SkillTriggerMode.VoiceOnly || sealSequence == null || sealSequence.Length == 0)
+                return Array.Empty<string>();
+            var names = new List<string>(sealSequence.Length);
+            for (int i = 0; i < sealSequence.Length; i++)
+            {
+                var profile = sealSequence[i];
+                if (profile && !string.IsNullOrWhiteSpace(profile.sealName))
+                    names.Add(profile.sealName);
+            }
+            return names.ToArray();
         }
 
         /// <summary>校验单个技能字段及效果配置，返回首个错误；返回 null 表示合法。</summary>
@@ -90,8 +121,16 @@ namespace NarutoVR.SealCombat
             if (!effectDefinition) return "缺少技能效果资产";
             if (effectDefinition.ValidateDefinition() is string effectError) return "效果配置无效：" + effectError;
             if (triggerMode != SkillTriggerMode.GestureOnly && string.IsNullOrWhiteSpace(phrase)) return "缺少完整口令";
-            foreach (var seal in GetSealSequence())
-                if (string.IsNullOrWhiteSpace(seal) || seal != seal.Trim()) return "印序中有空印名或首尾空白";
+            if (triggerMode != SkillTriggerMode.VoiceOnly)
+            {
+                if (sealSequence == null || sealSequence.Length == 0) return "手印配方序列不能为空";
+                for (int i = 0; i < sealSequence.Length; i++)
+                {
+                    var profile = sealSequence[i];
+                    if (!profile || string.IsNullOrWhiteSpace(profile.sealName) || profile.sealName != profile.sealName.Trim())
+                        return "印序中有空模板、空印名或首尾空白";
+                }
+            }
             if (!float.IsFinite(matchWindow) || matchWindow <= 0 || matchWindow > 8) return "组合窗口必须在0至8秒之间（缓存需覆盖2秒语音延迟）";
             if (!float.IsFinite(voiceDiscount) || voiceDiscount < 0 || voiceDiscount > 1 ||
                 !float.IsFinite(thresholdFloor) || thresholdFloor < 0 || thresholdFloor > 1) return "分数减免或阈值下限无效";

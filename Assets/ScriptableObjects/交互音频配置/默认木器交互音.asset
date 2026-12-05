@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff3424fbe04046b4ad19d0c027481a11, type: 3}
+  m_Name: "\u9ED8\u8BA4\u6728\u5668\u4EA4\u4E92\u97F3"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.Audio.InteractableAudioProfile
+  interactClips:
+  - {fileID: 8300000, guid: bdceac2d37c183444a1c7c10560dc9dd, type: 3}
+  interactVolume: 0.8
+  blockedClips: []
+  blockedVolume: 0.7
+  hoverClips: []
+  hoverVolume: 0.45
+  pitchVariation: 0.03
+  spatialBlend: 1
+  minDistance: 0.7
+  maxDistance: 14

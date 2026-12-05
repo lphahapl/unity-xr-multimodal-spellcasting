@@ -22,6 +22,7 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("怪物出生点")] public SpawnPoint[] spawnPoints = Array.Empty<SpawnPoint>();
         [InspectorName("入场前显示守敌"), Tooltip("在附近时提前加载同一批敌人。玩家脚底入场后才启用攻击和受击。")]
         public bool showEnemiesBeforeEngagement;
+        [InspectorName("入场后守敌锁定玩家")] public bool alertGuardsOnEntry;
         [InspectorName("守敌显示距离（米）"), Min(0f)] public float previewDistance = 32f;
         public bool UsesEnemyManager => enemyManager != null;
         public bool IsLoadingEnemies => pendingSpawns != null;
@@ -37,8 +38,8 @@ namespace NarutoVR.SealCombat.Rpg
             { status = "异步生成未接线：缺少怪物ID或出生点"; return false; }
             if (subscribed != rpg)
             {
-                if (subscribed) subscribed.CheckpointRestored -= ResetEncounter;
-                subscribed = rpg; subscribed.CheckpointRestored += ResetEncounter;
+                if (subscribed) subscribed.CheckpointRestored -= RestoreCheckpointEncounter;
+                subscribed = rpg; subscribed.CheckpointRestored += RestoreCheckpointEncounter;
             }
             return true;
         }
@@ -100,6 +101,7 @@ namespace NarutoVR.SealCombat.Rpg
                     if (enemyManager.IsCurrent(lease) && !Defeated(lease.Controller))
                     {
                         lease.PreviewPatrol = preview;
+                        lease.AlertedByRoom = !preview && alertGuardsOnEntry;
                         lease.Controller.SetSuspended(false);
                     }
                     if (!this || token != revision || !isActiveAndEnabled) return;
@@ -220,15 +222,16 @@ namespace NarutoVR.SealCombat.Rpg
             foreach (var post in carrierPosts) if (post) post.ResetPost();
             carrierPosts.Clear();
         }
-        void ResetManagedEncounter()
+        void ResetManagedEncounter(bool cleared)
         {
             if (resetting) return;
             resetting = true; ++revision;
             try
             {
                 RecycleRoomLeases(); enemies = Array.Empty<EnemyController>();
-                started = complete = inside = spawnFailed = false; pausedEnemies = true;
-                if (rpg) rpg.RequestEncounterCombat(this, false); status = "遭遇已重置，实例已回池，等待进入";
+                started = inside = spawnFailed = false; complete = cleared; pausedEnemies = true;
+                if (rpg) rpg.RequestEncounterCombat(this, false);
+                status = cleared ? "房间已完成，探索中" : "遭遇已重置，实例已回池，等待进入";
             }
             finally { resetting = false; }
         }

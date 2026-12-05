@@ -1,0 +1,3034 @@
+{
+    "scene": "Assets/Scene/PicoSealCapture.unity",
+    "camera": "CenterEyeAnchor",
+    "pipeline": "UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset",
+    "graphicsAPI": "Direct3D11",
+    "editorVersion": "6000.3.10f1",
+    "mode": "Unity Editor Play; main camera, desktop 4:3 render, no XR display. Forced trial/phase solely to visit actual production PaintCue and readiness branches.",
+    "width": 1600,
+    "height": 1200,
+    "activeDisplays": 0,
+    "trials": 45,
+    "phaseWindows": 195,
+    "holdout": 15,
+    "cameraFov": 60.0,
+    "frames": [
+        {
+            "file": "01-gui.png",
+            "target": "规印",
+            "phase": "Hold",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/gui",
+            "index": 3,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持　规印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 188.34521484375,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 3 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "双手各自四指并拢，\n两手食指尖靠近。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 239.20635986328126,
+                        "height": 69.93417358398438
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 68,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "双手正视 · 实录骨骼示意",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 913.6428833007813,
+                        "y": 645.2369995117188,
+                        "width": 228.87530517578126,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 44,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "gui",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/gui.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 825.4306030273438,
+                        "y": 363.3245849609375,
+                        "width": 406.88922119140627,
+                        "height": 227.664306640625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "02-ju.png",
+            "target": "矩印",
+            "phase": "Hold",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/ju",
+            "index": 2,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持　矩印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 188.34521484375,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 2 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "双手扣紧，十指交扣，\n各指弯曲。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 267.8157958984375,
+                        "height": 70.72869873046875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 60,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "现场实拍",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 989.1399536132813,
+                        "y": 645.2369995117188,
+                        "width": 78.67584228515625,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 16,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "ju",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/ju.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 882.3297729492188,
+                        "y": 327.35479736328127,
+                        "width": 293.09088134765627,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "03-zhun.png",
+            "target": "准印",
+            "phase": "Hold",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/zhun",
+            "index": 4,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持　准印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 188.34521484375,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 4 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "左手在前，右手在后。\n前，指离自己胸口更远。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 297.21990966796877,
+                        "height": 70.72869873046875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 84,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "现场实拍",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 989.1399536132813,
+                        "y": 645.2369995117188,
+                        "width": 78.67584228515625,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 16,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "zhun",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/zhun.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 879.0732421875,
+                        "y": 327.35479736328127,
+                        "width": 299.6038818359375,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "04-heng.png",
+            "target": "衡印",
+            "phase": "Hold",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/heng",
+            "index": 5,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持　衡印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 188.34521484375,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 5 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "只用左手，\n按图摆好手指。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 182.78228759765626,
+                        "height": 69.93417358398438
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 48,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "左手手背 · 实录骨骼示意",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 913.6428833007813,
+                        "y": 645.2369995117188,
+                        "width": 228.87530517578126,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 44,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "heng",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/heng.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 920.87841796875,
+                        "y": 327.35479736328127,
+                        "width": 215.9935302734375,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "05-lv.png",
+            "target": "律印",
+            "phase": "Hold",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/lv",
+            "index": 6,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持　律印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 188.34521484375,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 6 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "双手相合，按图竖起手指，\n其余手指相扣。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 325.0345458984375,
+                        "height": 69.93417358398438
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 76,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "手形参考图",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 978.8087768554688,
+                        "y": 645.2369995117188,
+                        "width": 98.54351806640625,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "lv",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/lv.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 959.6869506835938,
+                        "y": 327.35479736328127,
+                        "width": 138.37640380859376,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "06-ready.png",
+            "target": "准印",
+            "phase": "Ready",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/zhun",
+            "index": 4,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "先放松双手",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 349.6064758300781,
+                        "width": 189.13995361328126,
+                        "height": 38.146026611328128
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 4 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "下一动作　准印\n双手自然放松。\n听到提示音后再开始。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 268.6104736328125,
+                        "height": 112.05343627929688
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 96,
+                    "requiredTextHeight": 156.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "把双手放到视野内",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 177.21929931640626,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 32,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "下一动作 · 现场实拍",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 934.3052978515625,
+                        "y": 645.2369995117188,
+                        "width": 187.5504150390625,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 36,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "zhun",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/zhun.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 879.0732421875,
+                        "y": 327.35479736328127,
+                        "width": 299.6038818359375,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "07-neutral.png",
+            "target": "矩印",
+            "phase": "Neutral",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/ju",
+            "index": 2,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "先放松双手",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 349.6064758300781,
+                        "width": 189.13995361328126,
+                        "height": 38.146026611328128
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 2 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "下一动作　矩印\n双手自然放松。\n听到提示音后再开始。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 268.6104736328125,
+                        "height": 112.05343627929688
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 96,
+                    "requiredTextHeight": 156.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　1.8 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "下一动作 · 现场实拍",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 934.3052978515625,
+                        "y": 645.2369995117188,
+                        "width": 187.5504150390625,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 36,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "ju",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/ju.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 882.3297729492188,
+                        "y": 327.35479736328127,
+                        "width": 293.09088134765627,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "08-enter.png",
+            "target": "准印",
+            "phase": "Enter",
+            "trialKind": "standard",
+            "guideKey": "SealCaptureGuide/zhun",
+            "index": 4,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "现在摆出　准印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 349.6064758300781,
+                        "width": 263.84228515625,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 4 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "左手在前，右手在后。\n前，指离自己胸口更远。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 297.21990966796877,
+                        "height": 70.72869873046875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 84,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.4 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "现场实拍",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 989.1399536132813,
+                        "y": 645.2369995117188,
+                        "width": 78.67584228515625,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 16,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "zhun",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/zhun.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 879.0732421875,
+                        "y": 327.35479736328127,
+                        "width": 299.6038818359375,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "09-exit.png",
+            "target": "矩印",
+            "phase": "Exit",
+            "trialKind": "standard",
+            "guideKey": "",
+            "index": 2,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "现在松开",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 349.6064758300781,
+                        "width": 150.99407958984376,
+                        "height": 38.146026611328128
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 16,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 2 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "放松双手，回到自然手位。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 366.88543701171877,
+                        "y": 417.9512634277344,
+                        "width": 326.6240234375,
+                        "height": 29.404083251953126
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 48,
+                    "requiredTextHeight": 52.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　1.6 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        },
+        {
+            "file": "10-open.png",
+            "target": "natural-open",
+            "phase": "Hold",
+            "trialKind": "standard",
+            "guideKey": "",
+            "index": 1,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持　自然张手",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 266.22637939453127,
+                        "height": 38.146026611328128
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 1 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "两手分开，自然张开手指。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 417.9512634277344,
+                        "width": 325.03460693359377,
+                        "height": 29.404083251953126
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 48,
+                    "requiredTextHeight": 52.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        },
+        {
+            "file": "11-fist.png",
+            "target": "fist",
+            "phase": "Hold",
+            "trialKind": "standard",
+            "guideKey": "",
+            "index": 7,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持　自然握拳",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 267.8157958984375,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 7 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 243.974609375,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 52,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "两手各自握拳，\n两个拳头分开。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 417.9512634277344,
+                        "width": 181.98760986328126,
+                        "height": 70.72869873046875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        },
+        {
+            "file": "12-nearmiss.png",
+            "target": "衡印",
+            "phase": "NearMiss",
+            "trialKind": "standard",
+            "guideKey": "",
+            "index": 12,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "松开，食指指地",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 267.02105712890627,
+                        "height": 38.9405517578125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 12 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "左手松开衡印，\n用左手食指指向地面。\n右手自然放在旁边。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 268.6104736328125,
+                        "height": 111.25881958007813
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 104,
+                    "requiredTextHeight": 156.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        },
+        {
+            "file": "13-cover.png",
+            "target": "衡印",
+            "phase": "Cover",
+            "trialKind": "standard",
+            "guideKey": "",
+            "index": 12,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持衡印，再遮挡",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 303.5775146484375,
+                        "height": 38.9405517578125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 32,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 12 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "左手保持刚才的衡印。\n右手轻挡左手指尖。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 268.6104736328125,
+                        "height": 69.93417358398438
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 76,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　1.8 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        },
+        {
+            "file": "14-precover.png",
+            "target": "衡印",
+            "phase": "PreCover",
+            "trialKind": "heng-covered-entry",
+            "guideKey": "",
+            "index": 15,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "先轻挡，左手放松",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 349.6064758300781,
+                        "width": 303.5775146484375,
+                        "height": 38.9405517578125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 32,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 15 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "左手保持松开。\n右手轻挡左手食指根附近。\n等双音后再摆衡印。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 325.82928466796877,
+                        "height": 111.25881958007813
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 112,
+                    "requiredTextHeight": 156.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.8 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        },
+        {
+            "file": "15-coveredenter.png",
+            "target": "衡印",
+            "phase": "CoveredEnter",
+            "trialKind": "heng-covered-entry",
+            "guideKey": "SealCaptureGuide/heng",
+            "index": 15,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "遮挡下摆出衡印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 264.636962890625,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 15 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "右手继续轻挡食指根。\n现在左手按图摆衡印。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 268.6104736328125,
+                        "height": 69.93417358398438
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 80,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.4 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "仅示左手 · 左手手背 · 实录骨骼示意",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 859.6029052734375,
+                        "y": 645.2369995117188,
+                        "width": 337.7498779296875,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 64,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "heng",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/heng.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 920.87841796875,
+                        "y": 327.35479736328127,
+                        "width": 215.9935302734375,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "16-coveredhold.png",
+            "target": "衡印",
+            "phase": "CoveredHold",
+            "trialKind": "heng-covered-entry",
+            "guideKey": "SealCaptureGuide/heng",
+            "index": 15,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "保持遮挡与衡印",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 264.636962890625,
+                        "height": 37.351165771484378
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 15 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "右手继续轻挡食指根。\n左手保持原来的衡印。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 268.6104736328125,
+                        "height": 69.93417358398438
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 80,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　2.2 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "仅示左手 · 左手手背 · 实录骨骼示意",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 859.6029052734375,
+                        "y": 645.2369995117188,
+                        "width": 337.7498779296875,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 64,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "heng",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/heng.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 920.87841796875,
+                        "y": 327.35479736328127,
+                        "width": 215.9935302734375,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "17-reveal.png",
+            "target": "衡印",
+            "phase": "Reveal",
+            "trialKind": "heng-covered-entry",
+            "guideKey": "SealCaptureGuide/heng",
+            "index": 15,
+            "guideVisible": true,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "移开右手",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 349.6064758300781,
+                        "width": 151.78875732421876,
+                        "height": 38.146026611328128
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 16,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 15 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "右手移到一旁，露出左手。\n左手继续保持衡印。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 325.82928466796877,
+                        "height": 69.93417358398438
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 84,
+                    "requiredTextHeight": 104.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　1.8 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                },
+                {
+                    "name": "Reference caption",
+                    "element": "Text",
+                    "text": "左手手背 · 实录骨骼示意",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 913.6428833007813,
+                        "y": 645.2369995117188,
+                        "width": 228.87530517578126,
+                        "height": 21.4571533203125
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 44,
+                    "requiredTextHeight": 36.0,
+                    "availableTextHeight": 56.0
+                },
+                {
+                    "name": "Hand shape reference",
+                    "element": "RawImage",
+                    "text": "",
+                    "texture": "heng",
+                    "textureAsset": "Assets/Resources/SealCaptureGuide/heng.png",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 920.87841796875,
+                        "y": 327.35479736328127,
+                        "width": 215.9935302734375,
+                        "height": 299.6041259765625
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 1.0,
+                        "height": 1.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                }
+            ]
+        },
+        {
+            "file": "18-coveredready.png",
+            "target": "衡印",
+            "phase": "Ready",
+            "trialKind": "heng-covered-entry",
+            "guideKey": "",
+            "index": 15,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "先放松双手",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 349.6064758300781,
+                        "width": 189.13995361328126,
+                        "height": 38.146026611328128
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 15 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "下一动作　先遮再摆衡印\n左手放松，右手放在旁边。\n等提示再挡。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 325.82928466796877,
+                        "height": 111.25881958007813
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 116,
+                    "requiredTextHeight": 156.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "把双手放到视野内",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 177.21929931640626,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 32,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        },
+        {
+            "file": "19-coveredneutral.png",
+            "target": "衡印",
+            "phase": "Neutral",
+            "trialKind": "heng-covered-entry",
+            "guideKey": "",
+            "index": 15,
+            "guideVisible": false,
+            "graphics": [
+                {
+                    "name": "Seal Capture Guide",
+                    "element": "Image",
+                    "text": "",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 339.07073974609377,
+                        "y": 266.95703125,
+                        "width": 921.8585815429688,
+                        "height": 438.67767333984377
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 4,
+                    "requiredTextHeight": 0.0,
+                    "availableTextHeight": 0.0
+                },
+                {
+                    "name": "实时特征与识别文字",
+                    "element": "Text",
+                    "text": "先放松双手",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 368.474853515625,
+                        "y": 349.6064758300781,
+                        "width": 189.13995361328126,
+                        "height": 38.146026611328128
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 20,
+                    "requiredTextHeight": 70.0,
+                    "availableTextHeight": 75.0
+                },
+                {
+                    "name": "Progress",
+                    "element": "Text",
+                    "text": "第 1 / 3 轮　　第 15 / 45 次",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 292.3876647949219,
+                        "width": 255.89520263671876,
+                        "height": 23.841278076171876
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 56,
+                    "requiredTextHeight": 39.0,
+                    "availableTextHeight": 45.0
+                },
+                {
+                    "name": "Instructions",
+                    "element": "Text",
+                    "text": "下一动作　先遮再摆衡印\n左手放松，右手放在旁边。\n等提示再挡。",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 417.9512634277344,
+                        "width": 325.82928466796877,
+                        "height": 111.25881958007813
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 116,
+                    "requiredTextHeight": 156.0,
+                    "availableTextHeight": 238.0
+                },
+                {
+                    "name": "Timing",
+                    "element": "Text",
+                    "text": "剩余　1.8 秒",
+                    "texture": "",
+                    "textureAsset": "",
+                    "bounds": {
+                        "serializedVersion": "2",
+                        "x": 367.68017578125,
+                        "y": 648.4158935546875,
+                        "width": 125.56341552734375,
+                        "height": 23.04638671875
+                    },
+                    "uv": {
+                        "serializedVersion": "2",
+                        "x": 0.0,
+                        "y": 0.0,
+                        "width": 0.0,
+                        "height": 0.0
+                    },
+                    "vertices": 28,
+                    "requiredTextHeight": 40.0,
+                    "availableTextHeight": 52.0
+                }
+            ]
+        }
+    ]
+}

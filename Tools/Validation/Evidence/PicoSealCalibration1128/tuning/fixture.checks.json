@@ -1,0 +1,40 @@
+{
+  "synthetic": true,
+  "assertions": [
+    "C raw absent, not accessed",
+    "empty full trial counted as miss",
+    "aborted/no tracking distinguished",
+    "unpresented trial separate",
+    "20 masked left-thumb observations in Cover only",
+    "no repeated confirmation",
+    "incomplete development cannot freeze"
+  ],
+  "trialsByTarget": {
+    "fist": {
+      "attempts": 1,
+      "completed": 0,
+      "hits": 0,
+      "misses": null,
+      "wrongTrials": 0,
+      "duplicate": 0,
+      "zeroIntentFrames": 0,
+      "noFreshLeftInIntent": 1,
+      "latenciesMs": [],
+      "medianMs": null
+    },
+    "衡印": {
+      "attempts": 2,
+      "completed": 2,
+      "hits": 1,
+      "misses": 1,
+      "wrongTrials": 0,
+      "duplicate": 0,
+      "zeroIntentFrames": 1,
+      "noFreshLeftInIntent": 1,
+      "latenciesMs": [
+        160.0
+      ],
+      "medianMs": 160.0
+    }
+  }
+}

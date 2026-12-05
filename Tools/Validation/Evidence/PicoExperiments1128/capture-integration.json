@@ -1,0 +1,24 @@
+[
+  {
+    "fixture": "integration-capture-v1",
+    "outcomes": {
+      "interrupted": 1,
+      "capture-complete-not-recognition-success": 30
+    },
+    "declaredTrials": 30,
+    "hashesVerified": 64,
+    "warnings": [],
+    "evidence": "synthetic capture file integration, not worn"
+  },
+  {
+    "fixture": "integration-capture-v2",
+    "outcomes": {
+      "interrupted": 1,
+      "capture-complete-not-recognition-success": 33
+    },
+    "declaredTrials": 33,
+    "hashesVerified": 70,
+    "warnings": [],
+    "evidence": "synthetic capture file integration, not worn"
+  }
+]

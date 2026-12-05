@@ -1,0 +1,2039 @@
+{
+  "schema": "P01-physical-trial-transitions/1",
+  "scope": "P01 development, physical trial 1..30 plus retry; smartphone front camera; no candidate outputs",
+  "source": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/3582cfdb52e90d3bec215c9eac92b658.mp4",
+  "sourceSha256": "651f0bc434d8a2f0347a4aa27394ac67eb1ad6dd440df7de1e26f4ebddabeb4f",
+  "attempts": [
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-164535-f1f2c1f6",
+      "round": 1,
+      "trial": 1,
+      "attempt": 1,
+      "groupId": "P01/T01",
+      "cueTarget": "衡印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": false,
+      "formCertainty": "unknown",
+      "leftVisibility": "无同期手机录像",
+      "rightVisibility": "无同期手机录像",
+      "observedEntry": null,
+      "observedRelease": null,
+      "staticHoldRef": null,
+      "postReleaseWindowId": null,
+      "evidence": [],
+      "notes": "无同期外拍，包括暂停作废的尝试；无正负标签。"
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-164535-f1f2c1f6",
+      "round": 1,
+      "trial": 2,
+      "attempt": 1,
+      "groupId": "P01/T02",
+      "cueTarget": "fist",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": false,
+      "formCertainty": "unknown",
+      "leftVisibility": "无同期手机录像",
+      "rightVisibility": "无同期手机录像",
+      "observedEntry": null,
+      "observedRelease": null,
+      "staticHoldRef": null,
+      "postReleaseWindowId": null,
+      "evidence": [],
+      "notes": "无同期外拍，包括暂停作废的尝试；无正负标签。"
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-164535-f1f2c1f6",
+      "round": 1,
+      "trial": 3,
+      "attempt": 1,
+      "groupId": "P01/T03",
+      "cueTarget": "矩印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": false,
+      "formCertainty": "unknown",
+      "leftVisibility": "无同期手机录像",
+      "rightVisibility": "无同期手机录像",
+      "observedEntry": null,
+      "observedRelease": null,
+      "staticHoldRef": null,
+      "postReleaseWindowId": null,
+      "evidence": [],
+      "notes": "无同期外拍，包括暂停作废的尝试；无正负标签。"
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-164535-f1f2c1f6",
+      "round": 1,
+      "trial": 4,
+      "attempt": 1,
+      "groupId": "P01/T04",
+      "cueTarget": "natural-open",
+      "terminal": "aborted-pause",
+      "photography": "external-front",
+      "phoneCovered": false,
+      "formCertainty": "unknown",
+      "leftVisibility": "无同期手机录像",
+      "rightVisibility": "无同期手机录像",
+      "observedEntry": null,
+      "observedRelease": null,
+      "staticHoldRef": null,
+      "postReleaseWindowId": null,
+      "evidence": [],
+      "notes": "无同期外拍，包括暂停作废的尝试；无正负标签。"
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 4,
+      "attempt": 2,
+      "groupId": "P01/T04",
+      "cueTarget": "natural-open",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-control",
+      "observation": "两手分开，手掌朝上，手指张开。",
+      "notes": "原片首帧双手已张开，起势左删失。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": null,
+      "entryStatus": "left-censored",
+      "observedRelease": {
+        "phoneSeconds": [
+          8.0,
+          8.2
+        ],
+        "sessionClockSec": [
+          21.631151,
+          21.831165
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 4,
+        "attempt": 2,
+        "phoneSeconds": [
+          5.37,
+          6.72
+        ],
+        "fineIndexId": "P01-existing-D001",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T04-A2",
+      "evidence": [
+        "sheets/04.jpg",
+        "release-detail/04.jpg"
+      ],
+      "cueExitPhoneSeconds": 7.334,
+      "cueEndPhoneSeconds": 9.135,
+      "releaseBracketMinusExitCueSeconds": [
+        0.666,
+        0.866
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 5,
+      "attempt": 1,
+      "groupId": "P01/T05",
+      "cueTarget": "律印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双手相扣、两根竖指并拢可辨，交扣处内侧手指有遮蔽。",
+      "notes": "提示前已开始扣手，初期竖指与余指调整；保持与终末分开清楚。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          10.0,
+          11.6
+        ],
+        "sessionClockSec": [
+          23.631292,
+          25.231406
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          16.9,
+          17.1
+        ],
+        "sessionClockSec": [
+          30.531782,
+          30.731796
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 5,
+        "attempt": 1,
+        "phoneSeconds": [
+          14.64,
+          15.99
+        ],
+        "fineIndexId": "P01-existing-D003",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T05-A1",
+      "evidence": [
+        "sheets/05.jpg",
+        "release-detail/05.jpg"
+      ],
+      "cueExitPhoneSeconds": 16.601,
+      "cueEndPhoneSeconds": 18.401,
+      "releaseBracketMinusExitCueSeconds": [
+        0.299,
+        0.499
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 6,
+      "attempt": 1,
+      "groupId": "P01/T06",
+      "cueTarget": "规印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双掌朝外，双手拇指与上端手指围成三角形。",
+      "notes": "抬手初段在图上缘，首个清楚三角形取保守界。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          20.4,
+          22.0
+        ],
+        "sessionClockSec": [
+          34.032031,
+          35.632144
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          27.4,
+          27.5
+        ],
+        "sessionClockSec": [
+          41.032528,
+          41.132535
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 6,
+        "attempt": 1,
+        "phoneSeconds": [
+          25.17,
+          26.52
+        ],
+        "fineIndexId": "P01-existing-D005",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T06-A1",
+      "evidence": [
+        "sheets/06.jpg",
+        "release-detail/06.jpg"
+      ],
+      "cueExitPhoneSeconds": 27.137,
+      "cueEndPhoneSeconds": 28.945,
+      "releaseBracketMinusExitCueSeconds": [
+        0.263,
+        0.363
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 7,
+      "attempt": 1,
+      "groupId": "P01/T07",
+      "cueTarget": "准印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "左掌对外、右手指向下贴近左掌根。正面可见相对方向和高度，前后深度未测。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          32.4,
+          33.6
+        ],
+        "sessionClockSec": [
+          46.032882,
+          47.232968
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          39.0,
+          39.1
+        ],
+        "sessionClockSec": [
+          52.633351,
+          52.733358
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 7,
+        "attempt": 1,
+        "phoneSeconds": [
+          36.69,
+          38.04
+        ],
+        "fineIndexId": "P01-existing-D006",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T07-A1",
+      "evidence": [
+        "sheets/07.jpg",
+        "release-detail/07.jpg"
+      ],
+      "cueExitPhoneSeconds": 38.656,
+      "cueEndPhoneSeconds": 40.457,
+      "releaseBracketMinusExitCueSeconds": [
+        0.344,
+        0.444
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 8,
+      "attempt": 1,
+      "groupId": "P01/T08",
+      "cueTarget": "衡印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "left-coarse",
+      "observation": "左手竖起与收回可见。示范要求左手四指伸直，拇指弯向食指根侧；本次正面外拍不足以连续看清该接触位置。",
+      "notes": "左手很早放下。随后另一手在腰旁短抬，未见持续左食指指地。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "左手外形可见，拇指接触位置不清。",
+      "rightVisibility": "多在身侧，能确认手臂位置，低处手指可能出框。",
+      "observationScope": "左手举起的粗轮廓",
+      "observedEntry": {
+        "phoneSeconds": [
+          46,
+          46.4
+        ],
+        "sessionClockSec": [
+          59.633848,
+          60.033876
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          51.2,
+          51.5
+        ],
+        "sessionClockSec": [
+          64.834217,
+          65.134238
+        ]
+      },
+      "releaseStatus": "coarse-visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 8,
+        "attempt": 1,
+        "phoneSeconds": [
+          48.99,
+          50.34
+        ],
+        "fineIndexId": null,
+        "semantics": "left-rough-form-only"
+      },
+      "postReleaseWindowId": "P01-release-T08-A1",
+      "evidence": [
+        "sheets/08.jpg",
+        "release-detail/08.jpg"
+      ],
+      "cueExitPhoneSeconds": 57.358,
+      "cueEndPhoneSeconds": 59.159,
+      "releaseBracketMinusExitCueSeconds": [
+        -6.158,
+        -5.858
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 9,
+      "attempt": 1,
+      "groupId": "P01/T09",
+      "cueTarget": "准印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "左掌对外、右手指向下贴近左掌根。正面可见相对方向和高度，前后深度未测。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          60.8,
+          61.6
+        ],
+        "sessionClockSec": [
+          74.434898,
+          75.234955
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          67.8,
+          67.9
+        ],
+        "sessionClockSec": [
+          81.435395,
+          81.535402
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 9,
+        "attempt": 1,
+        "phoneSeconds": [
+          65.6,
+          66.95
+        ],
+        "fineIndexId": "P01-existing-D013",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T09-A1",
+      "evidence": [
+        "sheets/09.jpg",
+        "release-detail/09.jpg"
+      ],
+      "cueExitPhoneSeconds": 67.559,
+      "cueEndPhoneSeconds": 69.358,
+      "releaseBracketMinusExitCueSeconds": [
+        0.241,
+        0.341
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 10,
+      "attempt": 1,
+      "groupId": "P01/T10",
+      "cueTarget": "规印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双掌朝外，双手拇指与上端手指围成三角形。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          73.2,
+          73.6
+        ],
+        "sessionClockSec": [
+          86.835778,
+          87.235807
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          79.2,
+          79.3
+        ],
+        "sessionClockSec": [
+          92.836204,
+          92.936211
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 10,
+        "attempt": 1,
+        "phoneSeconds": [
+          76.43,
+          77.78
+        ],
+        "fineIndexId": "P01-existing-D014",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T10-A1",
+      "evidence": [
+        "sheets/10.jpg",
+        "release-detail/10.jpg"
+      ],
+      "cueExitPhoneSeconds": 78.403,
+      "cueEndPhoneSeconds": 80.203,
+      "releaseBracketMinusExitCueSeconds": [
+        0.797,
+        0.897
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 11,
+      "attempt": 1,
+      "groupId": "P01/T11",
+      "cueTarget": "fist",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-control",
+      "observation": "两拳分开，各手手指屈起。",
+      "notes": "双拳曾提前出现后又张掌，起势记录紧邻已复核保持窗的再次合拳。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          84,
+          84.8
+        ],
+        "sessionClockSec": [
+          97.636545,
+          98.436602
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          89.7,
+          90.0
+        ],
+        "sessionClockSec": [
+          103.336949,
+          103.636971
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 11,
+        "attempt": 1,
+        "phoneSeconds": [
+          87.5,
+          88.85
+        ],
+        "fineIndexId": "P01-existing-D016",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T11-A1",
+      "evidence": [
+        "sheets/11.jpg",
+        "release-detail/11.jpg"
+      ],
+      "cueExitPhoneSeconds": 89.458,
+      "cueEndPhoneSeconds": 91.258,
+      "releaseBracketMinusExitCueSeconds": [
+        0.242,
+        0.542
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 12,
+      "attempt": 1,
+      "groupId": "P01/T12",
+      "cueTarget": "矩印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双手高位合握成一团，分开两拳与此有明显区别。掌内逐指交叉深度不可见。",
+      "notes": "正式中立前已开始合握。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          92.8,
+          93.2
+        ],
+        "sessionClockSec": [
+          106.437169,
+          106.837198
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          100.7,
+          100.9
+        ],
+        "sessionClockSec": [
+          114.33773,
+          114.537744
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 12,
+        "attempt": 1,
+        "phoneSeconds": [
+          98.5,
+          99.85
+        ],
+        "fineIndexId": "P01-existing-D018",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T12-A1",
+      "evidence": [
+        "sheets/12.jpg",
+        "release-detail/12.jpg"
+      ],
+      "cueExitPhoneSeconds": 100.459,
+      "cueEndPhoneSeconds": 102.259,
+      "releaseBracketMinusExitCueSeconds": [
+        0.241,
+        0.441
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 13,
+      "attempt": 1,
+      "groupId": "P01/T13",
+      "cueTarget": "natural-open",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-control",
+      "observation": "两手分开，手掌朝上，手指张开。",
+      "notes": "已离开向前摊掌位置，但手指后续离开清楚视域。握/张的准确指节解除点未知。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "正面摊掌的呈示动作",
+      "observedEntry": {
+        "phoneSeconds": [
+          105.6,
+          106.0
+        ],
+        "sessionClockSec": [
+          119.238078,
+          119.638106
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          111.3,
+          111.6
+        ],
+        "sessionClockSec": [
+          124.938483,
+          125.238504
+        ]
+      },
+      "releaseStatus": "coarse-visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 13,
+        "attempt": 1,
+        "phoneSeconds": [
+          107.78,
+          109.13
+        ],
+        "fineIndexId": "P01-existing-D019",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T13-A1",
+      "evidence": [
+        "sheets/13.jpg",
+        "release-detail/13.jpg"
+      ],
+      "cueExitPhoneSeconds": 109.748,
+      "cueEndPhoneSeconds": 111.549,
+      "releaseBracketMinusExitCueSeconds": [
+        1.552,
+        1.852
+      ],
+      "releaseAfterTrialComplete": true,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 14,
+      "attempt": 1,
+      "groupId": "P01/T14",
+      "cueTarget": "律印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双手相扣、两根竖指并拢可辨，交扣处内侧手指有遮蔽。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          113.6,
+          114
+        ],
+        "sessionClockSec": [
+          127.238646,
+          127.638674
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          119.2,
+          119.4
+        ],
+        "sessionClockSec": [
+          132.839043,
+          133.039057
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 14,
+        "attempt": 1,
+        "phoneSeconds": [
+          116.7,
+          118.45
+        ],
+        "fineIndexId": "P01-existing-D020",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T14-A1",
+      "evidence": [
+        "sheets/14.jpg",
+        "release-detail/14.jpg"
+      ],
+      "cueExitPhoneSeconds": 119.025,
+      "cueEndPhoneSeconds": 120.826,
+      "releaseBracketMinusExitCueSeconds": [
+        0.175,
+        0.375
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 1,
+      "trial": 15,
+      "attempt": 1,
+      "groupId": "P01/T15",
+      "cueTarget": "衡印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "left-coarse",
+      "observation": "左手竖起与收回可见。示范要求左手四指伸直，拇指弯向食指根侧；本次正面外拍不足以连续看清该接触位置。",
+      "notes": "左手单独抬起后手形多次调整，右手在前方遮盖、撤开。整次掌内构形未知。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "间歇有右掌相遮，揭开后左手轮廓可见，掌内接触不清。",
+      "rightVisibility": "右手遮盖与离开可见。",
+      "observationScope": "左手举起的粗轮廓",
+      "observedEntry": {
+        "phoneSeconds": [
+          126.0,
+          126.8
+        ],
+        "sessionClockSec": [
+          139.639526,
+          140.439583
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          136.8,
+          137.1
+        ],
+        "sessionClockSec": [
+          150.440293,
+          150.740314
+        ]
+      },
+      "releaseStatus": "coarse-visible-exit",
+      "additionalTransitions": [
+        {
+          "event": "right-cover-reveal",
+          "phoneSeconds": [
+            134.4,
+            134.8
+          ],
+          "sessionClockSec": [
+            148.040122,
+            148.440151
+          ],
+          "note": "右手撤开左掌仍举；不是左手退出。"
+        }
+      ],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 15,
+        "attempt": 1,
+        "phoneSeconds": [
+          132.05,
+          133.4
+        ],
+        "fineIndexId": null,
+        "semantics": "projection-overlap-only"
+      },
+      "postReleaseWindowId": "P01-release-T15-A1",
+      "evidence": [
+        "sheets/15.jpg",
+        "release-detail/15.jpg"
+      ],
+      "cueExitPhoneSeconds": 136.028,
+      "cueEndPhoneSeconds": 137.828,
+      "releaseBracketMinusExitCueSeconds": [
+        0.772,
+        1.072
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 16,
+      "attempt": 1,
+      "groupId": "P01/T16",
+      "cueTarget": "矩印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双手高位合握成一团，分开两拳与此有明显区别。掌内逐指交叉深度不可见。",
+      "notes": "前一个准备动作已预摆矩印，142.00 秒先松手，然后重新合握。起势栏针对再次合握。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          142.4,
+          142.8
+        ],
+        "sessionClockSec": [
+          156.04069,
+          156.440718
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          149.3,
+          149.5
+        ],
+        "sessionClockSec": [
+          162.94118,
+          163.141194
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [
+        {
+          "event": "prior-rehearsal-release",
+          "phoneSeconds": [
+            141.6,
+            142.0
+          ],
+          "sessionClockSec": [
+            155.240633,
+            155.640662
+          ],
+          "note": "本试次正式成形之前松开过一次。"
+        }
+      ],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 16,
+        "attempt": 1,
+        "phoneSeconds": [
+          147.28,
+          148.63
+        ],
+        "fineIndexId": "P01-existing-D026",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T16-A1",
+      "evidence": [
+        "sheets/16.jpg",
+        "release-detail/16.jpg"
+      ],
+      "cueExitPhoneSeconds": 149.238,
+      "cueEndPhoneSeconds": 151.039,
+      "releaseBracketMinusExitCueSeconds": [
+        0.062,
+        0.262
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 17,
+      "attempt": 1,
+      "groupId": "P01/T17",
+      "cueTarget": "fist",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-control",
+      "observation": "两拳分开，各手手指屈起。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          154.8,
+          155.2
+        ],
+        "sessionClockSec": [
+          168.44157,
+          168.841599
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          160.4,
+          160.7
+        ],
+        "sessionClockSec": [
+          174.041968,
+          174.341989
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 17,
+        "attempt": 1,
+        "phoneSeconds": [
+          158.02,
+          159.37
+        ],
+        "fineIndexId": "P01-existing-D027",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T17-A1",
+      "evidence": [
+        "sheets/17.jpg",
+        "release-detail/17.jpg"
+      ],
+      "cueExitPhoneSeconds": 159.972,
+      "cueEndPhoneSeconds": 161.772,
+      "releaseBracketMinusExitCueSeconds": [
+        0.428,
+        0.728
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 18,
+      "attempt": 1,
+      "groupId": "P01/T18",
+      "cueTarget": "natural-open",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-control",
+      "observation": "两手分开，手掌朝上，手指张开。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          162.8,
+          163.6
+        ],
+        "sessionClockSec": [
+          176.442138,
+          177.242195
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          171.2,
+          171.4
+        ],
+        "sessionClockSec": [
+          184.842734,
+          185.042748
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 18,
+        "attempt": 1,
+        "phoneSeconds": [
+          169.02,
+          170.37
+        ],
+        "fineIndexId": "P01-existing-D028",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T18-A1",
+      "evidence": [
+        "sheets/18.jpg",
+        "release-detail/18.jpg"
+      ],
+      "cueExitPhoneSeconds": 170.973,
+      "cueEndPhoneSeconds": 172.772,
+      "releaseBracketMinusExitCueSeconds": [
+        0.227,
+        0.427
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 19,
+      "attempt": 1,
+      "groupId": "P01/T19",
+      "cueTarget": "衡印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "left-coarse",
+      "observation": "左手竖起与收回可见。示范要求左手四指伸直，拇指弯向食指根侧；本次正面外拍不足以连续看清该接触位置。",
+      "notes": "可见左手四长指的整体轮廓与升降，拇指接触食指根的准确位置不清楚。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "左手外形可见，拇指接触位置不清。",
+      "rightVisibility": "多在身侧，能确认手臂位置，低处手指可能出框。",
+      "observationScope": "左手举起的粗轮廓",
+      "observedEntry": {
+        "phoneSeconds": [
+          174.8,
+          175.6
+        ],
+        "sessionClockSec": [
+          188.44299,
+          189.243046
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          181.9,
+          182.3
+        ],
+        "sessionClockSec": [
+          195.543494,
+          195.943522
+        ]
+      },
+      "releaseStatus": "coarse-visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 19,
+        "attempt": 1,
+        "phoneSeconds": [
+          179.57,
+          180.92
+        ],
+        "fineIndexId": null,
+        "semantics": "left-rough-form-only"
+      },
+      "postReleaseWindowId": "P01-release-T19-A1",
+      "evidence": [
+        "sheets/19.jpg",
+        "release-detail/19.jpg"
+      ],
+      "cueExitPhoneSeconds": 181.526,
+      "cueEndPhoneSeconds": 183.328,
+      "releaseBracketMinusExitCueSeconds": [
+        0.374,
+        0.774
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 20,
+      "attempt": 1,
+      "groupId": "P01/T20",
+      "cueTarget": "准印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "左掌对外、右手指向下贴近左掌根。正面可见相对方向和高度，前后深度未测。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          186,
+          186.8
+        ],
+        "sessionClockSec": [
+          199.643785,
+          200.443841
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          192.2,
+          192.4
+        ],
+        "sessionClockSec": [
+          205.844225,
+          206.044239
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 20,
+        "attempt": 1,
+        "phoneSeconds": [
+          190.13,
+          191.48
+        ],
+        "fineIndexId": "P01-existing-D031",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T20-A1",
+      "evidence": [
+        "sheets/20.jpg",
+        "release-detail/20.jpg"
+      ],
+      "cueExitPhoneSeconds": 192.084,
+      "cueEndPhoneSeconds": 193.884,
+      "releaseBracketMinusExitCueSeconds": [
+        0.116,
+        0.316
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 21,
+      "attempt": 1,
+      "groupId": "P01/T21",
+      "cueTarget": "规印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双掌朝外，双手拇指与上端手指围成三角形。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          198,
+          198.8
+        ],
+        "sessionClockSec": [
+          211.644636,
+          212.444693
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          203.4,
+          203.5
+        ],
+        "sessionClockSec": [
+          217.04502,
+          217.145027
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 21,
+        "attempt": 1,
+        "phoneSeconds": [
+          201.16,
+          202.51
+        ],
+        "fineIndexId": "P01-existing-D032",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T21-A1",
+      "evidence": [
+        "sheets/21.jpg",
+        "release-detail/21.jpg"
+      ],
+      "cueExitPhoneSeconds": 203.107,
+      "cueEndPhoneSeconds": 204.907,
+      "releaseBracketMinusExitCueSeconds": [
+        0.293,
+        0.393
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 22,
+      "attempt": 1,
+      "groupId": "P01/T22",
+      "cueTarget": "律印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双手相扣、两根竖指并拢可辨，交扣处内侧手指有遮蔽。",
+      "notes": "双手分开晚于退出提示，也晚于本试次结束。事件仍属于这次已持有的律印；按会话时钟找相应连续手帧，切试次时不可回填。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          209.6,
+          210.0
+        ],
+        "sessionClockSec": [
+          223.24546,
+          223.645488
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          215.4,
+          215.6
+        ],
+        "sessionClockSec": [
+          229.045871,
+          229.245886
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 22,
+        "attempt": 1,
+        "phoneSeconds": [
+          211.5,
+          213.08
+        ],
+        "fineIndexId": "P01-existing-D034",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T22-A1",
+      "evidence": [
+        "sheets/22.jpg",
+        "release-detail/22.jpg"
+      ],
+      "cueExitPhoneSeconds": 213.685,
+      "cueEndPhoneSeconds": 215.485,
+      "releaseBracketMinusExitCueSeconds": [
+        1.715,
+        1.915
+      ],
+      "releaseAfterTrialComplete": true,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 23,
+      "attempt": 1,
+      "groupId": "P01/T23",
+      "cueTarget": "规印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双掌朝外，双手拇指与上端手指围成三角形。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          218.4,
+          219.2
+        ],
+        "sessionClockSec": [
+          232.046084,
+          232.846141
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          223.1,
+          223.2
+        ],
+        "sessionClockSec": [
+          236.746418,
+          236.846425
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 23,
+        "attempt": 1,
+        "phoneSeconds": [
+          221,
+          222.35
+        ],
+        "fineIndexId": "P01-existing-D035",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T23-A1",
+      "evidence": [
+        "sheets/23.jpg",
+        "release-detail/23.jpg"
+      ],
+      "cueExitPhoneSeconds": 222.952,
+      "cueEndPhoneSeconds": 224.752,
+      "releaseBracketMinusExitCueSeconds": [
+        0.148,
+        0.248
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 24,
+      "attempt": 1,
+      "groupId": "P01/T24",
+      "cueTarget": "fist",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-control",
+      "observation": "两拳分开，各手手指屈起。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          225.6,
+          226.4
+        ],
+        "sessionClockSec": [
+          239.246595,
+          240.046652
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          233.7,
+          234.0
+        ],
+        "sessionClockSec": [
+          247.34717,
+          247.647192
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 24,
+        "attempt": 1,
+        "phoneSeconds": [
+          231.44,
+          232.79
+        ],
+        "fineIndexId": "P01-existing-D037",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T24-A1",
+      "evidence": [
+        "sheets/24.jpg",
+        "release-detail/24.jpg"
+      ],
+      "cueExitPhoneSeconds": 233.387,
+      "cueEndPhoneSeconds": 235.197,
+      "releaseBracketMinusExitCueSeconds": [
+        0.313,
+        0.613
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 25,
+      "attempt": 1,
+      "groupId": "P01/T25",
+      "cueTarget": "衡印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "left-coarse",
+      "observation": "左手竖起与收回可见。示范要求左手四指伸直，拇指弯向食指根侧；本次正面外拍不足以连续看清该接触位置。",
+      "notes": "右手靠近、移开时左手仍举着；相机中左手下降另行标记。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "间歇有右掌相遮，揭开后左手轮廓可见，掌内接触不清。",
+      "rightVisibility": "右手遮盖与离开可见。",
+      "observationScope": "左手举起的粗轮廓",
+      "observedEntry": {
+        "phoneSeconds": [
+          236,
+          236.8
+        ],
+        "sessionClockSec": [
+          249.647334,
+          250.44739
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          248.6,
+          248.9
+        ],
+        "sessionClockSec": [
+          262.248228,
+          262.548249
+        ]
+      },
+      "releaseStatus": "coarse-visible-exit",
+      "additionalTransitions": [
+        {
+          "event": "right-cover-reveal",
+          "phoneSeconds": [
+            247.2,
+            247.6
+          ],
+          "sessionClockSec": [
+            260.848128,
+            261.248157
+          ],
+          "note": "右手离开，左手仍维持到 248.6 秒。"
+        }
+      ],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 25,
+        "attempt": 1,
+        "phoneSeconds": [
+          241.97,
+          243.32
+        ],
+        "fineIndexId": null,
+        "semantics": "left-rough-form-only"
+      },
+      "postReleaseWindowId": "P01-release-T25-A1",
+      "evidence": [
+        "sheets/25.jpg",
+        "release-detail/25.jpg"
+      ],
+      "cueExitPhoneSeconds": 250.331,
+      "cueEndPhoneSeconds": 252.131,
+      "releaseBracketMinusExitCueSeconds": [
+        -1.731,
+        -1.431
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 26,
+      "attempt": 1,
+      "groupId": "P01/T26",
+      "cueTarget": "矩印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双手高位合握成一团，分开两拳与此有明显区别。掌内逐指交叉深度不可见。",
+      "notes": "",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          253.2,
+          254.0
+        ],
+        "sessionClockSec": [
+          266.848554,
+          267.648611
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          261.5,
+          261.7
+        ],
+        "sessionClockSec": [
+          275.149143,
+          275.349158
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 26,
+        "attempt": 1,
+        "phoneSeconds": [
+          258.74,
+          260.09
+        ],
+        "fineIndexId": "P01-existing-D044",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T26-A1",
+      "evidence": [
+        "sheets/26.jpg",
+        "release-detail/26.jpg"
+      ],
+      "cueExitPhoneSeconds": 260.687,
+      "cueEndPhoneSeconds": 262.498,
+      "releaseBracketMinusExitCueSeconds": [
+        0.813,
+        1.013
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 27,
+      "attempt": 1,
+      "groupId": "P01/T27",
+      "cueTarget": "natural-open",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-control",
+      "observation": "两手分开，手掌朝上，手指张开。",
+      "notes": "张开动作提前终止；272.40–273.60 秒又一次两掌摊开，不能整段续标为已退出张手。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          263.2,
+          264
+        ],
+        "sessionClockSec": [
+          276.849264,
+          277.649321
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          269.5,
+          269.7
+        ],
+        "sessionClockSec": [
+          283.149711,
+          283.349725
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [
+        {
+          "event": "open-reappears",
+          "phoneSeconds": [
+            272.0,
+            272.4
+          ],
+          "sessionClockSec": [
+            285.649889,
+            286.049917
+          ],
+          "note": "双掌再次摊开；此前的回收标签到此为止。"
+        }
+      ],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 27,
+        "attempt": 1,
+        "phoneSeconds": [
+          267,
+          269.16
+        ],
+        "fineIndexId": "P01-existing-D045",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T27-A1",
+      "evidence": [
+        "sheets/27.jpg",
+        "release-detail/27.jpg"
+      ],
+      "cueExitPhoneSeconds": 271.554,
+      "cueEndPhoneSeconds": 273.354,
+      "releaseBracketMinusExitCueSeconds": [
+        -2.054,
+        -1.854
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 28,
+      "attempt": 1,
+      "groupId": "P01/T28",
+      "cueTarget": "准印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "左掌对外、右手指向下贴近左掌根。正面可见相对方向和高度，前后深度未测。",
+      "notes": "中间右手翻起形成另一轮廓，之后重新摆准印；不得把第一进入和最终退出之间全当作准印。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          274.4,
+          274.8
+        ],
+        "sessionClockSec": [
+          288.050059,
+          288.450087
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          281.7,
+          281.8
+        ],
+        "sessionClockSec": [
+          295.350577,
+          295.450584
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [
+        {
+          "event": "midtrial-shape-lost",
+          "phoneSeconds": [
+            276.4,
+            276.8
+          ],
+          "sessionClockSec": [
+            290.050201,
+            290.450229
+          ],
+          "note": "右手翻起，两手近三角；不能确证规印。"
+        },
+        {
+          "event": "midtrial-shape-reformed",
+          "phoneSeconds": [
+            277.2,
+            277.6
+          ],
+          "sessionClockSec": [
+            290.850258,
+            291.250286
+          ],
+          "note": "右手再次向下靠近左掌根。"
+        }
+      ],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 28,
+        "attempt": 1,
+        "phoneSeconds": [
+          278.89,
+          280.24
+        ],
+        "fineIndexId": "P01-existing-D050",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T28-A1",
+      "evidence": [
+        "sheets/28.jpg",
+        "release-detail/28.jpg"
+      ],
+      "cueExitPhoneSeconds": 280.844,
+      "cueEndPhoneSeconds": 282.655,
+      "releaseBracketMinusExitCueSeconds": [
+        0.856,
+        0.956
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 29,
+      "attempt": 1,
+      "groupId": "P01/T29",
+      "cueTarget": "律印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "both-visible-form",
+      "observation": "双手相扣、两根竖指并拢可辨，交扣处内侧手指有遮蔽。",
+      "notes": "起势先于本试次的中立提示。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "rightVisibility": "起势与保持可辨；退出时按证据帧判。",
+      "observationScope": "两手可见构形",
+      "observedEntry": {
+        "phoneSeconds": [
+          284,
+          284.8
+        ],
+        "sessionClockSec": [
+          297.65074,
+          298.450797
+        ]
+      },
+      "entryStatus": "bracketed",
+      "observedRelease": {
+        "phoneSeconds": [
+          291.5,
+          291.7
+        ],
+        "sessionClockSec": [
+          305.151273,
+          305.351287
+        ]
+      },
+      "releaseStatus": "visible-exit",
+      "additionalTransitions": [],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 29,
+        "attempt": 1,
+        "phoneSeconds": [
+          289.43,
+          290.78
+        ],
+        "fineIndexId": "P01-existing-D052",
+        "semantics": "prior-human-hold"
+      },
+      "postReleaseWindowId": "P01-release-T29-A1",
+      "evidence": [
+        "sheets/29.jpg",
+        "release-detail/29.jpg"
+      ],
+      "cueExitPhoneSeconds": 291.378,
+      "cueEndPhoneSeconds": 293.188,
+      "releaseBracketMinusExitCueSeconds": [
+        0.122,
+        0.322
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    },
+    {
+      "wearer": "P01",
+      "sessionId": "native-20261128-171217-4682fa7c",
+      "round": 2,
+      "trial": 30,
+      "attempt": 1,
+      "groupId": "P01/T30",
+      "cueTarget": "衡印",
+      "terminal": "trial-complete",
+      "photography": "external-front",
+      "phoneCovered": true,
+      "formCertainty": "left-coarse",
+      "observation": "左手竖起与收回可见。示范要求左手四指伸直，拇指弯向食指根侧；本次正面外拍不足以连续看清该接触位置。",
+      "notes": "右手反复遮住左掌。能确认右手撤开后左手仍竖起及最终下降，无法确定本次左手首次成形时刻。",
+      "sampleRateHz": {
+        "attempt": 2.5,
+        "finalRelease": 10
+      },
+      "leftVisibility": "间歇有右掌相遮，揭开后左手轮廓可见，掌内接触不清。",
+      "rightVisibility": "右手遮盖与离开可见。",
+      "observationScope": "左手举起的粗轮廓",
+      "observedEntry": null,
+      "entryStatus": "occlusion-and-repositioning",
+      "observedRelease": {
+        "phoneSeconds": [
+          307.9,
+          308.2
+        ],
+        "sessionClockSec": [
+          321.552437,
+          321.852458
+        ]
+      },
+      "releaseStatus": "coarse-visible-exit",
+      "additionalTransitions": [
+        {
+          "event": "cover-broken-midtrial",
+          "phoneSeconds": [
+            300.8,
+            301.6
+          ],
+          "sessionClockSec": [
+            314.451933,
+            315.25199
+          ],
+          "note": "两手暂分开，随后再次靠拢。"
+        },
+        {
+          "event": "right-cover-reveal",
+          "phoneSeconds": [
+            306.0,
+            306.8
+          ],
+          "sessionClockSec": [
+            319.652302,
+            320.452359
+          ],
+          "note": "右手撤离后左手仍高举。"
+        }
+      ],
+      "staticHoldRef": {
+        "path": "Library/SealCalibration1128/ThreeWearers/P01Review/phone/visual/visual-trials.json",
+        "trial": 30,
+        "attempt": 1,
+        "phoneSeconds": [
+          302.99,
+          303.5
+        ],
+        "fineIndexId": null,
+        "semantics": "projection-overlap-only"
+      },
+      "postReleaseWindowId": "P01-release-T30-A1",
+      "evidence": [
+        "sheets/30.jpg",
+        "release-detail/30.jpg"
+      ],
+      "cueExitPhoneSeconds": 307.386,
+      "cueEndPhoneSeconds": 309.187,
+      "releaseBracketMinusExitCueSeconds": [
+        0.514,
+        0.814
+      ],
+      "releaseAfterTrialComplete": false,
+      "expectedSealWithinBoundary": null
+    }
+  ]
+}

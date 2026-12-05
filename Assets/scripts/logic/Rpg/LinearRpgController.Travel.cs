@@ -110,6 +110,9 @@ namespace NarutoVR.SealCombat.Rpg
             arriving.checkpointId = fresh.checkpointId;
             arriving.completedStageIds = fresh.completedStageIds;
             arriving.claimedRewardIds = fresh.claimedRewardIds;
+            arriving.completedFlowIds = (arriving.completedFlowIds ?? new List<string>())
+                .Union(fresh.completedFlowIds ?? new List<string>(), StringComparer.Ordinal)
+                .ToList();
             arriving.discoveredSkillIds = arriving.discoveredSkillIds.Union(fresh.discoveredSkillIds).ToList();
             arriving.unlockedSkillIds = arriving.unlockedSkillIds.Union(fresh.unlockedSkillIds).ToList();
             arriving.checkpoint.health = Mathf.Min(arriving.checkpoint.health, Player.MaxHealth);

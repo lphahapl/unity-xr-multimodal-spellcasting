@@ -1,0 +1,328 @@
+{
+  "schema": 1,
+  "manifestSha256": "70700ae251fa2f930e580fc3630f014861c0cac1b38bbfcca7ec297c59f16a3a",
+  "example": true,
+  "batchId": "PICO-PARTICIPANTS-1128",
+  "status": "example-only",
+  "errors": [],
+  "unrecordedParticipants": [
+    "P02",
+    "P03"
+  ],
+  "incompleteSessions": [],
+  "trials": [
+    {
+      "participantId": "P01",
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 1,
+      "attempt": 1,
+      "target": "原屏显印",
+      "trialKind": "unknown",
+      "templateVersionId": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+      "templateUse": "offline-replay",
+      "dataRole": "evaluation-candidate",
+      "templateIdentity": {
+        "publicationSha256": "6af3c20af1a382e48e5e2c851a00ed5c4755ea903ca292f558f7b2e091437db3",
+        "profileHashes": {
+          "衡印": "f239fbe9b94b65f503ea8cb880f85d34ee70547535012ad86e6ee1cb38e13e94"
+        }
+      },
+      "captureIdentity": {
+        "package": "com.narutovr.pico.sealcapture",
+        "appVersion": "1.1.0",
+        "build": "SYNTHETIC-CAPTURE-BUILD-GUID",
+        "platform": "Android",
+        "device": "unknown",
+        "protocolVersion": 2,
+        "apkSha256": "unknown; capture session is not an installed-APK hash receipt"
+      },
+      "negativeReviewStatus": "reviewed-selected-sha",
+      "negativeEligibleIntervals": [
+        {
+          "sessionId": "native-20000101-000000-00000099",
+          "round": 1,
+          "trial": 1,
+          "attempt": 1,
+          "start": 1.4,
+          "end": 2.3,
+          "seconds": 0.8999999999999999,
+          "bounds": "[start,end)",
+          "raw": "hands-1.jsonl",
+          "features": "hands-1.features.jsonl",
+          "externalAction": "separated-fists",
+          "observationFileSha256": "631169ca1c0e3e89cef37ea15e2b00f3cdee9d2c7c82286c060b2cc5b504c855",
+          "reviewedSha256": "3208146ae8e851dc5dcd462a33e70c7ea7025d659b9b5f72d50e6e8ff32c140f",
+          "sourceCueEventId": "native-20000101-000000-00000099:events:2"
+        }
+      ],
+      "negativeEligibleSeconds": 0.8999999999999999,
+      "sourceSplit": [],
+      "evaluationPartition": "negative-analysis",
+      "collectionRole": "negative",
+      "externalActionSegments": [
+        {
+          "trial": 1,
+          "attempt": 1,
+          "intendedExternalAction": "separated-fists",
+          "observedAction": null,
+          "originalScreenTarget": "原屏显印",
+          "raw": "hands-1.jsonl",
+          "features": "hands-1.features.jsonl",
+          "start": 1,
+          "end": 3.4,
+          "observationStatus": "unknown",
+          "eligibleNegative": false,
+          "eligibleInterval": null
+        }
+      ],
+      "captureOutcome": "capture-complete-not-recognition-success",
+      "videos": [],
+      "videoStatus": "not-provided",
+      "independence": "unverified",
+      "wearerAttribution": "operator-declared"
+    },
+    {
+      "participantId": "P01",
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 2,
+      "attempt": 1,
+      "target": "原屏显印",
+      "trialKind": "unknown",
+      "templateVersionId": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+      "templateUse": "offline-replay",
+      "dataRole": "evaluation-candidate",
+      "templateIdentity": {
+        "publicationSha256": "6af3c20af1a382e48e5e2c851a00ed5c4755ea903ca292f558f7b2e091437db3",
+        "profileHashes": {
+          "衡印": "f239fbe9b94b65f503ea8cb880f85d34ee70547535012ad86e6ee1cb38e13e94"
+        }
+      },
+      "captureIdentity": {
+        "package": "com.narutovr.pico.sealcapture",
+        "appVersion": "1.1.0",
+        "build": "SYNTHETIC-CAPTURE-BUILD-GUID",
+        "platform": "Android",
+        "device": "unknown",
+        "protocolVersion": 2,
+        "apkSha256": "unknown; capture session is not an installed-APK hash receipt"
+      },
+      "negativeReviewStatus": "reviewed-selected-sha",
+      "negativeEligibleIntervals": [],
+      "negativeEligibleSeconds": 0,
+      "sourceSplit": [],
+      "evaluationPartition": "negative-analysis",
+      "collectionRole": "negative",
+      "externalActionSegments": [
+        {
+          "trial": 2,
+          "attempt": 1,
+          "intendedExternalAction": "adjacent-fists-fingers-not-interlocked",
+          "observedAction": null,
+          "originalScreenTarget": "原屏显印",
+          "raw": "hands-2.jsonl",
+          "features": "hands-2.features.jsonl",
+          "start": 5,
+          "end": 7.4,
+          "observationStatus": "unknown",
+          "eligibleNegative": false,
+          "eligibleInterval": null
+        }
+      ],
+      "captureOutcome": "capture-complete-not-recognition-success",
+      "videos": [],
+      "videoStatus": "not-provided",
+      "independence": "unverified",
+      "wearerAttribution": "operator-declared"
+    },
+    {
+      "participantId": "P01",
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 3,
+      "attempt": 1,
+      "target": "原屏显印",
+      "trialKind": "unknown",
+      "templateVersionId": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+      "templateUse": "offline-replay",
+      "dataRole": "evaluation-candidate",
+      "templateIdentity": {
+        "publicationSha256": "6af3c20af1a382e48e5e2c851a00ed5c4755ea903ca292f558f7b2e091437db3",
+        "profileHashes": {
+          "衡印": "f239fbe9b94b65f503ea8cb880f85d34ee70547535012ad86e6ee1cb38e13e94"
+        }
+      },
+      "captureIdentity": {
+        "package": "com.narutovr.pico.sealcapture",
+        "appVersion": "1.1.0",
+        "build": "SYNTHETIC-CAPTURE-BUILD-GUID",
+        "platform": "Android",
+        "device": "unknown",
+        "protocolVersion": 2,
+        "apkSha256": "unknown; capture session is not an installed-APK hash receipt"
+      },
+      "negativeReviewStatus": "reviewed-selected-sha",
+      "negativeEligibleIntervals": [
+        {
+          "sessionId": "native-20000101-000000-00000099",
+          "round": 1,
+          "trial": 3,
+          "attempt": 1,
+          "start": 9.4,
+          "end": 10.3,
+          "seconds": 0.9000000000000004,
+          "bounds": "[start,end)",
+          "raw": "hands-3.jsonl",
+          "features": "hands-3.features.jsonl",
+          "externalAction": "zhun-swap-depth-only-left-front-to-back",
+          "observationFileSha256": "631169ca1c0e3e89cef37ea15e2b00f3cdee9d2c7c82286c060b2cc5b504c855",
+          "reviewedSha256": "3208146ae8e851dc5dcd462a33e70c7ea7025d659b9b5f72d50e6e8ff32c140f",
+          "sourceCueEventId": "native-20000101-000000-00000099:events:10"
+        }
+      ],
+      "negativeEligibleSeconds": 0.9000000000000004,
+      "sourceSplit": [],
+      "evaluationPartition": "negative-analysis",
+      "collectionRole": "negative",
+      "externalActionSegments": [
+        {
+          "trial": 3,
+          "attempt": 1,
+          "intendedExternalAction": "zhun-swap-depth-only-left-front-to-back",
+          "observedAction": null,
+          "originalScreenTarget": "原屏显印",
+          "raw": "hands-3.jsonl",
+          "features": "hands-3.features.jsonl",
+          "start": 9,
+          "end": 11.4,
+          "observationStatus": "unknown",
+          "eligibleNegative": false,
+          "eligibleInterval": null
+        }
+      ],
+      "captureOutcome": "capture-complete-not-recognition-success",
+      "videos": [],
+      "videoStatus": "not-provided",
+      "independence": "unverified",
+      "wearerAttribution": "operator-declared"
+    },
+    {
+      "participantId": "P01",
+      "sessionId": "native-20000101-000000-00000099",
+      "round": 1,
+      "trial": 4,
+      "attempt": 1,
+      "target": "原屏显印",
+      "trialKind": "unknown",
+      "templateVersionId": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+      "templateUse": "offline-replay",
+      "dataRole": "evaluation-candidate",
+      "templateIdentity": {
+        "publicationSha256": "6af3c20af1a382e48e5e2c851a00ed5c4755ea903ca292f558f7b2e091437db3",
+        "profileHashes": {
+          "衡印": "f239fbe9b94b65f503ea8cb880f85d34ee70547535012ad86e6ee1cb38e13e94"
+        }
+      },
+      "captureIdentity": {
+        "package": "com.narutovr.pico.sealcapture",
+        "appVersion": "1.1.0",
+        "build": "SYNTHETIC-CAPTURE-BUILD-GUID",
+        "platform": "Android",
+        "device": "unknown",
+        "protocolVersion": 2,
+        "apkSha256": "unknown; capture session is not an installed-APK hash receipt"
+      },
+      "negativeReviewStatus": "reviewed-selected-sha",
+      "negativeEligibleIntervals": [],
+      "negativeEligibleSeconds": 0,
+      "sourceSplit": [],
+      "evaluationPartition": "negative-analysis",
+      "collectionRole": "negative",
+      "externalActionSegments": [
+        {
+          "trial": 4,
+          "attempt": 1,
+          "intendedExternalAction": "everyday-grasp",
+          "observedAction": null,
+          "originalScreenTarget": "原屏显印",
+          "raw": "hands-4.jsonl",
+          "features": "hands-4.features.jsonl",
+          "start": 13,
+          "end": 15.4,
+          "observationStatus": "unknown",
+          "eligibleNegative": false,
+          "eligibleInterval": null
+        }
+      ],
+      "captureOutcome": "capture-complete-not-recognition-success",
+      "videos": [],
+      "videoStatus": "not-provided",
+      "independence": "unverified",
+      "wearerAttribution": "operator-declared"
+    }
+  ],
+  "negativeDenominators": [
+    {
+      "participantId": "P01",
+      "sessionId": "native-20000101-000000-00000099",
+      "templateVersionId": "templates-aec7e498b2e1fc70bc18c73d0db4aa3d201d5b78b28f242f2ef7a99044cd5725",
+      "dataRole": "evaluation-candidate",
+      "templateUse": "offline-replay",
+      "example": true,
+      "reviewState": "reviewed-selected-sha",
+      "intervals": [
+        {
+          "sessionId": "native-20000101-000000-00000099",
+          "round": 1,
+          "trial": 1,
+          "attempt": 1,
+          "start": 1.4,
+          "end": 2.3,
+          "seconds": 0.8999999999999999,
+          "bounds": "[start,end)",
+          "raw": "hands-1.jsonl",
+          "features": "hands-1.features.jsonl",
+          "externalAction": "separated-fists",
+          "observationFileSha256": "631169ca1c0e3e89cef37ea15e2b00f3cdee9d2c7c82286c060b2cc5b504c855",
+          "reviewedSha256": "3208146ae8e851dc5dcd462a33e70c7ea7025d659b9b5f72d50e6e8ff32c140f",
+          "sourceCueEventId": "native-20000101-000000-00000099:events:2"
+        },
+        {
+          "sessionId": "native-20000101-000000-00000099",
+          "round": 1,
+          "trial": 3,
+          "attempt": 1,
+          "start": 9.4,
+          "end": 10.3,
+          "seconds": 0.9000000000000004,
+          "bounds": "[start,end)",
+          "raw": "hands-3.jsonl",
+          "features": "hands-3.features.jsonl",
+          "externalAction": "zhun-swap-depth-only-left-front-to-back",
+          "observationFileSha256": "631169ca1c0e3e89cef37ea15e2b00f3cdee9d2c7c82286c060b2cc5b504c855",
+          "reviewedSha256": "3208146ae8e851dc5dcd462a33e70c7ea7025d659b9b5f72d50e6e8ff32c140f",
+          "sourceCueEventId": "native-20000101-000000-00000099:events:10"
+        }
+      ],
+      "excluded": [
+        {
+          "trial": 2,
+          "attempt": 1,
+          "reason": "standard-zhun"
+        },
+        {
+          "trial": 4,
+          "attempt": 1,
+          "reason": "unknown"
+        }
+      ],
+      "seconds": 1.8000000000000003,
+      "attempts": 2,
+      "falsePositiveRate": null
+    }
+  ],
+  "negativeDenominatorsUsable": false,
+  "negativeDenominatorRule": "Only selected Index/reviewed SHA, matching observation bytes, eligibleNegative=true and eligibleInterval; no whole-folder denominators; no rate computed",
+  "meaning": "checks file identity and operator mapping; not proof of wearer identity, recognition accuracy, or independent evaluation"
+}

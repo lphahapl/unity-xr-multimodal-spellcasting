@@ -1,0 +1,114 @@
+{
+  "version": "pico-negative-ingest-v1",
+  "time": "2026-11-29T00:41:18.056511+08:00",
+  "model": "GPT-6 (specific variant unavailable)",
+  "authority": {
+    "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/plans/wearer_session.py",
+    "sha256": "3a1c4d0f7d81c0c18db5119845077a80d15927aa5d2cce07d4db9a2f1c7fd11c"
+  },
+  "formalReplay": {
+    "receipt": {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/five-replay-version.json",
+      "sha256": "5bc2bb43f863c36fa210424caba3af43c9f1ca482866c7ee0bc7520b66a15ea7"
+    },
+    "manifest": {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/replay-templates/templates.json",
+      "sha256": "aa6632203c6628cef9a99f83b2c043fb2a451e6427109f3c0ed26b95cf629d40"
+    },
+    "publication": {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/tuning/ju-zhun/publication.json",
+      "sha256": "b4a2c243fb6f88034a6e85a6796e9bc70c9f763b2c135c180a9f3af0de405154"
+    },
+    "templateVersionId": "templates-baba58dc3e9603d671cc0c6afa5fe30824aabe5578a49b2f60805c29fba22b29",
+    "prompted": [
+      "律印",
+      "规印",
+      "衡印",
+      "矩印",
+      "准印"
+    ],
+    "compared": [
+      "律印",
+      "规印",
+      "衡印",
+      "矩印",
+      "准印",
+      "绳印"
+    ],
+    "verifiedFiles": 12
+  },
+  "captureIdentity": {
+    "apkSha256FromCaptureOwnerReceipt": "6b7353f788eadb481bbd7528127b4221dfe1c5bbe0c165cd94141926c89daaca",
+    "source": {
+      "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/evidence/R2/five-replay-version.json",
+      "sha256": "5bc2bb43f863c36fa210424caba3af43c9f1ca482866c7ee0bc7520b66a15ea7"
+    },
+    "meaning": "separate from template build; this worker did not inspect or install device APK"
+  },
+  "negativeEntryRule": "explicit Index/reviewed revision + matching annotation SHA + eligibleNegative=true + verified eligibleInterval; half-open original session monotonic [start,end); never directory duration",
+  "checks": [
+    {
+      "name": "negative-ingest integration using actual capture bind/finish/review",
+      "passed": 7,
+      "evidence": {
+        "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-tests.txt",
+        "sha256": "600fc60b809cfbd4a961a2d747cc050300a57b5c5cf6ff14ad58e29688ab44ab"
+      }
+    },
+    {
+      "name": "participant mapping",
+      "passed": 7,
+      "evidence": {
+        "path": "Tools/Validation/Evidence/PicoExperiments1128/participant-tests.txt",
+        "sha256": "048f52e2d40baf46fb56b841c1f9d20ed6b37885d1d7d17f4fd6c1b13c375392"
+      }
+    },
+    {
+      "name": "export regression",
+      "passed": 8,
+      "evidence": {
+        "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-export-regression.txt",
+        "sha256": "56a4c4592dadfe218c6e8481303fd7c569eb038fa74332d744ae8463afaa10a2"
+      }
+    }
+  ],
+  "syntheticExample": {
+    "example": true,
+    "report": {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-synthetic-example/report-final/mapping-report.json",
+      "sha256": "b704cccf8e2f82340df6e8f175188bdadcd9219717851dc1b20e6cc9fd9d9aa2"
+    },
+    "csv": {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/negative-ingest-synthetic-example/report-final/negative-eligible-intervals.csv",
+      "sha256": "2b6982fe8d4b8eb2ec2ae79102994f8b625f6e691ac35842ae9dec97beec3815"
+    },
+    "eligibleIntervals": 2,
+    "seconds": 1.8,
+    "humanStatisticsUsable": false,
+    "noRecognitionNumerator": true
+  },
+  "pendingMapping": {
+    "path": {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/participants.json",
+      "sha256": "191abc881ed0874a1c5ff65af6e457776694886ecb41599a5709ca18d21c8f5a"
+    },
+    "check": {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/check-official-six-cli/mapping-report.json",
+      "sha256": "e437fb4e296fef59930003c11d6df2a579c529ef0023cb5b0434f283f7d522f0"
+    },
+    "pythonExitCode": 2,
+    "sessions": 0,
+    "notRecorded": [
+      "P01",
+      "P02",
+      "P03"
+    ],
+    "meaning": "external pre-collection mapping only, not live device state"
+  },
+  "limits": [
+    "No wearer evaluation executed by this worker",
+    "No ADB/headset/Unity gameplay or APK changes this increment",
+    "No false-positive rate calculated",
+    "Official six-template manifest has no embedded publication reference; raw mapping reports preserve unknown for that field, external verified association is captured here"
+  ]
+}

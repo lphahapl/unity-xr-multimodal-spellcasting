@@ -33,9 +33,9 @@ namespace NarutoVR.SealCombat
         {
             var phrases=new List<string>();
             if(skills!=null)foreach(var skill in skills)
-                if(skill&&skill.triggerMode!=SkillTriggerMode.GestureOnly)
+                if(skill) foreach (var word in skill.GetVoiceKeywords())
                 {
-                    string phrase=SkillPhrase.Normalize(skill.phrase);
+                    string phrase=SkillPhrase.Normalize(word.phrase);
                     if(phrase.Length>0&&!phrases.Contains(phrase))phrases.Add(phrase);
                 }
             string cancel=SkillPhrase.Normalize(cancelPhrase);

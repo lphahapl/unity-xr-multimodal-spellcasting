@@ -13,7 +13,7 @@ namespace NarutoVR.SealCombat.Rpg
         [Range(-1f,1f)] public float wakeFacing = .60f, sleepFacing = .36f;
         [Range(-1f,1f)] public float wakeLook = .70f, sleepLook = .45f;
         [Min(.01f)] public float wakeDistance = .62f, sleepDistance = .74f;
-        [Min(0)] public float wakeDelay = .12f, sleepDelay = .20f;
+        [Min(0)] public float wakeDelay = .18f, sleepDelay = .20f;
         public UnityEvent onWake = new(), onSleep = new();
         public event Action<bool> Changed;
         public bool AwakeForInteraction { get; private set; }

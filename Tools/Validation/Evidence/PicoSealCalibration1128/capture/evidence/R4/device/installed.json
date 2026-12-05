@@ -1,0 +1,30 @@
+{
+  "verifiedUtc": "2026-11-28T18:04:57.844670+00:00",
+  "package": "com.narutovr.pico.sealcapture",
+  "serial": "PA9410MGK9080075G",
+  "firmware": {
+    "ro.product.device": "sparrow",
+    "ro.product.model": "A9210",
+    "ro.build.fingerprint": "Pico/sparrow/sparrow:14/UKQ1.240321.001/1791402274:user/dev-keys",
+    "ro.build.display.id": "5.15.8",
+    "ro.build.id": "UKQ1.240321.001",
+    "ro.build.version.incremental": "1791402274",
+    "ro.build.version.release": "14",
+    "ro.build.version.sdk": "34",
+    "sys.boot_completed": "1",
+    "ro.boot.slot_suffix": "_a"
+  },
+  "version": "versionCode=4 minSdk=32 targetSdk=36\n    versionName=1.3.0",
+  "deviceSha256": "6a986b02c2263786ad070c0e26fd971b1ac2f3eb8e1fa215ca4347a21f099358",
+  "localSha256": "6a986b02c2263786ad070c0e26fd971b1ac2f3eb8e1fa215ca4347a21f099358",
+  "protectedBefore": {
+    "native-20261128-164535-f1f2c1f6": 10,
+    "native-20261128-171217-4682fa7c": 87
+  },
+  "protectedAfter": {
+    "native-20261128-164535-f1f2c1f6": 10,
+    "native-20261128-171217-4682fa7c": 87
+  },
+  "gameApkPath": "package:/data/app/~~oTjEeQCVsKR5u8kElxLEdA==/com.narutovr.pico.dev-b75kIHMZBH79_YQnohJ54Q==/base.apk",
+  "result": "Performing Streamed Install\nSuccess"
+}

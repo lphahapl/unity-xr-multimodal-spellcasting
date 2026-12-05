@@ -51,13 +51,14 @@ namespace NarutoVR.SealCombat
             // rotation, bound the tip arc per interval to half the blade radius.
             float arc = Mathf.Deg2Rad * Vector3.Angle(lastEdge, edge) * Mathf.Max(lastEdge.magnitude, edge.magnitude);
             int intervals = Mathf.Max(1, Mathf.CeilToInt((arc + Mathf.Abs(lastEdge.magnitude - edge.magnitude)) / (.5f * r)));
-            if (intervals > 128) return; // A discontinuity is not a sweep.
+            if (intervals > 256) return; // A discontinuity is not a sweep.
+            int steps = Mathf.Min(intervals, 64);
             Vector3 a = lastHilt, b = lastHilt + lastEdge;
             Overlap(activeSwing, a, b, r, playerRoot, mask);
             if ((lastHilt - hilt).sqrMagnitude < 1e-12f && (lastEdge - edge).sqrMagnitude < 1e-12f) return;
-            for (int i = 1; i <= intervals && hasPose && isActiveAndEnabled; ++i)
+            for (int i = 1; i <= steps && hasPose && isActiveAndEnabled; ++i)
             {
-                float t = (float)i / intervals;
+                float t = (float)i / steps;
                 Vector3 nextA = Vector3.Lerp(lastHilt, hilt, t);
                 Vector3 nextB = nextA + Vector3.Slerp(lastEdge, edge, t);
                 Vector3 delta = ((nextA - a) + (nextB - b)) * .5f;

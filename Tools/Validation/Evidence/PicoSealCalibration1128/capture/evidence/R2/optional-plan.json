@@ -1,0 +1,24 @@
+{
+  "tested": "2026-11-28T23:26:58.2333443+08:00",
+  "scope": "Offline invocation of compiled R2 BuildPlan and NextPhase, no editor or device",
+  "runtimeSha256": "d93fe90a50767f44cb4f0afa809076ab0e7eb928678dbef5a071335cd37ab6fb",
+  "input": {
+    "seals": [
+      "矩印",
+      "准印"
+    ]
+  },
+  "combined": {
+    "holdout": 8,
+    "windows": 96,
+    "trials": 24,
+    "seeds": 64
+  },
+  "eachAlone": {
+    "holdout": 6,
+    "windows": 72,
+    "trials": 18,
+    "seeds": 64
+  },
+  "exitCode": 0
+}

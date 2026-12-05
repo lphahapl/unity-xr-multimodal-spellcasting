@@ -1,0 +1,143 @@
+{
+  "has_onnx": false,
+  "tcn": {
+    "params": 51334,
+    "fp32_weights_kb": 200.5,
+    "onnx_kb": null,
+    "torch_cpu_1t_p50_ms": 3.1204,
+    "torch_cpu_1t_p95_ms": 7.4708,
+    "torch_cpu_1t_mean_ms": 3.7598
+  },
+  "gru": {
+    "params": 38982,
+    "fp32_weights_kb": 152.3,
+    "onnx_kb": null,
+    "torch_cpu_1t_p50_ms": 0.3924,
+    "torch_cpu_1t_p95_ms": 1.9275,
+    "torch_cpu_1t_mean_ms": 0.6132
+  },
+  "rule_v2_blind75": {
+    "name": "Rule V2 (five-baseline)",
+    "stdDenom": 50,
+    "strictFirst": 7,
+    "stableHold": 6,
+    "eqFirstPct": 16.67,
+    "eqStablePct": 11.11,
+    "duplicateEntries": 7,
+    "prematureEntries": 26,
+    "wrongSealEntries": 0,
+    "verifiedNoSeal": {
+      "valid": 7,
+      "affected": 0,
+      "enterEvents": 0,
+      "activeMs": 0.0,
+      "abstainedMs": 0.0
+    },
+    "intentNegativesHold": {
+      "total": 20,
+      "affected": 1,
+      "activeMs": 1898.4
+    },
+    "p03First5": {
+      "strict": 0,
+      "holdSeen": 2,
+      "denom": 5
+    },
+    "exitSticky150": "13/13",
+    "byPerson": {
+      "P01": {
+        "denom": 10,
+        "strict": 1,
+        "stable": 2
+      },
+      "P02": {
+        "denom": 10,
+        "strict": 3,
+        "stable": 0
+      },
+      "P03": {
+        "denom": 30,
+        "strict": 3,
+        "stable": 4
+      }
+    }
+  },
+  "rule_v2_live_s2": {
+    "name": "Rule V2 (live)",
+    "split": "s2",
+    "posTrials": 10,
+    "holdPct": 46.41,
+    "stable18s": "4/10",
+    "strictFirst": "1/10",
+    "prematurePos": 8,
+    "wrongEdgesPos": 0,
+    "neutralFpTrials": 8,
+    "neutralFpFrames": 215,
+    "negTrialsFp": "0/4",
+    "negHoldFpTrials": "0/4",
+    "exitStickyMeanMs": 233.3,
+    "exitStickyMaxMs": 751.0
+  },
+  "v3_tcn_cons_blind75": {
+    "name": "V3+TCN (HoldRescue_Cons)",
+    "stdDenom": 50,
+    "strictFirst": 8,
+    "stableHold": 40,
+    "eqFirstPct": 24.44,
+    "eqStablePct": 84.44,
+    "duplicateEntries": 12,
+    "prematureEntries": 47,
+    "wrongSealEntries": 3,
+    "verifiedNoSeal": {
+      "valid": 7,
+      "affected": 0,
+      "enterEvents": 0,
+      "activeMs": 0.0,
+      "abstainedMs": 0.0
+    },
+    "intentNegativesHold": {
+      "total": 20,
+      "affected": 3,
+      "activeMs": 4501.3
+    },
+    "p03First5": {
+      "strict": 0,
+      "holdSeen": 5,
+      "denom": 5
+    },
+    "exitSticky150": "43/43",
+    "byPerson": {
+      "P01": {
+        "denom": 10,
+        "strict": 0,
+        "stable": 9
+      },
+      "P02": {
+        "denom": 10,
+        "strict": 7,
+        "stable": 9
+      },
+      "P03": {
+        "denom": 30,
+        "strict": 1,
+        "stable": 22
+      }
+    }
+  },
+  "v3_tcn_cons_live_s2": {
+    "name": "V3+TCN (HoldRescue_Cons)",
+    "split": "s2",
+    "posTrials": 10,
+    "holdPct": 94.02,
+    "stable18s": "9/10",
+    "strictFirst": "0/10",
+    "prematurePos": 10,
+    "wrongEdgesPos": 0,
+    "neutralFpTrials": 11,
+    "neutralFpFrames": 498,
+    "negTrialsFp": "1/4",
+    "negHoldFpTrials": "0/4",
+    "exitStickyMeanMs": 587.2,
+    "exitStickyMaxMs": 2131.7
+  }
+}

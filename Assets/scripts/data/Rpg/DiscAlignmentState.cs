@@ -24,7 +24,24 @@ namespace NarutoVR.SealCombat.Rpg
         public void BeginTurn() { released = false; stableSeconds = 0; }
         public void Release() => released = true;
 
-        public bool OuterAligned(float tolerance) => Math.Abs(OuterDegrees - Snap(OuterDegrees, OuterPeriod)) <= tolerance;
+        public bool OuterAligned(float tolerance) => OuterDistanceToSlot <= tolerance;
+        public bool InnerAligned(float tolerance) => InnerDistanceToSlot <= tolerance;
+        public float OuterDistanceToSlot => Math.Abs(OuterDegrees - Snap(OuterDegrees, OuterPeriod));
+        public float InnerDistanceToSlot => Math.Abs(InnerDegrees - Snap(InnerDegrees, InnerPeriod));
+
+        public bool TrySnapOuter(float snapDegrees)
+        {
+            if (Solved || snapDegrees <= 0f || OuterDistanceToSlot > snapDegrees) return false;
+            OuterDegrees = Snap(OuterDegrees, OuterPeriod);
+            return true;
+        }
+
+        public bool TrySnapInner(float snapDegrees)
+        {
+            if (Solved || snapDegrees <= 0f || InnerDistanceToSlot > snapDegrees) return false;
+            InnerDegrees = Snap(InnerDegrees, InnerPeriod);
+            return true;
+        }
 
         public void Turn(bool outer, float degrees)
         {

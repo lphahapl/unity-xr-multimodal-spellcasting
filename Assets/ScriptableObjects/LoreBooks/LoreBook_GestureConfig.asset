@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0b1fe6ededcd964a978b044d702b807, type: 3}
+  m_Name: LoreBook_GestureConfig
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.LoreBook.LoreBookGestureConfigSO
+  gazeTriggerSeconds: 1.5
+  gazeMaxDistance: 3.5
+  gazeConeAngleDeg: 18
+  gazeDecayMultiplier: 2
+  readingDistance: 0.4
+  readingVerticalOffset: -0.14
+  readingPitchTiltDeg: 36
+  enableGazeAdaptiveTilt: 1
+  minBookPitchTiltDeg: 16
+  maxBookPitchTiltDeg: 68
+  gazeTiltErgonomicOffsetDeg: 12
+  bookTiltSmoothSpeed: 7
+  adaptTiltOnLectern: 1
+  attachTransitionSeconds: 0.45
+  followHeadYawDeadzoneDeg: 22
+  followSmoothSpeed: 6
+  lockTightlyToHead: 0
+  pinchCloseDistance: 0.028
+  pinchOpenDistance: 0.048
+  pinchEngageConfirmFrames: 2
+  pinchReleaseGraceSeconds: 0.09
+  trackingLossGraceSeconds: 0.15
+  raySmoothingAlpha: 0.35
+  nearGrabRadius: 0.14
+  distanceGrabMaxRange: 3
+  grabColliderPadding: 0.035
+  snapTriggerAngleDeg: 90
+  snapAutoCompleteAngleDeg: 160
+  releaseGravityAccelDeg: 520
+  releaseSnapPullAccelDeg: 420
+  releaseAngularDamping: 3.2
+  maxReleaseCarryVelocityDeg: 160
+  pageBendStrength: 1
+  enableTapToTurnFallback: 0
+  autoRecordOnReadingStart: 0
+  telemetrySampleRateHz: 30
+  activePreset: 0

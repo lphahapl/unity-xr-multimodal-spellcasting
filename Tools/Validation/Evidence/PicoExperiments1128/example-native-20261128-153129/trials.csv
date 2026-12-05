@@ -1,0 +1,6 @@
+﻿trial,prompt,expectedKind,expectedId,outcome,reason,samples,matches,elapsed,firstMatchLatency
+1,模拟成印事件,seal-confirmed,衡印,observed,,1,1,10.0,1.0
+2,没有任何观测样本,activation_accepted,,no-samples,,0,0,1.0,-1.0
+3,有采样但预期事件没有出现,activation_accepted,,unknown-not-observed,,1,0,1.0,-1.0
+4,人工明确报告未触发,activation_accepted,,operator-not-triggered,"SYNTHETIC operator report, not user measurement",0,0,1.0,-1.0
+5,中途退出,activation_accepted,,interrupted,simulated-pause,0,0,1.0,-1.0

@@ -1,0 +1,13 @@
+PICO baseline: 2cf8e66 (plus Unity XR Hands display assets).
+Cross-session source check: all 19 runtime/editor source and asset paths b14b82e..2cf8e66 match the build inputs byte-for-byte.
+APK package com.narutovr.pico.dev. arm64-v8a. IL2CPP and PICO OpenXR native libraries present.
+Installed-channel signer matches the previous PICO chapters APK.
+APK IL2CPP metadata: display and both Unity resource paths, picoGripGrace, UpdateObservedGrip, and picoEvidenceMissing.
+Build report includes both Unity FBX mesh assets, the Dragon Fire prefab, and Flying Flame shader.
+Unity export exit 0. Gradle assembleDebug exit 0. No headset used or upgraded during this delivery.
+
+APK_SHA256=6ae6c092d12505bbdeef40d55c09f4038c4b6a6d4f0a37e29e76f51b9399bd95
+SAME_SIGNER_SHA256=62fae2fc687e176b2c2fbc9dd0bf10512fae13dd611b2a46b3b59149f845c6f0
+BYTES=447730367
+            A: http://schemas.android.com/apk/res/android:name(0x01010003)="Hand_Tracking_HighFrequency" (Raw: "Hand_Tracking_HighFrequency")
+            A: http://schemas.android.com/apk/res/android:value(0x01010024)=1

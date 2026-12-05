@@ -1,0 +1,69 @@
+{
+  "variants": [
+    "r41-templates",
+    "baseline"
+  ],
+  "trials": [
+    {
+      "id": "lv",
+      "split": "reference-seen",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261029-111525-15c3311412d144d394b80739c969e095.jsonl",
+      "expected": "律印"
+    },
+    {
+      "id": "gui",
+      "split": "reference-seen",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261128-091651-83eb203c8ff84303bd20b5ceac2c872f.jsonl",
+      "expected": "规印"
+    },
+    {
+      "id": "heng",
+      "split": "reference-seen",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261128-101012-796469d7246d42b7a503c9979643c01c.jsonl",
+      "expected": "衡印"
+    },
+    {
+      "id": "old-gui",
+      "split": "historical-contrast",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261029-110658-fd229e44523247eaa611376f682b5752.jsonl",
+      "expected": "none"
+    },
+    {
+      "id": "heng-left-index-root",
+      "split": "artificial-negative",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261128-101012-796469d7246d42b7a503c9979643c01c.jsonl",
+      "expected": "none",
+      "modification": "left-index-root"
+    },
+    {
+      "id": "stale-lv",
+      "split": "artificial-negative",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\historical-lv-repeated-observation.jsonl",
+      "expected": "none"
+    },
+    {
+      "id": "correct-order-expired",
+      "split": "recipe-test",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261029-111525-15c3311412d144d394b80739c969e095.jsonl",
+      "expected": "律印>规印",
+      "voice": "飞炎术",
+      "following": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261128-091651-83eb203c8ff84303bd20b5ceac2c872f.jsonl"
+    },
+    {
+      "id": "correct-order-in-window",
+      "split": "recipe-test",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\historical-lv-baseline.jsonl",
+      "expected": "律印>规印",
+      "voice": "飞炎术",
+      "following": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261128-091651-83eb203c8ff84303bd20b5ceac2c872f.jsonl"
+    },
+    {
+      "id": "wrong-order",
+      "split": "recipe-test",
+      "file": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261128-091651-83eb203c8ff84303bd20b5ceac2c872f.jsonl",
+      "expected": "规印>律印",
+      "voice": "飞炎术",
+      "following": "D:\\UnityProjects\\NarutoVR-PICO\\Library\\SealCalibration1128\\Inputs\\hands-20261029-111525-15c3311412d144d394b80739c969e095.jsonl"
+    }
+  ]
+}

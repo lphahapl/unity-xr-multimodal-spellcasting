@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "manifestSha256": "b676659a4b36a4633468a603a77557335bdba36c6179d723c03f7307863e0a0d",
+  "example": false,
+  "batchId": "PICO-PARTICIPANTS-1128",
+  "status": "pending",
+  "errors": [],
+  "unrecordedParticipants": [
+    "P01",
+    "P02",
+    "P03"
+  ],
+  "incompleteSessions": [],
+  "trials": [],
+  "negativeDenominators": [],
+  "negativeDenominatorsUsable": false,
+  "negativeDenominatorRule": "Only selected Index/reviewed SHA, matching observation bytes, eligibleNegative=true and eligibleInterval; no whole-folder denominators; no rate computed",
+  "meaning": "checks file identity and operator mapping; not proof of wearer identity, recognition accuracy, or independent evaluation"
+}

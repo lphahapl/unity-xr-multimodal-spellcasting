@@ -1,0 +1,303 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ded8d36033895084d9c31d38f587f102, type: 3}
+  m_Name: "\u77E9\u5370(Clone)"
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealLab.SealProfile
+  sealName: "\u77E9\u5370"
+  handMode: 0
+  confirmationPrefab: {fileID: 479509920300367230, guid: 16eb38d1abce414eb92f2cad86ca4766, type: 3}
+  calibrated: 0
+  threshold: 0.8
+  minimumCoverage: 0.8
+  allowLowConfidence: 0
+  holdSeconds: 0.07
+  requireFourFingersTogether: 0
+  maximumFourFingerGap: 0.47
+  maximumFourFingerAxisSpread: 11
+  rules:
+  - featureId: L.Thumb.Curl
+    min: 213.50116
+    max: 215.31454
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Thumb.Flexion
+    min: 160.76135
+    max: 163.58115
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Thumb.Abduction
+    min: 34.23836
+    max: 36.86253
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Curl
+    min: 211.21661
+    max: 215.54901
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Flexion
+    min: 222.25589
+    max: 224.30896
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Abduction
+    min: 17.290277
+    max: 18.067602
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Index.Opposition
+    min: 0.048920162
+    max: 0.054560166
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Curl
+    min: 215.50908
+    max: 220.56334
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Flexion
+    min: 217.8951
+    max: 222.46454
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Abduction
+    min: 14.533939
+    max: 15.162254
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Middle.Opposition
+    min: 0.06441482
+    max: 0.07169793
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Curl
+    min: 212.22191
+    max: 216.13976
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Flexion
+    min: 213.77559
+    max: 219.29271
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Abduction
+    min: 15.193734
+    max: 16.384478
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Ring.Opposition
+    min: 0.07825451
+    max: 0.084581025
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: L.Max.Curl
+    min: 207.51079
+    max: 212.87181
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Max.Flexion
+    min: 208.81538
+    max: 214.3917
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: L.Max.Opposition
+    min: 0.0896824
+    max: 0.09436136
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: R.Thumb.Curl
+    min: 210.02011
+    max: 213.99754
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Thumb.Flexion
+    min: 171.94516
+    max: 176.47542
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Thumb.Abduction
+    min: 33.348267
+    max: 35.94536
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Index.Curl
+    min: 215.97961
+    max: 219.94987
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Index.Flexion
+    min: 228.4721
+    max: 231.43105
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Index.Abduction
+    min: 16.567352
+    max: 17.658869
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Index.Opposition
+    min: 0.03326405
+    max: 0.0356265
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: R.Middle.Curl
+    min: 222.92021
+    max: 226.58481
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Middle.Flexion
+    min: 223.16177
+    max: 224.70114
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Middle.Abduction
+    min: 15.035378
+    max: 16.417576
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Middle.Opposition
+    min: 0.047028825
+    max: 0.0502194
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: R.Ring.Curl
+    min: 217.3645
+    max: 220.32793
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Ring.Flexion
+    min: 221.71507
+    max: 223.75417
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Ring.Abduction
+    min: 16.334932
+    max: 17.261375
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Ring.Opposition
+    min: 0.06326897
+    max: 0.06637369
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: R.Max.Curl
+    min: 213.52296
+    max: 216.93585
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Max.Flexion
+    min: 216.33163
+    max: 220.2555
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: R.Max.Opposition
+    min: 0.07719299
+    max: 0.08029042
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: Both.WristDistance
+    min: 0.092418775
+    max: 0.09647824
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: Both.PalmAngle
+    min: 137.93668
+    max: 143.17651
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: Both.IndexTipDistance
+    min: 0.0754758
+    max: 0.07783583
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: Both.MiddleTipDistance
+    min: 0.062238216
+    max: 0.065290324
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: Both.ThumbTipDistance
+    min: 0.040744297
+    max: 0.04454781
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: Both.IndexDirectionAngle
+    min: 139.46481
+    max: 143.30063
+    tolerance: 15
+    weight: 1
+    required: 0
+  - featureId: Both.RightWristInLeft.X
+    min: 0.016090441
+    max: 0.024173658
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: Both.RightWristInLeft.Y
+    min: -0.08965959
+    max: -0.087327704
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  - featureId: Both.RightWristInLeft.Z
+    min: 0.024259925
+    max: 0.027156396
+    tolerance: 0.015
+    weight: 1
+    required: 0
+  pico:
+    minimumCoverage: 0
+    toleranceMultiplier: 1
+    releaseMargin: 0
+    evidenceMatch: 0.5
+    evidence: []
+    additionalRules: []

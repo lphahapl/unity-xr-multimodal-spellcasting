@@ -9,11 +9,37 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("选点传送")] Teleport
     }
 
+    public enum CombatMovement
+    {
+        [InspectorName("食指指向行走／握拳快跑")] PointWalk,
+        [InspectorName("战斗节点传送")] NodeTeleport
+    }
+
     public sealed partial class RpgLocomotionController
     {
         internal const string ExplorationPreference = "NarutoVR.ExplorationMovement";
+        internal const string CombatPreference = "NarutoVR.CombatMovement";
+        [SerializeField, InspectorName("默认战斗移动")] CombatMovement defaultCombatMovement;
+        CombatMovement? selectedCombatMovement;
+        public CombatMovement CombatMode => selectedCombatMovement ?? defaultCombatMovement;
+        internal bool UsingCombatNodes => UsesEncounterModes && EncounterCombat && CombatMode == CombatMovement.NodeTeleport;
+        public string CombatModeName => CombatMode == CombatMovement.NodeTeleport ? "战斗节点传送" : "食指行走／握拳快跑";
+        public string CombatHint => CombatMode == CombatMovement.NodeTeleport
+            ? "左食指指向战斗落点，金圈填满后传送。空着的右手从胸前快推可闪避。"
+            : "左食指指向行走，走动中握左拳快跑并转动拳头转向，张手即停；空着的右手从胸前快推可闪避。";
+
         [SerializeField, InspectorName("默认探索移动")] ExplorationMovement defaultExplorationMovement;
         [InspectorName("探索快跑倍率"), Range(1f, 4f)] public float sprintMultiplier = 1.8f;
+        [InspectorName("PICO / SteamVR 从指向转握拳窗口（秒）"), Range(.18f, 1.5f)]
+        public float picoPointToFistSeconds = 1.25f;
+        [InspectorName("PICO / SteamVR 手形单帧抖动容忍（秒）"), Range(0f, .35f), Tooltip("行走或快跑中，指向/握拳判定短暂丢失（未确认、中指或小指抖动）时延续上一方向的最长时间；手张开、手腕放低或追踪失效仍立即停止。")]
+        public float picoWalkGraceSeconds = .30f;
+        [InspectorName("PICO 指向转握拳过渡桥接（秒）"), Range(.18f, .55f), Tooltip("行走中食指主动卷向握拳（其余手指仍收拢、未张手）时的最长衔接时间，消除 0.25-0.32s 握拳过程中的停顿卡顿；张手或放低腕部仍立即停止。")]
+        public float picoClenchBridgeSeconds = .45f;
+        [InspectorName("PICO 起步后解锁快跑最短时长（秒）"), Range(0f, .20f), Tooltip("防止极短偶发指向瞬间武装快跑窗口；已稳定步行超过此时间后再握拳即可无缝快跑。")]
+        public float picoSprintArmSeconds = .06f;
+        bool lastWalkWasSprint;
+        double walkStartedAt = double.NegativeInfinity;
         ExplorationMovement? selectedMovement;
         public ExplorationMovement ExplorationMode => selectedMovement ?? defaultExplorationMovement;
         public string ExplorationModeName => ExplorationMode switch {
@@ -30,12 +56,15 @@ namespace NarutoVR.SealCombat.Rpg
         RaycastHit aimFloor;
         Vector3 autoDestination, walkHeading;
         double lastPointAt = double.NegativeInfinity;
+        internal double LastPointWalkAt => lastPointAt;
         readonly object groundTarget = new();
 
         internal void LoadExplorationPreference()
         {
             int saved = PlayerPrefs.GetInt(ExplorationPreference, (int)defaultExplorationMovement);
-            if (System.Enum.IsDefined(typeof(ExplorationMovement), saved)) SetExplorationMode((ExplorationMovement)saved);
+            SetExplorationMode(System.Enum.IsDefined(typeof(ExplorationMovement), saved) ? (ExplorationMovement)saved : defaultExplorationMovement);
+            int combat = PlayerPrefs.GetInt(CombatPreference, (int)defaultCombatMovement);
+            SetCombatMode(System.Enum.IsDefined(typeof(CombatMovement), combat) ? (CombatMovement)combat : defaultCombatMovement);
         }
         public void SetExplorationMode(ExplorationMovement mode)
         {
@@ -53,24 +82,53 @@ namespace NarutoVR.SealCombat.Rpg
             PlayerPrefs.Save();
         }
 
+        public void SetCombatMode(CombatMovement mode)
+        {
+            if (!System.Enum.IsDefined(typeof(CombatMovement), mode) || mode == CombatMode) return;
+            selectedCombatMovement = mode;
+            if (EncounterCombat) { ResetInput(); needNeutral = true; RefreshAuthoredMarkers(); }
+        }
+
+        public void CycleCombatMode()
+        {
+            SetCombatMode(CombatMode == CombatMovement.PointWalk ? CombatMovement.NodeTeleport : CombatMovement.PointWalk);
+            PlayerPrefs.SetInt(CombatPreference, (int)CombatMode);
+            PlayerPrefs.Save();
+        }
+
         void StopExploration()
         {
             lastPointAt = double.NegativeInfinity;
-            autoWalking = aimingAtGround = groundGuideVisible = false;
+            walkStartedAt = double.NegativeInfinity;
+            lastWalkWasSprint = autoWalking = aimingAtGround = groundGuideVisible = false;
             EndWalkStride();
             walking = false;
         }
 
-        void ProcessExploration(NavigationHandInput hand, bool fresh, float dt, double now)
+        void ProcessWalkingInput(NavigationHandInput hand, bool fresh, float dt, double now)
         {
             CandidateNode = null;
             debugCandidates.Clear();
-            motionReason = "探索中";
-            if (!fresh || SealProtectionActive || hand.bothHandsLow)
+            if (!EncounterCombat) motionReason = "探索中";
+            if (SealProtectionActive || hand.bothHandsLow)
             {
                 StopExploration();
                 rayState.Suspend();
-                Status = "探索停止：手部追踪中断、结印或双手放低";
+                Status = "移动停止：手部追踪中断、结印或双手放低";
+                return;
+            }
+            if (!fresh)
+            {
+                if (hand.leftPartialEvidence)
+                {
+                    lastWalkWasSprint = autoWalking = aimingAtGround = groundGuideVisible = false;
+                    walkStartedAt = double.NegativeInfinity;
+                    EndWalkStride();
+                    walking = false;
+                }
+                else StopExploration();
+                rayState.Suspend();
+                Status = "移动停止：手部追踪中断、结印或双手放低";
                 return;
             }
             if (PickingGround)
@@ -86,26 +144,61 @@ namespace NarutoVR.SealCombat.Rpg
                 else PickGround(hand, now);
                 return;
             }
-            bool raised = hand.leftWrist.y >= head.position.y - navigationDropBelowHead;
-            bool sprint = raised && hand.leftClosed && now - lastPointAt <= gestures.sampleMaxGap;
-            if (!sprint && !(hand.leftPointing && hand.leftRayValid && TryHorizontal(hand.leftRayDirection, out walkHeading)))
+            bool raised = hand.leftWrist.y >= head.position.y - EffectiveNavigationDropBelowHead(hand);
+            // A valid wrist can keep reporting while finger classification crosses Neutral.
+            // The gesture transition has a separate budget from the maximum tracking gap.
+            bool preserveSprintTransition = hand.leftPartialEvidence || hand.steamVrSprintTransition;
+            float pointToFist = preserveSprintTransition ? Mathf.Max(gestures.sampleMaxGap, picoPointToFistSeconds) : gestures.sampleMaxGap;
+            bool sprintFist = hand.leftClosed || (hand.leftPartialEvidence && hand.leftArmedFist);
+            bool sprint = raised && sprintFist && now - lastPointAt <= pointToFist;
+            bool pointing = false;
+            if (!sprint && hand.leftPointing && hand.leftRayValid)
             {
-                // A partially curled hand may be between pointing and a fist. Pause until confirmed.
-                if (!raised || hand.leftOpen || hand.leftPoseUnconfirmed || hand.leftPointing)
+                if (TryHorizontal(hand.leftRayDirection, out var pointHeading) ||
+                    (head && TryHorizontal(head.forward, out pointHeading)))
+                {
+                    pointing = true;
+                    walkHeading = pointHeading;
+                }
+            }
+            // PICO/SteamVR only: a one-sample classification flick (pointing<->fist, middle/ring jitter)
+            // must not stutter the walk. Extend to picoClenchBridgeSeconds when actively curling into a fist or sprinting.
+            float graceWindow = hand.leftPartialEvidence && (hand.leftClenching || lastWalkWasSprint)
+                ? Mathf.Max(picoWalkGraceSeconds, picoClenchBridgeSeconds)
+                : picoWalkGraceSeconds;
+            bool graceWalk = !sprint && !pointing && preserveSprintTransition && raised && walking && !hand.leftOpen &&
+                now - lastPointAt <= graceWindow && RpgGestureState.Finite(walkHeading) && walkHeading.sqrMagnitude > .5f;
+            if (!sprint && !pointing && !graceWalk)
+            {
+                // 张手或放低手腕必须立即清空 lastPointAt（防止张手停下后再握拳误起跑）；其余非张手瞬时抖动保留快跑窗口
+                if (!raised || hand.leftOpen || (!preserveSprintTransition && (hand.leftPoseUnconfirmed || hand.leftPointing)))
                     lastPointAt = double.NegativeInfinity;
+                walkStartedAt = double.NegativeInfinity;
                 EndWalkStride();
                 walking = false;
-                Status = "等待左食指水平指向";
+                lastWalkWasSprint = false;
+                Status = !hand.leftPartialEvidence ? "等待左食指水平指向" :
+                    !raised ? "移动停止：左腕过低" : hand.leftClosed ? "快跑需要先沿左食指走，再握拳" :
+                    hand.leftPoseUnconfirmed ? "左手形证据不足，等待有效指向或握拳" :
+                    hand.leftPointing ? "左食指缺少有效水平指向" : "等待左食指水平指向";
                 return;
             }
+            bool running = sprint || (graceWalk && lastWalkWasSprint);
             if (sprint && TryHorizontal(hand.leftFistDirection, out var fistHeading))
                 walkHeading = fistHeading;
-            lastPointAt = hand.leftObserved;
+            if (!graceWalk)
+            {
+                if (!walking) walkStartedAt = now;
+                if (sprint || !preserveSprintTransition || now - walkStartedAt >= picoSprintArmSeconds)
+                    lastPointAt = hand.leftObserved;
+            }
+            lastWalkWasSprint = running;
             float pitch = Mathf.Abs(Mathf.Asin(Mathf.Clamp(head.forward.y, -1, 1)) * Mathf.Rad2Deg);
             float t = Mathf.InverseLerp(pitchSlowStart, Mathf.Max(pitchSlowStart + 1, pitchSlowEnd), pitch);
-            pitchFactor = pitchSlowsWalk ? Mathf.Lerp(1, minimumPitchFactor, Mathf.SmoothStep(0, 1, t)) : 1;
-            WalkStep(walkHeading * (dt * Mathf.Max(.05f, exploreSpeed) * pitchFactor * (sprint ? Mathf.Max(1, sprintMultiplier) : 1)),
-                sprint ? "探索：握拳快跑" : "探索：沿食指方向行走");
+            float floorPitchFactor = Mathf.Max(0.75f, minimumPitchFactor);
+            pitchFactor = pitchSlowsWalk ? Mathf.Lerp(1, floorPitchFactor, Mathf.SmoothStep(0, 1, t)) : 1;
+            WalkStep(walkHeading * (dt * Mathf.Max(.05f, exploreSpeed) * pitchFactor * (running ? Mathf.Max(1, sprintMultiplier) : 1)),
+                running ? "握拳快跑" : "沿食指方向行走");
         }
 
         bool WalkStep(Vector3 step, string status)
@@ -116,10 +209,10 @@ namespace NarutoVR.SealCombat.Rpg
             if (!TrySmoothStep(step, out var travel, out var reason))
             {
                 EndWalkStride();
-                Status = "探索停止：" + reason;
+                Status = "移动停止：" + reason;
                 return false;
             }
-            if (walking && movedThisAction) ExplorationTravelled?.Invoke(new Vector2(travel.x, travel.z).magnitude);
+            if (!EncounterCombat && walking && movedThisAction) ExplorationTravelled?.Invoke(new Vector2(travel.x, travel.z).magnitude);
             Status = status;
             return true;
         }
@@ -142,11 +235,12 @@ namespace NarutoVR.SealCombat.Rpg
         bool CanLandAt(RaycastHit landing)
         {
             if ((floorLayers.value & (1 << landing.collider.gameObject.layer)) == 0 ||
-                Vector3.Angle(landing.normal, Vector3.up) > maximumSlope || !SmoothFloor(ExpectedFloor, out var from, out _) ||
+                Vector3.Angle(landing.normal, Vector3.up) > maximumSlope ||
+                !SmoothFloor(ExpectedFloor, Mathf.Max(0.06f, skin * 2f), out var from, out _) ||
                 Mathf.Abs(landing.point.y - from.point.y) > maximumFloorStep) return false;
             Vector3 delta = landing.point - from.point;
             if (delta.sqrMagnitude < nodeTolerance * nodeTolerance || delta.sqrMagnitude > offNodeRange * offNodeRange) return false;
-            return TrySmoothLeg(from, from.point, delta, 0f, out _, out _, out _);
+            return TrySmoothLeg(from, from.point, delta, 0f, out _, out _, out _, stepUpLimit: maximumFloorStep);
         }
 
         internal bool TryGetGroundAimGuide(out Vector3 origin, out Vector3 end)
@@ -160,7 +254,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             hit = default;
             groundGuideVisible = hand.leftRayValid && (hand.leftPointing || hand.leftIndexAim) &&
-                !hand.leftOpen && hand.leftWrist.y >= head.position.y - navigationDropBelowHead &&
+                !hand.leftOpen && hand.leftWrist.y >= head.position.y - EffectiveNavigationDropBelowHead(hand) &&
                 RpgGestureState.Finite(hand.leftRayOrigin) && RpgGestureState.Finite(hand.leftRayDirection) &&
                 hand.leftRayDirection.sqrMagnitude > .0001f;
             if (!groundGuideVisible) return false;

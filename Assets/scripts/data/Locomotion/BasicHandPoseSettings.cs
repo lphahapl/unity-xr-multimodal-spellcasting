@@ -16,10 +16,26 @@ namespace NarutoVR.SealCombat
         [SerializeField, InspectorName("检测规则"), TextArea(2, 4)]
         string description = "移动时伸直左食指，中指与无名指或小指自然弯曲即可。严格指向要求食指 Open、其余三指 Closed。右张掌要求四指 Open。使用 SDK 的滞回和最短确认时间。";
 
+        [Header("三、PICO 本地追踪调校（仅 PICO 路径使用，Quest/桌面不读取）")]
+        [InspectorName("PICO 握拳进入弯曲角（度）"), Min(215f), Tooltip("实机握拳时无名指、小指常停在 SDK Closed 阈值 245 度之前（约241-247度）。食指与中指已Closed时，这两指达到此角度即视为握拳；录制中的握拳最低约 241 度。")]
+        public float picoFistEntryCurl = 235f;
+        [InspectorName("PICO 握拳保持弯曲角（度）"), Min(200f), Tooltip("已判定握拳后，四指只要都不低于此角度就保持握拳，避免小指在阈值上抖动导致快跑断续。必须低于进入角度；张手（Curl约180度）远低于此值。")]
+        public float picoFistHoldCurl = 224f;
+        [InspectorName("PICO 食指指向保持时间（秒）"), Range(0f, .3f), Tooltip("已判定指向后，只要食指仍伸直且还有手指弯曲，中指/无名指/小指的短暂抖动不会取消指向。四指全部伸直（张手）立即取消。")]
+        public float picoPointSustainSeconds = .12f;
+        [InspectorName("PICO 食指指向入态确认时间（秒）"), Range(0f, .25f), Tooltip("静止状态下连续满足指向条件达到此时间才进入行走，过滤张手握拳过渡期 30-60ms 的中指抢跑误触。")]
+        public float picoPointEntrySeconds = .045f;
+
         public FingerFeatureStateThresholds ForFinger(int finger) => finger == 1 ? index : finger == 2 ? middle : ringAndPinky;
 
         public string Validate()
         {
+            if (!float.IsFinite(picoFistEntryCurl) || !float.IsFinite(picoFistHoldCurl) || !float.IsFinite(picoPointSustainSeconds) ||
+                !float.IsFinite(picoPointEntrySeconds) ||
+                picoFistEntryCurl < 215f || picoFistHoldCurl < 200f || picoFistHoldCurl > picoFistEntryCurl ||
+                picoPointSustainSeconds < 0f || picoPointSustainSeconds > .3f ||
+                picoPointEntrySeconds < 0f || picoPointEntrySeconds > .25f)
+                return "PICO握拳/指向调校参数无效：保持角度不得高于进入角度，指向保持时间需在0到0.3秒，指向入态确认时间需在0到0.25秒";
             for (int finger = 1; finger <= 4; finger++)
             {
                 var asset = ForFinger(finger);

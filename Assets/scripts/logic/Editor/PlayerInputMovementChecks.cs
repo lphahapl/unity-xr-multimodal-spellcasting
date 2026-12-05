@@ -70,8 +70,10 @@ namespace NarutoVR.SealCombat.Editor
             var move = player.locomotion;
             var input = player.Input;
             var steps = move.GetComponent<FootstepPlayer>();
-            Check(!player.GetComponentInChildren<P1AudioManager>(true) && steps && steps.clip && steps.variations.Count(clip => clip) == 2 &&
-                Mathf.Approximately(steps.stepDistance,.55f) && Mathf.Approximately(steps.volume,.22f), "无音乐管理器时首章保留三种原有脚步、0.55米步距和0.22音量");
+            Check(!player.GetComponentInChildren<P1AudioManager>(true) && steps && steps.profile && steps.profile.clip &&
+                steps.profile.variations.Count(clip => clip) == 2 &&
+                Mathf.Approximately(steps.StepDistance, .55f) && Mathf.Approximately(steps.Volume, .22f),
+                "无音乐管理器时首章保留三种原有脚步、0.55米步距和0.22音量");
             int emitted = 0, walking = 0, checkpoint = 0;
             entity.FootstepPlayed += _ => emitted++;
             move.MovementCommitted += result =>

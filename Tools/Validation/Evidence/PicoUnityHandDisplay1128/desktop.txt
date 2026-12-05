@@ -1,0 +1,68 @@
+Unity 6000.3.10f1 / Android target / isolated Desktop Editor Play / zero active XR displays.
+Reviewed PICO worktree 2cf8e66 with the display-only assets; real chapter structures and drawing meshes.
+Original fixture recorded with Quest through SteamVR. Occlusion uses intentionally masked joint samples.
+Test method NarutoVR.Editor.ExportPicoHandDisplay1128.Run in the private build snapshot. Original and new hands checked by mesh, socket and source identity.
+
+[PICO Chapters] Verified Assets/Scene/Chapter01_Courtyard.unity, XR Hands, gameplay head, 1 pickup providers.
+[PICO Chapters] Verified Assets/Scene/Chapter01_Awakening.unity, XR Hands, gameplay head, 1 pickup providers.
+[PICO Chapters] Verified Assets/Scene/Chapter02_SuspendedPath.unity, XR Hands, gameplay head, 4 pickup providers.
+PICO_HAND_DISPLAY_CHECK chapter loaded in Play mode
+PICO_HAND_DISPLAY_CHECK existing SealXRHandsSource configured
+PICO_HAND_DISPLAY_CHECK installed one shared two-hand display driver
+PICO_HAND_DISPLAY_CHECK install is idempotent
+PICO_HAND_DISPLAY_CHECK original tracked hands and gameplay source still enabled and linked
+PICO_HAND_DISPLAY_CHECK Meta models suppressed independently of gameplay tracking
+PICO_HAND_DISPLAY_CHECK LeftHand Unity XR Hands resource exists
+PICO_HAND_DISPLAY_CHECK LeftHand renders the Unity XR Hands sample mesh
+PICO_HAND_DISPLAY_CHECK RightHand Unity XR Hands resource exists
+PICO_HAND_DISPLAY_CHECK RightHand renders the Unity XR Hands sample mesh
+PICO_HAND_DISPLAY_CHECK new models initially hidden before valid tracking
+PICO_HAND_DISPLAY_CHECK authentic recorded wrists make both Unity meshes visible and align the anchors
+PICO_HAND_DISPLAY_CHECK ten missing distal samples retain the digit's prior angle and bone length
+PICO_HAND_DISPLAY_CHECK unaffected index digit continues moving during middle dropout
+PICO_HAND_DISPLAY_CHECK first reappearance preserves the previous visible pose
+PICO_HAND_DISPLAY_CHECK reappearing finger blends back and retains its fixed phalanx length
+PICO_HAND_DISPLAY_CHECK stale left pose hides only its display and leaves gameplay hands enabled
+PICO_HAND_DISPLAY_CHECK stale right pose hides
+PICO_HAND_DISPLAY_CHECK complete fresh observation makes the display reappear
+PICO_HAND_DISPLAY_PASS scene=Chapter01_Courtyard XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.50->45.40mm
+PICO_HAND_DISPLAY_CHECK chapter loaded in Play mode
+PICO_HAND_DISPLAY_CHECK existing SealXRHandsSource configured
+PICO_HAND_DISPLAY_CHECK installed one shared two-hand display driver
+PICO_HAND_DISPLAY_CHECK install is idempotent
+PICO_HAND_DISPLAY_CHECK original tracked hands and gameplay source still enabled and linked
+PICO_HAND_DISPLAY_CHECK Meta models suppressed independently of gameplay tracking
+PICO_HAND_DISPLAY_CHECK LeftHand Unity XR Hands resource exists
+PICO_HAND_DISPLAY_CHECK LeftHand renders the Unity XR Hands sample mesh
+PICO_HAND_DISPLAY_CHECK RightHand Unity XR Hands resource exists
+PICO_HAND_DISPLAY_CHECK RightHand renders the Unity XR Hands sample mesh
+PICO_HAND_DISPLAY_CHECK new models initially hidden before valid tracking
+PICO_HAND_DISPLAY_CHECK authentic recorded wrists make both Unity meshes visible and align the anchors
+PICO_HAND_DISPLAY_CHECK ten missing distal samples retain the digit's prior angle and bone length
+PICO_HAND_DISPLAY_CHECK unaffected index digit continues moving during middle dropout
+PICO_HAND_DISPLAY_CHECK first reappearance preserves the previous visible pose
+PICO_HAND_DISPLAY_CHECK reappearing finger blends back and retains its fixed phalanx length
+PICO_HAND_DISPLAY_CHECK stale left pose hides only its display and leaves gameplay hands enabled
+PICO_HAND_DISPLAY_CHECK stale right pose hides
+PICO_HAND_DISPLAY_CHECK complete fresh observation makes the display reappear
+PICO_HAND_DISPLAY_PASS scene=Chapter01_Awakening XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.50->45.40mm
+PICO_HAND_DISPLAY_CHECK chapter loaded in Play mode
+PICO_HAND_DISPLAY_CHECK existing SealXRHandsSource configured
+PICO_HAND_DISPLAY_CHECK installed one shared two-hand display driver
+PICO_HAND_DISPLAY_CHECK install is idempotent
+PICO_HAND_DISPLAY_CHECK original tracked hands and gameplay source still enabled and linked
+PICO_HAND_DISPLAY_CHECK Meta models suppressed independently of gameplay tracking
+PICO_HAND_DISPLAY_CHECK LeftHand Unity XR Hands resource exists
+PICO_HAND_DISPLAY_CHECK LeftHand renders the Unity XR Hands sample mesh
+PICO_HAND_DISPLAY_CHECK RightHand Unity XR Hands resource exists
+PICO_HAND_DISPLAY_CHECK RightHand renders the Unity XR Hands sample mesh
+PICO_HAND_DISPLAY_CHECK new models initially hidden before valid tracking
+PICO_HAND_DISPLAY_CHECK authentic recorded wrists make both Unity meshes visible and align the anchors
+PICO_HAND_DISPLAY_CHECK ten missing distal samples retain the digit's prior angle and bone length
+PICO_HAND_DISPLAY_CHECK unaffected index digit continues moving during middle dropout
+PICO_HAND_DISPLAY_CHECK first reappearance preserves the previous visible pose
+PICO_HAND_DISPLAY_CHECK reappearing finger blends back and retains its fixed phalanx length
+PICO_HAND_DISPLAY_CHECK stale left pose hides only its display and leaves gameplay hands enabled
+PICO_HAND_DISPLAY_CHECK stale right pose hides
+PICO_HAND_DISPLAY_CHECK complete fresh observation makes the display reappear
+PICO_HAND_DISPLAY_PASS scene=Chapter02_SuspendedPath XR Hands fixture=Quest/SteamVR overlap masked=10 bone=26.79->26.79mm unaffected-index=40.26mm blend=33.51->45.41mm

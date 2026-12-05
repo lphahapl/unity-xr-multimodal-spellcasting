@@ -1,0 +1,47 @@
+{
+  "version": "pico-participant-map-v1",
+  "utc": "2026-11-29T00:05:16.864856+08:00",
+  "authority": {
+    "path": "Tools/Validation/Evidence/PicoSealCalibration1128/capture/plans/wearer_session.py",
+    "sha256": "0bc26312e614ae5c568cea4c8453776d51b0fe60c5dcca6f864d977ce8fd1361"
+  },
+  "files": [
+    {
+      "path": "Tools/Experiments/participant_manifest.py",
+      "sha256": "d59a6861da58fb669294a58a3f92628c46f371fb2e9de218d87baa122b6762df"
+    },
+    {
+      "path": "Tools/Experiments/participants.example.json",
+      "sha256": "3d0d0ddae01f027b0890976ce699a9db77ff2c50e74aaac94a3d4b9e439fad6a"
+    },
+    {
+      "path": "Tools/Experiments/test_participant_manifest.py",
+      "sha256": "648a15eb29cbe9078ba1c5233c50564a7e0bd7123514b4156ceedb91a5229946"
+    },
+    {
+      "path": "Tools/Validation/Evidence/PicoExperiments1128/participants/participants.json",
+      "sha256": "1cd08da49fb65c09a29ee9a6751af1db6b4b24524db598f25791b55a57bad4dd"
+    },
+    {
+      "path": "docs/guides/PICO_PARTICIPANT_MAPPING_ZH.md",
+      "sha256": "383bb467f94c342b9684c6e82e004bbe7f7d740b00f918c7f4dbe8ecd19b07ec"
+    },
+    {
+      "path": "docs/guides/PICO_EXPERIMENT_LOGGING_ZH.md",
+      "sha256": "520a732803ae59d83e253240f5a5523c60d0a52cff540dd983b28c8b413804fc"
+    },
+    {
+      "path": "docs/README.md",
+      "sha256": "af9a660c74ad42bca6a1729f6013e0fc48cc000975f78fc808504364d86d2aec"
+    }
+  ],
+  "verification": {
+    "mappingTests": 7,
+    "exportRegressionGroups": 8,
+    "requireCollectedExitCode": 2,
+    "actualWearersRecorded": 0,
+    "unityChanges": false,
+    "adbUsed": false,
+    "origin": "synthetic unit tests and empty planned metadata"
+  }
+}

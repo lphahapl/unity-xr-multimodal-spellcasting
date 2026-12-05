@@ -1,0 +1,1505 @@
+diff --git a/Assets/scripts/logic/Interaction/Items/HandPickupQuery.cs b/Assets/scripts/logic/Interaction/Items/HandPickupQuery.cs
+index fcdbd59bd5166d6a8915d90c6bbb136d5b67b550..67c5538b4ea4e7dba0e12d90e6f87f7578148512 100644
+--- a/Assets/scripts/logic/Interaction/Items/HandPickupQuery.cs
++++ b/Assets/scripts/logic/Interaction/Items/HandPickupQuery.cs
+@@ -83,7 +83,7 @@ namespace NarutoVR.SealCombat.Rpg
+             state = current;
+             hand = sample;
+             Left = left;
+-            if (!sample.FreshTip(now, Player.handSampleMaxAge) || !sample.pinchValid)
++            if (!sample.FreshTip(now, Player.handSampleMaxAge))
+             {
+                 state.Clear();
+                 return;
+@@ -93,6 +93,9 @@ namespace NarutoVR.SealCombat.Rpg
+                 state.Clear();
+             state.Source = sample.source;
+             state.LastStamp = sample.rightObserved;
++            if (!sample.pinchValid || state.PinchSource != sample.pinchSource)
++                state.ResetPinch();
++            state.PinchSource = sample.pinchSource;
+             bool down = sample.PinchDown(.03f), up = sample.PinchUp(.045f);
+             bool select = down && state.Armed;
+             if (up)
+@@ -317,7 +320,7 @@ namespace NarutoVR.SealCombat.Rpg
+         sealed class HandState
+         {
+             public bool Armed;
+-            public string Source;
++            public string Source, PinchSource;
+             public double LastStamp = double.NegativeInfinity, LastHover = double.NegativeInfinity;
+             public Vector3 LastTip, LastHit;
+             public Transform Shown, LastOpenTarget;
+@@ -376,11 +379,18 @@ namespace NarutoVR.SealCombat.Rpg
+                 if (line)
+                     line.enabled = false;
+             }
+-            public void Clear()
++            public void ResetPinch()
+             {
+                 Armed = false;
+                 LastOpenTarget = null;
+-                LastStamp = LastHover = double.NegativeInfinity;
++                LastHover = double.NegativeInfinity;
++            }
++
++            public void Clear()
++            {
++                ResetPinch();
++                PinchSource = null;
++                LastStamp = double.NegativeInfinity;
+                 Hide();
+             }
+             public void Dispose()
+diff --git a/Assets/scripts/logic/Interaction/Items/ToolBeltInteraction.cs b/Assets/scripts/logic/Interaction/Items/ToolBeltInteraction.cs
+index 63afc6559cff8099ae6b80f48e3fda27d6ebf071..b4df19604fde61043dec5639eb66562fb24706bc 100644
+--- a/Assets/scripts/logic/Interaction/Items/ToolBeltInteraction.cs
++++ b/Assets/scripts/logic/Interaction/Items/ToolBeltInteraction.cs
+@@ -27,6 +27,8 @@ namespace NarutoVR.SealCombat.Items
+         long claim;
+         bool auxiliaryGrip;
+         bool confirmPinchAfterLoss;
++        string heldPinchSource;
++        internal bool HeldPosePaused => confirmPinchAfterLoss && Held && !auxiliaryGrip;
+         Quaternion yaw = Quaternion.identity;
+ 
+         void Awake()
+@@ -91,13 +93,14 @@ namespace NarutoVR.SealCombat.Items
+             if (HeldInLeftHand) input = player.Input.LeftPickupHand;
+             bool fresh = !input.tipUnavailable && input.gripPoseValid && input.pinchValid && !input.pinchTransition &&
+                 PlayerHandObservation.Fresh(input.rightValid, input.rightObserved, now, player.handSampleMaxAge);
+-            if (!fresh || (confirmPinchAfterLoss && !input.PinchDown(.03f)))
++            if (!fresh || ((confirmPinchAfterLoss || input.pinchSource != heldPinchSource) && !input.PinchDown(.03f)))
+             {
+                 confirmPinchAfterLoss = Held;
+                 if (mouth) mouth.Observe(Held as ConsumableItem, player.Player, false, 0);
+                 return;
+             }
+             confirmPinchAfterLoss = false;
++            heldPinchSource = input.pinchSource;
+             if (Held && input.PinchUp(.045f))
+             {
+                 Held.MoveHeld(input.gripPosition, input.gripRotation);
+@@ -134,6 +137,7 @@ namespace NarutoVR.SealCombat.Items
+                 Array.IndexOf(items,item)<0 || !item.isActiveAndEnabled || (item.Dock && item.Dock.IsSnapping) ||
+                 !TryTake(item,false)) return false;
+             HeldInLeftHand=left;
++            heldPinchSource=hand.pinchSource;
+             item.MoveHeld(hand.gripPosition,hand.gripRotation);
+             return true;
+         }
+@@ -150,6 +154,7 @@ namespace NarutoVR.SealCombat.Items
+             }
+             Held = item;
+             auxiliaryGrip = auxiliary;
++            heldPinchSource = null;
+             HeldInLeftHand = false;
+             if (player.skills) player.skills.InvalidateEarlierVoice();
+             return true;
+diff --git a/Assets/scripts/logic/Interaction/Items/TravelRationInteraction.cs b/Assets/scripts/logic/Interaction/Items/TravelRationInteraction.cs
+index fce08bf229a1ed1ffc60f1eb86165c819d193473..d02d425c406287011b676de46203a6b12b0366c9 100644
+--- a/Assets/scripts/logic/Interaction/Items/TravelRationInteraction.cs
++++ b/Assets/scripts/logic/Interaction/Items/TravelRationInteraction.cs
+@@ -23,6 +23,8 @@ namespace NarutoVR.SealCombat.Items
+         public float discardReach = GameItemBase.DefaultDiscardReach;
+ 
+         readonly bool[] armed = new bool[2];
++        readonly string[] armedSource = new string[2];
++        string bagPinchSource, servingPinchSource;
+         int bagHand = -1;
+         long claim;
+         ConsumableItem serving;
+@@ -36,9 +38,10 @@ namespace NarutoVR.SealCombat.Items
+             public readonly Quaternion Rotation;
+             public readonly float Span;
+             public readonly bool Valid;
++            public readonly string Source;
+ 
+-            public PinchSample(Vector3 position, Quaternion rotation, float span, Vector3? gripPosition = null)
+-            { Position = position; GripPosition = gripPosition ?? position; Rotation = rotation; Span = span; Valid = true; }
++            public PinchSample(Vector3 position, Quaternion rotation, float span, Vector3? gripPosition = null, string source = null)
++            { Position = position; GripPosition = gripPosition ?? position; Rotation = rotation; Span = span; Valid = true; Source = source; }
+         }
+ 
+         public bool HasServing => serving;
+@@ -75,7 +78,7 @@ namespace NarutoVR.SealCombat.Items
+             if (!Ready || !target || LocalPickupInput || !hand.gripPoseValid || hand.tipUnavailable ||
+                 !hand.PinchDown(.03f)) return false;
+             int index = left ? 0 : 1;
+-            var sample = new PinchSample(hand.rightTip, hand.gripRotation, .012f, hand.gripPosition);
++            var sample = new PinchSample(hand.rightTip, hand.gripRotation, .012f, hand.gripPosition, hand.pinchSource);
+             if (target == pouch.transform) return CanLiftBag && TryLiftBag(index, sample);
+             if (!CanLiftServing(index)) return false;
+             return HoldServing(pouch.LiftBiscuit(target), sample);
+@@ -85,6 +88,7 @@ namespace NarutoVR.SealCombat.Items
+         {
+             if (!piece) return false;
+             serving = piece;
++            servingPinchSource = sample.Source;
+             lostServing = false;
+             if (sharedBelt) serving.transform.SetParent(player.locomotion.transform, true);
+             serving.MoveHeld(sample.Position, sample.Rotation);
+@@ -123,7 +127,7 @@ namespace NarutoVR.SealCombat.Items
+             if (!hand.FreshTip(now, player.handSampleMaxAge) || !hand.gripPoseValid ||
+                 !hand.pinchValid || hand.pinchTransition) return default;
+             float span = hand.systemPinch ? (hand.systemPressed ? 0 : .06f) : hand.pinchDistance;
+-            return new PinchSample(hand.rightTip, hand.gripRotation, span, hand.gripPosition);
++            return new PinchSample(hand.rightTip, hand.gripRotation, span, hand.gripPosition, hand.pinchSource);
+         }
+ 
+         internal static PinchSample ObserveHand(LinearRpgController player, bool left, double now)
+@@ -159,8 +163,11 @@ namespace NarutoVR.SealCombat.Items
+ 
+             bool leftDown = allowLocalPickup && Pressed(0, left);
+             bool rightDown = allowLocalPickup && Pressed(1, right);
++            var bag = bagHand == 0 ? left : right;
++            var free = bagHand == 0 ? right : left;
+             // Re-confirm both pinches after a tracking gap before the last bite can commit.
+-            if (finishing && (!left.Valid || !right.Valid || left.Span >= .045f || right.Span >= .045f))
++            if (finishing && (!bag.Valid || !free.Valid || bag.Span >= .045f || free.Span >= .045f ||
++                bag.Source != bagPinchSource || free.Source != servingPinchSource))
+             {
+                 FinishServing();
+                 armed[0] = armed[1] = false;
+@@ -175,10 +182,9 @@ namespace NarutoVR.SealCombat.Items
+                 return;
+             }
+ 
+-            var bag = bagHand == 0 ? left : right;
+-            var free = bagHand == 0 ? right : left;
+             if (!pouch.IsHeld) { Release(false); return; }
+-            lostBag = !bag.Valid || (lostBag && bag.Span > .03f);
++            lostBag = !bag.Valid || ((lostBag || bag.Source != bagPinchSource) && bag.Span > .03f);
++            if (!lostBag) bagPinchSource = bag.Source;
+             if (!lostBag && bag.Span >= .045f)
+             {
+                 HoldBag(bag);
+@@ -211,7 +217,8 @@ namespace NarutoVR.SealCombat.Items
+                 if (serving.Remaining == 0 || (finishing && !mouth.GetComponent<SnapZone>().SnappedObject))
+                 { FinishServing(); return; }
+                 if (finishing) return;
+-                lostServing = !free.Valid || (lostServing && free.Span > .03f);
++                lostServing = !free.Valid || ((lostServing || free.Source != servingPinchSource) && free.Span > .03f);
++                if (!lostServing) servingPinchSource = free.Source;
+                 if (lostBag || lostServing) { mouth.Observe(serving, player.Player, false, 0); return; }
+                 if (free.Span >= .045f) { FinishServing(); return; }
+                 serving.MoveHeld(free.Position, free.Rotation);
+@@ -227,6 +234,8 @@ namespace NarutoVR.SealCombat.Items
+         bool Pressed(int index, PinchSample sample)
+         {
+             if (!sample.Valid) { armed[index] = false; return false; }
++            if (armedSource[index] != sample.Source) armed[index] = false;
++            armedSource[index] = sample.Source;
+             if (sample.Span >= .045f) { armed[index] = true; return false; }
+             if (sample.Span > .03f || !armed[index]) return false;
+             armed[index] = false;
+@@ -260,6 +269,7 @@ namespace NarutoVR.SealCombat.Items
+                 if (!pouch.Take()) { player.Input.ReleaseInteraction(this, claim); claim = 0; return false; }
+             }
+             bagHand = index;
++            bagPinchSource = sample.Source;
+             pouchFromGrip = Quaternion.Inverse(sample.Rotation) * InitialPouchRotation(index);
+             lostBag = false;
+             HoldBag(sample);
+diff --git a/Assets/scripts/logic/Locomotion/OfficialHandPoseDetector.cs b/Assets/scripts/logic/Locomotion/OfficialHandPoseDetector.cs
+index 2a6c6922deda273525a9aa3cdcaaa484697eb493..388d15ade40835cd100f94fc56539669ab2a080b 100644
+--- a/Assets/scripts/logic/Locomotion/OfficialHandPoseDetector.cs
++++ b/Assets/scripts/logic/Locomotion/OfficialHandPoseDetector.cs
+@@ -132,12 +132,12 @@ namespace NarutoVR.SealCombat
+             Left = Right = new Result(false, false, "等待重新确认"); source = null;
+         }
+         public void Update(SealFrame frame, IReadOnlyList<SealFeature> features, double now, double maxAge, double maxGap,
+-            double acceptObservationsAfter = double.NegativeInfinity, bool leftPartialEvidence = false)
++            double acceptObservationsAfter = double.NegativeInfinity, bool leftPartialEvidence = false, bool rightPartialEvidence = false)
+         {
+             if (frame == null || !double.IsFinite(maxAge) || !double.IsFinite(maxGap) || maxAge <= 0 || maxGap <= 0) { Reset(); return; }
+             if (source != frame.source) { Reset(); source = frame.source; }
+             Left = left.Update(frame.left?.observedAt > acceptObservationsAfter ? frame.left : null, features, now, maxAge, maxGap, leftPartialEvidence);
+-            Right = right.Update(frame.right?.observedAt > acceptObservationsAfter ? frame.right : null, features, now, maxAge, maxGap, false);
++            Right = right.Update(frame.right?.observedAt > acceptObservationsAfter ? frame.right : null, features, now, maxAge, maxGap, rightPartialEvidence);
+         }
+         static bool Bent(string state) => state == "1" || state == "2";
+         static string FingerName(int i) => i == 0 ? "食指" : i == 1 ? "中指" : i == 2 ? "无名指" : "小指";
+diff --git a/Assets/scripts/logic/Rpg/Chapter02Transport/Chapter02BasketBControl.cs b/Assets/scripts/logic/Rpg/Chapter02Transport/Chapter02BasketBControl.cs
+index b3e0c08ba4f83d47ec78b0fb84fce2328f1a14bb..aa811028374ef875bc9bb4b2372f964b873f8cf1 100644
+--- a/Assets/scripts/logic/Rpg/Chapter02Transport/Chapter02BasketBControl.cs
++++ b/Assets/scripts/logic/Rpg/Chapter02Transport/Chapter02BasketBControl.cs
+@@ -1,256 +1,267 @@
+-using System;
+-using System.Linq;
+-using UnityEngine;
+-
+-namespace NarutoVR.SealCombat.Rpg
+-{
+-    [DefaultExecutionOrder(390), DisallowMultipleComponent]
+-    public sealed partial class Chapter02BasketBControl : MonoBehaviour
+-    {
+-        public const string StageId = "CH02_B_DESCENT";
+-        public const string ValleyId = "CH02_B_VALLEY";
+-
+-        public LinearRpgController player;
+-        public WorkshopTenonObjective tenon;
+-        public Chapter02BasketMotion motion;
+-        public SignalChapterObjective arrival;
+-        public Transform leverGrip;
+-        public MeshFilter leverMesh;
+-
+-        // The original authored mesh has a two-part static base and a separate rod and cross grip.
+-        static readonly Vector3 Pivot = new Vector3(-.11f, .52f, 0);
+-        const float ThrowAngle = 34f;
+-        const float GripRadius = .145f;
+-        Mesh original, moving;
+-        Vector3[] rest, positions, restNormals, normals;
+-        int[] rodVertices;
+-        float throwFraction;
+-        bool openObserved;
+-        long claim;
+-        Vector3 initialTip;
+-        Action completeRide;
+-        public bool DepartureArmed { get; private set; }
+-
+-        void OnEnable()
+-        {
+-            if (motion) motion.BArrived += OnArrival;
+-            if (player) player.CheckpointRestored += ResetControl;
+-        }
+-
+-        void Start()
+-        {
+-            if (!leverMesh || !leverGrip || !leverMesh.sharedMesh) return;
+-            original = leverMesh.sharedMesh;
+-            if (!original.isReadable || original.subMeshCount != 4) return;
+-            moving = Instantiate(original);
+-            moving.name = original.name + " · 活动杆柄";
+-            rest = moving.vertices;
+-            positions = (Vector3[])rest.Clone();
+-            restNormals = moving.normals;
+-            normals = (Vector3[])restNormals.Clone();
+-            rodVertices = moving.GetIndices(2).Concat(moving.GetIndices(3)).Distinct().ToArray();
+-            gripTriangles = original.GetTriangles(3);
+-            moving.MarkDynamic();
+-            leverMesh.sharedMesh = moving;
+-        }
+-
+-        void OnDisable()
+-        {
+-            if (motion) motion.BArrived -= OnArrival;
+-            if (player) player.CheckpointRestored -= ResetControl;
+-            ResetControl();
+-        }
+-
+-        void OnDestroy()
+-        {
+-            if (rayMaterial) Destroy(rayMaterial);
+-            if (leverMesh && moving && leverMesh.sharedMesh == moving) leverMesh.sharedMesh = original;
+-            if (moving) Destroy(moving);
+-        }
+-
+-        public Vector3 GripPosition => leverMesh.transform.TransformPoint(Rotated(leverGrip.localPosition, throwFraction));
+-        static Vector3 Rotated(Vector3 point, float fraction) =>
+-            Pivot + Quaternion.AngleAxis(ThrowAngle * fraction, Vector3.forward) * (point - Pivot);
+-
+-        void SetThrow(float fraction)
+-        {
+-            if (Mathf.Abs(fraction - throwFraction) < .001f) return;
+-            throwFraction = fraction;
+-            if (!moving) return;
+-            var rotation = Quaternion.AngleAxis(ThrowAngle * fraction, Vector3.forward);
+-            foreach (int i in rodVertices)
+-            {
+-                positions[i] = Pivot + rotation * (rest[i] - Pivot);
+-                if (normals.Length == positions.Length) normals[i] = rotation * restNormals[i];
+-            }
+-            moving.vertices = positions;
+-            if (normals.Length == positions.Length) moving.normals = normals;
+-            moving.RecalculateBounds();
+-        }
+-
+-        void ReleaseGrip()
+-        {
+-            if (player && claim != 0) player.Input.ReleaseInteraction(this, claim);
+-            claim = 0;
+-            openObserved = false;
+-            farGrab = false;
+-            lastAimTime = double.NegativeInfinity;
+-            HideRemoteRay();
+-        }
+-
+-        void ResetControl()
+-        {
+-            ReleaseGrip();
+-            completeRide = null;
+-            DepartureArmed = false;
+-            SetThrow(0);
+-        }
+-
+-        void OnArrival()
+-        {
+-            if (!motion.AtBottom || !arrival || !arrival.IsRunning || !player.CanAct) return;
+-            completeRide?.Invoke();
+-            if (arrival.IsComplete) completeRide = null;
+-        }
+-
+-        void LateUpdate()
+-        {
+-            if (!player || !motion || !arrival || !tenon || !leverGrip || !leverMesh) return;
+-            if (motion.AtBottom)
+-            {
+-                // The shore lever can be re-enabled after the moving basket has already signalled.
+-                if (arrival.IsRunning && !arrival.IsComplete && tenon.IsSeated && !player.CampaignComplete)
+-                {
+-                    completeRide ??= arrival.CaptureCompletion();
+-                    OnArrival();
+-                }
+-                return;
+-            }
+-            if (motion.IsMoving) return;
+-            // Disabling the shared transport during a ride returns the basket to its source station.
+-            if (completeRide != null) ResetControl();
+-            if (!arrival.IsRunning || !tenon.IsSeated || !motion.AtMiddle || !player.CanAct)
+-            {
+-                if (claim != 0 || DepartureArmed || openObserved || RemoteHighlighted || throwFraction > 0) ResetControl();
+-                return;
+-            }
+-
+-            if (DepartureArmed)
+-            {
+-                if (motion.PlayerInB)
+-                {
+-                    var completion = arrival.CaptureCompletion();
+-                    if (completion == null) return;
+-                    completeRide = completion;
+-                    if (motion.TryBeginB()) DepartureArmed = false;
+-                    else completeRide = null;
+-                }
+-                else if (Vector3.Distance(player.locomotion.head.position, GripPosition) > Mathf.Max(.25f, remoteReach) + 1f)
+-                    ResetControl();
+-                return;
+-            }
+-            Step(player.Input.LatestHand, Time.realtimeSinceStartupAsDouble);
+-        }
+-
+-        internal void Step(PlayerHandObservation hand, double now)
+-        {
+-            if (!player.CanAct || !arrival.IsRunning || !tenon.IsSeated || !motion.AtMiddle ||
+-                motion.IsMoving || DepartureArmed || completeRide != null || player.UiInputOwned ||
+-                player.GlyphBlocksCombat || (claim != 0 && !player.Input.OwnsInteraction(this, claim)) ||
+-                hand.tipUnavailable || !hand.pinchValid ||
+-                !PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved, now, player.handSampleMaxAge) ||
+-                !PlayerHandObservation.Finite(hand.rightTip))
+-            {
+-                ReleaseGrip();
+-                if (!DepartureArmed && completeRide == null) SetThrow(0);
+-                return;
+-            }
+-
+-            if (hand.PinchUp(.045f))
+-            {
+-                if (claim != 0) ReleaseGrip();
+-                SetThrow(0);
+-                openObserved = true;
+-                if (player.Input.CanInteract(out _) && TryAimGrip(hand, out var origin, out var hit))
+-                {
+-                    lastAimTime = now;
+-                    aimedTip = hand.rightTip;
+-                    aimingContact = leverMesh.transform.InverseTransformPoint(hit);
+-                    ShowRemoteRay(origin, hit, false);
+-                }
+-                else
+-                {
+-                    lastAimTime = double.NegativeInfinity;
+-                    HideRemoteRay();
+-                }
+-                return;
+-            }
+-            if (hand.pinchTransition)
+-            {
+-                if (farGrab && !CanReachContact(hand.rightTip, RemoteContact))
+-                {
+-                    ReleaseGrip();
+-                    SetThrow(0);
+-                }
+-                else if (claim == 0 && !TryAimGrip(hand, out _, out _))
+-                    HideRemoteRay();
+-                return;
+-            }
+-            if (claim == 0)
+-            {
+-                if (!openObserved || !hand.PinchDown(.03f)) return;
+-                openObserved = false;
+-                bool remote = (hand.rightTip - GripPosition).sqrMagnitude > GripRadius * GripRadius;
+-                if ((remote && !CanStartRemote(hand, now)) || !player.Input.TryAcquireInteraction(this, out claim))
+-                {
+-                    ReleaseGrip();
+-                    return;
+-                }
+-                if (remote)
+-                {
+-                    BeginRemote(hand);
+-                    return;
+-                }
+-                HideRemoteRay();
+-                initialTip = leverMesh.transform.InverseTransformPoint(hand.rightTip);
+-                return;
+-            }
+-
+-            if (farGrab)
+-            {
+-                PullRemote(hand);
+-                return;
+-            }
+-            Vector3 here = leverMesh.transform.InverseTransformPoint(hand.rightTip);
+-            var stroke = Rotated(leverGrip.localPosition, 1f) - leverGrip.localPosition;
+-            var offset = here - initialTip;
+-            var progress = Vector3.Dot(offset, stroke) / stroke.sqrMagnitude;
+-            if ((offset - Mathf.Clamp01(progress) * stroke).sqrMagnitude > .18f * .18f)
+-            {
+-                ReleaseGrip();
+-                SetThrow(0);
+-                return;
+-            }
+-            SetThrow(Mathf.Clamp01(progress));
+-            if (progress < .82f) return;
+-            ArmDeparture();
+-        }
+-
+-        void ArmDeparture()
+-        {
+-            ReleaseGrip();
+-            DepartureArmed = true;
+-            SetThrow(1);
+-        }
+-
+-        internal static void MigrateCompletedCheckpoint(LinearRpgController player, RpgProgressData save)
+-        {
+-            if (save?.checkpointId != "CH02_HUB" || !player || !player.chapter ||
+-                !player.chapter.FinalCheckpoint || player.chapter.FinalCheckpoint.nodeId != ValleyId ||
+-                save.completedStageIds == null || save.completedStageIds.Count == 0 ||
+-                save.completedStageIds[save.completedStageIds.Count - 1] != StageId ||
+-                save.claimedRewardIds == null || !save.claimedRewardIds.Contains("reward." + StageId)) return;
+-            save.checkpointId = ValleyId;
+-        }
+-    }
++using System;
++using System.Linq;
++using UnityEngine;
++
++namespace NarutoVR.SealCombat.Rpg
++{
++    [DefaultExecutionOrder(390), DisallowMultipleComponent]
++    public sealed partial class Chapter02BasketBControl : MonoBehaviour
++    {
++        public const string StageId = "CH02_B_DESCENT";
++        public const string ValleyId = "CH02_B_VALLEY";
++
++        public LinearRpgController player;
++        public WorkshopTenonObjective tenon;
++        public Chapter02BasketMotion motion;
++        public SignalChapterObjective arrival;
++        public Transform leverGrip;
++        public MeshFilter leverMesh;
++
++        // The original authored mesh has a two-part static base and a separate rod and cross grip.
++        static readonly Vector3 Pivot = new Vector3(-.11f, .52f, 0);
++        const float ThrowAngle = 34f;
++        const float GripRadius = .145f;
++        Mesh original, moving;
++        Vector3[] rest, positions, restNormals, normals;
++        int[] rodVertices;
++        float throwFraction;
++        bool openObserved;
++        long claim;
++        Vector3 initialTip;
++        Action completeRide;
++        public bool DepartureArmed { get; private set; }
++
++        void OnEnable()
++        {
++            if (motion) motion.BArrived += OnArrival;
++            if (player) player.CheckpointRestored += ResetControl;
++        }
++
++        void Start()
++        {
++            if (!leverMesh || !leverGrip || !leverMesh.sharedMesh) return;
++            original = leverMesh.sharedMesh;
++            if (!original.isReadable || original.subMeshCount != 4) return;
++            moving = Instantiate(original);
++            moving.name = original.name + " · 活动杆柄";
++            rest = moving.vertices;
++            positions = (Vector3[])rest.Clone();
++            restNormals = moving.normals;
++            normals = (Vector3[])restNormals.Clone();
++            rodVertices = moving.GetIndices(2).Concat(moving.GetIndices(3)).Distinct().ToArray();
++            gripTriangles = original.GetTriangles(3);
++            moving.MarkDynamic();
++            leverMesh.sharedMesh = moving;
++        }
++
++        void OnDisable()
++        {
++            if (motion) motion.BArrived -= OnArrival;
++            if (player) player.CheckpointRestored -= ResetControl;
++            ResetControl();
++        }
++
++        void OnDestroy()
++        {
++            if (rayMaterial) Destroy(rayMaterial);
++            if (leverMesh && moving && leverMesh.sharedMesh == moving) leverMesh.sharedMesh = original;
++            if (moving) Destroy(moving);
++        }
++
++        public Vector3 GripPosition => leverMesh.transform.TransformPoint(Rotated(leverGrip.localPosition, throwFraction));
++        static Vector3 Rotated(Vector3 point, float fraction) =>
++            Pivot + Quaternion.AngleAxis(ThrowAngle * fraction, Vector3.forward) * (point - Pivot);
++
++        void SetThrow(float fraction)
++        {
++            if (Mathf.Abs(fraction - throwFraction) < .001f) return;
++            throwFraction = fraction;
++            if (!moving) return;
++            var rotation = Quaternion.AngleAxis(ThrowAngle * fraction, Vector3.forward);
++            foreach (int i in rodVertices)
++            {
++                positions[i] = Pivot + rotation * (rest[i] - Pivot);
++                if (normals.Length == positions.Length) normals[i] = rotation * restNormals[i];
++            }
++            moving.vertices = positions;
++            if (normals.Length == positions.Length) moving.normals = normals;
++            moving.RecalculateBounds();
++        }
++
++        string observedPinchSource;
++        double lastPinchAt = double.NegativeInfinity;
++
++        void ReleaseGrip()
++        {
++            if (player && claim != 0) player.Input.ReleaseInteraction(this, claim);
++            claim = 0;
++            openObserved = false;
++            farGrab = false;
++            lastAimTime = double.NegativeInfinity;
++            HideRemoteRay();
++        }
++
++        void ResetControl()
++        {
++            ReleaseGrip();
++            completeRide = null;
++            DepartureArmed = false;
++            SetThrow(0);
++        }
++
++        void OnArrival()
++        {
++            if (!motion.AtBottom || !arrival || !arrival.IsRunning || !player.CanAct) return;
++            completeRide?.Invoke();
++            if (arrival.IsComplete) completeRide = null;
++        }
++
++        void LateUpdate()
++        {
++            if (!player || !motion || !arrival || !tenon || !leverGrip || !leverMesh) return;
++            if (motion.AtBottom)
++            {
++                // The shore lever can be re-enabled after the moving basket has already signalled.
++                if (arrival.IsRunning && !arrival.IsComplete && tenon.IsSeated && !player.CampaignComplete)
++                {
++                    completeRide ??= arrival.CaptureCompletion();
++                    OnArrival();
++                }
++                return;
++            }
++            if (motion.IsMoving) return;
++            // Disabling the shared transport during a ride returns the basket to its source station.
++            if (completeRide != null) ResetControl();
++            if (!arrival.IsRunning || !tenon.IsSeated || !motion.AtMiddle || !player.CanAct)
++            {
++                if (claim != 0 || DepartureArmed || openObserved || RemoteHighlighted || throwFraction > 0) ResetControl();
++                return;
++            }
++
++            if (DepartureArmed)
++            {
++                if (motion.PlayerInB)
++                {
++                    var completion = arrival.CaptureCompletion();
++                    if (completion == null) return;
++                    completeRide = completion;
++                    if (motion.TryBeginB()) DepartureArmed = false;
++                    else completeRide = null;
++                }
++                else if (Vector3.Distance(player.locomotion.head.position, GripPosition) > Mathf.Max(.25f, remoteReach) + 1f)
++                    ResetControl();
++                return;
++            }
++            Step(player.Input.LatestHand, Time.realtimeSinceStartupAsDouble);
++        }
++
++        internal void Step(PlayerHandObservation hand, double now)
++        {
++            if (!player.CanAct || !arrival.IsRunning || !tenon.IsSeated || !motion.AtMiddle ||
++                motion.IsMoving || DepartureArmed || completeRide != null || player.UiInputOwned ||
++                player.GlyphBlocksCombat || (claim != 0 && !player.Input.OwnsInteraction(this, claim)) ||
++                hand.tipUnavailable || !hand.pinchValid ||
++                !PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved, now, player.handSampleMaxAge) ||
++                !PlayerHandObservation.Finite(hand.rightTip))
++            {
++                ReleaseGrip();
++                if (!DepartureArmed && completeRide == null) SetThrow(0);
++                return;
++            }
++
++            if (observedPinchSource != hand.pinchSource || hand.rightObserved < lastPinchAt ||
++                hand.rightObserved - lastPinchAt > player.handSampleMaxAge)
++            {
++                ReleaseGrip();
++                SetThrow(0);
++            }
++            observedPinchSource = hand.pinchSource;
++            lastPinchAt = hand.rightObserved;
++            if (hand.PinchUp(.045f))
++            {
++                if (claim != 0) ReleaseGrip();
++                SetThrow(0);
++                openObserved = true;
++                if (player.Input.CanInteract(out _) && TryAimGrip(hand, out var origin, out var hit))
++                {
++                    lastAimTime = now;
++                    aimedTip = hand.rightTip;
++                    aimingContact = leverMesh.transform.InverseTransformPoint(hit);
++                    ShowRemoteRay(origin, hit, false);
++                }
++                else
++                {
++                    lastAimTime = double.NegativeInfinity;
++                    HideRemoteRay();
++                }
++                return;
++            }
++            if (hand.pinchTransition)
++            {
++                if (farGrab && !CanReachContact(hand.rightTip, RemoteContact))
++                {
++                    ReleaseGrip();
++                    SetThrow(0);
++                }
++                else if (claim == 0 && !TryAimGrip(hand, out _, out _))
++                    HideRemoteRay();
++                return;
++            }
++            if (claim == 0)
++            {
++                if (!openObserved || !hand.PinchDown(.03f)) return;
++                openObserved = false;
++                bool remote = (hand.rightTip - GripPosition).sqrMagnitude > GripRadius * GripRadius;
++                if ((remote && !CanStartRemote(hand, now)) || !player.Input.TryAcquireInteraction(this, out claim))
++                {
++                    ReleaseGrip();
++                    return;
++                }
++                if (remote)
++                {
++                    BeginRemote(hand);
++                    return;
++                }
++                HideRemoteRay();
++                initialTip = leverMesh.transform.InverseTransformPoint(hand.rightTip);
++                return;
++            }
++
++            if (farGrab)
++            {
++                PullRemote(hand);
++                return;
++            }
++            Vector3 here = leverMesh.transform.InverseTransformPoint(hand.rightTip);
++            var stroke = Rotated(leverGrip.localPosition, 1f) - leverGrip.localPosition;
++            var offset = here - initialTip;
++            var progress = Vector3.Dot(offset, stroke) / stroke.sqrMagnitude;
++            if ((offset - Mathf.Clamp01(progress) * stroke).sqrMagnitude > .18f * .18f)
++            {
++                ReleaseGrip();
++                SetThrow(0);
++                return;
++            }
++            SetThrow(Mathf.Clamp01(progress));
++            if (progress < .82f) return;
++            ArmDeparture();
++        }
++
++        void ArmDeparture()
++        {
++            ReleaseGrip();
++            DepartureArmed = true;
++            SetThrow(1);
++        }
++
++        internal static void MigrateCompletedCheckpoint(LinearRpgController player, RpgProgressData save)
++        {
++            if (save?.checkpointId != "CH02_HUB" || !player || !player.chapter ||
++                !player.chapter.FinalCheckpoint || player.chapter.FinalCheckpoint.nodeId != ValleyId ||
++                save.completedStageIds == null || save.completedStageIds.Count == 0 ||
++                save.completedStageIds[save.completedStageIds.Count - 1] != StageId ||
++                save.claimedRewardIds == null || !save.claimedRewardIds.Contains("reward." + StageId)) return;
++            save.checkpointId = ValleyId;
++        }
++    }
+ }
+diff --git a/Assets/scripts/logic/Rpg/Glyphs/GlyphPenController.cs b/Assets/scripts/logic/Rpg/Glyphs/GlyphPenController.cs
+index 07d452de65f5363f1ed9bf89d3f69e740370693b..1e1cc25e5a30afaf3a8d59d844b017285ca037f5 100644
+--- a/Assets/scripts/logic/Rpg/Glyphs/GlyphPenController.cs
++++ b/Assets/scripts/logic/Rpg/Glyphs/GlyphPenController.cs
+@@ -63,6 +63,8 @@ namespace NarutoVR.SealCombat.Rpg
+             carriedBelt.DrivenByGlyph = isActiveAndEnabled;
+         }
+         bool pinchArmed;
++        string pinchSource;
++        double lastPinchAt = double.NegativeInfinity;
+         int releasedFrame = -1;
+         double lastTracked;
+         double lowSince = double.NaN;
+@@ -204,7 +206,8 @@ namespace NarutoVR.SealCombat.Rpg
+             bool wristTracked = PlayerHandObservation.Fresh(hand.rightValid,hand.rightObserved,now,player.handSampleMaxAge) &&
+                 PlayerHandObservation.Finite(hand.rightWrist);
+             bool wristOnly = tethered && wristTracked && !hand.gripPoseValid;
+-            bool tracked = wristTracked && (hand.gripPoseValid || wristOnly);
++            bool beltPoseTracked = !beltSession || !carriedBelt || !carriedBelt.HeldPosePaused;
++            bool tracked = wristTracked && (hand.gripPoseValid || wristOnly) && beltPoseTracked;
+             if (IsHeld && !AllowsEmptyHand && (tethered || !tracked) && now - lastTracked >= (tethered ? tetherTrackingTimeout : trackingTimeout))
+             {
+                 Finish();
+@@ -229,6 +232,11 @@ namespace NarutoVR.SealCombat.Rpg
+                 context.rebaseHand = false;
+                 return;
+             }
++            if (!hand.pinchValid || hand.pinchSource != pinchSource || hand.rightObserved < lastPinchAt ||
++                hand.rightObserved - lastPinchAt > player.handSampleMaxAge)
++                pinchArmed = false;
++            pinchSource = hand.pinchSource;
++            lastPinchAt = hand.rightObserved;
+             if (hand.PinchUp(.040f)) pinchArmed = true;
+             bool pressed = pinchArmed && hand.PinchDown(.027f);
+             if (pressed) pinchArmed = false;
+diff --git a/Assets/scripts/logic/Rpg/Glyphs/PassageGlyphEffect.cs b/Assets/scripts/logic/Rpg/Glyphs/PassageGlyphEffect.cs
+index d08eae7e226cdf37e631d1b2cf600facca46ac37..083d9fccd1fab354c5ab3049bb03cec8c68fda1e 100644
+--- a/Assets/scripts/logic/Rpg/Glyphs/PassageGlyphEffect.cs
++++ b/Assets/scripts/logic/Rpg/Glyphs/PassageGlyphEffect.cs
+@@ -140,6 +140,7 @@ namespace NarutoVR.SealCombat.Rpg
+                 if (!c.tracked)
+                 {
+                     HideRay();
++                    ClearCandidate();
+                     fistReady = false;
+                     lowSince = double.NaN;
+                     return;
+@@ -162,7 +163,7 @@ namespace NarutoVR.SealCombat.Rpg
+                     }
+                     return;
+                 }
+-                if (c.rightPointing || c.rightOpen) fistReady = true;
++                if (c.rightOpen || (c.rightPointing && c.indexRayValid)) fistReady = true;
+                 if (!c.rightPointing || !c.indexRayValid)
+                 {
+                     HideRay();
+diff --git a/Assets/scripts/logic/Rpg/OpeningLeafPuzzle.cs b/Assets/scripts/logic/Rpg/OpeningLeafPuzzle.cs
+index eb96a20640d12baa4c4e31e4c752ad78759a51fb..cd24558ec24b84607e1c496d0db598479a4718c7 100644
+--- a/Assets/scripts/logic/Rpg/OpeningLeafPuzzle.cs
++++ b/Assets/scripts/logic/Rpg/OpeningLeafPuzzle.cs
+@@ -37,7 +37,9 @@ namespace NarutoVR.SealCombat.Rpg
+ 
+         enum Grip { None, Outer, Inner, Leaf }
+         Grip grip;
+-        bool heldInLeft, reconfirmLeaf;
++        bool heldInLeft, reconfirmGrip;
++        string pinchSource;
++        double lastPinchAt = double.NegativeInfinity;
+         long gripClaim;
+         readonly DiscAlignmentState discs = new();
+         float lastAngle, dropTime;
+@@ -134,7 +136,9 @@ namespace NarutoVR.SealCombat.Rpg
+             if (!LeafAvailable || target != leaf.transform || hand.tipUnavailable ||
+                 !hand.PinchDown(pinchClose) || !TryGrip(Grip.Leaf)) return false;
+             heldInLeft = left;
+-            reconfirmLeaf = false;
++            pinchSource = hand.pinchSource;
++            lastPinchAt = hand.rightObserved;
++            reconfirmGrip = false;
+             trackingLostAt = double.NaN;
+             slotContactAt = double.NegativeInfinity;
+             dropTime = 0;
+@@ -157,26 +161,38 @@ namespace NarutoVR.SealCombat.Rpg
+                 (grip != Grip.None && !rpg.Input.OwnsInteraction(this, gripClaim))) { DropTracking(); return; }
+             var hand = heldInLeft ? rpg.Input.LeftPickupHand : rpg.Input.LatestHand;
+             double now = Time.realtimeSinceStartupAsDouble;
+-            bool valid = !hand.tipUnavailable && PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved,
+-                now, rpg.handSampleMaxAge);
++            bool valid = hand.FreshTip(now, rpg.handSampleMaxAge) && hand.pinchValid;
+             if (!valid)
+             {
+-                if (grip == Grip.Leaf)
++                if (grip != Grip.None)
+                 {
+-                    reconfirmLeaf = true;
++                    reconfirmGrip = true;
+                     if (double.IsNaN(trackingLostAt)) trackingLostAt = now;
+-                    // Freeze the last valid pose. Missing samples are neither release nor movement.
++                    // Missing tip or thumb evidence cannot move or release a held puzzle object.
+                     if (now - trackingLostAt <= leafTrackingGrace) return;
+                 }
+                 DropTracking(); CheckAlignment(); Recall(); return;
+             }
++            if (pinchSource != hand.pinchSource || hand.rightObserved < lastPinchAt ||
++                hand.rightObserved - lastPinchAt > rpg.handSampleMaxAge)
++            {
++                pinchReleased = false;
++                if (grip != Grip.None)
++                {
++                    reconfirmGrip = true;
++                    if (double.IsNaN(trackingLostAt)) trackingLostAt = now;
++                }
++            }
++            pinchSource = hand.pinchSource;
++            lastPinchAt = hand.rightObserved;
+             if (!double.IsNaN(trackingLostAt) && now - trackingLostAt > leafTrackingGrace) DropTracking();
+-            trackingLostAt = double.NaN;
+-            if (reconfirmLeaf && grip == Grip.Leaf)
++            if (reconfirmGrip)
+             {
+                 if (!hand.PinchDown(pinchClose)) return;
+-                reconfirmLeaf = false;
++                if (grip == Grip.Outer || grip == Grip.Inner) lastAngle = Angle(hand.rightTip);
++                reconfirmGrip = false;
+             }
++            trackingLostAt = double.NaN;
+             var tip = hand.rightTip;
+             bool release = grip == Grip.Leaf ? LeafReleased(hand) : hand.PinchUp(pinchOpen);
+             if (release)
+@@ -275,7 +291,7 @@ namespace NarutoVR.SealCombat.Rpg
+             if (rpg && gripClaim != 0) rpg.Input.ReleaseInteraction(this, gripClaim);
+             gripClaim = 0;
+             grip = Grip.None;
+-            heldInLeft = reconfirmLeaf = false;
++            heldInLeft = reconfirmGrip = false;
+         }
+         void DropTracking()
+         {
+diff --git a/Assets/scripts/logic/Rpg/PlayerInputController.cs b/Assets/scripts/logic/Rpg/PlayerInputController.cs
+index e0de9696efa491172a7aaffbde306f9efd342d6d..81b0df74ff7c3802f65c5691e39a2c6c5231c271 100644
+--- a/Assets/scripts/logic/Rpg/PlayerInputController.cs
++++ b/Assets/scripts/logic/Rpg/PlayerInputController.cs
+@@ -34,6 +34,7 @@ namespace NarutoVR.SealCombat.Rpg
+     /// <summary>单个玩家的手部采样、输入占用和跨帧请求代次。</summary>
+     public sealed class PlayerInputController
+     {
++        const float PointingPinchClearDistance = .035f;
+         readonly LinearRpgController player;
+         UnityEngine.Object interactionOwner;
+         UnityEngine.Object passengerTransitOwner;
+@@ -170,7 +171,7 @@ namespace NarutoVR.SealCombat.Rpg
+             if (handPoses == null) handPoses = new OfficialHandPoseDetector(player.handPoseSettings);
+             bool picoLocalTracking = Tracking.PicoMatching;
+             handPoses.Update(frame, Tracking.Features, now, player.locomotion.gestures.sampleMaxAge,
+-                player.locomotion.gestures.sampleMaxGap, inputReadyAt, picoLocalTracking);
++                player.locomotion.gestures.sampleMaxGap, inputReadyAt, picoLocalTracking, picoLocalTracking);
+             result.leftPartialEvidence = picoLocalTracking;
+             result.leftObserved = frame.left.observedAt; result.rightObserved = frame.right.observedAt;
+             result.leftValid = Wrist(frame.left, now, picoLocalTracking, out result.leftWrist);
+@@ -237,6 +238,7 @@ namespace NarutoVR.SealCombat.Rpg
+                 rightClosed = handPoses != null && handPoses.Right.valid && handPoses.Right.closed,
+                 headPosition = player.locomotion.head.position, headForward = player.locomotion.head.forward };
+             if (frame == null) return f;
++            bool localEvidence = Tracking.PicoMatching;
+             f.source = frame.source;
+             int wrist = (int)HandJointId.HandWristRoot, index = (int)HandJointId.HandIndex1,
+                 pinky = (int)HandJointId.HandPinky1, tip = (int)HandJointId.HandIndexTip, thumb = (int)HandJointId.HandThumbTip;
+@@ -260,6 +262,13 @@ namespace NarutoVR.SealCombat.Rpg
+                     // Both dorsal/palmar conventions are accepted; vendor-specific wrist axes stay in this adapter.
+                     f.wristFacing = normal.sqrMagnitude > .0000001f && Mathf.Abs(Vector3.Dot(normal.normalized,(f.headPosition-f.leftWrist).normalized)) >= .2f;
+                 }
++                if (localEvidence && !f.mountValid && SealFeatureExtractor.TryPicoPalmAxes(leftHand, out var axis, out var palmNormal, out _))
++                {
++                    var worldNormal = origin * palmNormal;
++                    f.mountRotation = Quaternion.LookRotation(origin * axis, -worldNormal);
++                    f.mountValid = true;
++                    f.wristFacing = Mathf.Abs(Vector3.Dot(worldNormal, (f.headPosition - f.leftWrist).normalized)) >= .2f;
++                }
+             }
+             // Menu input needs only the joints used by each channel. Navigation's confidence
+             // includes every finger and must not suppress a valid wrist when one tip is occluded.
+@@ -278,7 +287,13 @@ namespace NarutoVR.SealCombat.Rpg
+             Vector3 wristWorld=World(hand.joints[wrist].position);
+             if(!PlayerHandObservation.Finite(wristWorld)){f.rightValid=false;return f;}
+             f.rightWrist = wristWorld;
+-            if (SealFeatureExtractor.PalmNormal(hand, forLeft, out var normalInTrackingSpace))
++            bool hasNormal = SealFeatureExtractor.PalmNormal(hand, forLeft, out var normalInTrackingSpace);
++            if (!hasNormal && localEvidence && SealFeatureExtractor.TryPicoPalmAxes(hand, out _, out var alternateNormal, out _))
++            {
++                normalInTrackingSpace = forLeft ? alternateNormal : -alternateNormal;
++                hasNormal = true;
++            }
++            if (hasNormal)
+             {
+                 f.rightPalmNormal = origin * normalInTrackingSpace;
+                 f.rightPalmValid = PlayerHandObservation.Finite(f.rightPalmNormal) && f.rightPalmNormal.sqrMagnitude > .9f;
+@@ -323,16 +338,26 @@ namespace NarutoVR.SealCombat.Rpg
+             }
+             WristHandChannels.Apply(ref f,Tracking.recordingOrigin,wristWorld,player.handSampleMaxAge,
+                 Tracking.xrHandsSource,(forLeft ? Tracking.leftTrackedHand : Tracking.rightTrackedHand) as IHand,forLeft);
++            if (localEvidence)
++            {
++                var shape = forLeft ? handPoses.Left : handPoses.Right;
++                // A measured pinch or fist wins over a temporarily straight index ray.
++                f.rightPointing = PicoIndexPointing(shape, f);
++            }
+             f.rayAnchorValid=f.rayValid;
+             return f;
+         }
++        internal static bool PicoIndexPointing(OfficialHandPoseDetector.Result shape, in PlayerHandObservation hand) =>
++            shape.navigationPointing && hand.rightIndexRayValid && !shape.closed &&
++            (!hand.pinchValid || hand.PinchUp(PointingPinchClearDistance));
++
+         public ThrowGripSample ReadThrowGrip(bool left, HandThrowSettings settings, double now)
+         {
+             var tracking = Tracking;
+             var frame = tracking ? tracking.Frame : null;
+             if (frame == null || handPoses == null) return default;
+             return ThrowGripSample.Read(left ? frame.left : frame.right, tracking.recordingOrigin, left ? handPoses.Left : handPoses.Right,
+-                settings, now, player.locomotion.gestures.sampleMaxAge, inputReadyAt);
++                settings, now, player.locomotion.gestures.sampleMaxAge, inputReadyAt, tracking.PicoMatching);
+         }
+         bool Wrist(HandSnapshot h, double now, bool allowLocalWrist, out Vector3 position)
+         {
+diff --git a/Assets/scripts/logic/Rpg/WorkshopTenon/WorkshopTenonObjective.cs b/Assets/scripts/logic/Rpg/WorkshopTenon/WorkshopTenonObjective.cs
+index f14e25b8e237dab617e1b29c370acd8d06167360..6551d6f4fb9d73d3d70e8643797d72e56a1115dc 100644
+--- a/Assets/scripts/logic/Rpg/WorkshopTenon/WorkshopTenonObjective.cs
++++ b/Assets/scripts/logic/Rpg/WorkshopTenon/WorkshopTenonObjective.cs
+@@ -24,6 +24,7 @@ namespace NarutoVR.SealCombat.Rpg
+         bool heldInLeft, picked, needsPinch, permitInsertion, initializedWorld;
+         float recoverAt;
+         double lostAt = double.NaN;
++        string heldPinchSource;
+ 
+         void Start()
+         {
+@@ -148,6 +149,7 @@ namespace NarutoVR.SealCombat.Rpg
+             claim = newClaim;
+             heldInLeft = left;
+             picked = true;
++            heldPinchSource = hand.pinchSource;
+             needsPinch = false; lostAt = double.NaN; recoverAt = 0;
+             tenon.MoveHeld(hand.gripPosition, hand.gripRotation);
+             player.skills.InvalidateEarlierVoice();
+@@ -168,14 +170,14 @@ namespace NarutoVR.SealCombat.Rpg
+             { Release(false); return; }
+             bool fresh = hand.gripPoseValid && hand.pinchValid && !hand.tipUnavailable && !hand.pinchTransition &&
+                 PlayerHandObservation.Fresh(hand.rightValid,hand.rightObserved,now,player.handSampleMaxAge);
+-            if (!fresh)
++            if (!fresh || ((needsPinch || heldPinchSource != hand.pinchSource) && !hand.PinchDown(.03f)))
+             {
+                 needsPinch = true;
+                 if (double.IsNaN(lostAt)) lostAt = now;
+                 if (now - lostAt > .35) Release(false);
+                 return;
+             }
+-            if (needsPinch && !hand.PinchDown(.03f)) return;
++            heldPinchSource = hand.pinchSource;
+             lostAt = double.NaN; needsPinch = false;
+             if (hand.PinchUp(.045f))
+             {
+diff --git a/Assets/scripts/logic/Rpg/WristHandChannels.cs b/Assets/scripts/logic/Rpg/WristHandChannels.cs
+index 2bb5e54552dffb961ff981da686fa8f165ed6b34..ce63d0649786f5d7639d588716ce76af531529c6 100644
+--- a/Assets/scripts/logic/Rpg/WristHandChannels.cs
++++ b/Assets/scripts/logic/Rpg/WristHandChannels.cs
+@@ -44,9 +44,7 @@ namespace NarutoVR.SealCombat.Rpg
+                     SetRay(ref f,WorldPose(origin,pose.position,pose.rotation),wrist,"OpenXR EXT·系统射线");
+                 if ((!preferJoints || !f.pinchValid) && hand.pinchReady.isPressed)
+                 {
+-                    float strength=hand.pinchValue.ReadValue();
+-                    if(float.IsFinite(strength) && strength>=0 && strength<=1)
+-                        SetPinch(ref f,strength>=.75f,strength>.35f && strength<.75f,"OpenXR EXT·捏合强度");
++                    ApplyExtPinch(ref f, hand.pinchValue.ReadValue());
+                 }
+                 break;
+             }
+@@ -63,6 +61,12 @@ namespace NarutoVR.SealCombat.Rpg
+                 SetRay(ref f,WorldPose(origin,aim.devicePosition.ReadValue(),aim.deviceRotation.ReadValue()),wrist,"OpenXR FB·系统射线");
+         }
+ 
++        internal static void ApplyExtPinch(ref PlayerHandObservation f, float strength)
++        {
++            if (float.IsFinite(strength) && strength >= 0 && strength <= 1)
++                SetPinch(ref f, strength >= .75f, strength > .35f && strength < .75f, "OpenXR EXT·捏合强度");
++        }
++
+         static bool Fresh(InputDevice device,double observed,double maxAge) =>
+             Math.Abs(device.lastUpdateTime-observed)<=maxAge;
+ 
+diff --git a/Assets/scripts/logic/Rpg/WristMenuController.cs b/Assets/scripts/logic/Rpg/WristMenuController.cs
+index f18bb36604ae5e8d8117299b74d97546cff27fff..7438c59eaa5d739f49c181d772c9a488c3b45fcd 100644
+--- a/Assets/scripts/logic/Rpg/WristMenuController.cs
++++ b/Assets/scripts/logic/Rpg/WristMenuController.cs
+@@ -49,8 +49,8 @@ namespace NarutoVR.SealCombat.Rpg
+         public bool RightHandStatusEnabled { get; private set; } = true;
+         public bool RightHandStatusVisible => view && view.RightHandStatusVisible;
+         double readPoseSince = -1, lastReadSample = -1, nextGlanceRefresh;
+-        bool dragging, dragPaused;
+-        double dragLastGood;
++        bool dragging, dragPaused, dragPinchLost;
++        double dragLastGood, dragLastPinch;
+         string dragRaySource,dragPinchSource,lastRayCommand;
+         public string DragStatus {get;private set;}="未拖动";
+         Vector3 dragOffset;
+@@ -488,7 +488,7 @@ namespace NarutoVR.SealCombat.Rpg
+                 case "relocate": panelPose = NewPanelPose(); CachePanelLocal(); RefreshPanel(true); break;
+                 case "follow": FollowPlayer=!FollowPlayer; CachePanelLocal(); RefreshPanel(true); break;
+                 case "drag":
+-                    dragging=true;dragPaused=false;dragLastGood=input.rightObserved;
++                    dragging=true;dragPaused=dragPinchLost=false;dragLastGood=dragLastPinch=input.rightObserved;
+                     dragRaySource=input.raySource;dragPinchSource=input.pinchSource;DragStatus="已抓住拖动条";
+                     dragDistance=Mathf.Clamp(Vector3.Dot(ray.Point-input.rayOrigin,input.rayDirection.normalized),.05f,settings.rayDistance);
+                     dragOffset=panelPose.position-(input.rayOrigin+input.rayDirection.normalized*dragDistance);
+@@ -512,23 +512,27 @@ namespace NarutoVR.SealCombat.Rpg
+         void UpdateDrag(PlayerHandObservation f,bool right,bool busy,double now)
+         {
+             if(busy){EndDrag("其他操作占用");return;}
+-            if(right && f.PinchUp(settings.pinchOpen)){ReleaseDraggedPanel("明确松手");return;}
+-            if(now-dragLastGood>settings.dragLossGrace){ReleaseDraggedPanel("追踪中断超时");return;}
+-            bool valid=right && f.pinchValid && f.rayValid && PlayerHandObservation.Finite(f.rayOrigin)
++            if(now-dragLastGood>settings.dragLossGrace){EndDrag("追踪中断，已停在当前位置");return;}
++            bool validPinch=right && f.pinchValid;
++            if(!validPinch || f.pinchSource!=dragPinchSource || f.rightObserved<dragLastPinch ||
++               f.rightObserved-dragLastPinch>settings.maxGap) dragPinchLost=true;
++            if(validPinch) dragLastPinch=f.rightObserved;
++            if(!dragPinchLost && f.PinchUp(settings.pinchOpen)){ReleaseDraggedPanel("明确松手");return;}
++            bool valid=validPinch && f.rayValid && PlayerHandObservation.Finite(f.rayOrigin)
+                 && PlayerHandObservation.Finite(f.rayDirection) && f.rayDirection.sqrMagnitude>=.5f;
+             if(!valid){dragPaused=true;DragStatus="遮挡，保持原位";return;}
+             var anchor=f.rayOrigin+f.rayDirection.normalized*dragDistance;
+-            if(dragPaused || f.raySource!=dragRaySource || f.pinchSource!=dragPinchSource || f.rightObserved-dragLastGood>settings.maxGap){
++            if(dragPaused || dragPinchLost || f.raySource!=dragRaySource || f.pinchSource!=dragPinchSource || f.rightObserved-dragLastGood>settings.maxGap){
+                 if(!f.PinchDown(settings.pinchClose)){dragPaused=true;DragStatus="等待重新确认捏住";return;}
+                 dragOffset=panelPose.position-anchor;
+-                dragRaySource=f.raySource;dragPinchSource=f.pinchSource;dragPaused=false;
++                dragRaySource=f.raySource;dragPinchSource=f.pinchSource;dragPaused=dragPinchLost=false;
+             }
+             dragLastGood=f.rightObserved;
+             panelPose=Facing(anchor+dragOffset,f.headPosition);
+             CachePanelLocal();
+             DragStatus="拖动中";
+         }
+-        void EndDrag(string reason){dragging=dragPaused=false;DragStatus=reason;}
++        void EndDrag(string reason){dragging=dragPaused=dragPinchLost=false;DragStatus=reason;}
+         void ReleaseDraggedPanel(string reason)
+         {
+             EndDrag(reason);
+diff --git a/Assets/scripts/logic/SealLab/SealFeatureExtractor.cs b/Assets/scripts/logic/SealLab/SealFeatureExtractor.cs
+index 74f3c63f6bf38c29d0a4c5f0bf9dbd10f17a779a..8d1ca5bac58b122a6cbce68ec86dacd00acebfdc 100644
+--- a/Assets/scripts/logic/SealLab/SealFeatureExtractor.cs
++++ b/Assets/scripts/logic/SealLab/SealFeatureExtractor.cs
+@@ -127,5 +127,37 @@ namespace NarutoVR.SealLab
+             bool valid = hand.jointValid[wrist] && hand.jointValid[index] && hand.jointValid[pinky] && normal.sqrMagnitude > 1e-10f;
+             normal.Normalize(); return valid;
+         }
++
++        static readonly HandJointId[] PalmRoots = { HandJointId.HandIndex1, HandJointId.HandMiddle1,
++            HandJointId.HandRing1, HandJointId.HandPinky1 };
++
++        internal static bool TryPicoPalmAxes(HandSnapshot hand, out Vector3 forward, out Vector3 normal, out int jointPair)
++        {
++            forward = normal = default;
++            jointPair = 0;
++            int wrist = (int)HandJointId.HandWristRoot;
++            if (!hand.jointValid[wrist] || !SealLab.FinitePose(hand.joints[wrist])) return false;
++            var origin = hand.joints[wrist].position;
++            float bestSpan = 0;
++            // Prefer the widest currently measured pair. Finger order fixes the plane's sign.
++            for (int i = 0; i < PalmRoots.Length - 1; ++i)
++            for (int j = i + 1; j < PalmRoots.Length; ++j)
++            {
++                int a = (int)PalmRoots[i], b = (int)PalmRoots[j];
++                if (!hand.jointValid[a] || !hand.jointValid[b] ||
++                    !SealLab.FinitePose(hand.joints[a]) || !SealLab.FinitePose(hand.joints[b])) continue;
++                Vector3 first = hand.joints[a].position - origin, second = hand.joints[b].position - origin;
++                Vector3 axis = (first + second) * .5f;
++                Vector3 plane = Vector3.Cross(first, second);
++                float span = (first - second).sqrMagnitude;
++                if (span <= bestSpan || axis.sqrMagnitude < .0004f || axis.sqrMagnitude > .0256f ||
++                    plane.sqrMagnitude < 1e-7f) continue;
++                bestSpan = span;
++                jointPair = (1 << i) | (1 << j);
++                forward = axis;
++                normal = plane.normalized;
++            }
++            return bestSpan > 0;
++        }
+     }
+ }
+diff --git a/Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs b/Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs
+index 8ad08faad9dc193d6bc524e1327f37b5cc91b63e..8a69b1a07d045f5e1401e634ac91aede1ee4cb8f 100644
+--- a/Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs
++++ b/Assets/scripts/logic/Skills/Core/SkillMatchEngine.cs
+@@ -19,6 +19,8 @@ namespace NarutoVR.SealCombat
+         readonly SealHistory feedbackHistory;
+         readonly SealHistory leftFeedback = new();
+         double lastLeftObservation = double.NegativeInfinity;
++        double lastSequencePairAt = double.NegativeInfinity;
++        private const double PicoSequenceTrackingGrace = .15;
+         public string Status { get; private set; } = "等待技能输入";
+         // 日志与界面按需获取诊断文字，
+         // 避免在每次骨骼 Observe 调用中反复分配格式化字符串。
+@@ -80,7 +82,7 @@ namespace NarutoVR.SealCombat
+         private readonly List<Candidate> candidates = new();
+         private readonly Slot[] slots;
+         private readonly Slot currentScores = new();
+-        private bool waitingForCondition;
++        private bool waitingForCondition, picoMouthWait;
+         private readonly HashSet<string> validationIds = new(StringComparer.Ordinal);
+         private readonly HashSet<string> voicePhrasesAtLastEnd = new(StringComparer.Ordinal);
+         private int bufferHead, bufferCount, pending = -1, expiredPending = -1, previousLeft, previousRight, previousFlags;
+@@ -185,7 +187,9 @@ namespace NarutoVR.SealCombat
+             if (initialized && time + Epsilon < now) { Reset(time); SetStatus("输入时钟回退，已清除匹配上下文"); return; }
+             now = time; initialized = true; Prune();
+             ExpireBranch(now);
+-            if (waitingForCondition && (now > PendingDeadline + Epsilon || now - lastSample > MaximumSampleGap + Epsilon))
++            double conditionSample = picoMouthWait ? lastSequencePairAt : lastSample;
++            double conditionGap = picoMouthWait ? PicoSequenceTrackingGrace : MaximumSampleGap;
++            if (waitingForCondition && (now > PendingDeadline + Epsilon || now - conditionSample > conditionGap + Epsilon))
+                 StopWaitingForCondition();
+             if (pending >= 0 && now > PendingDeadline + Epsilon)
+             {
+@@ -267,6 +271,9 @@ namespace NarutoVR.SealCombat
+             slot.LeftContiguous = leftContiguous;
+             bool fresh = valid && FreshHands(frame, now);
+             double observed = Math.Min(frame.left.observedAt, frame.right?.observedAt ?? double.NegativeInfinity);
++            double previousPairAt = lastSequencePairAt;
++            bool newPair = fresh && observed > previousPairAt + Epsilon;
++            if (newPair) lastSequencePairAt = observed;
+             ExpireBranch(now);
+             bool branchSampleAdvanced = branchTerminal == null || observed > lastBranchFrameAt + Epsilon;
+             bool branchGap = branchTerminal != null && observed - lastBranchFrameAt > BranchPoseDebounce + Epsilon;
+@@ -356,6 +363,21 @@ namespace NarutoVR.SealCombat
+                 foreach (var history in histories)
+                 {
+                     bool branch = history == branchHistory;
++                    var command = pending >= 0 ? recipes[pending] : null;
++                    if (command?.Sequence == history)
++                    {
++                        int prefix = history.PrefixLength(command, now);
++                        if (prefix > 0 && TryGetScore(slot, command.Order[prefix], out var next) && next.Pico && !next.LeftOnly)
++                        {
++                            bool samePair = fresh && !newPair;
++                            bool expired = now - previousPairAt > PicoSequenceTrackingGrace + Epsilon;
++                            if (!samePair && (!fresh || !contiguous || observed - previousPairAt > MaximumSampleGap + Epsilon))
++                                history.Interrupt(preserve: expired ? null : command.Path[prefix - 1]);
++                            else if (samePair && expired) history.Interrupt();
++                            if (newPair) history.Observe(this, slot, frame.time);
++                            continue;
++                        }
++                    }
+                     bool usable = branch ? fresh && branchSampleAdvanced : valid;
+                     if (!usable || !contiguous || (branch && branchGap))
+                         history.Interrupt(preserve: branch ? branchTerminal : null);
+@@ -376,9 +398,15 @@ namespace NarutoVR.SealCombat
+             if (waitingForCondition)
+             {
+                 var recipe = recipes[pending];
+-                if (!contiguous || !RecognizedSealStillHeld(recipe, slot, now))
++                if (picoMouthWait && !fresh)
++                {
++                    if (now - previousPairAt > PicoSequenceTrackingGrace + Epsilon) StopWaitingForCondition();
++                }
++                else if ((!picoMouthWait && !contiguous) ||
++                    (picoMouthWait && now - previousPairAt > PicoSequenceTrackingGrace + Epsilon) ||
++                    !RecognizedSealStillHeld(recipe, slot, now))
+                     StopWaitingForCondition();
+-                else if (IsCastConditionMet?.Invoke(recipe.Definition) == true)
++                else if ((!picoMouthWait || newPair) && IsCastConditionMet?.Invoke(recipe.Definition) == true)
+                     candidates.Add(new Candidate(pending, null));
+             }
+             else if (!suppressActivation && pending >= 0 && FindEvidence(pending, voiceEnd, out var match)) candidates.Add(new Candidate(pending, match));
+@@ -627,6 +655,7 @@ namespace NarutoVR.SealCombat
+             foreach (var history in histories) history.Interrupt(resetClock);
+             leftFeedback.Interrupt(resetClock);
+             lastLeftObservation = double.NegativeInfinity;
++            lastSequencePairAt = double.NegativeInfinity;
+             foreach (var item in evidence) item.Buffered = false;
+             evidence.Clear(); bufferHead = bufferCount = 0; hasPrevious = false; lastSample = double.NegativeInfinity;
+             nextObservationDiagnostic = double.NegativeInfinity;
+@@ -671,7 +700,9 @@ namespace NarutoVR.SealCombat
+                 StopWaitingForCondition();
+                 return;
+             }
+-            SetCastConditionWait(recipe.Definition);
++            bool pico = recipe.Definition.sealReleaseWristDistance > 0 && bufferCount > 0 &&
++                TryGetScore(slots[(bufferHead + bufferCount - 1) % Capacity], recipe.Order[^1], out var target) && target.Pico;
++            SetCastConditionWait(recipe.Definition, pico);
+             if (observedThisFrame && IsCastConditionMet?.Invoke(recipe.Definition) == true)
+                 Attempt(index, null);
+             else
+@@ -712,9 +743,10 @@ namespace NarutoVR.SealCombat
+             return separation.sqrMagnitude < releaseDistance * releaseDistance;
+         }
+ 
+-        private void SetCastConditionWait(SkillDefinition skill)
++        private void SetCastConditionWait(SkillDefinition skill, bool keepPicoContinuity = false)
+         {
+             waitingForCondition = skill != null;
++            picoMouthWait = waitingForCondition && keepPicoContinuity;
+             CastConditionWaitChanged?.Invoke(skill);
+         }
+ 
+@@ -731,6 +763,7 @@ namespace NarutoVR.SealCombat
+             EndBranch();
+             // Stop matching before activation, but keep the prepared pose available until it is consumed.
+             waitingForCondition = false;
++            picoMouthWait = false;
+             pending = expiredPending = -1; if (item != null) Consume(item);
+             var recipe = recipes[index];
+             bool sameFrame = Application.isPlaying ? lastAttemptFrame == Time.frameCount : Math.Abs(now - lastAttemptTime) <= Epsilon;
+diff --git a/Assets/scripts/logic/Skills/Effects/HandThrowIntentState.cs b/Assets/scripts/logic/Skills/Effects/HandThrowIntentState.cs
+index 801f640cb23a426611e91b656dd3a3a738fa2c1d..6c23cc343c15536b7714c27cb9222b21332dbc28 100644
+--- a/Assets/scripts/logic/Skills/Effects/HandThrowIntentState.cs
++++ b/Assets/scripts/logic/Skills/Effects/HandThrowIntentState.cs
+@@ -92,6 +92,7 @@ namespace NarutoVR.SealCombat
+         struct Point { public double time; public Vector3 relative,world; }
+         readonly List<Point> points=new(48);
+         double last=double.NegativeInfinity,gripSince=-1,windupAt=-1,holdSince=-1,epoch;
++        bool? localFistGrip;
+         Vector3 previousHand,previousHead,baseline,baselineWorld,forward,headStart,trough,troughWorld,stable,stableAim;
+         Vector3 reachBase,reachWorldBase,lastWindupYaw;
+         double yawTime;
+@@ -104,6 +105,7 @@ namespace NarutoVR.SealCombat
+         public void Reset(string reason="等待握持确认")
+         {
+             last=double.NegativeInfinity; gripSince=windupAt=holdSince=-1;
++            localFistGrip = null;
+             yawTime=double.NegativeInfinity;lastWindupYaw=Vector3.zero;
+             armed=windup=extension=consumed=nearBaseline=false; backDistance=0; points.Clear(); epoch++;
+             Score=new ThrowActionScore{threshold=s.scoreThreshold,reachRequired=s.comfortableReach*s.reachRatio,phase=reason,reason=reason,actionEpoch=epoch};
+@@ -128,6 +130,13 @@ namespace NarutoVR.SealCombat
+             Vector3 relative=hand-head;
+             var report=Score; report.observed=time; report.headWristDistance=relative.magnitude; report.candidate=AssistedThrowKind.None;
+             bool closed=(input.fistValid&&input.fistClosed)||(input.pinchValid&&input.pinchClosed);
++            if (input.localEvidence)
++            {
++                bool? grip = input.fistValid && input.fistClosed ? true : input.pinchValid && input.pinchClosed ? false : null;
++                if (!armed && localFistGrip != grip) { localFistGrip = grip; gripSince = -1; }
++                if (armed && (!localFistGrip.HasValue || (localFistGrip.Value ? !input.fistValid : !input.pinchValid)))
++                { Reset("原握持通道缺测，恢复后重新握住"); return default; }
++            }
+             if(!armed)
+             {
+                 if(!closed) gripSince=-1;
+diff --git a/Assets/scripts/logic/Skills/Effects/HandThrowState.cs b/Assets/scripts/logic/Skills/Effects/HandThrowState.cs
+index 605496edb762c62605b9e89de805704670b4a747..9afb90b2dc64a975486cce3696b763844e6c6ded 100644
+--- a/Assets/scripts/logic/Skills/Effects/HandThrowState.cs
++++ b/Assets/scripts/logic/Skills/Effects/HandThrowState.cs
+@@ -56,20 +56,21 @@ namespace NarutoVR.SealCombat
+     {
+         public double observed;
+         public bool fistValid, fistClosed, fistOpen, pinchValid, pinchClosed, pinchOpen;
++        public bool localEvidence;
+         public Vector3 wristToKnucklesWorld; // Zero means missing or invalid.
+ 
+         internal static ThrowGripSample Read(HandSnapshot hand, Transform origin, OfficialHandPoseDetector.Result shape,
+-            HandThrowSettings settings, double now, double maxAge, double acceptAfter)
++            HandThrowSettings settings, double now, double maxAge, double acceptAfter, bool localEvidence = false)
+         {
+             int wrist = (int)HandJointId.HandWristRoot;
+-            if (hand == null || !hand.connected || !hand.tracked || !hand.fresh || !hand.highConfidence ||
++            if (hand == null || !hand.connected || !hand.tracked || !hand.fresh || (!localEvidence && !hand.highConfidence) ||
+                 !hand.jointValid[wrist] || !double.IsFinite(hand.observedAt) || !double.IsFinite(now) ||
+                 hand.observedAt <= acceptAfter || hand.observedAt > now || now - hand.observedAt > maxAge) return default;
+             Vector3 World(int joint) => origin ? origin.TransformPoint(hand.joints[joint].position) : hand.joints[joint].position;
+             var wristPosition = World(wrist);
+             if (!float.IsFinite(wristPosition.x) || !float.IsFinite(wristPosition.y) || !float.IsFinite(wristPosition.z)) return default;
+             var result = new ThrowGripSample {
+-                observed = hand.observedAt, fistValid = shape.valid, fistClosed = shape.closed,
++                observed = hand.observedAt, localEvidence = localEvidence, fistValid = shape.valid, fistClosed = shape.closed,
+                 fistOpen = settings.allowPartialFistRelease ? shape.releaseOpen : shape.open
+             };
+             int indexBase = (int)HandJointId.HandIndex1, middleBase = (int)HandJointId.HandMiddle1;
+diff --git a/Assets/scripts/logic/Skills/Effects/SkillController.Aim.cs b/Assets/scripts/logic/Skills/Effects/SkillController.Aim.cs
+index e3f950213aafc1bee3781fdb9666b6045affabe3..dfb923e2a3c9e1e14a9af5332094bd98018d3424 100644
+--- a/Assets/scripts/logic/Skills/Effects/SkillController.Aim.cs
++++ b/Assets/scripts/logic/Skills/Effects/SkillController.Aim.cs
+@@ -64,7 +64,7 @@ namespace NarutoVR.SealCombat
+             {
+                 skill = burstSkill;
+                 if (!aimedBurst || aimedBurst.IsFinished || Now >= burstAimUntil || !skill) return false;
+-                if (skill.triggerMode != SkillTriggerMode.VoiceOnly &&
++                if ((!lab || !lab.PicoMatching) && skill.triggerMode != SkillTriggerMode.VoiceOnly &&
+                     (!TryGetWrist(true,out _,out var left) || !TryGetWrist(false,out _,out var right) ||
+                     Math.Abs(left-right)>SealLab.SealFeatureExtractor.MaximumHandSkew)) return false;
+                 pose = new Pose(aimedBurst.transform.position,burstPose.rotation);
+diff --git a/Assets/scripts/logic/Skills/Effects/SkillController.ThunderSword.cs b/Assets/scripts/logic/Skills/Effects/SkillController.ThunderSword.cs
+index 299cd65813ade7af8909e24b2ff17021426b946f..fefea65b097ec7f855e6cae27096b4096935dc89 100644
+--- a/Assets/scripts/logic/Skills/Effects/SkillController.ThunderSword.cs
++++ b/Assets/scripts/logic/Skills/Effects/SkillController.ThunderSword.cs
+@@ -12,7 +12,7 @@ namespace NarutoVR.SealCombat
+         {
+             if (!skill || skill.leftHand || !float.IsFinite(skill.durationSeconds) || skill.durationSeconds <= 0)
+             { Report("雷光剑需要右手和有效持续时间"); return null; }
+-            if (HasOccupiedHand || !RightHandActionAllowed || !WeaponAttacker || !TryGetSwordGrip(settings.picoGripGrace > 0, out _, out _, out _, out _, out _))
++            if (HasOccupiedHand || !RightHandActionAllowed || !WeaponAttacker || !TryGetSwordGrip(settings.picoGripGrace > 0, out _, out _, out _, out _, out _, out _))
+             { Report("当前无法使用右手雷光剑"); return null; }
+             return ThunderSwordCast.Prepare(this, settings, skill.durationSeconds, skill.aimProfile);
+         }
+@@ -20,9 +20,10 @@ namespace NarutoVR.SealCombat
+         // Build a grip from the rigid palm bones, not the SDK wrist's arbitrary local +Z.
+         // Blade exits the thumb/index side of the fist; curled fingertips cannot flip it.
+         internal bool TryGetSwordGrip(bool useLocalWrist, out Pose pose, out double stamp, out bool hasPalm,
+-            out Pose wrist, out bool wristTracked)
++            out Pose wrist, out bool wristTracked, out int palmPair)
+         {
+             hasPalm = false;
++            palmPair = 0;
+             wristTracked = useLocalWrist ? TryGetWrist(false, out wrist, out stamp) && double.IsFinite(stamp) :
+                 TryGetRightWeaponWrist(out wrist, out stamp);
+             pose = wrist;
+@@ -37,19 +38,24 @@ namespace NarutoVR.SealCombat
+                         !NarutoVR.SealLab.SealLab.FinitePose(hand.joints[i])) return false;
+                     point=lab.recordingOrigin.TransformPoint(hand.joints[i].position); return true;
+                 }
+-                if(!Joint(HandJointId.HandIndex1,out var index) || !Joint(HandJointId.HandPinky1,out var pinky)) return false;
+-                Vector3 blade=index-pinky, fingers=(index+pinky)*.5f-pose.position;
+-                Vector3 normal=Vector3.Cross(blade,fingers);
+-                if(blade.sqrMagnitude<.0001f || normal.sqrMagnitude<1e-8f) return false;
+-                pose.rotation=Quaternion.LookRotation(blade,normal);
+-                pose.position+=(fingers*.5f);
+-                hasPalm=true;
+-                int palm = (int)HandJointId.HandPalm;
+-                if (palm < hand.jointValid.Length && palm < hand.joints.Length && hand.jointValid[palm] &&
+-                    NarutoVR.SealLab.SealLab.FinitePose(hand.joints[palm]))
++                bool hasCenter = Joint(HandJointId.HandPalm, out var center);
++                if (Joint(HandJointId.HandIndex1, out var index) && Joint(HandJointId.HandPinky1, out var pinky))
++                {
++                    Vector3 blade = index - pinky, fingers = (index + pinky) * .5f - wrist.position;
++                    Vector3 normal = Vector3.Cross(blade, fingers);
++                    if (blade.sqrMagnitude < .0001f || normal.sqrMagnitude < 1e-8f) return false;
++                    pose = new Pose(hasCenter ? center : wrist.position + fingers * .5f, Quaternion.LookRotation(blade, normal));
++                    palmPair = 0b1001;
++                }
++                else
+                 {
+-                    pose.position = lab.recordingOrigin.TransformPoint(hand.joints[palm].position);
++                    if (!useLocalWrist || !hasCenter ||
++                        !SealLab.SealFeatureExtractor.TryPicoPalmAxes(hand, out var fingers, out var normal, out palmPair)) return false;
++                    var axes = lab.recordingOrigin.rotation;
++                    var blade = Vector3.Cross(fingers, normal);
++                    pose = new Pose(center, axes * Quaternion.LookRotation(blade, normal));
+                 }
++                hasPalm=true;
+                 return true;
+             }
+             pose.position += pose.rotation * new Vector3(0, 0, .04f);
+diff --git a/Assets/scripts/logic/Skills/Effects/SkillController.cs b/Assets/scripts/logic/Skills/Effects/SkillController.cs
+index 84924846104b4cad49a104d8c5cb1587c112530d..83c90f3dd746a8b7e75eaa2d3a3113a65a554053 100644
+--- a/Assets/scripts/logic/Skills/Effects/SkillController.cs
++++ b/Assets/scripts/logic/Skills/Effects/SkillController.cs
+@@ -241,9 +241,11 @@ namespace NarutoVR.SealCombat
+             var frame = lab ? lab.Frame : null;
+             if (frame == null) { trainingHandPoses.Reset(); return default; }
+             double now = HandNow;
+-            trainingHandPoses.Update(frame, lab.Features, now, settings.sampleMaxAge, settings.sampleMaxGap);
++            bool localEvidence = lab.PicoMatching;
++            trainingHandPoses.Update(frame, lab.Features, now, settings.sampleMaxAge, settings.sampleMaxGap,
++                leftPartialEvidence: localEvidence, rightPartialEvidence: localEvidence);
+             return ThrowGripSample.Read(left ? frame.left : frame.right, lab.recordingOrigin, left ? trainingHandPoses.Left : trainingHandPoses.Right,
+-                settings, now, settings.sampleMaxAge, double.NegativeInfinity);
++                settings, now, settings.sampleMaxAge, double.NegativeInfinity, localEvidence);
+         }
+         internal Rpg.RpgPlayerState Vitals => castVitals ?? (trainingPlayer ??= new Rpg.PlayerModel(new Rpg.RpgPlayerState())).Vitals;
+         internal void BindVitals(Rpg.RpgPlayerState player) => castVitals = player;
+diff --git a/Assets/scripts/logic/Skills/Effects/ThunderSwordCast.cs b/Assets/scripts/logic/Skills/Effects/ThunderSwordCast.cs
+index 3122071456ac161d027d096d062706a055d5a943..f5fd6e505ab70bddb55377a50ccd07af12d13632 100644
+--- a/Assets/scripts/logic/Skills/Effects/ThunderSwordCast.cs
++++ b/Assets/scripts/logic/Skills/Effects/ThunderSwordCast.cs
+@@ -37,6 +37,7 @@ namespace NarutoVR.SealCombat
+         Vector3 logicBladeTip;
+         double logicSwordSampleAt;
+         int poseTraceRemaining;
++        int measuredPalmPair;
+         float GripGrace => Mathf.Min(settings.picoGripGrace, settings.sampleGap);
+         bool needsRearm, released, cancelled, previousPalm, verticalWave;
+ 
+@@ -64,9 +65,10 @@ namespace NarutoVR.SealCombat
+                 Pose grip = default, wrist = default;
+                 double stamp = 0;
+                 bool hasPalm = false;
++                int palmPair = 0;
+                 return new PreparedSkillCast(
+                     () => owner.RightHandActionAllowed && owner.TryGetSwordGrip(cast.GripGrace > 0, out grip, out stamp,
+-                        out hasPalm, out wrist, out _) && owner.TryRegisterRightHandEffect(cast),
++                        out hasPalm, out wrist, out _, out palmPair) && owner.TryRegisterRightHandEffect(cast),
+                     () =>
+                     {
+                         try
+@@ -79,6 +81,7 @@ namespace NarutoVR.SealCombat
+                             }
+                             cast.CreatePresentation();
+                             if (cast.GripGrace > 0 && hasPalm) grip = cast.UpdateObservedGrip(grip, wrist, stamp);
++                            cast.measuredPalmPair = palmPair;
+                             cast.Sample(grip, stamp, cast.Now, hasPalm);
+                             if (!cast.sword) return;
+                             owner.SetActivationAudioAnchor(cast.sword.transform);
+@@ -178,7 +181,7 @@ namespace NarutoVR.SealCombat
+             }
+ 
+             bool fullGrip = owner.TryGetSwordGrip(adaptive, out var grip, out var stamp, out bool hasPalm,
+-                out var wrist, out bool wristTracked);
++                out var wrist, out bool wristTracked, out int palmPair);
+             bool estimated = !fullGrip && adaptive && wristTracked && stamp >= lastLocalPalmAt &&
+                 stamp - lastLocalPalmAt <= GripGrace;
+             if (!fullGrip && !estimated)
+@@ -191,7 +194,12 @@ namespace NarutoVR.SealCombat
+                 return;
+             }
+ 
+-            if (adaptive && fullGrip && hasPalm) grip = UpdateObservedGrip(grip, wrist, stamp);
++            bool pairChanged = adaptive && fullGrip && hasPalm && stamp > lastObservedAt && palmPair != measuredPalmPair;
++            if (adaptive && fullGrip && hasPalm)
++            {
++                grip = UpdateObservedGrip(grip, wrist, stamp);
++                if (stamp > lastObservedAt) measuredPalmPair = palmPair;
++            }
+             if (estimated)
+             {
+                 grip = FromWrist(wrist);
+@@ -200,7 +208,7 @@ namespace NarutoVR.SealCombat
+             if (!sword.activeSelf) sword.SetActive(true);
+             bool shortResume = adaptive && now - unavailableSince <= GripGrace;
+             if (!adaptive || stamp > lastObservedAt) unavailableSince = double.NaN;
+-            Sample(grip, stamp, now, hasPalm, estimated, shortResume);
++            Sample(grip, stamp, now, hasPalm, estimated, shortResume, pairChanged);
+         }
+ 
+         Pose UpdateObservedGrip(Pose grip, Pose wrist, double stamp)
+@@ -238,7 +246,7 @@ namespace NarutoVR.SealCombat
+             bladeTrail?.Clear();
+         }
+ 
+-        void Sample(Pose gripPose, double stamp, double now, bool hasPalm, bool estimated = false, bool shortResume = false)
++        void Sample(Pose gripPose, double stamp, double now, bool hasPalm, bool estimated = false, bool shortResume = false, bool pairChanged = false)
+         {
+             Pose model = SwordPose(gripPose);
+             Vector3 grip = model.position;
+@@ -269,13 +277,14 @@ namespace NarutoVR.SealCombat
+             Vector3 tip = toLocal * (worldTip - head);
+             Vector3 hand = toLocal * (gripPose.position - head);
+             double dt = stamp - previousTime;
+-            bool gap = !(dt > 0 && dt <= settings.sampleGap) || (hand - previousWrist).sqrMagnitude > settings.wristJump * settings.wristJump ||
++            bool gap = pairChanged || !(dt > 0 && dt <= settings.sampleGap) || (hand - previousWrist).sqrMagnitude > settings.wristJump * settings.wristJump ||
+                 (tip - previousTip).sqrMagnitude > settings.tipJump * settings.tipJump || (head - previousHead).sqrMagnitude > settings.headJump * settings.headJump ||
+                 Quaternion.Angle(previousRigRotation, rig) > settings.rigJump;
+             bool fired = false;
+             if (gap)
+             {
+-                bool reseed = shortResume && double.IsNaN(previousTime);
++                // A basis switch seeds the new measured geometry before any new sweep.
++                bool reseed = pairChanged || (shortResume && double.IsNaN(previousTime));
+                 ResetSamples(reseed);
+                 anchor = tip;
+                 anchorWorldTip = worldTip;

@@ -1,0 +1,36 @@
+[
+  {
+    "id": "Hero_PlumbScalePlinth",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_PlumbScalePlinth.fbx",
+    "raw_vertices": 289191,
+    "raw_triangles": 499518,
+    "vertices": 11326,
+    "triangles": 5500,
+    "size_m": {
+      "width_x": 3.007,
+      "depth_z": 1.955,
+      "height_y": 2.983
+    },
+    "source": "Hunyuan3D V3.6 (4-view Gemini Hydrogen turnaround -> Blender 5.2 decimate)"
+  },
+  {
+    "id": "Hero_LecternStand",
+    "fbx": "D:\\UnityProjects\\NarutoVR-PICO\\Assets\\Art\\Environment\\Opening\\ThreeCourtV2Hero\\Hero_LecternStand.fbx",
+    "raw_vertices": 303577,
+    "raw_triangles": 498860,
+    "vertices": 11523,
+    "triangles": 4800,
+    "size_m": {
+      "width_x": 1.186,
+      "depth_z": 0.515,
+      "height_y": 1.268
+    },
+    "desk_anchor_blender": [
+      0.0058,
+      0.0321,
+      1.0578
+    ],
+    "desk_slope_deg": 39.53,
+    "source": "Hunyuan3D V3.6 (book top removed + wood desk inlaid + UV-delimited decimate in Blender 5.2)"
+  }
+]

@@ -32,7 +32,16 @@ namespace NarutoVR.SealLab
             public int version;
             public double observed;
             public bool tracked, hasSample;
-            public void Clear() { Array.Clear(valid, 0, valid.Length); tracked = hasSample = false; ++version; }
+            public Pose rootPose;
+            public double rootObserved = double.NegativeInfinity;
+            public bool hasRootPose;
+            public void Clear()
+            {
+                Array.Clear(valid, 0, valid.Length);
+                tracked = hasSample = hasRootPose = false;
+                rootObserved = double.NegativeInfinity;
+                ++version;
+            }
         }
         private readonly State left = new(), right = new();
         private readonly List<XRHandSubsystem> subsystems = new();
@@ -64,12 +73,22 @@ namespace NarutoVR.SealLab
         private void Updated(XRHandSubsystem source, XRHandSubsystem.UpdateSuccessFlags flags, XRHandSubsystem.UpdateType type)
         {
             if (type != XRHandSubsystem.UpdateType.Dynamic) return;
-            Read(source.leftHand, left, (flags & XRHandSubsystem.UpdateSuccessFlags.LeftHandJoints) != 0);
-            Read(source.rightHand, right, (flags & XRHandSubsystem.UpdateSuccessFlags.RightHandJoints) != 0);
+            Read(source.leftHand, left,
+                (flags & XRHandSubsystem.UpdateSuccessFlags.LeftHandJoints) != 0,
+                (flags & XRHandSubsystem.UpdateSuccessFlags.LeftHandRootPose) != 0);
+            Read(source.rightHand, right,
+                (flags & XRHandSubsystem.UpdateSuccessFlags.RightHandJoints) != 0,
+                (flags & XRHandSubsystem.UpdateSuccessFlags.RightHandRootPose) != 0);
         }
-        private static void Read(XRHand hand, State state, bool jointsUpdated)
+        private static void Read(XRHand hand, State state, bool jointsUpdated, bool rootUpdated)
         {
-            if (!hand.isTracked) { if (state.tracked || state.hasSample) state.Clear(); return; }
+            if (!hand.isTracked) { if (state.tracked || state.hasSample || state.hasRootPose) state.Clear(); return; }
+            if ((rootUpdated || jointsUpdated) && SealLab.FinitePose(hand.rootPose))
+            {
+                state.rootPose = hand.rootPose;
+                state.rootObserved = Time.realtimeSinceStartupAsDouble;
+                state.hasRootPose = true;
+            }
             // A root-only update is not a new finger pose. Let the old joint sample expire.
             if (!jointsUpdated) return;
             state.observed = Time.realtimeSinceStartupAsDouble;
@@ -84,6 +103,23 @@ namespace NarutoVR.SealLab
                     state.valid[mapped] = (joint.trackingState & XRHandJointTrackingState.Pose) != 0 &&
                         joint.TryGetPose(out var pose) && SealLab.FinitePose(pose);
             }
+        }
+
+        public bool TryGetRootPose(bool isLeft, double now, double maxAge, out Pose worldPose, out double observed)
+        {
+            worldPose = default;
+            observed = 0;
+            if (!isActiveAndEnabled || subsystem == null || !subsystem.running) return false;
+            var state = isLeft ? left : right;
+            if (!state.hasRootPose || !double.IsFinite(state.rootObserved) || now < state.rootObserved || now - state.rootObserved > maxAge)
+                return false;
+            var transformer = (isLeft ? leftHand : rightHand)?.TrackingToWorldTransformer;
+            if (transformer == null) return false;
+            Pose candidate = transformer.ToWorldPose(state.rootPose);
+            if (!SealLab.FinitePose(candidate)) return false;
+            worldPose = candidate;
+            observed = state.rootObserved;
+            return true;
         }
         public static int MetaJointIndex(XRHandJointID id) => id switch
         {
