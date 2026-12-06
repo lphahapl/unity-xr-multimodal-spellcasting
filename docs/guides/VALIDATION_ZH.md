@@ -43,3 +43,24 @@ python Tools/Validation/run_skill_assembly.py --unity "D:/unity_hub/6000.3.10f1/
 ### 残机偶受击、死亡和动画
 
 在同一独立工程使用 `--phases enemy-hit enemy-animation mvc-p1 fight-entry`。四个入口分别覆盖首章真实火球的声画与伤害、首章及 P1 的骨骼动作、P1 双敌房间的动画清理与租约复用，以及首章击败后的旁白和奖励。动画检查会在同帧暂停、恢复和连续追转时记录 Animator 状态、骨骼姿势与导航位移。死亡检查还包含独立怪销毁、旧预置房间重置、慢放、屏幕外播放和外部禁用。头显触觉和耳机中的空间听感需单独核验。
+
+
+## 2026-12-06 PICO 三进重制场景批量验收
+
+- **环境与构建版本**：Windows 11 + Unity `6000.3.10f1`（batchmode）；本地提交 `ac45499`（对应 GitHub `KaoGongLvDu_PICO` `main` `aa720de7`）；目标场景 [Chapter01_ThreeJinWhitebox.unity](../../Assets/Scene/Chapter01_ThreeJinWhitebox.unity)。
+- **场景重建与 Shader 审计**：运行 `NarutoVR.Editor.Chapter01ThreeJinWhiteboxBuilder.BuildAndCapture`，`EXIT=0`；`whitebox_metrics.txt` 记录 `Empty3_EastA_NavMesh.asset` 与 `Empty5_EastB_NavMesh.asset` 烘焙完成，Shader 审计通过（`renderers=2730, slots=2944, nullMaterials=0, Hidden/InternalErrorShader=0, Standard=0`）。
+
+| 检查入口（`-executeMethod`） | 结果 | 通过项数 | 记录摘要 |
+|---|---|---|---|
+| `NarutoVR.SealCombat.Editor.DualDiscModularChecks.RunBatch` | `PASS`（`EXIT=0`） | `8/8` | 独立双盘、铜叶事件解锁、左手/握拳抓外环、真实缩放半径、追踪断帧恢复 |
+| `NarutoVR.SealCombat.Editor.ThreeJinWiringChecks.RunBatch` | `PASS`（`EXIT=0`） | `6/6` | 垂锤、箱/墨水、水车/齿轮、望远镜、东台 A/B NavMesh 与 `zhihuocanji` 巡逻校验 |
+| `NarutoVR.SealCombat.Editor.ThreeJinInteractionsChecks.RunBatch` | `PASS`（`EXIT=0`） | `7/7` | 垂锤摆动、连续质量天平、望远镜、水车传动、松墨与干粮 v2 存档 |
+| `NarutoVR.SealCombat.Editor.ThreeJinNarrationChecks.RunBatch` | `PASS`（`EXIT=0`） | `6/6` | 三进旁白 SO 映射、防重播、`ChapterNarrationRouter` 与 Zone 0 确定性推进 |
+| `NarutoVR.SealCombat.Editor.InteractionAndFlowRefactorChecks.RunBatch` | `PASS`（`EXIT=0`） | `10/10` | 容器解锁、`WorldTriggerEvents` 过滤、`NarrationScheduler` 队列与同级抢占 |
+| `NarutoVR.SealCombat.Editor.PicoLocomotionChecks.RunBatch` | `PASS`（`EXIT=0`） | `13/13` | PICO 手腕落差 `0.90f`、低头移动容错与遇敌导航 |
+
+- **PICO APK 构建与真机安装**：运行 `NarutoVR.Editor.PicoThreeJinBuild.BuildFromCommandLine`，`EXIT=0`，生成 `Builds/Pico/NarutoVR-PICO-ThreeJin.apk`（`401,965,724` 字节，`2026-12-06T19:04:09+08:00`），并经 `adb -s PA9410MGK9080075G install -r` 安装成功（`Success`）。
+- **边界说明**：
+  - 上述 6 套（总计 50 项）均为桌面编辑模式自动化校验；新包在 PICO 真机上的实际交互手感、巡逻表现与语音/手势实测仍待戴机完成。
+  - `OpeningRouteCheckpointChecks.Run(LinearRpgController player)` 非零参 `-executeMethod` 批处理入口，本轮未单独执行。
+  - 详见 [PICO 三进构建与验收指南](PICO_THREEJIN_BUILD_AND_TEST_ZH.md) 与 [需求变更交接](../模型交火/需求变更交接.md#ch01-threejin-courtyard-navmesh-disc-handover-20261206-req)。

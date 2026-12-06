@@ -115,3 +115,19 @@ CSV/XLSX 支持以下四列，Excel 读取第一张工作表，CSV 使用 UTF-8�
 
 随后增加间隔列导入，独立回归 162 项通过（原核心 97 项、新导入 65 项），实际进程退出码 0。验证 CSV、inline/shared XLSX、中文/德文地区下的小数解析、非法值拒绝与整表失败不污染原配置、Undo 恢复，以及直接读取桌面两份示例得到三行和 0.5/2/0 秒；说明页未被导入。示例仅验证数据导入，未生成占位文件名对应的语音。
 
+
+
+## 三进场景的动态调度架构（NarrationScheduler / ChapterNarrationRouter）
+
+在首章三进重制场景（[Chapter01_ThreeJinWhitebox.unity](../../Assets/Scene/Chapter01_ThreeJinWhitebox.unity)）中，全场景共用一个底层播放器对象（`RPG 会话与玩家/旁白播放器` 上的 `NarrationController`），上层改为由调度器与路由器按优先级统一喂句：
+
+1. **为什么编辑态下 `旁白播放器` 显示 `Lines = 0`、`Script Asset = None`**：
+   - `ThreeJinNarrationInstaller.SetupSchedulerAndRouter`（见 [ThreeJinNarrationInstaller.cs](../../Assets/scripts/logic/Editor/Chapter01/ThreeJinNarrationInstaller.cs)）有意将 `旁白播放器` 设为纯粹的**无状态复用执行器**，交由 `NarrationScheduler.controller` 托管。
+   - 真正的审核版台本资产 [首章三进重制旁白台本.asset](../../Assets/ScriptableObjects/旁白台本配置/首章三进重制旁白台本.asset)（源自 [01_三进首章旁白总表_审核版.csv](../architecture/首章三进重制旁白/01_三进首章旁白总表_审核版.csv)）与各 `sectionId` 分别配置在上层触发源：
+     - **`ChapterNarrationRouter`**：按 `FlowNodeSO`（如 `Flow_ThreeJin_ScaleCalibrated`、`Flow_ThreeJin_DiscPuzzleSolved`、`Flow_ThreeJin_VistaOverview`）与物体打开事件路由支线/里程碑旁白；
+     - **`11 · 三进旁白触发区`（17 个 `OptionalNarrationTrigger`）**：按空间盒触发各进主/支线语音（其中 `Trigger_J2_GateCheck` 与 `Trigger_J3_*` 绑定了 `Flow_ThreeJin_DiscPuzzleSolved` 前置门禁）；
+     - **Zone 0 控制器**：`ThreeJinWakeIntroController` 与 `ThreeJinZone0TrialController` 直接按阶段提交对应段落。
+2. **当前调度与防吞句规则（[NarrationScheduler.cs](../../Assets/scripts/logic/Voice/NarrationScheduler.cs)）**：
+   - **同级抢占**：`NarrationConflictPolicy.Preempt` 在 `!externalBusy` 时判定 `request.Priority >= busyPriority`（同级主线可打断旧主线，避免高呼新主线被静默丢弃）；
+   - **排队超时**：`NarrationRequest.QueueTimeoutSeconds` 默认 `20f`，`maxQueueSize = 4`；
+   - **Zone 0 教学连续播报**：`ThreeJinZone0TrialController`（`Move` / `Fire1` / `Fire2` / `Rest` / `Shield` / `Dodge`）统一采用 `NarrationConflictPolicy.Queue` 依次排队播报，并在 `ROOM_FIRE` / `ROOM_SHIELD` 时同步打开腕匣教学图解（`"fireball"` / `"buff.zi"`）。
