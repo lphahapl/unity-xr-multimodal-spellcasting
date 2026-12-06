@@ -6,9 +6,11 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using Unity.AI.Navigation;
 using NarutoVR.Audio;
 using NarutoVR.Interaction;
 using NarutoVR.LoreBook;
@@ -229,6 +231,7 @@ namespace NarutoVR.Editor
             EnsureWalkableGreyboxColliders(scene);
             foreach (var r in scene.GetRootGameObjects())
                 EnsureInteractableColliders(r);
+            BakeCourtyardArenaNavMeshes(scene, sb);
 
             VerifyAllSceneShaders(scene, sb);
 
@@ -1730,8 +1733,8 @@ namespace NarutoVR.Editor
             CreateBox(arenaA, "EnemySpawn_Melee02_FloorRing", new Vector3(2.2f, 0.17f, 2.0f), new Vector3(1.6f, 0.04f, 1.6f), mats["bronze"]);
             WireCourtyardCombatEncounter(arenaA, "Empty3_EastA", new Vector3(12.2f, 4.2f, 16.2f), new[]
             {
-                ("EnemySpawn_EastA_Melee01", new Vector3(-2.0f, 0.16f, -3.5f), -110f, new Vector3(-2.0f, 0.16f, -5.2f), new Vector3(-2.0f, 0.16f, 1.5f)),
-                ("EnemySpawn_EastA_Melee02", new Vector3(2.2f, 0.16f, 2.0f),  -145f, new Vector3(2.2f, 0.16f, -2.5f),  new Vector3(2.2f, 0.16f, 3.6f)),
+                ("canjiou", "EnemySpawn_EastA_Melee01", new Vector3(-2.0f, 0.16f, -3.5f), -110f, new Vector3(-2.0f, 0.16f, -5.2f), new Vector3(-2.0f, 0.16f, 1.5f)),
+                ("canjiou", "EnemySpawn_EastA_Melee02", new Vector3(2.2f, 0.16f, 2.0f),  -145f, new Vector3(2.2f, 0.16f, -2.5f),  new Vector3(2.2f, 0.16f, 3.6f)),
             });
             var rationsChest = PlaceHeroAsset(HeroRationsChestPath, arenaA, "RewardChest_EastA_Rations", "Hero_RationsRewardChest",
                 new Vector3(0f, 0.16f, 5.8f), Quaternion.Euler(0f, 180f, 0f), 1.50f, isLengthZ: true, mats["bronze"], sb);
@@ -1874,10 +1877,11 @@ namespace NarutoVR.Editor
                 westGapZCenters: new[] { 0f }, westGapWidth: 3.6f);
             BuildStoneStairsWithSmoothRamp(parent, mats, "Empty5_东台B石阶与无障碍坡道",
                 new Vector3(19.55f, 0.930f, 93.4f), new Vector3(21.05f, 1.060f, 93.4f), 3.2f, stepCount: 2);
-            CreateBox(arenaB, "EnemySpawn_Zhihuo_ArchPlinth", new Vector3(2.8f, 0.28f, 0.6f), new Vector3(1.8f, 0.24f, 1.8f), mats["slate"]);
+            // 低矮齐平石徽座 (Top=+0.18m，仅高出 +0.16m 垫层 2cm)，保障掷火残机出生点与巡逻点 NavMesh 完全连通不断岛
+            CreateBox(arenaB, "EnemySpawn_Zhihuo_ArchPlinth", new Vector3(2.8f, 0.16f, 0.6f), new Vector3(2.0f, 0.04f, 2.0f), mats["slate"]);
             WireCourtyardCombatEncounter(arenaB, "Empty5_EastB", new Vector3(12.2f, 4.2f, 7.2f), new[]
             {
-                ("EnemySpawn_EastB_ZhihuoRanged01", new Vector3(2.8f, 0.40f, 0.6f), -125f, new Vector3(0.4f, 0.16f, -1.5f), new Vector3(0.4f, 0.16f, 1.8f)),
+                ("zhihuocanji", "EnemySpawn_EastB_ZhihuoRanged01", new Vector3(2.8f, 0.18f, 0.6f), -125f, new Vector3(0.4f, 0.16f, -1.5f), new Vector3(0.4f, 0.16f, 1.8f)),
             });
             var rackB = new GameObject("SupplyRack_EastB_SongmoInk").transform;
             rackB.SetParent(arenaB, false);
@@ -2413,7 +2417,7 @@ namespace NarutoVR.Editor
             Transform arenaRoot,
             string tag,
             Vector3 areaSize,
-            (string name, Vector3 localPos, float yawDeg, Vector3 wpA, Vector3 wpB)[] spawns)
+            (string enemyId, string name, Vector3 localPos, float yawDeg, Vector3 wpA, Vector3 wpB)[] spawns)
         {
             if (!arenaRoot || spawns == null || spawns.Length == 0) return;
 
@@ -2447,7 +2451,7 @@ namespace NarutoVR.Editor
 
                 list.Add(new CombatRoomEncounter.SpawnPoint
                 {
-                    enemyId = "canjiou",
+                    enemyId = string.IsNullOrWhiteSpace(s.enemyId) ? "canjiou" : s.enemyId,
                     point = spGo.transform,
                     isSummoned = false
                 });
@@ -2461,6 +2465,64 @@ namespace NarutoVR.Editor
             encounter.alertGuardsOnEntry = true;
             encounter.previewDistance = 45f;
             encounter.enabled = true;
+
+            var surface = GetOrAddComponent<NavMeshSurface>(arenaRoot.gameObject);
+            surface.agentTypeID = 0; // 对齐 CanJiOu_Enemy 与 ZhiHuoCanJi_Enemy 的 Humanoid agentTypeID=0
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+        }
+
+        const string CourtyardNavMeshDir = "Assets/Scene/Chapter01_ThreeJin_NavMesh";
+
+        static void BakeCourtyardArenaNavMeshes(Scene scene, StringBuilder sb)
+        {
+            if (!scene.IsValid()) return;
+            Directory.CreateDirectory(CourtyardNavMeshDir);
+            Physics.SyncTransforms();
+
+            (string padName, string tag)[] arenas =
+            {
+                ("Empty3_EastPlatformA_Pad", "Empty3_EastA"),
+                ("Empty5_EastPlatformB_Pad", "Empty5_EastB"),
+            };
+
+            foreach (var (padName, tag) in arenas)
+            {
+                GameObject padGo = null;
+                foreach (var r in scene.GetRootGameObjects())
+                {
+                    if (!r) continue;
+                    foreach (var t in r.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t && t.name == padName) { padGo = t.gameObject; break; }
+                    }
+                    if (padGo) break;
+                }
+                if (!padGo) continue;
+
+                var surface = GetOrAddComponent<NavMeshSurface>(padGo);
+                surface.agentTypeID = 0;
+                surface.collectObjects = CollectObjects.Children;
+                surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+                surface.RemoveData();
+                surface.BuildNavMesh();
+
+                if (!surface.navMeshData)
+                    throw new InvalidOperationException($"[ThreeJinWhitebox] 庭院平台 {padName} 烘焙 NavMesh 失败。");
+
+                string navAssetPath = $"{CourtyardNavMeshDir}/{tag}_NavMesh.asset";
+                if (AssetDatabase.LoadAssetAtPath<NavMeshData>(navAssetPath) != null)
+                    AssetDatabase.DeleteAsset(navAssetPath);
+                var builtData = surface.navMeshData;
+                AssetDatabase.CreateAsset(builtData, navAssetPath);
+                AssetDatabase.SaveAssets();
+
+                surface.RemoveData();
+                surface.navMeshData = AssetDatabase.LoadAssetAtPath<NavMeshData>(navAssetPath);
+                surface.AddData();
+                EditorUtility.SetDirty(surface);
+                sb?.AppendLine($"Arena NavMesh Baked: {padName} -> {navAssetPath}");
+            }
         }
 
         internal static ChapterPineInkSupply EnsureThreeJinPineInkSupply(Transform root)

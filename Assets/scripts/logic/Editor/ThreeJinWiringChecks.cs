@@ -4,10 +4,15 @@ using System.Collections.Generic;
 using System.IO;
 using NarutoVR.Audio;
 using NarutoVR.Editor;
+using NarutoVR.SealCombat.Enemies;
 using NarutoVR.SealCombat.Items;
 using NarutoVR.SealCombat.Rpg;
+using Unity.AI.Navigation;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.SceneManagement;
 using Obj = UnityEngine.Object;
 
 namespace NarutoVR.SealCombat.Editor
@@ -45,6 +50,7 @@ namespace NarutoVR.SealCombat.Editor
             Check("真实 Hero_RationsRewardChest.fbx 与松墨补给/三工坊搜索箱装配校验", VerifySuppliesAndContainersWiring, ref passed);
             Check("真实 Hero_BronzeWaterwheel.fbx 与 GB08_HydroBronzeDriveShaft.fbx 转动装配校验", VerifyHydraulicRotatorsWiring, ref passed);
             Check("真实 Hero_BronzeSightingScope.fbx 三镜折光与流程节点装配校验", VerifyOpticalSightingScopeWiring, ref passed);
+            Check("庭院东侧双战斗平台（Empty3_EastA / Empty5_EastB）NavMesh 与巡逻刷怪校验", VerifyCourtyardArenaNavMeshAndEncounters, ref passed);
 
             File.AppendAllText(ReportPath, $"PASS TOTAL={passed}\nPASS END\n");
             Debug.Log($"三进场景交互引用装配校验通过：{passed} 项。报告：{ReportPath}");
@@ -362,6 +368,73 @@ namespace NarutoVR.SealCombat.Editor
             finally
             {
                 CleanupTemp(cleanup);
+            }
+        }
+
+        static void VerifyCourtyardArenaNavMeshAndEncounters()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<EnemyCatalog>("Assets/ScriptableObjects/敌人目录配置/本关怪物目录.asset");
+            Assert(catalog != null, "本关怪物目录.asset 必须存在");
+            Assert(catalog.Validate(out string catReason), $"本关怪物目录.asset 校验失败：{catReason}");
+
+            Scene scene = EditorSceneManager.OpenScene(Chapter01ThreeJinWhiteboxBuilder.TargetScenePath, OpenSceneMode.Single);
+            Assert(scene.IsValid(), $"未能打开场景：{Chapter01ThreeJinWhiteboxBuilder.TargetScenePath}");
+
+            (string padName, string expectedEnemyId)[] cases =
+            {
+                ("Empty3_EastPlatformA_Pad", "canjiou"),
+                ("Empty5_EastPlatformB_Pad", "zhihuocanji"),
+            };
+
+            foreach (var (padName, expectedEnemyId) in cases)
+            {
+                GameObject padGo = null;
+                foreach (var root in scene.GetRootGameObjects())
+                {
+                    if (!root) continue;
+                    foreach (var tf in root.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (tf && tf.name == padName) { padGo = tf.gameObject; break; }
+                    }
+                    if (padGo) break;
+                }
+                Assert(padGo != null, $"场景中缺少战斗平台：{padName}");
+
+                var surface = padGo.GetComponent<NavMeshSurface>();
+                Assert(surface != null && surface.navMeshData != null, $"{padName} 必须挂载 NavMeshSurface 且 navMeshData 非空");
+                string navPath = AssetDatabase.GetAssetPath(surface.navMeshData);
+                Assert(!string.IsNullOrEmpty(navPath) && navPath.StartsWith("Assets/Scene/Chapter01_ThreeJin_NavMesh/", StringComparison.Ordinal) && navPath.EndsWith(".asset", StringComparison.Ordinal),
+                    $"{padName} 的 navMeshData 必须持久化保存在 Assets/Scene/Chapter01_ThreeJin_NavMesh/，实际为：{navPath}");
+
+                var encounter = padGo.GetComponent<CombatRoomEncounter>();
+                Assert(encounter != null && encounter.spawnPoints != null && encounter.spawnPoints.Length > 0,
+                    $"{padName} 必须装配 CombatRoomEncounter 且包含 spawnPoints");
+
+                bool matchedExpected = false;
+                var path = new NavMeshPath();
+                foreach (var sp in encounter.spawnPoints)
+                {
+                    Assert(!string.IsNullOrEmpty(sp.enemyId) && catalog.TryGet(sp.enemyId, out var def) && def != null,
+                        $"{padName} 的 spawnPoint 引用了无效或不在目录中的 enemyId：{sp.enemyId}");
+                    if (sp.enemyId == expectedEnemyId) matchedExpected = true;
+
+                    Assert(sp.point != null, $"{padName} 存在空的 spawnPoint.point");
+                    Assert(NavMesh.SamplePosition(sp.point.position, out NavMeshHit spawnHit, 1.0f, NavMesh.AllAreas),
+                        $"{padName}/{sp.point.name} 出生点附近无有效 NavMesh：{sp.point.position}");
+
+                    var pace = sp.point.GetComponent<EncounterEnemyPace>();
+                    Assert(pace != null && pace.patrolPoints != null && pace.patrolPoints.Length > 0,
+                        $"{padName}/{sp.point.name} 必须挂载 EncounterEnemyPace 且配置 patrolPoints");
+                    foreach (var wp in pace.patrolPoints)
+                    {
+                        Assert(wp != null, $"{padName}/{sp.point.name} 存在空 patrolPoint");
+                        Assert(NavMesh.SamplePosition(wp.position, out NavMeshHit wpHit, 1.0f, NavMesh.AllAreas),
+                            $"{padName}/{wp.name} 巡逻点附近无有效 NavMesh：{wp.position}");
+                        Assert(NavMesh.CalculatePath(spawnHit.position, wpHit.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete,
+                            $"{padName}: {sp.point.name} -> {wp.name} NavMesh 路径不可达 (status={path.status})");
+                    }
+                }
+                Assert(matchedExpected, $"{padName} 必须包含 enemyId={expectedEnemyId} 的刷怪点");
             }
         }
     }

@@ -185,6 +185,9 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>根据 RPG 库存、FlowNodeSO 或前置解锁状态恢复铜叶摆放与吸附状态。</summary>
         public void RestoreFromProgress()
         {
+            if (!managedByCoordinator)
+                SubscribeStandaloneEvents();
+
             bool unlocked = unlockedByEvent ||
                 (unlockCondition != null && unlockCondition.HasRules && unlockCondition.IsSatisfied(rpg, out _)) ||
                 (!HasTriggerOrConditionUnlock && !requireManualEnable);

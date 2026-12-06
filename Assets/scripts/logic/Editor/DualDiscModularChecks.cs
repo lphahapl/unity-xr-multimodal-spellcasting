@@ -34,6 +34,9 @@ namespace NarutoVR.SealCombat.Editor
             Check("独立腕匣校验 WristVerifierTrigger 边沿触发与 WorldTriggerChapterObjective 零 Update 轮询推进", VerifyWristVerifierAndZeroPollingObjective, ref passed);
             Check("向后兼容壳 OpeningLeafPuzzle 委托三子模块运行、防重复拾取注册及事件驱动盒盖显隐", VerifyOpeningLeafPuzzleCoordinator, ref passed);
             Check("OpeningTrialChapter 消除 Update VerifyWrist 轮询并按事件推进教学阶段", VerifyOpeningTrialChapterEventWiring, ref passed);
+            Check("右闲左手捏合及握拳抓持双盘外环（独立双手通道）", VerifyLeftHandAndFistOuterRingGrab, ref passed);
+            Check("真实 A1_Outer/A1_Inner 缩放下距外把手 90°/180° 处抓取外环旋转外盘且内盘可独立抓取", VerifyScaledOuterRingArbitraryAngleGrab, ref passed);
+            Check("首次追踪起手及 >0.2s 追踪中断恢复后抓持外环不被防抖锁定", VerifyFreshTrackingAndGapRecoveryGrab, ref passed);
 
             File.AppendAllText(ReportPath, $"PASS TOTAL={passed}\nPASS END\n");
             Debug.Log($"双盘模块化与事件驱动校验通过：{passed} 项。报告：{ReportPath}");
@@ -89,8 +92,8 @@ namespace NarutoVR.SealCombat.Editor
                 puzzle.innerHandle = innerHandle.transform;
                 puzzle.solvedFlowNode = solvedFlow;
                 puzzle.audioProfile = audioProfile;
-                puzzle.outerStartDegrees = 4f;
-                puzzle.innerStartDegrees = -3f;
+                puzzle.outerStartDegrees = 45f;
+                puzzle.innerStartDegrees = 20f;
                 puzzle.tolerance = 6f;
                 puzzle.settleSeconds = 0.25f;
 
@@ -103,6 +106,12 @@ namespace NarutoVR.SealCombat.Editor
                 Assert(!puzzle.IsSolved && restoredEvents == 1, "初始还原应保持未解并触发 StateRestored");
                 Assert(puzzle.CanDemonstrate(outerHandle.transform) && !puzzle.CanDemonstrate(innerHandle.transform),
                     "外盘未齐前仅应引导外盘把手");
+
+                puzzle.outerStartDegrees = 4f;
+                puzzle.innerStartDegrees = -3f;
+                puzzle.RestoreFromProgress();
+                Assert(!puzzle.CanDemonstrate(outerHandle.transform) && puzzle.CanDemonstrate(innerHandle.transform),
+                    "外盘已入容差后应切换引导内盘把手");
 
                 var discsField = typeof(ConcentricDiscPuzzleInteractable).GetField("discs", BindingFlags.Instance | BindingFlags.NonPublic);
                 var discs = (DiscAlignmentState)discsField.GetValue(puzzle);
@@ -310,6 +319,7 @@ namespace NarutoVR.SealCombat.Editor
             var slotGo = new GameObject("WristSlot", typeof(SnapZone));
             var stage = ScriptableObject.CreateInstance<RpgStageDefinition>();
             var playerRoot = CreateReadyMockPlayer(out var rpg, out _, out string tempDir);
+            OpeningLeafPuzzle puzzle = null;
 
             try
             {
@@ -322,7 +332,7 @@ namespace NarutoVR.SealCombat.Editor
                 slotEntry.transform.SetParent(root.transform, false);
                 verifierPoint.transform.SetParent(root.transform, false);
 
-                var puzzle = root.AddComponent<OpeningLeafPuzzle>();
+                puzzle = root.AddComponent<OpeningLeafPuzzle>();
                 puzzle.rpg = rpg;
                 puzzle.outerDisc = outerDisc.transform;
                 puzzle.innerDisc = innerDisc.transform;
@@ -341,6 +351,10 @@ namespace NarutoVR.SealCombat.Editor
                     "OpeningLeafPuzzle 应自动组合三大独立子模块");
                 Assert(lid.activeSelf, "未解谜前盒盖应保持显示");
 
+                // EditMode 下 AddComponent 不会自动触发 Awake/OnEnable，显式调用双方 OnEnable 以验证拾取注册去重。
+                InvokeLifecycleMethod(puzzle, "OnEnable");
+                InvokeLifecycleMethod(puzzle.LeafModule, "OnEnable");
+
                 FieldInfo sourcesField = typeof(HandPickupQuery).GetField("Sources", BindingFlags.Static | BindingFlags.NonPublic);
                 var sources = (List<IHandPickupSource>)sourcesField.GetValue(null);
                 Assert(sources.Contains(puzzle) && !sources.Contains(puzzle.LeafModule),
@@ -351,6 +365,8 @@ namespace NarutoVR.SealCombat.Editor
             }
             finally
             {
+                if (puzzle)
+                    InvokeLifecycleMethod(puzzle, "OnDisable");
                 Obj.DestroyImmediate(root);
                 Obj.DestroyImmediate(leaf);
                 Obj.DestroyImmediate(lid);
@@ -374,6 +390,251 @@ namespace NarutoVR.SealCombat.Editor
             Assert(src.Contains("case OpeningAction.VerifyWrist:") && src.Contains("puzzle.Verified += onWristVerified"),
                 "OpeningTrialChapter.BeginLine 必须改为订阅 puzzle.Verified 事件");
         }
+
+        static void VerifyLeftHandAndFistOuterRingGrab()
+        {
+            var playerRoot = CreateReadyMockPlayer(out var rpg, out _, out string tempDir);
+            var root = CreateRealScaleDiscPuzzle(rpg, out var puzzle);
+
+            try
+            {
+                float startOuter = puzzle.OuterDegrees;
+                float startInner = puzzle.InnerDegrees;
+                double now = Time.realtimeSinceStartupAsDouble;
+
+                // 1) 右手保持追踪且空闲，左手捏合外盘环缘 (-0.18, 0.04, 0) 并顺时针拖转
+                Vector3 grabPos = root.transform.TransformPoint(new Vector3(-0.18f, 0.04f, 0f));
+                Vector3 dragPos = root.transform.TransformPoint(new Vector3(-0.12f, 0.04f, 0.134f));
+                SetMockHands(rpg,
+                    MakePinchHand(grabPos, closed: true, now, "VR_LeftPinch"),
+                    MakePinchHand(root.transform.TransformPoint(new Vector3(0.60f, 0.25f, 0f)), closed: false, now, "VR_RightPinch"));
+
+                puzzle.TickPuzzle(0.02f);
+                Assert(puzzle.IsGripping && rpg.Input.InteractionOwnsHand,
+                    "右手空闲追踪时，左手捏合外盘环缘必须成功抓取");
+
+                now = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg,
+                    MakePinchHand(dragPos, closed: true, now, "VR_LeftPinch"),
+                    MakePinchHand(root.transform.TransformPoint(new Vector3(0.60f, 0.25f, 0f)), closed: false, now, "VR_RightPinch"));
+                puzzle.TickPuzzle(0.02f);
+
+                float outerDelta = Mathf.DeltaAngle(startOuter, puzzle.OuterDegrees);
+                float innerDelta = Mathf.DeltaAngle(startInner, puzzle.InnerDegrees);
+                Assert(Mathf.Abs(outerDelta) > 5f,
+                    $"左手拖动外环后 OuterDegrees 应明显变化（起={startOuter:F2} 现={puzzle.OuterDegrees:F2}）");
+                Assert(Mathf.Abs(innerDelta - outerDelta) < 0.05f,
+                    $"方圆仪外环联动规则：转动外盘应等量带动内盘（outerDelta={outerDelta:F2}, innerDelta={innerDelta:F2}）");
+
+                // 松开左手并验证左手握拳（tipUnavailable + rightClosed）同样可抓转外环
+                now = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg,
+                    MakePinchHand(dragPos, closed: false, now, "VR_LeftPinch"),
+                    MakePinchHand(root.transform.TransformPoint(new Vector3(0.60f, 0.25f, 0f)), closed: false, now, "VR_RightPinch"));
+                puzzle.TickPuzzle(0.02f);
+                Assert(!puzzle.IsGripping, "左手张开捏合后应释放双盘");
+
+                float midOuter = puzzle.OuterDegrees;
+                float midInner = puzzle.InnerDegrees;
+                now = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg,
+                    MakeFistHand(root.transform.TransformPoint(new Vector3(0.18f, 0.04f, 0f)), closed: true, now),
+                    MakePinchHand(root.transform.TransformPoint(new Vector3(0.60f, 0.25f, 0f)), closed: false, now, "VR_RightPinch"));
+                puzzle.TickPuzzle(0.02f);
+                Assert(puzzle.IsGripping, "PICO 握拳（rightClosed 且 tipUnavailable）应能直接抓起外盘");
+
+                now = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg,
+                    MakeFistHand(root.transform.TransformPoint(new Vector3(0.12f, 0.04f, -0.134f)), closed: true, now),
+                    MakePinchHand(root.transform.TransformPoint(new Vector3(0.60f, 0.25f, 0f)), closed: false, now, "VR_RightPinch"));
+                puzzle.TickPuzzle(0.02f);
+                float fistOuterDelta = Mathf.DeltaAngle(midOuter, puzzle.OuterDegrees);
+                float fistInnerDelta = Mathf.DeltaAngle(midInner, puzzle.InnerDegrees);
+                Assert(Mathf.Abs(fistOuterDelta) > 5f,
+                    "握拳拖拽外盘环缘必须带动 OuterDegrees 旋转");
+                Assert(Mathf.Abs(fistInnerDelta - fistOuterDelta) < 0.05f,
+                    $"握拳转动外环应等量带动内盘（outerDelta={fistOuterDelta:F2}, innerDelta={fistInnerDelta:F2}）");
+            }
+            finally
+            {
+                Obj.DestroyImmediate(root);
+                Obj.DestroyImmediate(playerRoot);
+                CleanupTempDir(tempDir);
+            }
+        }
+
+        static void VerifyScaledOuterRingArbitraryAngleGrab()
+        {
+            var playerRoot = CreateReadyMockPlayer(out var rpg, out _, out string tempDir);
+            var root = CreateRealScaleDiscPuzzle(rpg, out var puzzle);
+
+            try
+            {
+                // 即使按 Chapter01ThreeJinWhiteboxBuilder 的 outerHandle(z=0.36)/innerHandle(z=0.16) 偏移配置 + 1.15x 缩放，
+                // 在距 outerHandle 90° 与 180° 处的实际青铜外环 (r=0.18m) 抓取也必须旋转 Outer 而非 Inner。
+                Vector3 outerHandleLocal = root.transform.InverseTransformPoint(puzzle.outerHandle.position);
+                float baseHandleAngle = Mathf.Atan2(outerHandleLocal.x, outerHandleLocal.z);
+
+                foreach (float angleOffsetDeg in new[] { 90f, 180f })
+                {
+                    float startOuter = puzzle.OuterDegrees;
+                    float startInner = puzzle.InnerDegrees;
+                    float rad = baseHandleAngle + angleOffsetDeg * Mathf.Deg2Rad;
+                    float radNext = rad + 35f * Mathf.Deg2Rad;
+
+                    Vector3 grabPt = root.transform.TransformPoint(new Vector3(Mathf.Sin(rad) * 0.18f, 0.04f, Mathf.Cos(rad) * 0.18f));
+                    Vector3 dragPt = root.transform.TransformPoint(new Vector3(Mathf.Sin(radNext) * 0.18f, 0.04f, Mathf.Cos(radNext) * 0.18f));
+
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    SetMockHands(rpg, default, MakePinchHand(grabPt, closed: true, now, "VR_RightPinch"));
+                    puzzle.TickPuzzle(0.02f);
+                    Assert(puzzle.IsGripping, $"距 outerHandle {angleOffsetDeg:0}° 外环 (r=0.18m) 必须成功抓取");
+
+                    now = Time.realtimeSinceStartupAsDouble;
+                    SetMockHands(rpg, default, MakePinchHand(dragPt, closed: true, now, "VR_RightPinch"));
+                    puzzle.TickPuzzle(0.02f);
+                    float outerDelta = Mathf.DeltaAngle(startOuter, puzzle.OuterDegrees);
+                    float innerDelta = Mathf.DeltaAngle(startInner, puzzle.InnerDegrees);
+                    Assert(Mathf.Abs(outerDelta) > 10f &&
+                           Mathf.Abs(innerDelta - outerDelta) < 0.05f,
+                        $"距 outerHandle {angleOffsetDeg:0}° 处抓取拖动必须转动外盘并等量联动内盘 (Outer {startOuter:F1}->{puzzle.OuterDegrees:F1}, Inner {startInner:F1}->{puzzle.InnerDegrees:F1})");
+
+                    now = Time.realtimeSinceStartupAsDouble;
+                    SetMockHands(rpg, default, MakePinchHand(dragPt, closed: false, now, "VR_RightPinch"));
+                    puzzle.TickPuzzle(0.02f);
+                }
+
+                // 在内方盘真实半径内 (r=0.055m) 抓取拖动应正确旋转 Inner 而非 Outer
+                float beforeOuter = puzzle.OuterDegrees;
+                float beforeInner = puzzle.InnerDegrees;
+                double tInner = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg, default, MakePinchHand(root.transform.TransformPoint(new Vector3(0.055f, 0.04f, 0f)), closed: true, tInner, "VR_RightPinch"));
+                puzzle.TickPuzzle(0.02f);
+                tInner = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg, default, MakePinchHand(root.transform.TransformPoint(new Vector3(0.03f, 0.04f, 0.046f)), closed: true, tInner, "VR_RightPinch"));
+                puzzle.TickPuzzle(0.02f);
+                Assert(Mathf.Abs(Mathf.DeltaAngle(beforeInner, puzzle.InnerDegrees)) > 10f &&
+                       Mathf.Approximately(puzzle.OuterDegrees, beforeOuter),
+                    $"内盘范围内抓取必须只转动内盘 (Inner {beforeInner:F1}->{puzzle.InnerDegrees:F1}, Outer {beforeOuter:F1}->{puzzle.OuterDegrees:F1})");
+            }
+            finally
+            {
+                Obj.DestroyImmediate(root);
+                Obj.DestroyImmediate(playerRoot);
+                CleanupTempDir(tempDir);
+            }
+        }
+
+        static void VerifyFreshTrackingAndGapRecoveryGrab()
+        {
+            var playerRoot = CreateReadyMockPlayer(out var rpg, out _, out string tempDir);
+            var root = CreateRealScaleDiscPuzzle(rpg, out var puzzle);
+
+            try
+            {
+                // 1) 全新首次追踪即刻捏合（pinchSource 从 null 直接跳变有效且无前置松手帧）
+                Vector3 ringPt = root.transform.TransformPoint(new Vector3(0f, 0.04f, -0.18f));
+                double t0 = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg, MakePinchHand(ringPt, closed: true, t0, "FirstSource"), default);
+                puzzle.TickPuzzle(0.02f);
+                Assert(puzzle.IsGripping, "首次追踪即刻捏合外环（pinchSource 首次出现）不得被锁定");
+
+                // 2) 松开释放 -> 超过 0.22s 的追踪断流且切换 pinchSource 后再次捏合，应立即可抓
+                t0 = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg, MakePinchHand(ringPt, closed: false, t0, "FirstSource"), default);
+                puzzle.TickPuzzle(0.02f);
+                Assert(!puzzle.IsGripping, "松手后应清空抓持状态");
+
+                double gapStart = Time.realtimeSinceStartupAsDouble;
+                while (Time.realtimeSinceStartupAsDouble - gapStart < 0.22) { }
+
+                double tAfterGap = Time.realtimeSinceStartupAsDouble;
+                SetMockHands(rpg, MakePinchHand(ringPt, closed: true, tAfterGap, "RecoveredSource"), default);
+                puzzle.TickPuzzle(0.02f);
+                Assert(puzzle.IsGripping, "超过 0.2s 追踪中断并切换通道后，重新捏合外环必须立即可抓");
+            }
+            finally
+            {
+                Obj.DestroyImmediate(root);
+                Obj.DestroyImmediate(playerRoot);
+                CleanupTempDir(tempDir);
+            }
+        }
+
+        static GameObject CreateRealScaleDiscPuzzle(LinearRpgController rpg, out ConcentricDiscPuzzleInteractable puzzle)
+        {
+            var root = new GameObject("RealScaleDiscAltar");
+            GameObject outerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Outer.prefab");
+            GameObject innerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Inner.prefab");
+            Assert(outerPrefab != null && innerPrefab != null, "缺少 A1_Outer.prefab 或 A1_Inner.prefab");
+
+            var outerDisc = (GameObject)PrefabUtility.InstantiatePrefab(outerPrefab, root.transform);
+            var innerDisc = (GameObject)PrefabUtility.InstantiatePrefab(innerPrefab, root.transform);
+            outerDisc.transform.localPosition = Vector3.zero;
+            outerDisc.transform.localRotation = Quaternion.Euler(0f, 45f, 0f);
+            outerDisc.transform.localScale = Vector3.one * 1.15f;
+
+            innerDisc.transform.localPosition = new Vector3(0f, 0.018f, 0f);
+            innerDisc.transform.localRotation = Quaternion.Euler(0f, 20f, 0f);
+            innerDisc.transform.localScale = Vector3.one * 1.15f;
+
+            var outerHandle = new GameObject("OuterDisc_Handle");
+            outerHandle.transform.SetParent(outerDisc.transform, false);
+            outerHandle.transform.localPosition = new Vector3(0f, 0.04f, 0.36f);
+
+            var innerHandle = new GameObject("InnerDisc_Handle");
+            innerHandle.transform.SetParent(innerDisc.transform, false);
+            innerHandle.transform.localPosition = new Vector3(0f, 0.04f, 0.16f);
+
+            puzzle = root.AddComponent<ConcentricDiscPuzzleInteractable>();
+            puzzle.managedByCoordinator = true;
+            puzzle.rpg = rpg;
+            puzzle.outerDisc = outerDisc.transform;
+            puzzle.innerDisc = innerDisc.transform;
+            puzzle.outerHandle = outerHandle.transform;
+            puzzle.innerHandle = innerHandle.transform;
+            puzzle.outerStartDegrees = 45f;
+            puzzle.innerStartDegrees = 20f;
+            puzzle.grabRadius = 0.16f;
+            puzzle.tolerance = 8f;
+            puzzle.RestoreFromProgress();
+            return root;
+        }
+
+        static void SetMockHands(LinearRpgController rpg, PlayerHandObservation left, PlayerHandObservation right)
+        {
+            typeof(PlayerInputController).GetProperty(nameof(PlayerInputController.LeftPickupHand))?.SetValue(rpg.Input, left);
+            typeof(PlayerInputController).GetProperty(nameof(PlayerInputController.LatestHand))?.SetValue(rpg.Input, right);
+        }
+
+        static PlayerHandObservation MakePinchHand(Vector3 tipWorld, bool closed, double observedAt, string pinchSource) =>
+            new PlayerHandObservation
+            {
+                rightValid = true,
+                rightObserved = observedAt,
+                rightTip = tipWorld,
+                rightWrist = tipWorld - Vector3.forward * 0.10f,
+                rightOpen = !closed,
+                rightClosed = false,
+                pinchValid = true,
+                pinchDistance = closed ? 0.015f : 0.075f,
+                pinchSource = pinchSource
+            };
+
+        static PlayerHandObservation MakeFistHand(Vector3 palmWorld, bool closed, double observedAt) =>
+            new PlayerHandObservation
+            {
+                rightValid = true,
+                rightObserved = observedAt,
+                tipUnavailable = true,
+                gripPoseValid = true,
+                gripPosition = palmWorld,
+                gripRotation = Quaternion.identity,
+                rightWrist = palmWorld - Vector3.forward * 0.06f,
+                rightClosed = closed,
+                rightOpen = !closed,
+                pinchValid = false
+            };
 
         static GameObject CreateReadyMockPlayer(out LinearRpgController rpg, out PlayerObj playerObj, out string tempDir)
         {
@@ -417,6 +678,13 @@ namespace NarutoVR.SealCombat.Editor
             typeof(LinearRpgController).GetField("usesSkillResources", flags)?.SetValue(rpg, false);
 
             return root;
+        }
+
+        static void InvokeLifecycleMethod(Component target, string methodName)
+        {
+            MethodInfo mi = target.GetType().GetMethod(methodName, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Assert(mi != null, $"{target.GetType().Name} 缺少方法 {methodName}");
+            mi.Invoke(target, null);
         }
 
         static void CleanupTempDir(string dir)

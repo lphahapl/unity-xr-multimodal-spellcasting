@@ -15,6 +15,13 @@ namespace NarutoVR.SealCombat.Rpg
     {
         enum DiscGrip { None, Outer, Inner }
 
+        struct HandChannelState
+        {
+            public bool armed;
+            public string pinchSource;
+            public double lastObserved;
+        }
+
         [Header("一、双盘核心引用与流程门控")]
         [InspectorName("RPG 总控")] public LinearRpgController rpg;
         [InspectorName("外盘节点")] public Transform outerDisc;
@@ -57,15 +64,18 @@ namespace NarutoVR.SealCombat.Rpg
 
         DiscGrip grip;
         bool manualEnabled;
-        bool pinchReleased = true;
         bool heldInLeft;
+        bool heldByFist;
         bool reconfirmGrip;
-        string pinchSource;
-        double lastPinchAt = double.NegativeInfinity;
+        HandChannelState rightChannel = CreateFreshChannel();
+        HandChannelState leftChannel = CreateFreshChannel();
         double trackingLostAt = double.NaN;
         long gripClaim;
         float lastAngle;
         LinearRpgController subscribedRpg;
+
+        static HandChannelState CreateFreshChannel() =>
+            new HandChannelState { armed = true, lastObserved = double.NegativeInfinity };
 
         public event Action Solved;
         public event Action<bool> StateRestored;
@@ -161,6 +171,7 @@ namespace NarutoVR.SealCombat.Rpg
             discs.Restore(solvedByStage || solvedByFlow, outerStartDegrees, innerStartDegrees);
             manualEnabled = false;
             DropTracking();
+            ResetHandChannels();
             SetDiscs();
             StateRestored?.Invoke(discs.Solved);
             onStateRestored?.Invoke(discs.Solved);
@@ -180,127 +191,230 @@ namespace NarutoVR.SealCombat.Rpg
             var rightHand = rpg.Input.LatestHand;
             var leftHand = rpg.Input.LeftPickupHand;
             double now = Time.realtimeSinceStartupAsDouble;
-            bool rightValid = rightHand.FreshTip(now, rpg.handSampleMaxAge) && rightHand.pinchValid;
-            bool leftValid = leftHand.FreshTip(now, rpg.handSampleMaxAge) && leftHand.pinchValid;
+            bool rightValid = IsHandUsable(rightHand, now, out Vector3 rightTip);
+            bool leftValid = IsHandUsable(leftHand, now, out Vector3 leftTip);
 
-            PlayerHandObservation hand;
-            bool valid;
-            if (grip != DiscGrip.None)
+            if (grip == DiscGrip.None)
             {
-                hand = heldInLeft ? leftHand : rightHand;
-                valid = heldInLeft ? leftValid : rightValid;
-            }
-            else if (rightValid && (rightHand.PinchDown(pinchClose) || !leftValid || !leftHand.PinchDown(pinchClose)))
-            {
-                hand = rightHand;
-                valid = true;
-                heldInLeft = false;
-            }
-            else if (leftValid)
-            {
-                hand = leftHand;
-                valid = true;
-                heldInLeft = true;
+                UpdateIdleChannel(rightHand, rightValid, ref rightChannel);
+                UpdateIdleChannel(leftHand, leftValid, ref leftChannel);
+
+                bool rightStarted = TryConsumeIdleGrab(rightHand, rightValid, rightTip, isLeft: false, ref rightChannel);
+                if (!rightStarted)
+                    TryConsumeIdleGrab(leftHand, leftValid, leftTip, isLeft: true, ref leftChannel);
             }
             else
             {
-                hand = rightHand;
-                valid = false;
-            }
-            if (!valid)
-            {
-                if (grip != DiscGrip.None)
+                if (heldInLeft)
                 {
-                    reconfirmGrip = true;
-                    if (double.IsNaN(trackingLostAt)) trackingLostAt = now;
-                    if (now - trackingLostAt <= 0.35f) return;
-                }
-                DropTracking();
-                CheckAlignment(deltaTime);
-                return;
-            }
-
-            if (pinchSource != hand.pinchSource || hand.rightObserved < lastPinchAt ||
-                hand.rightObserved - lastPinchAt > rpg.handSampleMaxAge)
-            {
-                pinchReleased = false;
-                if (grip != DiscGrip.None)
-                {
-                    reconfirmGrip = true;
-                    if (double.IsNaN(trackingLostAt)) trackingLostAt = now;
-                }
-            }
-
-            pinchSource = hand.pinchSource;
-            lastPinchAt = hand.rightObserved;
-            if (!double.IsNaN(trackingLostAt) && now - trackingLostAt > 0.35f)
-                DropTracking();
-
-            if (reconfirmGrip)
-            {
-                if (!hand.PinchDown(pinchClose)) return;
-                if (grip != DiscGrip.None) lastAngle = Angle(hand.rightTip);
-                reconfirmGrip = false;
-            }
-            trackingLostAt = double.NaN;
-
-            Vector3 tip = hand.rightTip;
-            if (hand.PinchUp(pinchOpen))
-            {
-                if (grip != DiscGrip.None)
-                {
-                    bool isOuter = grip == DiscGrip.Outer;
-                    bool snapped = isOuter
-                        ? discs.TrySnapOuter(snapCaptureDegrees)
-                        : discs.TrySnapInner(snapCaptureDegrees);
-                    if (snapped)
-                    {
-                        SetDiscs();
-                        DiscSnapped?.Invoke(isOuter);
-                    }
-                    discs.Release();
-                    ReleaseGrip();
-                }
-                pinchReleased = true;
-            }
-            else if (pinchReleased && hand.PinchDown(pinchClose))
-            {
-                pinchReleased = false;
-                if (!discs.Solved && IsUnlockActive)
-                {
-                    if (Near(tip, outerHandle)) TryGrip(DiscGrip.Outer);
-                    else if (Near(tip, innerHandle)) TryGrip(DiscGrip.Inner);
-                    else if (TryHitDiscRing(tip, out var ringHit)) TryGrip(ringHit);
-                    if (grip != DiscGrip.None) discs.BeginTurn();
-                    lastAngle = Angle(tip);
-                }
-            }
-
-            if (grip != DiscGrip.None)
-            {
-                float angle = Angle(tip);
-                bool openingToRelease = !hand.systemPinch && hand.pinchValid &&
-                    hand.pinchDistance >= Mathf.Max(releaseFreezePinch, pinchClose + .004f);
-                if (!openingToRelease)
-                {
-                    float delta = Mathf.DeltaAngle(lastAngle, angle);
-                    if (Mathf.Abs(delta) >= turnJitterDeadzone)
-                    {
-                        bool isOuter = grip == DiscGrip.Outer;
-                        float distToSlot = isOuter ? discs.OuterDistanceToSlot : discs.InnerDistanceToSlot;
-                        if (distToSlot <= snapCaptureDegrees) delta *= nearSlotDamping;
-                        discs.Turn(isOuter, delta);
-                        lastAngle = angle;
-                        SetDiscs();
-                    }
+                    UpdateIdleChannel(rightHand, rightValid, ref rightChannel);
+                    TickActiveGrip(leftHand, leftValid, leftTip, now, ref leftChannel);
                 }
                 else
                 {
-                    lastAngle = angle;
+                    UpdateIdleChannel(leftHand, leftValid, ref leftChannel);
+                    TickActiveGrip(rightHand, rightValid, rightTip, now, ref rightChannel);
                 }
             }
 
             CheckAlignment(deltaTime);
+        }
+
+        void ResetHandChannels()
+        {
+            rightChannel = CreateFreshChannel();
+            leftChannel = CreateFreshChannel();
+        }
+
+        bool IsHandUsable(in PlayerHandObservation hand, double now, out Vector3 tip)
+        {
+            tip = default;
+            if (!PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved, now, rpg.handSampleMaxAge))
+                return false;
+            return TryResolveHandPoint(hand, out tip);
+        }
+
+        bool TryResolveHandPoint(in PlayerHandObservation hand, out Vector3 point)
+        {
+            bool isFist = IsFistGrasping(hand);
+            bool isPinching = hand.PinchDown(pinchOpen);
+            if (!hand.tipUnavailable && PlayerHandObservation.Finite(hand.rightTip) && (!isFist || isPinching))
+            {
+                point = hand.rightTip;
+                return true;
+            }
+            if (hand.gripPoseValid && PlayerHandObservation.Finite(hand.gripPosition))
+            {
+                point = hand.gripPosition;
+                return true;
+            }
+            if (!hand.tipUnavailable && PlayerHandObservation.Finite(hand.rightTip))
+            {
+                point = hand.rightTip;
+                return true;
+            }
+            if (PlayerHandObservation.Finite(hand.rightWrist))
+            {
+                point = hand.rightWrist;
+                return true;
+            }
+            point = default;
+            return false;
+        }
+
+        bool IsFistGrasping(in PlayerHandObservation hand) => hand.rightClosed && !hand.rightOpen;
+
+        bool IsGraspDown(in PlayerHandObservation hand) => hand.PinchDown(pinchClose) || IsFistGrasping(hand);
+
+        bool IsGraspReleased(in PlayerHandObservation hand, bool treatAsFist)
+        {
+            if (IsGraspDown(hand)) return false;
+            if (treatAsFist)
+                return hand.rightOpen || !hand.rightClosed;
+            if (hand.pinchValid)
+                return hand.PinchUp(pinchOpen);
+            return hand.rightOpen || !hand.rightClosed;
+        }
+
+        void UpdateIdleChannel(in PlayerHandObservation hand, bool usable, ref HandChannelState channel)
+        {
+            if (!usable) return;
+
+            bool hadGap = channel.lastObserved > double.NegativeInfinity &&
+                (hand.rightObserved < channel.lastObserved ||
+                 hand.rightObserved - channel.lastObserved > rpg.handSampleMaxAge);
+            if (hadGap)
+                channel.armed = true;
+
+            channel.pinchSource = hand.pinchSource;
+            channel.lastObserved = hand.rightObserved;
+
+            if (IsGraspReleased(hand, treatAsFist: false))
+                channel.armed = true;
+        }
+
+        bool TryConsumeIdleGrab(
+            in PlayerHandObservation hand,
+            bool usable,
+            Vector3 tip,
+            bool isLeft,
+            ref HandChannelState channel)
+        {
+            if (!usable || !channel.armed || !IsGraspDown(hand))
+                return false;
+
+            channel.armed = false;
+            if (discs.Solved || !IsUnlockActive)
+                return false;
+
+            if (!TryResolveGrabTarget(tip, out DiscGrip requested))
+                return false;
+
+            if (!TryGrip(requested))
+                return false;
+
+            heldInLeft = isLeft;
+            heldByFist = IsFistGrasping(hand) && !hand.PinchDown(pinchClose);
+            discs.BeginTurn();
+            lastAngle = Angle(tip);
+            trackingLostAt = double.NaN;
+            reconfirmGrip = false;
+            return true;
+        }
+
+        void TickActiveGrip(
+            in PlayerHandObservation hand,
+            bool usable,
+            Vector3 tip,
+            double now,
+            ref HandChannelState channel)
+        {
+            if (!usable)
+            {
+                reconfirmGrip = true;
+                if (double.IsNaN(trackingLostAt)) trackingLostAt = now;
+                if (now - trackingLostAt <= 0.35f) return;
+                DropTracking();
+                return;
+            }
+
+            bool continuityBroken = channel.pinchSource != hand.pinchSource ||
+                hand.rightObserved < channel.lastObserved ||
+                hand.rightObserved - channel.lastObserved > rpg.handSampleMaxAge;
+            if (continuityBroken)
+            {
+                reconfirmGrip = true;
+                if (double.IsNaN(trackingLostAt)) trackingLostAt = now;
+            }
+
+            channel.pinchSource = hand.pinchSource;
+            channel.lastObserved = hand.rightObserved;
+            if (!double.IsNaN(trackingLostAt) && now - trackingLostAt > 0.35f)
+            {
+                DropTracking();
+                return;
+            }
+
+            if (reconfirmGrip)
+            {
+                if (!IsGraspDown(hand))
+                {
+                    if (IsGraspReleased(hand, heldByFist))
+                    {
+                        CommitRelease(ref channel);
+                    }
+                    return;
+                }
+                lastAngle = Angle(tip);
+                reconfirmGrip = false;
+            }
+            trackingLostAt = double.NaN;
+
+            if (IsGraspReleased(hand, heldByFist))
+            {
+                CommitRelease(ref channel);
+                return;
+            }
+
+            float angle = Angle(tip);
+            bool openingToRelease = !heldByFist && !hand.systemPinch && hand.pinchValid &&
+                hand.pinchDistance >= Mathf.Max(releaseFreezePinch, pinchClose + .004f);
+            if (!openingToRelease)
+            {
+                float delta = Mathf.DeltaAngle(lastAngle, angle);
+                if (Mathf.Abs(delta) >= turnJitterDeadzone)
+                {
+                    bool isOuter = grip == DiscGrip.Outer;
+                    float distToSlot = isOuter ? discs.OuterDistanceToSlot : discs.InnerDistanceToSlot;
+                    if (distToSlot <= snapCaptureDegrees) delta *= nearSlotDamping;
+                    discs.Turn(isOuter, delta);
+                    lastAngle = angle;
+                    SetDiscs();
+                }
+            }
+            else
+            {
+                lastAngle = angle;
+            }
+        }
+
+        void CommitRelease(ref HandChannelState channel)
+        {
+            if (grip != DiscGrip.None)
+            {
+                bool isOuter = grip == DiscGrip.Outer;
+                bool snapped = isOuter
+                    ? discs.TrySnapOuter(snapCaptureDegrees)
+                    : discs.TrySnapInner(snapCaptureDegrees);
+                if (snapped)
+                {
+                    SetDiscs();
+                    DiscSnapped?.Invoke(isOuter);
+                }
+                discs.Release();
+                ReleaseGrip();
+            }
+            channel.armed = true;
         }
 
         void CheckAlignment(float deltaTime)
@@ -342,31 +456,112 @@ namespace NarutoVR.SealCombat.Rpg
         bool Near(Vector3 point, Transform handle) =>
             handle && (point - handle.position).sqrMagnitude <= grabRadius * grabRadius;
 
-        /// <summary>允许玩家在圆环任意方位直接捏住外盘或内盘边缘旋转，不再局限于单一隐藏把手点。</summary>
-        bool TryHitDiscRing(Vector3 tip, out DiscGrip hit)
+        bool TryResolveGrabTarget(Vector3 tip, out DiscGrip hit)
+        {
+            if (TryComputeRingMetrics(out float splitR, out float outerMaxR, out bool hasMeshes))
+            {
+                if (Near(tip, outerHandle))
+                {
+                    hit = DiscGrip.Outer;
+                    return true;
+                }
+                if (!hasMeshes && Near(tip, innerHandle))
+                {
+                    hit = DiscGrip.Inner;
+                    return true;
+                }
+                return TryHitDiscRing(tip, splitR, outerMaxR, out hit);
+            }
+
+            if (Near(tip, outerHandle)) { hit = DiscGrip.Outer; return true; }
+            if (Near(tip, innerHandle)) { hit = DiscGrip.Inner; return true; }
+            hit = DiscGrip.None;
+            return false;
+        }
+
+        /// <summary>允许玩家在圆环任意方位直接捏住或握持外盘/内盘边缘旋转，不再局限于单一隐藏把手点。</summary>
+        bool TryHitDiscRing(Vector3 tip, float splitR, float outerMaxR, out DiscGrip hit)
         {
             hit = DiscGrip.None;
             if (!outerDisc || !outerDisc.parent) return false;
+
             Vector3 local = outerDisc.parent.InverseTransformPoint(tip) - outerDisc.localPosition;
             if (Mathf.Abs(local.y) > 0.25f) return false;
 
             float r = new Vector2(local.x, local.z).magnitude;
-            float outerRefR = outerHandle ? new Vector2(outerHandle.localPosition.x, outerHandle.localPosition.z).magnitude : 0.36f;
-            float innerRefR = innerHandle ? new Vector2(innerHandle.localPosition.x, innerHandle.localPosition.z).magnitude : 0.16f;
-            float splitR = Mathf.Max(0.18f, (outerRefR + innerRefR) * 0.5f);
-            float outerMaxR = Mathf.Max(0.55f, outerRefR + grabRadius + 0.12f);
-
             if (r >= splitR && r <= outerMaxR)
             {
                 hit = DiscGrip.Outer;
                 return true;
             }
-            if (r <= splitR)
+            if (r < splitR)
             {
                 hit = DiscGrip.Inner;
                 return true;
             }
             return false;
+        }
+
+        bool TryComputeRingMetrics(out float splitR, out float outerMaxR, out bool hasMeshes)
+        {
+            splitR = 0.18f;
+            outerMaxR = 0.55f;
+            hasMeshes = false;
+            if (!outerDisc || !outerDisc.parent) return false;
+
+            float outerMeshR = MeasureDiscPlanarRadius(outerDisc);
+            float innerMeshR = MeasureDiscPlanarRadius(innerDisc);
+            float outerHandleR = HandlePlanarRadius(outerHandle, 0.36f);
+            float innerHandleR = HandlePlanarRadius(innerHandle, 0.16f);
+
+            hasMeshes = outerMeshR > 0.02f && innerMeshR > 0.01f && outerMeshR > innerMeshR + 0.01f;
+            if (hasMeshes)
+            {
+                splitR = innerMeshR + Mathf.Min(0.03f, (outerMeshR - innerMeshR) * 0.25f);
+                outerMaxR = Mathf.Max(outerMeshR, outerHandleR) + grabRadius + 0.12f;
+                return true;
+            }
+
+            float outerRefR = outerHandleR;
+            float innerRefR = innerHandleR;
+            if (outerRefR <= innerRefR + 0.01f)
+            {
+                outerRefR = Mathf.Max(outerRefR, 0.36f);
+                innerRefR = Mathf.Min(innerRefR, outerRefR * 0.5f);
+            }
+            splitR = Mathf.Clamp((outerRefR + innerRefR) * 0.5f, 0.05f, outerRefR * 0.85f);
+            outerMaxR = Mathf.Max(0.45f, outerRefR + grabRadius + 0.12f);
+            return true;
+        }
+
+        float HandlePlanarRadius(Transform handle, float fallback)
+        {
+            if (!handle || !outerDisc || !outerDisc.parent) return fallback;
+            Vector3 local = outerDisc.parent.InverseTransformPoint(handle.position) - outerDisc.localPosition;
+            return new Vector2(local.x, local.z).magnitude;
+        }
+
+        float MeasureDiscPlanarRadius(Transform disc)
+        {
+            if (!disc || !outerDisc || !outerDisc.parent) return 0f;
+            float maxR = 0f;
+            MeshFilter[] filters = disc.GetComponentsInChildren<MeshFilter>(false);
+            for (int i = 0; i < filters.Length; i++)
+            {
+                MeshFilter mf = filters[i];
+                if (!mf || !mf.sharedMesh || mf.transform == outerHandle || mf.transform == innerHandle) continue;
+                Bounds b = mf.sharedMesh.bounds;
+                float localHalfExtent = Mathf.Max(
+                    Mathf.Max(Mathf.Abs(b.min.x), Mathf.Abs(b.max.x)),
+                    Mathf.Max(Mathf.Abs(b.min.z), Mathf.Abs(b.max.z)));
+                Vector3 rightInParent = outerDisc.parent.InverseTransformVector(mf.transform.right);
+                Vector3 fwdInParent = outerDisc.parent.InverseTransformVector(mf.transform.forward);
+                float scaleXZ = Mathf.Max(
+                    new Vector2(rightInParent.x, rightInParent.z).magnitude,
+                    new Vector2(fwdInParent.x, fwdInParent.z).magnitude);
+                maxR = Mathf.Max(maxR, localHalfExtent * scaleXZ);
+            }
+            return maxR;
         }
 
         bool TryGrip(DiscGrip requested)
@@ -382,13 +577,15 @@ namespace NarutoVR.SealCombat.Rpg
             if (rpg && gripClaim != 0) rpg.Input.ReleaseInteraction(this, gripClaim);
             gripClaim = 0;
             grip = DiscGrip.None;
+            heldInLeft = false;
+            heldByFist = false;
             reconfirmGrip = false;
         }
 
         void DropTracking()
         {
             ReleaseGrip();
-            pinchReleased = false;
+            ResetHandChannels();
             trackingLostAt = double.NaN;
         }
 
