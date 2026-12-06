@@ -120,16 +120,26 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 hasCommand = false;
                 if (line) line.enabled = false;
-                if (!allowed || Complete(now) || !hand.rightPointing || !hand.rightIndexRayValid ||
+                bool hasWristRay = hand.rayValid && PlayerHandObservation.Finite(hand.rayOrigin) &&
+                    PlayerHandObservation.Finite(hand.rayDirection) && hand.rayDirection.sqrMagnitude >= .01f;
+                bool hasIndexFallback = hand.rightIndexRayValid && PlayerHandObservation.Finite(hand.rightIndexDirection) &&
+                    hand.rightIndexDirection.sqrMagnitude >= .01f;
+                Vector3 rayOrigin = hasWristRay
+                    ? hand.rayOrigin
+                    : (PlayerHandObservation.Finite(hand.rightWrist) ? hand.rightWrist : hand.rightTip);
+                Vector3 rayDir = hasWristRay
+                    ? hand.rayDirection.normalized
+                    : (hasIndexFallback ? hand.rightIndexDirection.normalized : default);
+                if (!allowed || Complete(now) || !hand.rightPointing || (!hasWristRay && !hasIndexFallback) ||
                     !PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved, now, maxAge) ||
-                    !PlayerHandObservation.Finite(hand.rightTip) || !PlayerHandObservation.Finite(hand.rightIndexDirection) ||
-                    hand.rightIndexDirection.sqrMagnitude < .01f)
+                    !PlayerHandObservation.Finite(rayOrigin) || !PlayerHandObservation.Finite(rayDir) ||
+                    rayDir.sqrMagnitude < .01f)
                 {
-                    Pause(allowed ? "右食指射线无效" : "右手输入暂占用");
+                    Pause(allowed ? "腕部指向射线无效" : "右手输入暂占用");
                     return;
                 }
 
-                var ray = new Ray(hand.rightTip, hand.rightIndexDirection.normalized);
+                var ray = new Ray(rayOrigin, rayDir);
                 if (!line) line = settings.CreateLine(owner, out ownMaterial);
                 line.enabled = true;
                 line.SetPosition(0, ray.origin);

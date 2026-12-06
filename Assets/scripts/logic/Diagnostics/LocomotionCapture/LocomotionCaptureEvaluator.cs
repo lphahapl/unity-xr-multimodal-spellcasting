@@ -196,7 +196,7 @@ namespace NarutoVR.SealCombat.Diagnostics
             if (poseRayOk && hasPointPose)
             {
                 LeftRayValid = true;
-                LeftRayOrigin = leftIndexTipWorld;
+                LeftRayOrigin = leftWristWorld;
                 LeftRayDirection = poseRayDir;
             }
 
@@ -357,8 +357,16 @@ namespace NarutoVR.SealCombat.Diagnostics
                         if (straight)
                         {
                             aimValid = true;
-                            rayOrigin = indexTipWorld;
-                            rayDirection = overall / len;
+                            rayOrigin = wristWorld;
+                            int mid1 = (int)HandJointId.HandMiddle1;
+                            Vector3 palmBase = hand.jointValid[mid1]
+                                ? (World(origin, hand.joints[idx1].position) + World(origin, hand.joints[mid1].position)) * 0.5f
+                                : j1;
+                            Vector3 palmAxis = palmBase - wristWorld;
+                            float palmLen = palmAxis.magnitude;
+                            rayDirection = Finite(palmAxis) && palmLen >= 0.02f && palmLen <= 0.16f
+                                ? palmAxis / palmLen
+                                : overall / len;
                         }
                     }
                 }

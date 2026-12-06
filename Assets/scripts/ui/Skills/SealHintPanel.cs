@@ -19,6 +19,15 @@ namespace NarutoVR.SealCombat
 
         internal void Present(List<SkillSealHint> hints, Func<SkillSealHint, SealProfile> resolveProfile, double now)
         {
+            Present(hints, hint =>
+            {
+                var profile = resolveProfile?.Invoke(hint);
+                return profile ? profile.teachingSprite : null;
+            }, now);
+        }
+
+        internal void Present(List<SkillSealHint> hints, Func<SkillSealHint, Sprite> resolveSprite, double now)
+        {
             if (hints.Count > 0 && !gameObject.activeSelf) gameObject.SetActive(true);
             int arriving = 0;
             for (int i = 0; i < hints.Count; i++)
@@ -28,8 +37,8 @@ namespace NarutoVR.SealCombat
                 if (!card.Wanted)
                     card.Enter(hint.Skill, now, arriving++ * staggerSeconds);
                 var slot = new Vector2(-i * rowOffsetX, -i * rowSpacing);
-                var profile = resolveProfile?.Invoke(hint);
-                card.Bind(hint, slot, profile ? profile.teachingSprite : null, now);
+                var sprite = resolveSprite?.Invoke(hint);
+                card.Bind(hint, slot, sprite, now);
             }
             foreach (var card in cards)
             {

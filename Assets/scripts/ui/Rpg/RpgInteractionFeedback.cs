@@ -210,8 +210,10 @@ namespace NarutoVR.SealCombat.Rpg
                 {
                     DisplayedTarget = floor.point;
                     DrawPath(hand, floor.point + floor.normal * OpeningNavigationMarks.SurfaceOffset);
+                    landing.enabled = true;
+                    Ring(landing, floor.point + floor.normal * floorLift, landingRadius, 1, floor.normal);
                     progress.enabled = VisibleDwellProgress > .001f;
-                    if (progress.enabled) Ring(progress, floor.point + floor.normal * floorLift, .20f, VisibleDwellProgress, floor.normal);
+                    if (progress.enabled) Ring(progress, floor.point + floor.normal * (floorLift + .008f), landingRadius + .045f, VisibleDwellProgress, floor.normal);
                 }
                 else if (path.enabled) DrawAimLine(aimOrigin, aimEnd);
                 RefreshPulse(visible);

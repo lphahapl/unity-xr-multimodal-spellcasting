@@ -23,7 +23,7 @@ namespace NarutoVR.SealCombat.Rpg
     {
         bool initialized, rayInitialized;
         double previous = double.NegativeInfinity;
-        Vector3 rawPoint, smoothPoint, smoothVelocity, rawRay, smoothRay;
+        Vector3 rawPoint, smoothPoint, smoothVelocity, rawRayOrigin, smoothRayOrigin, rawRay, smoothRay;
         public float PositionLag { get; private set; }
         public float RayLagDegrees { get; private set; }
         public string Status { get; private set; } = "尚无导航样本";
@@ -48,7 +48,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (!initialized)
             {
                 initialized = true; previous = input.leftObserved; rawPoint = smoothPoint = input.leftIndex;
-                if (validRay) { rawRay = smoothRay = input.leftRayDirection.normalized; rayInitialized = true; }
+                if (validRay) { rawRayOrigin = smoothRayOrigin = input.leftRayOrigin; rawRay = smoothRay = input.leftRayDirection.normalized; rayInitialized = true; }
             }
             else if (input.leftObserved > previous)
             {
@@ -60,15 +60,16 @@ namespace NarutoVR.SealCombat.Rpg
                 if (validRay)
                 {
                     Vector3 ray = input.leftRayDirection.normalized;
-                    if (!rayInitialized) smoothRay = ray;
+                    if (!rayInitialized) { smoothRayOrigin = input.leftRayOrigin; smoothRay = ray; }
                     else
                     {
+                        smoothRayOrigin = Vector3.Lerp(smoothRayOrigin, input.leftRayOrigin, Alpha(dt, tau));
                         // Use remaining angular error rather than raw differentiated angular noise.
                         float turnRate = Vector3.Angle(smoothRay, ray) / Mathf.Max(dt, .025f);
                         float rayTau = Mathf.Lerp(settings.stillSeconds, settings.movingSeconds, Mathf.Clamp01(turnRate / settings.fastAngularSpeed));
                         smoothRay = Vector3.Slerp(smoothRay, ray, Alpha(dt, rayTau)).normalized;
                     }
-                    rawRay = ray; rayInitialized = true;
+                    rawRayOrigin = input.leftRayOrigin; rawRay = ray; rayInitialized = true;
                 }
                 else rayInitialized = false;
                 rawPoint = input.leftIndex; previous = input.leftObserved;
@@ -76,7 +77,7 @@ namespace NarutoVR.SealCombat.Rpg
             PositionLag = Vector3.Distance(rawPoint, smoothPoint);
             RayLagDegrees = validRay && rayInitialized ? Vector3.Angle(rawRay, smoothRay) : 0;
             input.leftIndex = smoothPoint;
-            if (validRay && rayInitialized) { input.leftRayOrigin = smoothPoint; input.leftRayDirection = smoothRay; }
+            if (validRay && rayInitialized) { input.leftRayOrigin = smoothRayOrigin; input.leftRayDirection = smoothRay; }
             else input.leftRayValid = false;
             Status = "导航平滑有效";
             return input;

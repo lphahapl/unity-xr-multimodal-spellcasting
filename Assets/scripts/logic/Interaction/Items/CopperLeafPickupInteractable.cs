@@ -188,7 +188,8 @@ namespace NarutoVR.SealCombat.Rpg
             if (!managedByCoordinator)
                 SubscribeStandaloneEvents();
 
-            bool unlocked = unlockedByEvent ||
+            bool unlockedByDisc = unlockTriggerSource is ConcentricDiscPuzzleInteractable disc && disc.IsSolved;
+            bool unlocked = unlockedByEvent || unlockedByDisc ||
                 (unlockCondition != null && unlockCondition.HasRules && unlockCondition.IsSatisfied(rpg, out _)) ||
                 (!HasTriggerOrConditionUnlock && !requireManualEnable);
             Restore(unlocked);
@@ -223,6 +224,8 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 if (requireManualEnable)
                     slot.enabled = false;
+                else if (HasTriggerOrConditionUnlock)
+                    slot.enabled = (unlockedByEvent || taken) && !IsSeated;
                 else
                     slot.enabled = !IsSeated;
                 slot.AutomaticSnapping = false;

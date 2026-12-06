@@ -311,9 +311,10 @@ namespace NarutoVR.SealCombat.Rpg
             view.SetHover(near ? pointer.Hover : capturedHover?ray.Target:hit ?? ray.Target, (near ? pointer.Pressed : ray.Pressed) ? 1 : .35f);
             bool uiAvailable=State.LauncherOpen || PanelOpen;
             PointerVisible=right && hasUi && sample.rayValid && State.CanInteract && !tap.Approaching && uiAvailable && !sample.rightClosed;
-            Vector3 displayPoint=dragging && !dragPaused ? sample.rayOrigin+sample.rayDirection.normalized*dragDistance : capturedHover ? ray.Point : hit!=null ? point : ray.Target!=null ? ray.Point : sample.rayOrigin+sample.rayDirection*settings.rayDistance;
-            // Visible search ray is feedback only. Empty space never becomes an interactive target.
-            view.SetPointer(near ? sample.rightTip : sample.rayOrigin,displayPoint,PointerVisible || (near && State.CanInteract),pointer.Pressed || ray.Pressed);
+            Vector3 pointerOrigin=PlayerHandObservation.Finite(sample.rayOrigin) ? sample.rayOrigin : sample.rightWrist;
+            Vector3 displayPoint=dragging && !dragPaused ? pointerOrigin+sample.rayDirection.normalized*dragDistance : capturedHover ? ray.Point : hit!=null ? point : ray.Target!=null ? ray.Point : pointerOrigin+sample.rayDirection*settings.rayDistance;
+            // Visible search ray is feedback only and always originates from the wrist (never index tip).
+            view.SetPointer(near ? point : pointerOrigin,displayPoint,PointerVisible || (near && State.CanInteract),pointer.Pressed || ray.Pressed);
             pointerHit=hit;
             pointerRightFresh=right;
             pointerGate=gameplayBlockReason??(busy?"其他操作占用":"无");
@@ -544,23 +545,13 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 for (int i = 0; i < total; i++)
                 {
-                    var lesson = teaching.PageAt(i, false, out _);
+                    var lesson = teaching.PageAt(i, false, out int step);
                     if (lesson == null) continue;
                     bool matchId = lesson.Reference &&
                         string.Equals(lesson.Reference.skillId, skillIdOrSealName, StringComparison.OrdinalIgnoreCase);
                     bool matchName = string.Equals(lesson.Name, skillIdOrSealName, StringComparison.OrdinalIgnoreCase);
-                    bool matchSeal = false;
-                    if (lesson.Seals != null)
-                    {
-                        for (int s = 0; s < lesson.Seals.Count; s++)
-                        {
-                            if (string.Equals(lesson.Seals[s], skillIdOrSealName, StringComparison.OrdinalIgnoreCase))
-                            {
-                                matchSeal = true;
-                                break;
-                            }
-                        }
-                    }
+                    bool matchSeal = lesson.Seals != null && step >= 0 && step < lesson.Seals.Count &&
+                        string.Equals(lesson.Seals[step], skillIdOrSealName, StringComparison.OrdinalIgnoreCase);
                     if (matchId || matchName || matchSeal)
                     {
                         targetPage = i;

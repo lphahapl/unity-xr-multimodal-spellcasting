@@ -43,6 +43,8 @@ namespace NarutoVR.SealCombat.Rpg
         public bool overrideConflictPolicy;
         [InspectorName("冲突策略")]
         public NarrationConflictPolicy conflictPolicy = NarrationConflictPolicy.DropIfBusy;
+        [InspectorName("触发时取消的过时段落（可选）")]
+        public string[] supersedesSectionIds;
     }
 
     /// <summary>
@@ -144,6 +146,16 @@ namespace NarutoVR.SealCombat.Rpg
 
             var script = rule.scriptOverride ? rule.scriptOverride : defaultScript;
             if (!script) return false;
+
+            if (rule.supersedesSectionIds != null)
+            {
+                for (int i = 0; i < rule.supersedesSectionIds.Length; i++)
+                {
+                    string oldId = rule.supersedesSectionIds[i];
+                    if (!string.IsNullOrWhiteSpace(oldId))
+                        scheduler.CancelRequests(oldId, interruptIfActive: true);
+                }
+            }
 
             var result = scheduler.PlayScript(
                 script,

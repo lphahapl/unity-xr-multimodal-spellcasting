@@ -32,6 +32,7 @@ namespace NarutoVR.SealCombat.Editor
             Check("支柱①：SealProfile 特性旗标/教学图 + SkillDefinition.sealSequence SO 配方与延续匹配", VerifySealProfileAndSkillSequence, ref passed);
             Check("支柱③：RpgStageDefinition.EffectiveUnlockSkillIds 读取 SO 引用并移除死字段 legacyStages", VerifyRpgStageUnlockSkills, ref passed);
             Check("支柱⑤：ProjectileEffectDefinition/FireballCast 单路径 GripThrow 且无 ForwardPush 遗留", VerifyProjectileSinglePathCleanup, ref passed);
+            Check("飞炎术 [律印, 规印] 先咒/迟到口令/同帧发弹与 PICO 换印容错回归", VerifyFeiyanSequenceAndLateVoice, ref passed);
 
             File.AppendAllText(ReportPath, $"PASS TOTAL={passed}\nPASS END\n");
             Debug.Log($"技能模块解耦校验通过：{passed} 项。报告：{ReportPath}");
@@ -237,7 +238,7 @@ namespace NarutoVR.SealCombat.Editor
                 "阶段_trial.01.asset 必须配置 unlockSkills SO 引用");
             Assert(gate != null && gate.unlockSkills != null && gate.unlockSkills.Length > 0,
                 "GATE_CHECK.asset 必须配置 unlockSkills SO 引用");
-            Assert(trial.EffectiveUnlockSkillIds.Contains("buff.zi") && trial.EffectiveUnlockSkillIds.Contains("shield.left"),
+            Assert(trial.EffectiveUnlockSkillIds.Contains("buff.zi") && trial.EffectiveUnlockSkillIds.Contains("buff.voice"),
                 "阶段_trial.01.EffectiveUnlockSkillIds 应包含规印加持与护体咒加持 ID");
             Assert(gate.EffectiveUnlockSkillIds.Contains("fireball") && gate.EffectiveUnlockSkillIds.Contains("buff.zi"),
                 "GATE_CHECK.EffectiveUnlockSkillIds 应包含火球术与规印加持 ID");
@@ -281,6 +282,118 @@ namespace NarutoVR.SealCombat.Editor
             var fireballProj = AssetDatabase.LoadAssetAtPath<ProjectileEffectDefinition>("Assets/ScriptableObjects/投射物效果配置/火球术投射物.asset");
             Assert(fireballProj != null && fireballProj.ValidateDefinition() == null,
                 "火球术投射物.asset 应加载正常且通过单路径校验");
+        }
+
+        static void VerifyFeiyanSequenceAndLateVoice()
+        {
+            using (var f = new BreathSkillChecks.Fixture("breath.burst"))
+            {
+                f.HandOffset = Vector3.right * .25f;
+                f.Sample(3, seal: false);
+                f.Speak();
+                f.Sample(10, near: false);
+                var ember = f.Head.Find("飞炎掌心火种(Clone)");
+                Assert(ember && ember.gameObject.activeInHierarchy && f.Effects.LaunchCount == 0,
+                    "飞炎先咒后律印应只蓄掌上火苗");
+                f.Sample(8, near: false, seal: false);
+                f.ReleaseSeal = true;
+                f.Sample(16, near: false, seal: false);
+                Assert(f.Effects.LaunchCount == 1 && f.LastActivated == "breath.burst" &&
+                    (!ember || !ember.gameObject.activeSelf),
+                    "飞炎先咒后律印→规印应正常发球并收掉火苗");
+            }
+            using (var f = new BreathSkillChecks.Fixture("breath.burst"))
+            {
+                f.HandOffset = Vector3.right * .25f;
+                f.Sample(10, near: false);
+                f.Sample(8, near: false, seal: false);
+                f.ReleaseSeal = true;
+                f.Sample(10, near: false, seal: false);
+                f.Speak();
+                f.Sample(1, near: false, seal: false);
+                Assert(f.Effects.LaunchCount == 1 && f.LastActivated == "breath.burst",
+                    "飞炎先结律印→规印再迟到念咒应绕过蓄火前置限制正常发球");
+            }
+            using (var f = new BreathSkillChecks.Fixture("breath.burst"))
+            {
+                f.HandOffset = Vector3.right * .25f;
+                f.Sample(10, near: false);
+                f.Sample(8, near: false, seal: false);
+                f.ReleaseSeal = true;
+                f.Sample(3, near: false, seal: false);
+                f.Speak();
+                f.Sample(1, near: false, seal: false);
+                Assert(f.Effects.LaunchCount == 1 && f.LastActivated == "breath.burst",
+                    "飞炎律印后同帧完成口令与规印应正常发球");
+            }
+
+            var buffZi = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/ScriptableObjects/技能定义配置/规印加持.asset");
+            var feiyan = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/ScriptableObjects/技能定义配置/飞炎术.asset");
+            var lv = AssetDatabase.LoadAssetAtPath<SealProfile>("Assets/ScriptableObjects/手印识别配置/律印.asset");
+            var gui = AssetDatabase.LoadAssetAtPath<SealProfile>("Assets/ScriptableObjects/手印识别配置/规印.asset");
+            Assert(buffZi && feiyan && lv && gui, "缺失飞炎术/规印加持或律印/规印资产");
+
+            var engine = new SkillMatchEngine(new[] { buffZi, feiyan });
+            var activated = new List<string>();
+            engine.TryActivate = skill => { activated.Add(skill.skillId); return true; };
+
+            double t = 10.0;
+            int version = 0;
+            void Step(bool lvMatch, bool guiMatch, bool valid = true, double dt = 0.025)
+            {
+                t += dt;
+                ++version;
+                engine.Tick(t);
+                var frame = BuildConsistentSealFrame(t);
+                frame.left.version = version;
+                frame.right.version = version;
+                if (!valid)
+                {
+                    frame.left.tracked = false;
+                    frame.right.tracked = false;
+                }
+                var scores = new[]
+                {
+                    new SealScore
+                    {
+                        profile = lv,
+                        score = lvMatch ? 0.95f : 0f,
+                        coverage = 1f,
+                        passes = lvMatch,
+                        picoApplied = true,
+                        picoMinimumCoverage = 0.58f,
+                        picoReleaseMargin = 0.015f,
+                        holdSeconds = 0.07f
+                    },
+                    new SealScore
+                    {
+                        profile = gui,
+                        score = guiMatch ? 0.95f : 0f,
+                        coverage = 1f,
+                        passes = guiMatch,
+                        picoApplied = true,
+                        picoMinimumCoverage = 0.78f,
+                        picoReleaseMargin = 0.015f,
+                        holdSeconds = 0.10f
+                    }
+                };
+                engine.Observe(frame, scores);
+            }
+
+            // 未提前念咒时，先结律印，经过 0.13s PICO 换印追踪闪烁（>0.12s 普通间隔且 <0.15s 宽限），再结规印并迟到念飞炎术。
+            Step(true, false);
+            Step(true, false, dt: 0.08);
+            Assert(engine.NextSeal("breath.burst") == "规印", "律印确认后下一印应推进为规印");
+            Step(false, false, valid: false, dt: 0.065);
+            Step(false, false, valid: true, dt: 0.065);
+            Assert(engine.NextSeal("breath.burst") == "规印", "PICO 未念咒换印短时闪烁不应清空已结律印");
+            for (int i = 0; i < 12; i++) Step(false, true, dt: 0.025);
+            Assert(activated.Contains("buff.zi"), "单独先落规印仍可触发规印加持");
+            t += 0.025;
+            engine.Tick(t);
+            engine.Voice("飞炎术", t, t);
+            Assert(activated.Contains("breath.burst"),
+                "规印加持消费单印后，已完成的 [律印, 规印] 证据仍应响应迟到口令飞炎术");
         }
 
         static SealFrame BuildConsistentSealFrame(double time)

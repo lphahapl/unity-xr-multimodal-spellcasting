@@ -34,6 +34,7 @@ namespace NarutoVR.SealCombat.Rpg
         double directRightAt = double.NegativeInfinity;
         HandState state;
         PlayerHandObservation hand;
+        Vector3 nearPoint;
         bool canTake, hasRay, nearestIsNear;
         float best;
         Transform selected;
@@ -83,11 +84,17 @@ namespace NarutoVR.SealCombat.Rpg
             state = current;
             hand = sample;
             Left = left;
-            if (!sample.FreshTip(now, Player.handSampleMaxAge))
+            bool freshWrist = PlayerHandObservation.Fresh(sample.rightValid, sample.rightObserved, now, Player.handSampleMaxAge) &&
+                              PlayerHandObservation.Finite(sample.rightWrist);
+            bool freshTip = sample.FreshTip(now, Player.handSampleMaxAge);
+            if (!freshWrist && !freshTip)
             {
                 state.Clear();
                 return;
             }
+            nearPoint = freshTip
+                ? sample.rightTip
+                : (sample.gripPoseValid && PlayerHandObservation.Finite(sample.gripPosition) ? sample.gripPosition : sample.rightWrist);
             if (sample.rightObserved < state.LastStamp ||
                 sample.rightObserved - state.LastStamp > Player.handSampleMaxAge || sample.source != state.Source)
                 state.Clear();
@@ -102,20 +109,30 @@ namespace NarutoVR.SealCombat.Rpg
                 state.Armed = true;
             if (down)
                 state.Armed = false;
-            bool recentHover = state.LastOpenTarget && now - state.LastHover <= Player.handSampleMaxAge &&
-                               Vector3.Distance(sample.rightTip, state.LastTip) <= .13f;
-            Transform locked = select ? (state.Shown ? state.Shown : recentHover ? state.LastOpenTarget : null) : null;
-            var direction = sample.rayValid ? sample.rayDirection : sample.rightIndexDirection;
-            var origin = sample.rayValid ? sample.rayOrigin : sample.rightTip;
-            hasRay = (sample.rightIndexRayValid || sample.rayValid) && direction.sqrMagnitude > .5f &&
+            // Anchor all world-interaction rays cleanly at the wrist (sample.rayOrigin / rightWrist),
+            // never at the index fingertip, so curling the index finger to pinch never deflects the ray.
+            Vector3 origin = sample.rayValid && PlayerHandObservation.Finite(sample.rayOrigin)
+                ? sample.rayOrigin
+                : sample.rightWrist;
+            Vector3 direction = sample.rayValid ? sample.rayDirection : default;
+            hasRay = sample.rayValid && direction.sqrMagnitude > .5f &&
                      PlayerHandObservation.Finite(direction) && PlayerHandObservation.Finite(origin);
-            // Curling the index during a pinch can change its ray. Recheck the last marked target
-            // and current occlusion from the hand; a stale ray may never select a different object.
-            if (select && locked && locked == state.LastOpenTarget && recentHover)
+            double hoverGrace = System.Math.Max(Player.handSampleMaxAge, .35);
+            bool recentHover = state.LastOpenTarget && now - state.LastHover <= hoverGrace &&
+                               PlayerHandObservation.Finite(origin) &&
+                               Vector3.Distance(origin, state.LastRayOrigin) <= .12f;
+            Transform locked = select ? (state.Shown ? state.Shown : recentHover ? state.LastOpenTarget : null) : null;
+            // Pinch-onset lock: once fingers start closing from an open hover, hold the wrist ray on
+            // the last marked target so curling the index finger never sweeps the ray off target.
+            if ((select && locked && locked == state.LastOpenTarget && recentHover) ||
+                (!up && !down && state.Armed && recentHover && hasRay))
             {
-                origin = sample.rightTip;
-                direction = state.LastHit - origin;
-                hasRay = direction.sqrMagnitude > .00001f;
+                Vector3 toLocked = state.LastHit - origin;
+                if (toLocked.sqrMagnitude > .00001f)
+                {
+                    direction = toLocked;
+                    hasRay = true;
+                }
             }
             if (hasRay)
                 state.SetAim(Player, origin, direction, Player.pickupRayReach);
@@ -126,22 +143,12 @@ namespace NarutoVR.SealCombat.Rpg
             best = float.PositiveInfinity;
             nearestIsNear = false;
             CollectOffers();
-            // An explicitly extended finger may aim somewhere else than the tracked wrist.
-            // Preserve that input when the primary ray has no eligible target.
-            if (!selected && !locked && sample.rayValid && sample.rightIndexRayValid &&
-                sample.rightIndexDirection.sqrMagnitude > .5f &&
-                Vector3.Dot(direction.normalized, sample.rightIndexDirection.normalized) < .999f)
-            {
-                hasRay = true;
-                state.SetAim(Player, sample.rightTip, sample.rightIndexDirection, Player.pickupRayReach);
-                CollectOffers();
-            }
             if (up) state.LastOpenTarget = selected;
             if (up && selected)
             {
                 state.LastHover = now;
                 state.LastHit = point;
-                state.LastTip = sample.rightTip;
+                state.LastRayOrigin = PlayerHandObservation.Finite(origin) ? origin : nearPoint;
             }
             if (select && selected && (nearestIsNear || selected == locked) && owner.TryPickup(selected, left, sample))
             {
@@ -149,7 +156,12 @@ namespace NarutoVR.SealCombat.Rpg
                 return;
             }
             if (selected && !down)
-                state.Show(this, selected, hasRay ? state.Cone.transform.position : sample.rightTip, point);
+            {
+                Vector3 visualOrigin = hasRay
+                    ? state.Cone.transform.position
+                    : (PlayerHandObservation.Finite(sample.rightWrist) ? sample.rightWrist : nearPoint);
+                state.Show(this, selected, visualOrigin, point);
+            }
             else
                 state.Hide();
         }
@@ -205,12 +217,13 @@ namespace NarutoVR.SealCombat.Rpg
             if (!collider || !collider.enabled || collider.isTrigger || collider.attachedRigidbody != body ||
                 !collider.gameObject.activeInHierarchy) return;
             var bounds = collider.bounds;
-            float minDistance = bounds.SqrDistance(hand.rightTip);
+            float minDistance = bounds.SqrDistance(nearPoint);
             if (minDistance <= nearReach * nearReach && !(collider is MeshCollider mesh && !mesh.convex))
-                OfferContact(source, target, root, collider.ClosestPoint(hand.rightTip), nearReach);
-            if (nearestIsNear || !hasRay || minDistance > Player.pickupRayReach * Player.pickupRayReach) return;
-
+                OfferContact(source, target, root, collider.ClosestPoint(nearPoint), nearReach);
+            if (nearestIsNear || !hasRay) return;
             var eye = state.Cone.transform.position;
+            if (bounds.SqrDistance(eye) > Player.pickupRayReach * Player.pickupRayReach) return;
+
             var ray = new Ray(eye, state.Cone.Direction);
             if (collider.Raycast(ray, out var hit, Player.pickupRayReach))
             {
@@ -230,22 +243,27 @@ namespace NarutoVR.SealCombat.Rpg
 
         void OfferContact(IHandPickupSource source, Transform target, Transform root, Vector3 contact, float nearReach)
         {
-            float distance = (contact - hand.rightTip).sqrMagnitude;
+            float distance = (contact - nearPoint).sqrMagnitude;
             bool near = distance <= nearReach * nearReach;
             float score = distance;
             if (!near)
             {
                 float reachSquared = Player.pickupRayReach * Player.pickupRayReach;
-                if (nearestIsNear || !hasRay || distance > reachSquared ||
+                if (nearestIsNear || !hasRay ||
+                    (contact - state.Cone.transform.position).sqrMagnitude > reachSquared ||
                     (contact - hand.headPosition).sqrMagnitude > reachSquared ||
                     !state.Cone.IsPointInConeFrustum(contact)) return;
                 var offset = contact - state.Cone.transform.position;
                 score = Vector3.Angle(state.Cone.Direction, offset) + .12f * offset.magnitude;
             }
             if (near == nearestIsNear && score >= best) return;
-            if (!Clear(hand.rightTip, contact, root) || !Clear(hand.headPosition, contact, root)) return;
-            if (!near && (state.Cone.transform.position - hand.rightTip).sqrMagnitude > .000001f &&
-                !Clear(state.Cone.transform.position, contact, root)) return;
+            if (!Clear(hand.headPosition, contact, root)) return;
+            if (near)
+            {
+                if (!Clear(nearPoint, contact, root)) return;
+            }
+            else if (!Clear(state.Cone.transform.position, contact, root))
+                return;
             owner = source;
             selected = target;
             point = contact;
@@ -322,7 +340,7 @@ namespace NarutoVR.SealCombat.Rpg
             public bool Armed;
             public string Source, PinchSource;
             public double LastStamp = double.NegativeInfinity, LastHover = double.NegativeInfinity;
-            public Vector3 LastTip, LastHit;
+            public Vector3 LastRayOrigin, LastHit;
             public Transform Shown, LastOpenTarget;
             public ConicalFrustum Cone;
             LineRenderer line;

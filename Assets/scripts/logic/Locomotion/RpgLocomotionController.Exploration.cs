@@ -38,8 +38,11 @@ namespace NarutoVR.SealCombat.Rpg
         public float picoClenchBridgeSeconds = .45f;
         [InspectorName("PICO 起步后解锁快跑最短时长（秒）"), Range(0f, .20f), Tooltip("防止极短偶发指向瞬间武装快跑窗口；已稳定步行超过此时间后再握拳即可无缝快跑。")]
         public float picoSprintArmSeconds = .06f;
+        [InspectorName("选点传送最大高差（米）"), Min(.35f), Tooltip("允许选点传送跨上或跨下台阶、高台的最大高度差；仍要求落点可站立且无墙体遮挡。")]
+        public float teleportMaxVerticalDelta = 2.6f;
         bool lastWalkWasSprint;
         double walkStartedAt = double.NegativeInfinity;
+        double lastGroundPointAt = double.NegativeInfinity;
         ExplorationMovement? selectedMovement;
         public ExplorationMovement ExplorationMode => selectedMovement ?? defaultExplorationMovement;
         public string ExplorationModeName => ExplorationMode switch {
@@ -100,6 +103,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             lastPointAt = double.NegativeInfinity;
             walkStartedAt = double.NegativeInfinity;
+            lastGroundPointAt = double.NegativeInfinity;
             lastWalkWasSprint = autoWalking = aimingAtGround = groundGuideVisible = false;
             EndWalkStride();
             walking = false;
@@ -235,12 +239,34 @@ namespace NarutoVR.SealCombat.Rpg
         bool CanLandAt(RaycastHit landing)
         {
             if ((floorLayers.value & (1 << landing.collider.gameObject.layer)) == 0 ||
-                Vector3.Angle(landing.normal, Vector3.up) > maximumSlope ||
-                !SmoothFloor(ExpectedFloor, Mathf.Max(0.06f, skin * 2f), out var from, out _) ||
-                Mathf.Abs(landing.point.y - from.point.y) > maximumFloorStep) return false;
+                Vector3.Angle(landing.normal, Vector3.up) > maximumSlope) return false;
+            if (!SmoothFloor(ExpectedFloor, Mathf.Max(0.06f, skin * 2f), out var from, out _) &&
+                !TryFloor(ExpectedFloor, floorLayers, out from, out _)) return false;
             Vector3 delta = landing.point - from.point;
             if (delta.sqrMagnitude < nodeTolerance * nodeTolerance || delta.sqrMagnitude > offNodeRange * offNodeRange) return false;
+            if (ExplorationMode == ExplorationMovement.Teleport)
+            {
+                float maxVert = Mathf.Max(maximumFloorStep, teleportMaxVerticalDelta);
+                if (Mathf.Abs(delta.y) > maxVert) return false;
+                if (!ClearCapsule(landing, from.point, obstacleLayers, out _)) return false;
+                return Visible(from.point, landing.point, obstacleLayers) &&
+                       TorsoVisible(from.point, landing.point, obstacleLayers);
+            }
+            if (Mathf.Abs(delta.y) > maximumFloorStep) return false;
             return TrySmoothLeg(from, from.point, delta, 0f, out _, out _, out _, stepUpLimit: maximumFloorStep);
+        }
+
+        bool TorsoVisible(Vector3 from, Vector3 to, int obstacles)
+        {
+            float torsoHeight = Mathf.Clamp((head.position.y - from.y) * 0.56f, 0.55f, 1.05f);
+            Vector3 start = from + Vector3.up * torsoHeight;
+            Vector3 delta = to + Vector3.up * torsoHeight - start;
+            float distance = delta.magnitude;
+            if (distance <= .005f) return true;
+            int count = Physics.RaycastNonAlloc(start, delta / distance, smoothHits, distance, obstacles, QueryTriggerInteraction.Ignore);
+            if (count == smoothHits.Length) return false;
+            for (int i = 0; i < count; i++) if (!Ignored(smoothHits[i].collider)) return false;
+            return true;
         }
 
         internal bool TryGetGroundAimGuide(out Vector3 origin, out Vector3 end)
@@ -271,15 +297,25 @@ namespace NarutoVR.SealCombat.Rpg
             if (Mathf.Abs(Vector3.Dot(offset, aimFloor.normal)) > targetFloorTolerance) return false;
             float distance = offset.magnitude;
             if (distance <= rayNavigation.hitRadius) return true;
-            // At a shallow angle a small change in finger pitch projects far along the floor.
-            return distance <= 1f && Vector3.Angle(aimFloor.point - origin, hit.point - origin) <= 1.5f;
+            // At a shallow angle a small wrist pitch change projects far along the floor.
+            return distance <= 1f && Vector3.Angle(aimFloor.point - origin, hit.point - origin) <= 2.2f;
         }
 
         void PickGround(NavigationHandInput hand, double now)
         {
             bool contact = UpdateGroundAimGuide(hand, out var hit);
             if (rayNavigation == null || !rayNavigation.Valid) { aimingAtGround = false; rayState.Suspend(); Status = "探索选点配置无效"; return; }
-            bool hasHit = contact && hand.leftPointing && !hand.leftPoseUnconfirmed && CanLandAt(hit);
+            // On PICO, tolerate a brief <=0.10s finger-curl flicker during active dwell as long as
+            // the hand is still raised, not open/fist, and emitting a valid wrist aim ray.
+            bool picoDwellBridge = hand.leftPartialEvidence && !hand.leftPointing && hand.leftIndexAim &&
+                !hand.leftOpen && !hand.leftClosed && aimingAtGround && rayState.IsTracking(groundTarget) &&
+                now - lastGroundPointAt <= .10;
+            bool pointingConfirmed = (hand.leftPointing && !hand.leftPoseUnconfirmed) || picoDwellBridge;
+            if (hand.leftPointing && !hand.leftPoseUnconfirmed)
+                lastGroundPointAt = now;
+            else if (hand.leftOpen || hand.leftClosed || !hand.leftRayValid)
+                lastGroundPointAt = double.NegativeInfinity;
+            bool hasHit = contact && pointingConfirmed && CanLandAt(hit);
             if (hasHit && !SameGroundAim(hand.leftRayOrigin, hit))
             {
                 rayState.Suspend();
@@ -287,12 +323,13 @@ namespace NarutoVR.SealCombat.Rpg
             }
             aimingAtGround = hasHit;
             selectedRayFloor = hasHit ? aimFloor : default;
-            bool evidence = !hand.leftPoseUnconfirmed && (!hand.leftPointing || hand.leftRayValid);
-            bool confirm = rayState.Process(hasHit ? groundTarget : null, evidence, !hand.leftPointing, hand.leftObserved, now,
+            bool evidence = (!hand.leftPoseUnconfirmed || picoDwellBridge) && (!pointingConfirmed || hand.leftRayValid);
+            bool confirm = rayState.Process(hasHit ? groundTarget : null, evidence, !pointingConfirmed, hand.leftObserved, now,
                 rayNavigation, gestures, countPreparationTowardsDwell: true);
             Status = rayState.Status;
             if (!confirm) return;
             aimingAtGround = false;
+            lastGroundPointAt = double.NegativeInfinity;
             // Recheck the displayed point in case an obstacle or a moving floor changed during dwell.
             if (!FirstGroundSurface(hand.leftRayOrigin, (aimFloor.point - hand.leftRayOrigin).normalized, out hit) ||
                 Vector3.Distance(hit.point, aimFloor.point) > .02f || !CanLandAt(hit))

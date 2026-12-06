@@ -59,6 +59,17 @@ namespace NarutoVR.SealCombat.Rpg
         public UnityEvent onSolved = new();
         public UnityEvent<bool> onStateRestored = new();
 
+        [Header("六、宝箱匣盖联动（可选）")]
+        [InspectorName("联动匣盖（A1_Lid 或其后缘铰链节点，可选）")] public Transform rewardLid;
+        [InspectorName("匣盖铰链本地偏置（相对联动节点）")] public Vector3 lidHingeLocalOffset = Vector3.zero;
+        [InspectorName("匣盖打开旋转角（度）")] public Vector3 lidOpenEuler = new Vector3(102f, 0f, 0f);
+        [InspectorName("匣盖打开上移偏置（本地）")] public Vector3 lidOpenLiftLocalOffset = Vector3.zero;
+        [Min(0.05f), InspectorName("匣盖打开时长（秒）")] public float lidOpenDuration = 0.65f;
+
+        [Header("七、手腕射线远程旋盘（可选）")]
+        [InspectorName("启用手腕/手部射线旋盘")] public bool enableRayTurn = true;
+        [Min(0.2f), InspectorName("射线旋盘最大距离（米）")] public float rayTurnMaxDistance = 2.2f;
+
         readonly DiscAlignmentState discs = new();
         readonly InteractionAudioCuePlayer audioCuePlayer = new();
 
@@ -66,13 +77,23 @@ namespace NarutoVR.SealCombat.Rpg
         bool manualEnabled;
         bool heldInLeft;
         bool heldByFist;
+        bool heldByRay;
         bool reconfirmGrip;
         HandChannelState rightChannel = CreateFreshChannel();
         HandChannelState leftChannel = CreateFreshChannel();
         double trackingLostAt = double.NaN;
         long gripClaim;
         float lastAngle;
+        float lastOrbitRadius;
+        bool hasLastGripYaw;
+        float lastGripYaw;
         LinearRpgController subscribedRpg;
+        bool lidPoseCaptured;
+        Vector3 lidRestLocalPos;
+        Quaternion lidRestLocalRot = Quaternion.identity;
+        float lidOpenProgress;
+        LineRenderer ringHighlightLine;
+        Material ringHighlightMat;
 
         static HandChannelState CreateFreshChannel() =>
             new HandChannelState { armed = true, lastObserved = double.NegativeInfinity };
@@ -85,6 +106,8 @@ namespace NarutoVR.SealCombat.Rpg
         public bool IsOuterAligned => discs.OuterAligned(tolerance);
         public bool IsInnerAligned => discs.InnerAligned(tolerance);
         public bool IsGripping => grip != DiscGrip.None;
+        public bool IsGrippingInner => grip == DiscGrip.Inner;
+        public bool IsGrippingOuter => grip == DiscGrip.Outer;
         public float OuterDegrees => discs.OuterDegrees;
         public float InnerDegrees => discs.InnerDegrees;
         public int AudioPlayCount => audioCuePlayer.PlayCount;
@@ -131,12 +154,25 @@ namespace NarutoVR.SealCombat.Rpg
         {
             UnsubscribeRpgEvents();
             DropTracking();
+            HideRingHighlight();
         }
 
         protected virtual void OnDestroy()
         {
             UnsubscribeRpgEvents();
             audioCuePlayer.Dispose();
+            if (ringHighlightLine)
+            {
+                if (Application.isPlaying) Destroy(ringHighlightLine.gameObject);
+                else DestroyImmediate(ringHighlightLine.gameObject);
+                ringHighlightLine = null;
+            }
+            if (ringHighlightMat)
+            {
+                if (Application.isPlaying) Destroy(ringHighlightMat);
+                else DestroyImmediate(ringHighlightMat);
+                ringHighlightMat = null;
+            }
         }
 
         protected virtual void LateUpdate()
@@ -165,6 +201,7 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>按指定已完成阶段列表与 FlowNodeSO 恢复双盘初始状态。</summary>
         public void Restore(IReadOnlyList<string> completedStages)
         {
+            EnsureLidPoseCaptured();
             bool solvedByStage = solvedStage && completedStages != null &&
                 ContainsId(completedStages, solvedStage.stageId);
             bool solvedByFlow = rpg && solvedFlowNode && rpg.IsFlowDone(solvedFlowNode);
@@ -173,6 +210,8 @@ namespace NarutoVR.SealCombat.Rpg
             DropTracking();
             ResetHandChannels();
             SetDiscs();
+            lidOpenProgress = discs.Solved ? 1f : 0f;
+            ApplyLidPose();
             StateRestored?.Invoke(discs.Solved);
             onStateRestored?.Invoke(discs.Solved);
         }
@@ -180,6 +219,7 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>推进一次双盘手部交互、旋转防抖与松手稳态结算；供 LateUpdate 或协调器/测试确定性调用。</summary>
         public void TickPuzzle(float deltaTime)
         {
+            TickLidAnimation(deltaTime);
             if (!outerDisc || !innerDisc || !outerHandle || !innerHandle) return;
             if (!rpg || !rpg.CanAct || rpg.UiInputOwned ||
                 (grip != DiscGrip.None && !rpg.Input.OwnsInteraction(this, gripClaim)))
@@ -202,6 +242,20 @@ namespace NarutoVR.SealCombat.Rpg
                 bool rightStarted = TryConsumeIdleGrab(rightHand, rightValid, rightTip, isLeft: false, ref rightChannel);
                 if (!rightStarted)
                     TryConsumeIdleGrab(leftHand, leftValid, leftTip, isLeft: true, ref leftChannel);
+
+                if (grip == DiscGrip.None && !discs.Solved && IsUnlockActive)
+                {
+                    DiscGrip hovered = DiscGrip.None;
+                    if (rightValid && TryResolveHandTarget(rightHand, rightTip, out var rh, out _, out _))
+                        hovered = rh;
+                    else if (leftValid && TryResolveHandTarget(leftHand, leftTip, out var lh, out _, out _))
+                        hovered = lh;
+                    UpdateRingHighlight(hovered, active: false);
+                }
+                else if (grip == DiscGrip.None)
+                {
+                    HideRingHighlight();
+                }
             }
             else
             {
@@ -215,6 +269,7 @@ namespace NarutoVR.SealCombat.Rpg
                     UpdateIdleChannel(leftHand, leftValid, ref leftChannel);
                     TickActiveGrip(rightHand, rightValid, rightTip, now, ref rightChannel);
                 }
+                UpdateRingHighlight(grip, active: true);
             }
 
             CheckAlignment(deltaTime);
@@ -307,7 +362,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (discs.Solved || !IsUnlockActive)
                 return false;
 
-            if (!TryResolveGrabTarget(tip, out DiscGrip requested))
+            if (!TryResolveHandTarget(hand, tip, out DiscGrip requested, out Vector3 controlPoint, out bool viaRay))
                 return false;
 
             if (!TryGrip(requested))
@@ -315,8 +370,10 @@ namespace NarutoVR.SealCombat.Rpg
 
             heldInLeft = isLeft;
             heldByFist = IsFistGrasping(hand) && !hand.PinchDown(pinchClose);
+            heldByRay = viaRay;
             discs.BeginTurn();
-            lastAngle = Angle(tip);
+            lastAngle = AngleAndRadius(controlPoint, out lastOrbitRadius);
+            hasLastGripYaw = TryGetHandYaw(hand, out lastGripYaw);
             trackingLostAt = double.NaN;
             reconfirmGrip = false;
             return true;
@@ -355,6 +412,8 @@ namespace NarutoVR.SealCombat.Rpg
                 return;
             }
 
+            Vector3 controlPoint = heldByRay && TryIntersectDiscPlane(hand, out Vector3 rayPt) ? rayPt : tip;
+
             if (reconfirmGrip)
             {
                 if (!IsGraspDown(hand))
@@ -365,7 +424,8 @@ namespace NarutoVR.SealCombat.Rpg
                     }
                     return;
                 }
-                lastAngle = Angle(tip);
+                lastAngle = AngleAndRadius(controlPoint, out lastOrbitRadius);
+                hasLastGripYaw = TryGetHandYaw(hand, out lastGripYaw);
                 reconfirmGrip = false;
             }
             trackingLostAt = double.NaN;
@@ -376,12 +436,31 @@ namespace NarutoVR.SealCombat.Rpg
                 return;
             }
 
-            float angle = Angle(tip);
+            float angle = AngleAndRadius(controlPoint, out float currRadius);
+            bool hasCurrYaw = TryGetHandYaw(hand, out float currYaw);
             bool openingToRelease = !heldByFist && !hand.systemPinch && hand.pinchValid &&
                 hand.pinchDistance >= Mathf.Max(releaseFreezePinch, pinchClose + .004f);
             if (!openingToRelease)
             {
-                float delta = Mathf.DeltaAngle(lastAngle, angle);
+                bool canOrbit = currRadius >= 0.032f && lastOrbitRadius >= 0.032f;
+                float orbitDelta = canOrbit ? Mathf.DeltaAngle(lastAngle, angle) : 0f;
+                float twistDelta = hasCurrYaw && hasLastGripYaw ? Mathf.DeltaAngle(lastGripYaw, currYaw) : 0f;
+
+                float delta;
+                if (grip == DiscGrip.Inner)
+                {
+                    if (!canOrbit)
+                        delta = twistDelta;
+                    else if (currRadius < 0.080f && hasCurrYaw && hasLastGripYaw)
+                        delta = Mathf.Abs(twistDelta) >= Mathf.Abs(orbitDelta) ? twistDelta : orbitDelta;
+                    else
+                        delta = orbitDelta;
+                }
+                else
+                {
+                    delta = canOrbit ? orbitDelta : twistDelta;
+                }
+
                 if (Mathf.Abs(delta) >= turnJitterDeadzone)
                 {
                     bool isOuter = grip == DiscGrip.Outer;
@@ -389,12 +468,16 @@ namespace NarutoVR.SealCombat.Rpg
                     if (distToSlot <= snapCaptureDegrees) delta *= nearSlotDamping;
                     discs.Turn(isOuter, delta);
                     lastAngle = angle;
+                    lastOrbitRadius = currRadius;
+                    if (hasCurrYaw) { lastGripYaw = currYaw; hasLastGripYaw = true; }
                     SetDiscs();
                 }
             }
             else
             {
                 lastAngle = angle;
+                lastOrbitRadius = currRadius;
+                if (hasCurrYaw) { lastGripYaw = currYaw; hasLastGripYaw = true; }
             }
         }
 
@@ -427,6 +510,8 @@ namespace NarutoVR.SealCombat.Rpg
                 return;
 
             SetDiscs();
+            EnsureLidPoseCaptured();
+            TickLidAnimation(deltaTime);
             if (solvedFlowNode && rpg)
                 rpg.MarkFlowCompleted(solvedFlowNode);
 
@@ -441,45 +526,162 @@ namespace NarutoVR.SealCombat.Rpg
                 solvedFlowNode ? solvedFlowNode.EffectiveId : null);
         }
 
+        void EnsureLidPoseCaptured()
+        {
+            if (lidPoseCaptured || !rewardLid) return;
+            lidRestLocalPos = rewardLid.localPosition;
+            lidRestLocalRot = rewardLid.localRotation;
+            lidPoseCaptured = true;
+        }
+
+        void TickLidAnimation(float deltaTime)
+        {
+            if (!rewardLid) return;
+            EnsureLidPoseCaptured();
+            float target = discs.Solved ? 1f : 0f;
+            if (Mathf.Approximately(lidOpenProgress, target)) return;
+
+            float step = Mathf.Max(0f, deltaTime) / Mathf.Max(0.05f, lidOpenDuration);
+            lidOpenProgress = Mathf.MoveTowards(lidOpenProgress, target, step);
+            ApplyLidPose();
+        }
+
+        void ApplyLidPose()
+        {
+            if (!rewardLid) return;
+            EnsureLidPoseCaptured();
+            float t = Mathf.Clamp01(lidOpenProgress);
+            float eased = t * t * (3f - 2f * t);
+            Vector3 hingeInParent = lidRestLocalPos + lidRestLocalRot * lidHingeLocalOffset;
+            Quaternion rot = lidRestLocalRot * Quaternion.Euler(lidOpenEuler * eased);
+            Vector3 pos = hingeInParent + rot * (-lidHingeLocalOffset) + lidRestLocalRot * (lidOpenLiftLocalOffset * eased);
+            rewardLid.localPosition = pos;
+            rewardLid.localRotation = rot;
+        }
+
         void SetDiscs()
         {
             if (outerDisc) outerDisc.localRotation = Quaternion.Euler(0f, discs.OuterDegrees, 0f);
             if (innerDisc) innerDisc.localRotation = Quaternion.Euler(0f, discs.InnerDegrees, 0f);
         }
 
-        float Angle(Vector3 tip)
+        float AngleAndRadius(Vector3 point, out float planarRadius)
         {
-            Vector3 local = outerDisc.parent.InverseTransformPoint(tip) - outerDisc.localPosition;
+            Vector3 local = outerDisc.parent.InverseTransformPoint(point) - outerDisc.localPosition;
+            planarRadius = new Vector2(local.x, local.z).magnitude;
             return Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+        }
+
+        bool TryGetHandYaw(in PlayerHandObservation hand, out float yawDeg)
+        {
+            yawDeg = 0f;
+            if (!hand.gripPoseValid || !outerDisc || !outerDisc.parent) return false;
+            Vector3 worldFwd = hand.gripRotation * Vector3.forward;
+            Vector3 localDir = outerDisc.parent.InverseTransformDirection(worldFwd);
+            Vector2 planar = new Vector2(localDir.x, localDir.z);
+            if (planar.sqrMagnitude < 0.04f)
+            {
+                Vector3 worldRight = hand.gripRotation * Vector3.right;
+                localDir = outerDisc.parent.InverseTransformDirection(worldRight);
+                planar = new Vector2(localDir.x, localDir.z);
+            }
+            if (planar.sqrMagnitude < 0.01f) return false;
+            yawDeg = Mathf.Atan2(planar.x, planar.y) * Mathf.Rad2Deg;
+            return true;
         }
 
         bool Near(Vector3 point, Transform handle) =>
             handle && (point - handle.position).sqrMagnitude <= grabRadius * grabRadius;
 
+        bool TryResolveHandTarget(in PlayerHandObservation hand, Vector3 tip, out DiscGrip hit, out Vector3 controlPoint, out bool viaRay)
+        {
+            if (TryResolveGrabTarget(tip, out hit))
+            {
+                controlPoint = tip;
+                viaRay = false;
+                return true;
+            }
+
+            if (enableRayTurn && TryIntersectDiscPlane(hand, out Vector3 rayPoint) &&
+                TryComputeRingMetrics(out float splitR, out float outerMaxR, out _))
+            {
+                Vector3 local = outerDisc.parent.InverseTransformPoint(rayPoint) - outerDisc.localPosition;
+                float r = new Vector2(local.x, local.z).magnitude;
+                if (r <= splitR)
+                {
+                    hit = DiscGrip.Inner;
+                    controlPoint = rayPoint;
+                    viaRay = true;
+                    return true;
+                }
+                if (r <= outerMaxR)
+                {
+                    hit = DiscGrip.Outer;
+                    controlPoint = rayPoint;
+                    viaRay = true;
+                    return true;
+                }
+            }
+
+            hit = DiscGrip.None;
+            controlPoint = tip;
+            viaRay = false;
+            return false;
+        }
+
+        bool TryIntersectDiscPlane(in PlayerHandObservation hand, out Vector3 hitWorld)
+        {
+            hitWorld = default;
+            if (!outerDisc || !outerDisc.parent || !hand.rayValid) return false;
+            if (!PlayerHandObservation.Finite(hand.rayOrigin) || !PlayerHandObservation.Finite(hand.rayDirection) ||
+                hand.rayDirection.sqrMagnitude < 0.25f)
+                return false;
+
+            Vector3 dir = hand.rayDirection.normalized;
+            Vector3 planeNormal = outerDisc.parent.up;
+            float denom = Vector3.Dot(planeNormal, dir);
+            if (Mathf.Abs(denom) < 0.05f) return false;
+
+            Vector3 planeOrigin = outerDisc.position + planeNormal * 0.04f;
+            float t = Vector3.Dot(planeOrigin - hand.rayOrigin, planeNormal) / denom;
+            if (t < 0.05f || t > rayTurnMaxDistance) return false;
+
+            hitWorld = hand.rayOrigin + dir * t;
+            return true;
+        }
+
         bool TryResolveGrabTarget(Vector3 tip, out DiscGrip hit)
         {
             if (TryComputeRingMetrics(out float splitR, out float outerMaxR, out bool hasMeshes))
             {
+                if (hasMeshes)
+                {
+                    // 优先按真实双环平面半径判定：内方盘与中心提耳区域（r <= splitR）始终优先命中内盘，
+                    // 防止外把手或外环吞掉内盘抓取
+                    if (TryHitDiscRing(tip, splitR, outerMaxR, out hit))
+                        return true;
+                }
+
+                if (Near(tip, innerHandle))
+                {
+                    hit = DiscGrip.Inner;
+                    return true;
+                }
                 if (Near(tip, outerHandle))
                 {
                     hit = DiscGrip.Outer;
                     return true;
                 }
-                if (!hasMeshes && Near(tip, innerHandle))
-                {
-                    hit = DiscGrip.Inner;
-                    return true;
-                }
                 return TryHitDiscRing(tip, splitR, outerMaxR, out hit);
             }
 
-            if (Near(tip, outerHandle)) { hit = DiscGrip.Outer; return true; }
             if (Near(tip, innerHandle)) { hit = DiscGrip.Inner; return true; }
+            if (Near(tip, outerHandle)) { hit = DiscGrip.Outer; return true; }
             hit = DiscGrip.None;
             return false;
         }
 
-        /// <summary>允许玩家在圆环任意方位直接捏住或握持外盘/内盘边缘旋转，不再局限于单一隐藏把手点。</summary>
+        /// <summary>允许玩家在圆环任意方位直接捏住或握持外盘/内盘边缘或中心提耳旋转。</summary>
         bool TryHitDiscRing(Vector3 tip, float splitR, float outerMaxR, out DiscGrip hit)
         {
             hit = DiscGrip.None;
@@ -489,14 +691,14 @@ namespace NarutoVR.SealCombat.Rpg
             if (Mathf.Abs(local.y) > 0.25f) return false;
 
             float r = new Vector2(local.x, local.z).magnitude;
-            if (r >= splitR && r <= outerMaxR)
-            {
-                hit = DiscGrip.Outer;
-                return true;
-            }
-            if (r < splitR)
+            if (r <= splitR)
             {
                 hit = DiscGrip.Inner;
+                return true;
+            }
+            if (r <= outerMaxR)
+            {
+                hit = DiscGrip.Outer;
                 return true;
             }
             return false;
@@ -504,21 +706,21 @@ namespace NarutoVR.SealCombat.Rpg
 
         bool TryComputeRingMetrics(out float splitR, out float outerMaxR, out bool hasMeshes)
         {
-            splitR = 0.18f;
-            outerMaxR = 0.55f;
+            splitR = 0.135f;
+            outerMaxR = 0.36f;
             hasMeshes = false;
             if (!outerDisc || !outerDisc.parent) return false;
 
             float outerMeshR = MeasureDiscPlanarRadius(outerDisc);
             float innerMeshR = MeasureDiscPlanarRadius(innerDisc);
-            float outerHandleR = HandlePlanarRadius(outerHandle, 0.36f);
-            float innerHandleR = HandlePlanarRadius(innerHandle, 0.16f);
+            float outerHandleR = HandlePlanarRadius(outerHandle, 0.18f);
+            float innerHandleR = HandlePlanarRadius(innerHandle, 0.04f);
 
             hasMeshes = outerMeshR > 0.02f && innerMeshR > 0.01f && outerMeshR > innerMeshR + 0.01f;
             if (hasMeshes)
             {
-                splitR = innerMeshR + Mathf.Min(0.03f, (outerMeshR - innerMeshR) * 0.25f);
-                outerMaxR = Mathf.Max(outerMeshR, outerHandleR) + grabRadius + 0.12f;
+                splitR = Mathf.Lerp(innerMeshR, outerMeshR, 0.35f);
+                outerMaxR = outerMeshR + Mathf.Min(grabRadius, 0.14f) + 0.04f;
                 return true;
             }
 
@@ -530,8 +732,62 @@ namespace NarutoVR.SealCombat.Rpg
                 innerRefR = Mathf.Min(innerRefR, outerRefR * 0.5f);
             }
             splitR = Mathf.Clamp((outerRefR + innerRefR) * 0.5f, 0.05f, outerRefR * 0.85f);
-            outerMaxR = Mathf.Max(0.45f, outerRefR + grabRadius + 0.12f);
+            outerMaxR = Mathf.Max(0.36f, outerRefR + Mathf.Min(grabRadius, 0.14f) + 0.06f);
             return true;
+        }
+
+        void UpdateRingHighlight(DiscGrip target, bool active)
+        {
+            if (target == DiscGrip.None || !outerDisc || !outerDisc.parent)
+            {
+                HideRingHighlight();
+                return;
+            }
+            if (!Application.isPlaying) return;
+
+            if (!ringHighlightLine)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+                if (!shader) return;
+                ringHighlightMat = new Material(shader);
+                var go = new GameObject("DiscRingHighlight");
+                go.transform.SetParent(outerDisc.parent, false);
+                ringHighlightLine = go.AddComponent<LineRenderer>();
+                ringHighlightLine.sharedMaterial = ringHighlightMat;
+                ringHighlightLine.useWorldSpace = true;
+                ringHighlightLine.loop = true;
+                ringHighlightLine.positionCount = 32;
+                ringHighlightLine.widthMultiplier = 0.005f;
+                ringHighlightLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                ringHighlightLine.receiveShadows = false;
+            }
+
+            float outerMeshR = MeasureDiscPlanarRadius(outerDisc);
+            float innerMeshR = MeasureDiscPlanarRadius(innerDisc);
+            float radius = target == DiscGrip.Inner
+                ? (innerMeshR > 0.02f ? innerMeshR + 0.008f : 0.105f)
+                : (outerMeshR > 0.02f ? outerMeshR + 0.010f : 0.215f);
+
+            Color col = target == DiscGrip.Inner
+                ? (active ? new Color(0.28f, 1.0f, 0.86f, 0.95f) : new Color(0.32f, 0.88f, 0.78f, 0.65f))
+                : (active ? new Color(1.0f, 0.82f, 0.26f, 0.95f) : new Color(0.95f, 0.72f, 0.28f, 0.65f));
+            ringHighlightMat.color = col;
+            ringHighlightLine.enabled = true;
+
+            Vector3 center = outerDisc.position + outerDisc.parent.up * (target == DiscGrip.Inner ? 0.072f : 0.064f);
+            Vector3 right = outerDisc.parent.right;
+            Vector3 fwd = outerDisc.parent.forward;
+            for (int i = 0; i < 32; i++)
+            {
+                float a = i * Mathf.PI * 2f / 32f;
+                ringHighlightLine.SetPosition(i, center + (right * Mathf.Cos(a) + fwd * Mathf.Sin(a)) * radius);
+            }
+        }
+
+        void HideRingHighlight()
+        {
+            if (ringHighlightLine)
+                ringHighlightLine.enabled = false;
         }
 
         float HandlePlanarRadius(Transform handle, float fallback)
@@ -579,7 +835,10 @@ namespace NarutoVR.SealCombat.Rpg
             grip = DiscGrip.None;
             heldInLeft = false;
             heldByFist = false;
+            heldByRay = false;
+            hasLastGripYaw = false;
             reconfirmGrip = false;
+            HideRingHighlight();
         }
 
         void DropTracking()

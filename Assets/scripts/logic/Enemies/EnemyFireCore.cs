@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using NarutoVR.SealCombat.Events;
+using NarutoVR.SealCombat.TimeScale;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat.Enemies
 {
     /// <summary>One straight, dodgeable shot. Resolve the nearest obstruction or character before the marked landing point.</summary>
-    public sealed class EnemyFireCore : MonoBehaviour
+    public sealed class EnemyFireCore : MonoBehaviour, ITimeScalable
     {
         [SerializeField, InspectorName("飞行特效配置")] BreathEffectDefinition flightEffect;
         [Min(.01f)] public float collisionRadius = .09f;
@@ -14,6 +15,7 @@ namespace NarutoVR.SealCombat.Enemies
         [InspectorName("弹反命中硬直（秒）"), Min(0)] public float returnStaggerSeconds = 3;
         readonly RaycastHit[] hits = new RaycastHit[16];
         readonly List<CombatDamageReceiver> receivers = new();
+        readonly List<(ParticleSystem ps, float baseSpeed)> scaledParticles = new();
         EnemyController shooter;
         EnemyCombatState life;
         string attackId;
@@ -22,6 +24,52 @@ namespace NarutoVR.SealCombat.Enemies
         Vector3 launchTarget;
         CombatDamageReceiver parryingPlayer;
         bool returning, finished;
+
+        public TimeScaleTargetMask TimeTargetCategory => TimeScaleTargetMask.Enemy | TimeScaleTargetMask.Projectile;
+        public float TimeFix { get; private set; } = 1f;
+        public TimeScaleCategory ActiveTimeCategory { get; private set; } = TimeScaleCategory.None;
+        public object ActiveTimeSource { get; private set; }
+
+        void OnEnable() => RegisterToTimeManager();
+
+        void OnDisable() => UnregisterFromTimeManager();
+
+        public void RegisterToTimeManager()
+        {
+            if (TimeManager.Instance is { } tm)
+                tm.Register(this);
+        }
+
+        public void UnregisterFromTimeManager()
+        {
+            if (TimeManager.HasInstance)
+                TimeManager.Instance.Unregister(this);
+            else
+                ApplyTimeScale(TimeScaleSnapshot.Normal);
+        }
+
+        public void ApplyTimeScale(in TimeScaleSnapshot snapshot)
+        {
+            TimeFix = Mathf.Max(0f, snapshot.Scale);
+            ActiveTimeCategory = snapshot.Category;
+            ActiveTimeSource = snapshot.Source;
+            ApplyParticleSpeeds();
+        }
+
+        void ApplyParticleSpeeds()
+        {
+            for (int i = scaledParticles.Count - 1; i >= 0; i--)
+            {
+                var (ps, baseSpeed) = scaledParticles[i];
+                if (!ps)
+                {
+                    scaledParticles.RemoveAt(i);
+                    continue;
+                }
+                var main = ps.main;
+                main.simulationSpeed = baseSpeed * TimeFix;
+            }
+        }
 
         internal void Launch(EnemyController source, string id, int attackIndex, float amount, float velocity, float distance, float radius)
         {
@@ -41,10 +89,16 @@ namespace NarutoVR.SealCombat.Enemies
                 var visual = Instantiate(flightEffect.visualPrefab, transform, false);
                 visual.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 flightEffect.ConfigureVisual(visual);
+                scaledParticles.Clear();
+                foreach (var ps in visual.GetComponentsInChildren<ParticleSystem>(true))
+                {
+                    if (ps) scaledParticles.Add((ps, ps.main.simulationSpeed));
+                }
+                ApplyParticleSpeeds();
             }
         }
 
-        void Update() => Advance(Time.deltaTime);
+        void Update() => Advance(Time.deltaTime * TimeFix);
 
         internal void Advance(float deltaTime)
         {

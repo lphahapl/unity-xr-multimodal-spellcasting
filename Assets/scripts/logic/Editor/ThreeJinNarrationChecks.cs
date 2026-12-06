@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using NarutoVR.Editor;
+using NarutoVR.SealCombat.Events;
 using NarutoVR.SealCombat.Items;
 using NarutoVR.SealCombat.Rpg;
 using NeuGameMRTools.Runtime.Components;
@@ -38,6 +39,7 @@ namespace NarutoVR.SealCombat.Editor
             Check("Chapter01_ThreeJinWhitebox.unity 旁白/字幕/行走碰撞校验", VerifyThreeJinSceneWiring, ref passed);
             Check("OptionalNarrationTrigger 防重播与 ChapterNarrationRouter 事件模拟校验", VerifyRuntimeDispatchSimulation, ref passed);
             Check("Zone 0 腕匣 -> 移动 -> 白石停稳区(stopZoneArea) -> Fire1 确定性状态推进校验", VerifyZone0WristMoveStopSimulation, ref passed);
+            Check("Zone 0 试炼屋残机偶 InteractableBase 碰撞盒单次触发与重入拦截校验", VerifyTrialRoomEncounterTriggerOneShot, ref passed);
             Check("PicoNewInteractionsTest.unity 同步旁白/字幕装配校验", VerifyStationArenaNarrationWiring, ref passed);
 
             File.AppendAllText(ReportPath, $"PASS TOTAL={passed}\nPASS END\n");
@@ -204,6 +206,21 @@ namespace NarutoVR.SealCombat.Editor
                 Assert(trial.innerGate.GetComponentInChildren<ThreeJinZone0GateLatch>(true) != null &&
                        trial.outerGate.GetComponentInChildren<ThreeJinZone0GateLatch>(true) != null,
                     "校靶内闸与试炼室外门必须挂载 ThreeJinZone0GateLatch 安全阀交互体");
+
+                var encTrigger = trial.room2EncounterTrigger;
+                Assert(encTrigger != null && encTrigger.encounter == trial.room2Encounter &&
+                       encTrigger.triggerCollider == trial.room2Encounter.area &&
+                       encTrigger.defaultPlayer == player &&
+                       encTrigger.trialController == trial &&
+                       !encTrigger.registerWithHandPickup &&
+                       encTrigger.completionFlowNode != null &&
+                       trial.room2Encounter.clearedFlowNode != null &&
+                       encTrigger.completionFlowNode != trial.room2Encounter.clearedFlowNode &&
+                       !trial.room2Encounter.enabled,
+                    "Zone 0 二号实战室必须挂载 TrialRoomEncounterTrigger（继承 InteractableBase）并绑定独立进入/通关流程节点");
+                var trigRb = encTrigger.GetComponent<Rigidbody>();
+                Assert(trigRb != null && trigRb.isKinematic && !trigRb.useGravity,
+                    "TrialRoomEncounterTrigger 碰撞盒物体必须具备运动学 Rigidbody 以稳定接收 OnTriggerEnter");
             }
         }
 
@@ -340,6 +357,144 @@ namespace NarutoVR.SealCombat.Editor
             finally
             {
                 Obj.DestroyImmediate(root);
+            }
+        }
+
+        static void VerifyTrialRoomEncounterTriggerOneShot()
+        {
+            Assert(typeof(InteractableBase).IsAssignableFrom(typeof(TrialRoomEncounterTrigger)),
+                "TrialRoomEncounterTrigger 必须继承 InteractableBase");
+            MethodInfo canInteract = typeof(TrialRoomEncounterTrigger).GetMethod(
+                nameof(InteractableBase.CanInteract),
+                BindingFlags.Instance | BindingFlags.Public);
+            Assert(canInteract != null && canInteract.DeclaringType == typeof(TrialRoomEncounterTrigger),
+                "TrialRoomEncounterTrigger 必须重写 CanInteract 交互门控方法");
+
+            var root = new GameObject("Temp_TrialRoomTriggerSim");
+            var otherGo = new GameObject("NonPlayerProp");
+            var enteredFlow = ScriptableObject.CreateInstance<FlowNodeSO>();
+            var clearedFlow = ScriptableObject.CreateInstance<FlowNodeSO>();
+            try
+            {
+                enteredFlow.flowId = "test.zone0.trial_entered";
+                clearedFlow.flowId = "test.zone0.trial_cleared";
+
+                var rigGo = new GameObject("SimRigRoot");
+                rigGo.transform.SetParent(root.transform, false);
+                rigGo.transform.position = new Vector3(0f, 0f, 26f);
+                var headGo = new GameObject("SimHead");
+                headGo.transform.SetParent(rigGo.transform, false);
+                headGo.transform.localPosition = new Vector3(0f, 1.6f, 0f);
+                var playerCol = rigGo.AddComponent<CapsuleCollider>();
+
+                var nonPlayerCol = otherGo.AddComponent<BoxCollider>();
+
+                var playerRootGo = new GameObject("SimPlayerController");
+                playerRootGo.transform.SetParent(root.transform, false);
+                var playerObj = playerRootGo.AddComponent<PlayerObj>();
+                playerObj.Initialize(null);
+                var rpg = playerRootGo.AddComponent<LinearRpgController>();
+                var loco = playerRootGo.AddComponent<RpgLocomotionController>();
+                loco.rigRoot = rigGo.transform;
+                loco.head = headGo.transform;
+                rpg.locomotion = loco;
+                rpg.roomControlsEncounter = true;
+
+                SetNonPublicField(rpg, "playerObject", playerObj);
+
+                var roomGo = new GameObject("SimTrialRoom");
+                roomGo.transform.SetParent(root.transform, false);
+                var box = roomGo.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.center = new Vector3(0f, 1f, 26.4f);
+                box.size = new Vector3(13.6f, 4f, 14.8f);
+
+                var encounter = roomGo.AddComponent<CombatRoomEncounter>();
+                encounter.rpg = rpg;
+                encounter.area = box;
+                encounter.clearedFlowNode = clearedFlow;
+                encounter.enabled = false;
+
+                var trigger = roomGo.AddComponent<TrialRoomEncounterTrigger>();
+                trigger.defaultPlayer = rpg;
+                trigger.encounter = encounter;
+                trigger.triggerCollider = box;
+                trigger.completionFlowNode = enteredFlow;
+                trigger.closeEncounterOnExit = true;
+                trigger.suppressBlockedFeedbackAfterTrigger = true;
+
+                var ctx = InteractionContext.Scripted(rpg, rigGo.transform.position);
+                var publishedEvents = new List<WorldTriggerNotice>();
+                IDisposable eventSub = EventCenter.Subscribe(WorldTriggerEvents.Triggered, n =>
+                {
+                    if (n.Source == trigger)
+                        publishedEvents.Add(n);
+                }, trigger);
+                try
+                {
+                    // 0) 非玩家碰撞体进入不得触发
+                    Assert(!trigger.HandleTriggerEnter(nonPlayerCol), "非玩家碰撞体进入试炼屋触发盒不得触发残机偶");
+                    Assert(trigger.TriggerCount == 0 && !encounter.enabled && publishedEvents.Count == 0,
+                        "非玩家误入不得启用遭遇或发布事件");
+
+                    // 1) 首次进入前 CanInteract 必须为 true，进入碰撞盒调用 OnInteract 仅触发一次
+                    Assert(trigger.CanInteract(ctx, out _), "首次进入前 CanInteract 必须返回 true");
+                    Assert(trigger.HandleTriggerEnter(playerCol), "首次进入试炼屋碰撞盒必须通过 OnInteract 成功触发");
+                    Assert(trigger.HasTriggered && trigger.TriggerCount == 1, "首次触发后 HasTriggered=true 且 TriggerCount=1");
+                    Assert(encounter.enabled, "首次触发后必须启用试炼屋 CombatRoomEncounter");
+                    Assert(publishedEvents.Count == 1 &&
+                           publishedEvents[0].Verb == WorldTriggerVerbs.Entered &&
+                           publishedEvents[0].FlowId == enteredFlow.EffectiveId,
+                        "首次触发后 InteractableBase.OnInteract 必须通过 WorldTriggerEvents 发布 Entered 事件与流程 ID");
+
+                    // 2) 触发后再次检查 CanInteract 必须返回 false
+                    Assert(!trigger.CanInteract(ctx, out string blockReason) && !string.IsNullOrWhiteSpace(blockReason),
+                        "触发一次后 CanInteract 必须返回 false 并给出阻断原因");
+
+                    // 3) 离开试炼屋 -> 单次遭遇收口停用
+                    rigGo.transform.position = new Vector3(0f, 0f, 36.5f);
+                    trigger.HandleTriggerExit(playerCol);
+                    Assert(!encounter.enabled && encounter.IsComplete,
+                        "离开已触发的试炼屋后遭遇必须收口停用，防止后续重入再刷残机偶");
+
+                    // 4) 重入试炼屋 -> 碰撞盒再次调用 OnInteract，但被 CanInteract 严格拦截
+                    rigGo.transform.position = new Vector3(0f, 0f, 26f);
+                    Assert(!trigger.HandleTriggerEnter(playerCol), "重入试炼屋必须被 CanInteract 拦截并返回 false");
+                    Assert(!trigger.CanInteract(ctx, out _), "重入试炼屋时 CanInteract 仍必须为 false");
+                    Assert(trigger.TriggerCount == 1 && !encounter.enabled && publishedEvents.Count == 1,
+                        "重入试炼屋绝不能再次触发、发布事件或重新启用残机偶遭遇");
+
+                    // 5) 读档/新实例检测到 enteredFlow 已完成时也必须阻断
+                    Assert(playerObj.Model.CompleteFlow(enteredFlow.EffectiveId), "模拟存档已记录试炼屋进入流程节点");
+                    var restoredGo = new GameObject("SimTrialRoomRestored");
+                    restoredGo.transform.SetParent(root.transform, false);
+                    var restoredBox = restoredGo.AddComponent<BoxCollider>();
+                    restoredBox.isTrigger = true;
+                    var restoredEncounter = restoredGo.AddComponent<CombatRoomEncounter>();
+                    restoredEncounter.rpg = rpg;
+                    restoredEncounter.area = restoredBox;
+                    restoredEncounter.enabled = false;
+                    var restoredTrigger = restoredGo.AddComponent<TrialRoomEncounterTrigger>();
+                    restoredTrigger.defaultPlayer = rpg;
+                    restoredTrigger.encounter = restoredEncounter;
+                    restoredTrigger.triggerCollider = restoredBox;
+                    restoredTrigger.completionFlowNode = enteredFlow;
+
+                    Assert(!restoredTrigger.CanInteract(ctx, out _), "流程节点已记录触发时读档实例 CanInteract 必须为 false");
+                    Assert(!restoredTrigger.HandleTriggerEnter(playerCol) && restoredTrigger.TriggerCount == 0 && !restoredEncounter.enabled,
+                        "流程节点已记录触发时重入不得再次启用残机偶");
+                }
+                finally
+                {
+                    eventSub?.Dispose();
+                }
+            }
+            finally
+            {
+                Obj.DestroyImmediate(otherGo);
+                Obj.DestroyImmediate(root);
+                Obj.DestroyImmediate(enteredFlow);
+                Obj.DestroyImmediate(clearedFlow);
             }
         }
 

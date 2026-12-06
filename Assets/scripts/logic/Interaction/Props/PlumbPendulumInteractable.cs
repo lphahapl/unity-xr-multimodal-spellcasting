@@ -1,10 +1,11 @@
 using NarutoVR.SealCombat.Events;
+using NarutoVR.SealCombat.TimeScale;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
 {
     /// <summary>悬锤（Plumb_Cord_And_Bob）阻尼双轴摆动交互体：支持交互轻拨与手部擦碰驱动。</summary>
-    public class PlumbPendulumInteractable : InteractableBase
+    public class PlumbPendulumInteractable : InteractableBase, ITimeScalable
     {
         [Header("三、悬锤摆动参数")]
         [InspectorName("摆动枢轴（Plumb_Cord_And_Bob）")] public Transform pendulumPivot;
@@ -49,18 +50,50 @@ namespace NarutoVR.SealCombat.Rpg
         public Vector2 CurrentAnglesDeg => anglesDeg;
         public Vector2 AngularVelocityDeg => angularVelocityDeg;
         public bool IsGrabbed => isGrabbed;
+        public TimeScaleTargetMask TimeTargetCategory => TimeScaleTargetMask.SceneObject;
+        public float TimeFix { get; private set; } = 1f;
+        public TimeScaleCategory ActiveTimeCategory { get; private set; } = TimeScaleCategory.None;
+        public object ActiveTimeSource { get; private set; }
 
         protected override bool IsBusy => isGrabbed;
         protected override string InteractionVerb => "Swung";
         Transform TargetPivot => pendulumPivot ? pendulumPivot : transform;
+
+        public void RegisterToTimeManager()
+        {
+            if (TimeManager.Instance is { } tm)
+                tm.Register(this);
+        }
+
+        public void UnregisterFromTimeManager()
+        {
+            if (TimeManager.HasInstance)
+                TimeManager.Instance.Unregister(this);
+            else
+                ApplyTimeScale(TimeScaleSnapshot.Normal);
+        }
+
+        public void ApplyTimeScale(in TimeScaleSnapshot snapshot)
+        {
+            TimeFix = Mathf.Max(0f, snapshot.Scale);
+            ActiveTimeCategory = snapshot.Category;
+            ActiveTimeSource = snapshot.Source;
+        }
 
         protected virtual void Awake()
         {
             EnsureRestCaptured();
         }
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            RegisterToTimeManager();
+        }
+
         protected override void OnDisable()
         {
+            UnregisterFromTimeManager();
             if (isGrabbed)
                 ReleaseGrab(playEffects: false);
             base.OnDisable();
@@ -85,7 +118,7 @@ namespace NarutoVR.SealCombat.Rpg
 
             if (enableHandBrush)
                 CheckHandBrush();
-            TickPendulum(Time.deltaTime);
+            TickPendulum(Time.deltaTime * TimeFix);
         }
 
         public override bool TryInteract(in InteractionContext context)

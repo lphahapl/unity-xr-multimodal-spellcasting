@@ -10,6 +10,7 @@ Zone 0 Floor Differentiation: Timber side-bay micro-decks (top +0.035m) + stone 
 Zone 0 Dividers & Textiles: Alcove gathered hemp half-curtain, 4 gate Kaogong banners, 7 XunZhang balustrade bays + R1 East open curio shelf (zero jail bars).
 Zone 0 Side-Bay Accents: 4 bronze bean lamps (warm 3.2m/0.55 lights) + R1 East Kaogong scroll/rule rack.
 Zone 0 Perimeter Enclosure: Room1(X=±6.36, 4 bays, 2 clerestories), Corridor frieze, Room2(X=±7.26, 5 bays, 3 clerestories), Roof gables sealed.
+Zone 0 OpeningDefenseDrill visuals built: standActive=True, muzzle=True, bolt=True, dangerBand=True
 Zone 0 AwakeningHall transplanted from Assets/Scene/Chapter01_Courtyard.unity: 9 subtrees, offset=(0,+0.05,-0.20), North Exit Z=34.00
 Empty1_Hero_PlumbScalePlinth placed: center=(0.00, 1.07, 40.50), size=(1.54, 1.53, 0.99), minY=0.31
 InteractiveLecternBook assembled @ (-22.20, 0.40, 48.00): stand=Assets/Art/Models/Buildings/ThreeCourtV2Hero/Hero_LecternStand.fbx, module=Assets/Prefabs/LoreBook/LoreBookModule.prefab, frontIsPosZ=True
@@ -22,14 +23,14 @@ SearchContainer_North_ToolChest placed: center=(-24.80, 1.61, 93.60), size=(1.25
 2nd Jin: Empty4 Searchable Workshop Chests + GB07b 6.2m Portal Walk-through + Empty5 Ranged Pad B (+27,0.9,93.4)
 Hero_BronzeWaterwheel placed: center=(15.80, 4.53, 19.05), size=(1.44, 3.20, 3.20)
 East Gravity Hydraulic Spine (X=+15.8): Refined GB07/GB07b/GB16/GB17/GB18/GB14 + Transparent CanalFlow (庭院碧水.mat)
-Empty7_Hero_BronzeSightingScope placed: center=(28.40, 2.79, 119.20), size=(0.50, 1.65, 0.50), minY=1.96
-3rd Jin: GB11 Top=3.26m, Empty6 West Scenic @ (-24,1.8,115), Empty7 Vista C + GB15 Sighting Scope + VoiceTrigger @ (+26,1.8,115)
+Empty7_Hero_BronzeSightingScope placed: center=(28.40, 3.18, 119.20), size=(0.74, 2.43, 0.74), minY=1.96
+3rd Jin: GB11 Top=2.61m, Empty6 West Scenic @ (-24,1.8,115), Empty7 Vista C + GB15 Sighting Scope + VoiceTrigger @ (+26,1.8,115)
 Cliff Terminus: Bridge 6x7m + GB05 @ (0,1.81,143.5) + Empty8 Ch2 Distant Balance Beam Silhouette @ (+54,-34,246)
-Beautify Pass2: replacedPlaceholders=115, boxUvFixedMeshes=540, upgradedTrees=20, addedProps=55, addedRuins=10, addedLod0Tris=276179
-PICO Scene Budget Snapshot: activeRenderers=2340, uniqueMaterials=92, approxLod0Tris=890508, maxBeautifyTex=1024
+Beautify Pass2: replacedPlaceholders=117, boxUvFixedMeshes=550, upgradedTrees=20, addedProps=55, addedRuins=10, addedLod0Tris=283139
+PICO Scene Budget Snapshot: activeRenderers=2388, uniqueMaterials=96, approxLod0Tris=898385, maxBeautifyTex=1024
 Arena NavMesh Baked: Empty3_EastPlatformA_Pad -> Assets/Scene/Chapter01_ThreeJin_NavMesh/Empty3_EastA_NavMesh.asset
 Arena NavMesh Baked: Empty5_EastPlatformB_Pad -> Assets/Scene/Chapter01_ThreeJin_NavMesh/Empty5_EastB_NavMesh.asset
-Shader Verification (PASS): renderers=2730, slots=2944, nullMaterials=0, Hidden/InternalErrorShader=0, Standard=0
+Shader Verification (PASS): renderers=2795, slots=3009, nullMaterials=0, Hidden/InternalErrorShader=0, Standard=0
 Rendered: docs/visuals/20261202_ch01_threejin_whitebox\01_topdown_plan.png | pos=(0.00, 180.00, 70.00) -> look=(0.00, 0.00, 70.00)
 Rendered: docs/visuals/20261202_ch01_threejin_whitebox\02_birdseye_34.png | pos=(-54.00, 72.00, 10.00) -> look=(2.00, 4.00, 78.00)
 Rendered: docs/visuals/20261202_ch01_threejin_whitebox\03_1st_jin_gate_view.png | pos=(4.20, 3.00, 35.80) -> look=(-4.50, 1.40, 47.00)

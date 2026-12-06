@@ -417,7 +417,7 @@ namespace NarutoVR.SealCombat.Enemies
 
         void OnDisable()
         {
-            if (HitResponse is EnemyController controller) controller.ResetDodgeTime();
+            if (HitResponse is EnemyController controller) controller.ReleaseTimePlayback();
             hitListener?.Dispose();
             hitListener = null;
             if (hitSource) hitSource.Stop();

@@ -185,7 +185,7 @@ namespace NarutoVR.SealCombat.Rpg
                 if (player.Input.CanInteract(out _) && TryAimGrip(hand, out var origin, out var hit))
                 {
                     lastAimTime = now;
-                    aimedTip = hand.rightTip;
+                    aimedTip = origin;
                     aimingContact = leverMesh.transform.InverseTransformPoint(hit);
                     ShowRemoteRay(origin, hit, false);
                 }
@@ -198,7 +198,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
             if (hand.pinchTransition)
             {
-                if (farGrab && !CanReachContact(hand.rightTip, RemoteContact))
+                if (farGrab && !CanReachContact(ResolveRemoteRayOrigin(hand), RemoteContact))
                 {
                     ReleaseGrip();
                     SetThrow(0);

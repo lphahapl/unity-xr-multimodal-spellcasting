@@ -37,10 +37,12 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("第二面侧靶")] public SkillTrainingTarget secondaryTarget;
         [InspectorName("防御与闪避试炼器")] public OpeningDefenseDrill defenseDrill;
         [InspectorName("二号实战室遭遇")] public CombatRoomEncounter room2Encounter;
+        [InspectorName("二号实战室单次入房触发器（可选）")] public TrialRoomEncounterTrigger room2EncounterTrigger;
         [InspectorName("校靶内闸（Z≈9.8m）")] public GameObject innerGate;
         [InspectorName("试炼室外门（Z≈34.0m）")] public GameObject outerGate;
 
         [Header("三、阶段参数")]
+        [InspectorName("离室旁白段落 ID")] public string exitSectionId = "ROOM_EXIT";
         [InspectorName("出北门收口 Z 阈值")] public float zone0ExitZ = 34.0f;
         [InspectorName("调息恢复度力阈值"), Range(0.1f, 1f)] public float recoveredManaRatio = 0.95f;
         [InspectorName("停稳所需秒数"), Min(0.1f)] public float stopHoldDuration = 0.5f;
@@ -48,6 +50,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         ThreeJinZone0Phase phase = ThreeJinZone0Phase.WaitingWake;
         float phaseElapsed;
+        float idleSilenceElapsed;
         float stopHoldTimer;
         bool hintPlayedInPhase;
         bool fightNarrationPlayed;
@@ -76,7 +79,11 @@ namespace NarutoVR.SealCombat.Rpg
         {
             UnsubscribeRuntimeHooks();
             if (defenseDrill) defenseDrill.StopDrill();
-            if (rpg) rpg.RequestEncounterCombat(this, false);
+            if (rpg)
+            {
+                rpg.RequestEncounterCombat(this, false);
+                if (rpg.skills) rpg.skills.ClearTeachingHintSkill();
+            }
         }
 
         /// <summary>由 ThreeJinWakeUpPrelude 在 ROOM_WAKE 播毕后调用，正式进入 T02 腕匣教学。</summary>
@@ -187,6 +194,10 @@ namespace NarutoVR.SealCombat.Rpg
             }
 
             phaseElapsed += deltaTime;
+            if (!scheduler || (!scheduler.IsActive && scheduler.QueuedCount == 0))
+                idleSilenceElapsed += deltaTime;
+            else
+                idleSilenceElapsed = 0f;
 
             // 若玩家通过拉环安全阀提前越过内闸进入通廊/二号实战室，自动转入 Fight 并启用遭遇。
             if (phase < ThreeJinZone0Phase.Fight &&
@@ -222,9 +233,12 @@ namespace NarutoVR.SealCombat.Rpg
                     break;
 
                 case ThreeJinZone0Phase.Rest:
-                    if ((phaseElapsed >= 3.5f && rpg.Player != null &&
-                         rpg.Player.Mana >= recoveredManaRatio * rpg.Player.MaxMana) ||
-                        phaseElapsed >= 10.0f)
+                {
+                    bool manaRecovered = phaseElapsed >= 3.5f && rpg.Player != null &&
+                                         rpg.Player.Mana >= recoveredManaRatio * rpg.Player.MaxMana;
+                    bool restNarrationDone = !scheduler || !scheduler.IsSectionActiveOrQueued("ROOM_REST");
+                    if (((manaRecovered || phaseElapsed >= 12.0f) && restNarrationDone) ||
+                        phaseElapsed >= 16.0f)
                     {
                         EnterPhase(ThreeJinZone0Phase.Shield);
                     }
@@ -233,9 +247,14 @@ namespace NarutoVR.SealCombat.Rpg
                         TryPlayIdleHint("ROOM_REST");
                     }
                     break;
+                }
 
                 case ThreeJinZone0Phase.Shield:
-                    TryPlayIdleHint("ROOM_SHIELD");
+                    if (TryPlayIdleHint("ROOM_SHIELD"))
+                    {
+                        if (rpg.skills) rpg.skills.SetTeachingHintSkill("buff.zi");
+                        if (rpg.wristMenu) rpg.wristMenu.ShowTeachingForSkill("buff.zi");
+                    }
                     break;
 
                 case ThreeJinZone0Phase.Dodge:
@@ -243,13 +262,14 @@ namespace NarutoVR.SealCombat.Rpg
                     break;
 
                 case ThreeJinZone0Phase.Fight:
-                    if (room2Encounter && !room2Encounter.enabled)
+                    if (!room2EncounterTrigger && room2Encounter && !room2Encounter.enabled)
                         room2Encounter.enabled = true;
                     if (!fightNarrationPlayed && room2Encounter &&
                         (room2Encounter.PlayerInside || room2Encounter.HasStarted))
                     {
                         fightNarrationPlayed = true;
                         phaseElapsed = 0f;
+                        idleSilenceElapsed = 0f;
                         PlaySection("ROOM_FIGHT", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     }
                     if (room2Encounter && room2Encounter.IsComplete)
@@ -289,6 +309,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (phase == next || phase == ThreeJinZone0Phase.Completed) return;
             phase = next;
             phaseElapsed = 0f;
+            idleSilenceElapsed = 0f;
             stopHoldTimer = 0f;
             hintPlayedInPhase = false;
 
@@ -299,7 +320,7 @@ namespace NarutoVR.SealCombat.Rpg
                     break;
 
                 case ThreeJinZone0Phase.Move:
-                    PlaySection("ROOM_MOVE", NarrationPriority.Main, NarrationConflictPolicy.Queue);
+                    PlaySection("ROOM_MOVE", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     break;
 
                 case ThreeJinZone0Phase.Fire1:
@@ -308,9 +329,11 @@ namespace NarutoVR.SealCombat.Rpg
                         primaryTarget.gameObject.SetActive(true);
                         primaryTarget.ResetTarget();
                     }
+                    if (rpg && rpg.skills)
+                        rpg.skills.SetTeachingHintSkill("fireball");
                     if (rpg && rpg.wristMenu)
                         rpg.wristMenu.ShowTeachingForSkill("fireball");
-                    PlaySection("ROOM_FIRE", NarrationPriority.Main, NarrationConflictPolicy.Queue);
+                    PlaySection("ROOM_FIRE", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     break;
 
                 case ThreeJinZone0Phase.Fire2:
@@ -319,17 +342,23 @@ namespace NarutoVR.SealCombat.Rpg
                         secondaryTarget.gameObject.SetActive(true);
                         secondaryTarget.ResetTarget();
                     }
-                    PlaySection("ROOM_FIRE2", NarrationPriority.Main, NarrationConflictPolicy.Queue);
+                    if (rpg && rpg.skills)
+                        rpg.skills.SetTeachingHintSkill("fireball");
+                    PlaySection("ROOM_FIRE2", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     break;
 
                 case ThreeJinZone0Phase.Rest:
-                    PlaySection("ROOM_REST", NarrationPriority.Main, NarrationConflictPolicy.Queue);
+                    if (rpg && rpg.skills)
+                        rpg.skills.ClearTeachingHintSkill();
+                    PlaySection("ROOM_REST", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     break;
 
                 case ThreeJinZone0Phase.Shield:
+                    if (rpg && rpg.skills)
+                        rpg.skills.SetTeachingHintSkill("buff.zi");
                     if (rpg && rpg.wristMenu)
                         rpg.wristMenu.ShowTeachingForSkill("buff.zi");
-                    PlaySection("ROOM_SHIELD", NarrationPriority.Main, NarrationConflictPolicy.Queue);
+                    PlaySection("ROOM_SHIELD", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     if (defenseDrill)
                         defenseDrill.BeginShield(OnShieldAbsorbed);
                     else
@@ -337,7 +366,11 @@ namespace NarutoVR.SealCombat.Rpg
                     break;
 
                 case ThreeJinZone0Phase.Dodge:
-                    PlaySection("ROOM_DODGE", NarrationPriority.Main, NarrationConflictPolicy.Queue);
+                    if (rpg && rpg.skills)
+                        rpg.skills.ClearTeachingHintSkill();
+                    if (rpg && rpg.wristMenu && rpg.wristMenu.PanelOpen)
+                        rpg.wristMenu.ClosePanel();
+                    PlaySection("ROOM_DODGE", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     if (rpg) rpg.RequestEncounterCombat(this, true);
                     if (defenseDrill)
                         defenseDrill.BeginRetreat(OnRetreatSucceeded);
@@ -347,15 +380,20 @@ namespace NarutoVR.SealCombat.Rpg
 
                 case ThreeJinZone0Phase.Fight:
                     fightNarrationPlayed = false;
+                    if (rpg && rpg.skills)
+                        rpg.skills.ClearTeachingHintSkill();
                     if (rpg && rpg.wristMenu && rpg.wristMenu.PanelOpen)
                         rpg.wristMenu.ClosePanel();
-                    if (room2Encounter)
+                    if (!room2EncounterTrigger && room2Encounter)
                         room2Encounter.enabled = true;
                     break;
 
                 case ThreeJinZone0Phase.Exit:
+                    if (rpg && rpg.skills)
+                        rpg.skills.ClearTeachingHintSkill();
                     OpenGate(isOuter: true, manual: false);
-                    PlaySection("ROOM_EXIT", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
+                    PlaySection(string.IsNullOrWhiteSpace(exitSectionId) ? "ROOM_EXIT" : exitSectionId,
+                        NarrationPriority.Main, NarrationConflictPolicy.Preempt);
                     break;
             }
         }
@@ -394,6 +432,29 @@ namespace NarutoVR.SealCombat.Rpg
                 EnterPhase(ThreeJinZone0Phase.Fight);
         }
 
+        /// <summary>由 TrialRoomEncounterTrigger 首次触发残机偶后回调：推进到 Fight 阶段并仅播报一次开战旁白。</summary>
+        public void NotifyRoom2EncounterTriggeredByTrigger()
+        {
+            if (phase == ThreeJinZone0Phase.Completed)
+                return;
+
+            if (phase < ThreeJinZone0Phase.Fight)
+            {
+                if (defenseDrill) defenseDrill.StopDrill();
+                if (rpg) rpg.RequestEncounterCombat(this, false);
+                OpenGate(isOuter: false, manual: false);
+                EnterPhase(ThreeJinZone0Phase.Fight);
+            }
+
+            if (!fightNarrationPlayed)
+            {
+                fightNarrationPlayed = true;
+                phaseElapsed = 0f;
+                idleSilenceElapsed = 0f;
+                PlaySection("ROOM_FIGHT", NarrationPriority.Main, NarrationConflictPolicy.Preempt);
+            }
+        }
+
         void OnRoom2Cleared()
         {
             if (phase <= ThreeJinZone0Phase.Fight)
@@ -404,7 +465,15 @@ namespace NarutoVR.SealCombat.Rpg
         {
             phase = ThreeJinZone0Phase.Completed;
             if (defenseDrill) defenseDrill.StopDrill();
-            if (rpg) rpg.RequestEncounterCombat(this, false);
+            if (room2EncounterTrigger)
+                room2EncounterTrigger.MarkConsumedAndCloseEncounter();
+            else if (room2Encounter)
+                room2Encounter.CloseAsOneShotCleared();
+            if (rpg)
+            {
+                rpg.RequestEncounterCombat(this, false);
+                if (rpg.skills) rpg.skills.ClearTeachingHintSkill();
+            }
             OpenGate(isOuter: false, manual: false);
             OpenGate(isOuter: true, manual: false);
         }
@@ -415,12 +484,13 @@ namespace NarutoVR.SealCombat.Rpg
             scheduler.PlayScript(scriptAsset, sectionId, prio, policy);
         }
 
-        void TryPlayIdleHint(string hintSectionId)
+        bool TryPlayIdleHint(string hintSectionId)
         {
-            if (hintPlayedInPhase || phaseElapsed < idleHintDelaySeconds) return;
-            if (!scheduler || scheduler.IsActive || !rpg || rpg.UiInputOwned) return;
+            if (hintPlayedInPhase || idleSilenceElapsed < idleHintDelaySeconds) return false;
+            if (!scheduler || scheduler.IsActive || scheduler.QueuedCount > 0 || !rpg || rpg.UiInputOwned) return false;
             hintPlayedInPhase = true;
             PlaySection(hintSectionId, NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy);
+            return true;
         }
     }
 }

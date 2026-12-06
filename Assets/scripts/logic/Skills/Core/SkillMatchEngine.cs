@@ -363,20 +363,16 @@ namespace NarutoVR.SealCombat
                 foreach (var history in histories)
                 {
                     bool branch = history == branchHistory;
-                    var command = pending >= 0 ? recipes[pending] : null;
-                    if (command?.Sequence == history)
+                    var command = FindPicoSequenceCommand(history, slot, out int prefix);
+                    if (command != null)
                     {
-                        int prefix = history.PrefixLength(command, now);
-                        if (prefix > 0 && TryGetScore(slot, command.Order[prefix], out var next) && next.Pico && !next.LeftOnly)
-                        {
-                            bool samePair = fresh && !newPair;
-                            bool expired = now - previousPairAt > PicoSequenceTrackingGrace + Epsilon;
-                            if (!samePair && (!fresh || !contiguous || observed - previousPairAt > MaximumSampleGap + Epsilon))
-                                history.Interrupt(preserve: expired ? null : command.Path[prefix - 1]);
-                            else if (samePair && expired) history.Interrupt();
-                            if (newPair) history.Observe(this, slot, frame.time);
-                            continue;
-                        }
+                        bool samePair = fresh && !newPair;
+                        bool expired = now - previousPairAt > PicoSequenceTrackingGrace + Epsilon;
+                        if (!samePair && (!fresh || !contiguous || observed - previousPairAt > MaximumSampleGap + Epsilon))
+                            history.Interrupt(preserve: expired ? null : command.Path[prefix - 1]);
+                        else if (samePair && expired) history.Interrupt();
+                        if (newPair) history.Observe(this, slot, frame.time);
+                        continue;
                     }
                     bool usable = branch ? fresh && branchSampleAdvanced : valid;
                     if (!usable || !contiguous || (branch && branchGap))
@@ -503,6 +499,29 @@ namespace NarutoVR.SealCombat
                 departingSince = observed;
             branchObservedAt = observed;
             if (observed - departingSince + Epsilon >= BranchPoseDebounce) heldShort = null;
+        }
+
+        private Recipe FindPicoSequenceCommand(SealHistory history, Slot slot, out int prefix)
+        {
+            if (pending >= 0 && recipes[pending].Sequence == history)
+            {
+                var selected = recipes[pending];
+                prefix = history.PrefixLength(selected, now);
+                if (prefix > 0 && TryGetScore(slot, selected.Order[prefix], out var next) && next.Pico && !next.LeftOnly)
+                    return selected;
+            }
+            foreach (var recipe in recipes)
+            {
+                if (!recipe.Enabled || recipe.Sequence != history || recipe.Mode != SkillTriggerMode.VoiceAndGesture) continue;
+                int matched = history.PrefixLength(recipe, now);
+                if (matched > 0 && TryGetScore(slot, recipe.Order[matched], out var next) && next.Pico && !next.LeftOnly)
+                {
+                    prefix = matched;
+                    return recipe;
+                }
+            }
+            prefix = 0;
+            return null;
         }
 
         private bool HasStrongerSeal(Slot slot, ScoreFact target)
@@ -789,10 +808,17 @@ namespace NarutoVR.SealCombat
             // Each path owns its hold interval. Invalidate shared physical input even
             // when another recipe applied different thresholds to those same samples.
             foreach (var history in histories) history.ConsumeThrough(item.End);
+            var consumed = recipes[item.Recipe];
             for (int i = evidence.Count - 1; i >= 0; i--)
             {
                 var other = evidence[i];
-                if ((recipes[item.Recipe].Sequence != null || recipes[other.Recipe].Sequence != null) &&
+                var target = recipes[other.Recipe];
+                // Standalone single-seal buffs must not wipe a completed multi-seal voice combo waiting for delayed speech.
+                if (consumed.Mode == SkillTriggerMode.GestureOnly && consumed.Sequence == null &&
+                    target.Mode == SkillTriggerMode.VoiceAndGesture && target.Sequence != null &&
+                    target.Definition.reserveFinalSeal)
+                    continue;
+                if ((consumed.Sequence != null || target.Sequence != null) &&
                     other.ActionStart <= item.End && other.End >= item.ActionStart)
                 { other.Buffered = false; evidence.RemoveAt(i); }
             }

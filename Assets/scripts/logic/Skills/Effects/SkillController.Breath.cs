@@ -211,7 +211,7 @@ namespace NarutoVR.SealCombat
                     if (HasOccupiedHand || !RightHandActionAllowed) return false;
                     if (settings.mode != BreathCastMode.SealProjectile)
                         return GetMouthPose(skill, false, ref aim, out launchPose) == MouthState.Ready;
-                    if (chargeSkill != skill || !chargeFlame || !SealProjectileAim(skill, settings, out var shot)) return false;
+                    if (!SealProjectileAim(skill, settings, out var shot)) return false;
                     launchPose = new Pose(shot.origin, Quaternion.LookRotation(shot.direction, Vector3.up));
                     return true;
                 }
@@ -251,6 +251,7 @@ namespace NarutoVR.SealCombat
                 LastLaunchDirection = pose.forward;
                 ++LaunchCount;
                 ClearBurstAim();
+                if (chargeSkill == skill) SetSequenceCharge(null);
                 if (skill.aimProfile && skill.aimProfile.showReticle && skill.aimProfile.launchedSeconds > 0)
                 {
                     aimedBurst = projectile;

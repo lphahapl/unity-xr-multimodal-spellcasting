@@ -36,6 +36,8 @@ namespace NarutoVR.SealCombat.Editor
             CheckStairRampAndSeamTraversal(); passed++;
             CheckPicoSealProtectionUnblock(); passed++;
             CheckCombatPointWalkAndWaistHeight(); passed++;
+            CheckWristAnchoredRaysAndPinchLock(); passed++;
+            CheckTeleportAcrossDaisSteps(); passed++;
             CheckPicoCaptureTuningRegressions(); passed++;
             CheckLiveCompare0117Replay(); passed++;
             CheckPicoCaptureSessionReplay(); passed++;
@@ -946,6 +948,198 @@ namespace NarutoVR.SealCombat.Editor
             Require(fullFalseSprint == 0, $"ThreeWearers 全程不得误触发快跑：sprint={fullFalseSprint}/{fullTotal}");
             Require(fullFalseWalk * 1000 <= fullTotal, $"ThreeWearers 全程误触步行率应 <=0.10%，实际={fullFalseWalk}/{fullTotal}");
             Debug.Log($"[PICO移动检查] ThreeWearers 全量 {trials} 试次回放通过：Hold 误触 walk={holdFalseWalk}/{holdTotal} sprint={holdFalseSprint}/{holdTotal}，全程误触 walk={fullFalseWalk}/{fullTotal} ({100f * fullFalseWalk / fullTotal:F3}%) sprint={fullFalseSprint}/{fullTotal}，fistHold={fistHoldClosed}/{fistHoldTotal}。");
+        }
+
+        static void CheckWristAnchoredRaysAndPinchLock()
+        {
+            var root = new GameObject("腕部射线与捏合防抖检查") { hideFlags = HideFlags.HideAndDontSave };
+            root.SetActive(false);
+            try
+            {
+                var head = new GameObject("Head");
+                head.transform.SetParent(root.transform, false);
+                head.transform.position = new Vector3(0f, 1.65f, 0f);
+                var lab = root.AddComponent<NarutoVR.SealLab.SealLab>();
+                var skills = root.AddComponent<SkillInputController>();
+                skills.lab = lab;
+                var move = root.AddComponent<RpgLocomotionController>();
+                move.rigRoot = root.transform;
+                move.head = head.transform;
+                move.encounterModesEnabled = true;
+                move.SetExplorationMode(ExplorationMovement.Teleport);
+                var rpg = root.AddComponent<LinearRpgController>();
+                rpg.chapter = root.AddComponent<TrainingChapterFlow>();
+                ((TrainingChapterFlow)rpg.chapter).rpg = rpg;
+                rpg.playerDefinition = AssetDatabase.LoadAssetAtPath<RpgPlayerDefinition>(LinearRpgSceneSetup.TrainingPlayerPath);
+                rpg.skills = skills;
+                rpg.handTracking = lab;
+                rpg.locomotion = move;
+                rpg.handPoseSettings = OfficialHandPoseSetup.EnsureProfile();
+                rpg.handSampleMaxAge = 1f;
+
+                var frameProp = typeof(NarutoVR.SealLab.SealLab).GetProperty(nameof(lab.Frame));
+                double t = Time.realtimeSinceStartupAsDouble - 0.50;
+                Vector3 leftWrist = new(-0.22f, 1.32f, 0.24f);
+                Vector3 rightWrist = new(0.22f, 1.32f, 0.24f);
+
+                SealFrame MakeFrame(double stamp, Vector3 indexCurlOffset, float pinchDist)
+                {
+                    var (fr, feats) = SyntheticCurls(stamp, 180f, 250f, 252f, 255f);
+                    lab.Features.Clear();
+                    lab.Features.AddRange(feats);
+                    void Populate(HandSnapshot h, Vector3 wrist, Vector3 idxOffset, float thumbGap)
+                    {
+                        h.joints[(int)HandJointId.HandWristRoot] = new Pose(wrist, Quaternion.identity);
+                        Vector3 idx1 = wrist + new Vector3(-0.02f, 0f, 0.08f) + idxOffset * 0.25f;
+                        Vector3 mid1 = wrist + new Vector3(0f, 0f, 0.085f);
+                        Vector3 ring1 = wrist + new Vector3(0.02f, 0f, 0.08f);
+                        Vector3 pinky1 = wrist + new Vector3(0.04f, 0f, 0.075f);
+                        Vector3 idx2 = idx1 + Vector3.forward * 0.035f + idxOffset * 0.5f;
+                        Vector3 idxTip = idx2 + Vector3.forward * 0.035f + idxOffset;
+                        h.joints[(int)HandJointId.HandIndex1] = new Pose(idx1, Quaternion.identity);
+                        h.joints[(int)HandJointId.HandMiddle1] = new Pose(mid1, Quaternion.identity);
+                        h.joints[(int)HandJointId.HandRing1] = new Pose(ring1, Quaternion.identity);
+                        h.joints[(int)HandJointId.HandPinky1] = new Pose(pinky1, Quaternion.identity);
+                        h.joints[(int)HandJointId.HandIndex2] = new Pose(idx2, Quaternion.identity);
+                        h.joints[(int)HandJointId.HandIndexTip] = new Pose(idxTip, Quaternion.identity);
+                        h.joints[(int)HandJointId.HandThumbTip] = new Pose(idxTip + Vector3.left * thumbGap, Quaternion.identity);
+                    }
+                    Populate(fr.left, leftWrist, Vector3.zero, 0.07f);
+                    Populate(fr.right, rightWrist, indexCurlOffset, pinchDist);
+                    return fr;
+                }
+
+                // 1) Left teleport/navigation ray originates at leftWrist, NOT leftIndex tip.
+                NavigationHandInput nav = default;
+                for (int i = 0; i < 6; i++)
+                {
+                    t += 0.02;
+                    frameProp.SetValue(lab, MakeFrame(t, Vector3.zero, 0.07f));
+                    nav = rpg.Input.ReadNavigationFrame(t);
+                }
+                Require(nav.leftRayValid, "左手指向应产出有效导航射线");
+                Require(Vector3.Distance(nav.leftRayOrigin, leftWrist) < 0.001f &&
+                        Vector3.Distance(nav.leftRayOrigin, nav.leftIndex) > 0.05f,
+                    $"左手传送/导航射线起点必须在手腕而非食指尖：origin={nav.leftRayOrigin}, wrist={leftWrist}, tip={nav.leftIndex}");
+
+                // 2) NavigationInputSmoother must preserve wrist origin instead of snapping to leftIndex.
+                var smoother = new NavigationInputSmoother();
+                var smoothSettings = new NavigationSmoothingSettings { enabled = true };
+                var smoothed = smoother.Process(nav, smoothSettings, move.gestures, t);
+                Require(smoothed.leftRayValid && Vector3.Distance(smoothed.leftRayOrigin, leftWrist) < 0.001f,
+                    "开启导航平滑后，左射线起点仍须保持在手腕而非食指尖");
+
+                // 3) Right interaction ray originates at rightWrist and stays locked during index-curl pinch.
+                t += 0.02;
+                frameProp.SetValue(lab, MakeFrame(t, Vector3.zero, 0.07f));
+                var openNav = rpg.Input.ReadNavigationFrame(t);
+                var openRight = rpg.Input.ReadWristMenuFrame(openNav);
+                Require(openRight.rayValid && Vector3.Distance(openRight.rayOrigin, rightWrist) < 0.001f &&
+                        Vector3.Distance(openRight.rayOrigin, openRight.rightTip) > 0.05f,
+                    $"右手交互射线起点必须在手腕而非食指尖：origin={openRight.rayOrigin}, wrist={rightWrist}, tip={openRight.rightTip}");
+
+                // Curl index downward/sideways while pinching (0.048m transition -> 0.018m pinch confirm)
+                t += 0.02;
+                frameProp.SetValue(lab, MakeFrame(t, new Vector3(-0.02f, -0.04f, -0.02f), 0.046f));
+                var midRight = rpg.Input.ReadWristMenuFrame(rpg.Input.ReadNavigationFrame(t));
+                t += 0.02;
+                frameProp.SetValue(lab, MakeFrame(t, new Vector3(-0.03f, -0.06f, -0.03f), 0.018f));
+                var pinchedRight = rpg.Input.ReadWristMenuFrame(rpg.Input.ReadNavigationFrame(t));
+                float deflectionDeg = Vector3.Angle(openRight.rayDirection, pinchedRight.rayDirection);
+                Require(pinchedRight.rayValid && Vector3.Distance(pinchedRight.rayOrigin, rightWrist) < 0.001f &&
+                        deflectionDeg < 1.5f,
+                    $"食指弯折捏合时腕部射线不得偏移失锁：deflection={deflectionDeg:F2}°, originDelta={Vector3.Distance(pinchedRight.rayOrigin, rightWrist):F4}");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        static void CheckTeleportAcrossDaisSteps()
+        {
+            var root = new GameObject("选点传送跨阶高台检查") { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                root.transform.position = new Vector3(520f, 0f, 520f);
+                // Tier 1 deck at Y=0, Tier 2 dais at Y=+0.54m (matches GB11_TianyiDoubleTierDais step height)
+                var tier1 = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                tier1.transform.SetParent(root.transform, false);
+                tier1.transform.localPosition = new Vector3(0f, -0.10f, 0f);
+                tier1.transform.localScale = new Vector3(8f, 0.20f, 8f);
+
+                var tier2 = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                tier2.transform.SetParent(root.transform, false);
+                tier2.transform.localPosition = new Vector3(0f, 0.27f, 4.0f);
+                tier2.transform.localScale = new Vector3(8f, 0.54f, 4f);
+
+                // Solid 1.6m wall blocking teleport to the west side
+                var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.transform.SetParent(root.transform, false);
+                wall.transform.localPosition = new Vector3(-1.5f, 0.80f, 0f);
+                wall.transform.localScale = new Vector3(0.2f, 1.60f, 4f);
+
+                var rig = new GameObject("Rig");
+                rig.transform.SetParent(root.transform, false);
+                var head = new GameObject("Head");
+                head.transform.SetParent(rig.transform, false);
+                head.transform.localPosition = Vector3.up * 1.65f;
+
+                var move = rig.AddComponent<RpgLocomotionController>();
+                move.rigRoot = rig.transform;
+                move.head = head.transform;
+                move.encounterModesEnabled = true;
+                move.useRayNavigation = true;
+                move.SetEncounterCombat(false);
+                move.SetExplorationMode(ExplorationMovement.Teleport);
+                Physics.SyncTransforms();
+
+                double t = 1.0;
+                int warps = 0;
+                move.MovementCommitted += m => { if (m.Kind == PlayerMovementKind.Navigation) warps++; };
+
+                void FeedAim(Vector3 targetPoint, bool pointing)
+                {
+                    t += 0.025;
+                    Vector3 lw = head.transform.position + new Vector3(-0.22f, -0.32f, 0.24f);
+                    move.ProcessInput(new NavigationHandInput
+                    {
+                        leftValid = true, rightValid = true,
+                        leftObserved = t, rightObserved = t,
+                        leftWrist = lw, leftIndex = lw + Vector3.forward * 0.08f,
+                        rightWrist = head.transform.position + new Vector3(0.24f, -0.32f, 0.24f),
+                        leftNavigationPointing = pointing,
+                        leftPointing = pointing,
+                        leftOpen = !pointing,
+                        leftPartialEvidence = true,
+                        leftRayValid = pointing,
+                        leftRayOrigin = lw,
+                        leftRayDirection = (targetPoint - lw).normalized
+                    }, false, false, t);
+                }
+
+                // 1) Release neutral then aim wrist ray onto Tier 2 (Y = +0.54m)
+                FeedAim(root.transform.position + new Vector3(0f, 0.54f, 3.2f), false);
+                bool sawPreview = false;
+                for (int i = 0; i < 25; i++)
+                {
+                    FeedAim(root.transform.position + new Vector3(0f, 0.54f, 3.2f), true);
+                    sawPreview |= move.TryGetTeleportPreview(out _, out _);
+                }
+                Require(sawPreview, "选点传送指向天仪二层台面(+0.54m)时必须展示有效落点预览");
+                Require(warps == 1 && Mathf.Abs(rig.transform.localPosition.y - 0.54f) < 0.03f,
+                    $"选点传送应顺利登上二层高台(+0.54m)，实际 warps={warps}, y={rig.transform.localPosition.y:F3}");
+
+                // 2) Teleport back down to Tier 1 (Y = 0)
+                for (int i = 0; i < 8; i++) FeedAim(root.transform.position, false);
+                for (int i = 0; i < 25; i++) FeedAim(root.transform.position, true);
+                Require(warps == 2 && Mathf.Abs(rig.transform.localPosition.y) < 0.03f,
+                    $"选点传送应支持从高台返回一层地面，实际 warps={warps}, y={rig.transform.localPosition.y:F3}");
+
+                // 3) Wall-blocked landing must still be rejected
+                for (int i = 0; i < 8; i++) FeedAim(root.transform.position + new Vector3(-3.0f, 0f, 0f), false);
+                for (int i = 0; i < 25; i++) FeedAim(root.transform.position + new Vector3(-3.0f, 0f, 0f), true);
+                Require(warps == 2 && rig.transform.localPosition.x > -1.0f,
+                    "选点传送仍须严格拦截穿墙落点");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
         static (SealFrame frame, List<SealFeature> features) SyntheticCurls(double t, float index, float middle, float ring, float pinky)

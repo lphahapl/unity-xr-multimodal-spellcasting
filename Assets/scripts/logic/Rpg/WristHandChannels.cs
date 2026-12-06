@@ -84,7 +84,7 @@ namespace NarutoVR.SealCombat.Rpg
         static void SetRay(ref PlayerHandObservation f,Pose aim,Vector3 wrist,string source)
         {
             if (!LinearRpgController.PointerPoseNearHand(aim,wrist)) return;
-            f.rayOrigin=aim.position;
+            f.rayOrigin=wrist;
             f.rayDirection=aim.rotation*Vector3.forward;
             f.rayValid=true;
             f.raySource=source;

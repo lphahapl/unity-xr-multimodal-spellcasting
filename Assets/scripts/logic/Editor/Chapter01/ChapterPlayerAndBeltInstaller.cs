@@ -195,6 +195,7 @@ namespace NarutoVR.Editor
                 {
                     if (!interactable) continue;
                     interactable.defaultPlayer = installed.Player;
+                    if (!interactable.registerWithHandPickup) continue;
                     interactable.nearReach = Mathf.Max(interactable.nearReach,
                         interactable is PlumbPendulumInteractable ? 0.40f : 0.32f);
                     EnsureClearPickupAnchor(interactable);

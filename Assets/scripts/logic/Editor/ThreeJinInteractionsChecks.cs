@@ -30,7 +30,9 @@ namespace NarutoVR.SealCombat.Editor
             int passed = 0;
             Check("PlumbPendulumInteractable 轻拨起摆、阻尼振荡与 Swung 事件", VerifyPlumbPendulum, ref passed);
             Check("PlumbPendulumInteractable 手部抓拉-撒手切向自由摆动与阻尼衰减", VerifyPlumbGrabPullRelease, ref passed);
+            Check("PlumbRopeChainDriver 7 骨骼蒙皮麻绳 Verlet 柔性弯折与铜锤跟随校验", VerifyPlumbMultiBoneRopeDriver, ref passed);
             Check("LeverScaleBalanceController 与砝码/刻度钩杠杆力矩、垂向保平、定衡节点与 Balanced 事件", VerifyLeverScale, ref passed);
+            Check("LeverScaleBalanceController 三砝码无虚重等臂（0.10+0.20==0.30）与不等重比例倾转校验", VerifyThreeWeightEqualArmBalance, ref passed);
             Check("LeverScaleWeightInteractable 手部抓取-悬空卸力-拖放吸附（左盘/右钩/石案）", VerifyWeightGrabDragDrop, ref passed);
             Check("SightingScopeInteractable 预设循环、限位平滑转向与 Aimed 事件", VerifySightingScope, ref passed);
             Check("WaterwheelRotator 按 RPM 与传动比驱动水车与齿轮", VerifyWaterwheelRotator, ref passed);
@@ -122,6 +124,88 @@ namespace NarutoVR.SealCombat.Editor
             {
                 sub?.Dispose();
                 Obj.DestroyImmediate(go);
+            }
+        }
+
+        static void VerifyPlumbMultiBoneRopeDriver()
+        {
+            var root = new GameObject("PlumbMultiBoneRopeTest");
+            Mesh ropeMesh = null;
+            try
+            {
+                var pivot = new GameObject("Plumb_Cord_And_Bob");
+                pivot.transform.SetParent(root.transform, false);
+                pivot.transform.position = new Vector3(0f, 1.10f, 0f);
+
+                var bobAnchor = new GameObject("PlumbBobAnchor");
+                bobAnchor.transform.SetParent(pivot.transform, false);
+                bobAnchor.transform.localPosition = new Vector3(0f, -0.26f, 0f);
+
+                var plumb = pivot.AddComponent<PlumbPendulumInteractable>();
+                plumb.pendulumPivot = pivot.transform;
+                plumb.bobPoint = bobAnchor.transform;
+                plumb.cordLength = 0.26f;
+                plumb.enableHandBrush = false;
+
+                var ropeRoot = new GameObject("PlumbRope_SkinnedRoot");
+                ropeRoot.transform.SetParent(root.transform, false);
+                ropeRoot.transform.position = pivot.transform.position;
+
+                const int boneCount = 7;
+                const float ropeLen = 0.20f;
+                var bones = new Transform[boneCount];
+                for (int i = 0; i < boneCount; i++)
+                {
+                    var b = new GameObject($"RopeBone_{i}");
+                    b.transform.SetParent(ropeRoot.transform, false);
+                    b.transform.localPosition = new Vector3(0f, -(i / (float)(boneCount - 1)) * ropeLen, 0f);
+                    bones[i] = b.transform;
+                }
+
+                ropeMesh = PlumbRopeChainDriver.BuildProceduralRopeMesh(boneCount, ropeLen);
+                Assert(ropeMesh != null && ropeMesh.vertexCount > 30 && ropeMesh.bindposes.Length == boneCount && ropeMesh.boneWeights.Length == ropeMesh.vertexCount,
+                    "BuildProceduralRopeMesh 必须生成有效顶点、7 根 bindposes 与完整 boneWeights");
+
+                var smrGo = new GameObject("RopeSMR");
+                smrGo.transform.SetParent(ropeRoot.transform, false);
+                var smr = smrGo.AddComponent<SkinnedMeshRenderer>();
+                smr.sharedMesh = ropeMesh;
+                smr.bones = bones;
+                smr.rootBone = bones[0];
+
+                var bobVisual = new GameObject("PlumbBob_Visual");
+                bobVisual.transform.SetParent(ropeRoot.transform, false);
+
+                var driver = pivot.AddComponent<PlumbRopeChainDriver>();
+                driver.pendulum = plumb;
+                driver.topAnchor = ropeRoot.transform;
+                driver.bobAnchor = bobAnchor.transform;
+                driver.bobVisual = bobVisual.transform;
+                driver.ropeBones = bones;
+                driver.ropeLength = ropeLen;
+                driver.InitializeChain();
+
+                // 轻拨后推进多帧，验证顶部骨骼固定不动、末端骨骼随锤摆动、中间骨骼自然弯折跟随
+                Assert(plumb.OnInteract(InteractionContext.Scripted(origin: new Vector3(0f, 0.85f, -0.8f))), "悬锤轻拨应成功");
+                for (int i = 0; i < 15; i++)
+                {
+                    plumb.TickPendulum(0.02f);
+                    driver.StepSimulation(0.02f);
+                }
+
+                Assert(Vector3.Distance(driver.GetBoneWorldPosition(0), ropeRoot.transform.position) < 0.001f,
+                    "第 0 根顶骨必须牢牢锚定在挂环位置");
+                float midLateral = new Vector2(driver.GetBoneWorldPosition(3).x, driver.GetBoneWorldPosition(3).z).magnitude;
+                float endLateral = new Vector2(driver.GetBoneWorldPosition(boneCount - 1).x, driver.GetBoneWorldPosition(boneCount - 1).z).magnitude;
+                Assert(midLateral > 0.002f && endLateral > midLateral,
+                    $"多骨绳链在摆动中应由顶到底平滑偏摆（mid={midLateral:F4}, end={endLateral:F4}）");
+                Assert(Vector3.Distance(bobVisual.transform.position, driver.GetBoneWorldPosition(boneCount - 1)) < 0.002f,
+                    "铜锤视觉节点必须紧贴末端绳骨");
+            }
+            finally
+            {
+                if (ropeMesh) Obj.DestroyImmediate(ropeMesh);
+                Obj.DestroyImmediate(root);
             }
         }
 
@@ -642,6 +726,82 @@ namespace NarutoVR.SealCombat.Editor
             finally
             {
                 sub?.Dispose();
+                Obj.DestroyImmediate(scaleRoot);
+            }
+        }
+
+        static void VerifyThreeWeightEqualArmBalance()
+        {
+            var scaleRoot = new GameObject("PlumbScaleEqualArm");
+            var beamGo = new GameObject("Scale_Beam");
+            var leftPanGo = new GameObject("Scale_Pan");
+            var rightHangerGo = new GameObject("Scale_RightHanger");
+            var smallGo = new GameObject("Weight_Small");
+            var mediumGo = new GameObject("Weight_Medium");
+            var largeGo = new GameObject("Weight_Large");
+
+            try
+            {
+                beamGo.transform.SetParent(scaleRoot.transform, false);
+                leftPanGo.transform.SetParent(scaleRoot.transform, false);
+                rightHangerGo.transform.SetParent(scaleRoot.transform, false);
+                smallGo.transform.SetParent(scaleRoot.transform, false);
+                mediumGo.transform.SetParent(scaleRoot.transform, false);
+                largeGo.transform.SetParent(scaleRoot.transform, false);
+
+                leftPanGo.transform.localPosition = new Vector3(-0.274f, 0.85f, 0f);
+                rightHangerGo.transform.localPosition = new Vector3(0.274f, 0.85f, 0f);
+                // 模拟实际场景中砝码初始停在石案上（紧邻右挂钩下方约 0.10m）
+                smallGo.transform.localPosition = new Vector3(0.28f, 0.75f, 0f);
+                mediumGo.transform.localPosition = new Vector3(0.36f, 0.75f, 0f);
+                largeGo.transform.localPosition = new Vector3(0.44f, 0.75f, 0f);
+
+                var scale = scaleRoot.AddComponent<LeverScaleBalanceController>();
+                scale.scaleBeam = beamGo.transform;
+                scale.leftPan = leftPanGo.transform;
+                scale.rightHanger = rightHangerGo.transform;
+                scale.leftArmLength = 0.274f;
+                scale.rightNotchDistances = new[] { 0.137f, 0.1827f, 0.274f, 0.411f };
+                scale.activeNotchIndex = 2;
+                scale.leftPanTareMass = 0f;
+
+                LeverScaleWeightInteractable AddW(GameObject go, float m, string lbl)
+                {
+                    var w = go.AddComponent<LeverScaleWeightInteractable>();
+                    w.scale = scale;
+                    w.massKg = m;
+                    w.weightLabel = lbl;
+                    scale.RegisterWeight(w);
+                    return w;
+                }
+
+                var small = AddW(smallGo, 0.10f, "小砝码");
+                var medium = AddW(mediumGo, 0.20f, "中砝码");
+                var large = AddW(largeGo, 0.30f, "大砝码");
+
+                // 1) 空盘静态停在桌面：不得误计重，秤杆稳居 0° 且未定衡
+                for (int i = 0; i < 40; i++) scale.TickBalance(0.02f);
+                Assert(Mathf.Approximately(scale.LeftLoadedMass, 0f) && Mathf.Approximately(scale.RightLoadedMass, 0f),
+                    "桌面静置的砝码不得被误计入秤盘质量");
+                Assert(Mathf.Abs(scale.BeamAngleDegrees) < 0.05f && !scale.IsBalanced,
+                    $"空盘状态应水平归零且不触发定衡（当前={scale.BeamAngleDegrees:F2}°）");
+
+                // 2) 不等重：左盘小砝码(0.10) vs 右钩大砝码(0.30) -> 右侧更重应右倾（负角）
+                small.PlaceOnLeftPan();
+                large.PlaceOnRightHanger();
+                for (int i = 0; i < 60; i++) scale.TickBalance(0.02f);
+                Assert(scale.BeamAngleDegrees < -10f && !scale.IsBalanced,
+                    $"左轻(0.10)右重(0.30)应明显右倾（当前={scale.BeamAngleDegrees:F2}°）");
+
+                // 3) 等臂等重：左盘补入中砝码(0.10+0.20=0.30) vs 右钩大砝码(0.30) -> 归平 0° 并定衡
+                medium.PlaceOnLeftPan();
+                Assert(Mathf.Abs(scale.NetTorque) < 0.0001f, "0.10+0.20 与 0.30 在等臂刻度下净力矩必须为 0");
+                for (int i = 0; i < 100; i++) scale.TickBalance(0.02f);
+                Assert(scale.IsBalanced && Mathf.Abs(scale.BeamAngleDegrees) < 0.2f,
+                    $"左(0.10+0.20)右(0.30)等臂配平后应稳归 0° 并定衡（当前={scale.BeamAngleDegrees:F2}°）");
+            }
+            finally
+            {
                 Obj.DestroyImmediate(scaleRoot);
             }
         }

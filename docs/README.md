@@ -6,6 +6,7 @@
 
 | 要做的事 | 入口 |
 |---|---|
+| **PICO 首章三进构建、回归与真机验收** | [PICO 三进构建与验收指南](guides/PICO_THREEJIN_BUILD_AND_TEST_ZH.md) · [首章三进重制场景](../Assets/Scene/Chapter01_ThreeJinWhitebox.unity) |
 | 试玩《考工律度》正式开场、配置教学与首谜 | [首章场景与接线](guides/CHAPTER01_AWAKENING_ZH.md) |
 | 接通头显 / 安装环境 / 排障 | [Steam Link](guides/STEAM_LINK_DEVELOPMENT_ZH.md) · [Unity/Quest 环境](guides/QUEST_SETUP.md) · [排障](guides/TRACKING_TROUBLESHOOTING_ZH.md) |
 | 开始 RPG 与操作 | [场景、资源和存档](guides/LINEAR_RPG_QUICKSTART_ZH.md) · [战斗/探索移动](guides/ENCOUNTER_LOCOMOTION_ZH.md) · [腕饰与教学卡](guides/WRIST_MENU_INTERACTION_DESIGN_ZH.md) |
@@ -44,8 +45,8 @@
 
 - 六工矩印中的规、矩、律已标定，准、绳、衡待采样。左手护盾使用单手衡印。[六种基础手印设计](architecture/SIX_SEAL_DESIGN_ZH.md) · [录制单手衡印](guides/SEAL_LAB_QUICKSTART_ZH.md#录制单手衡印)
 - 正式首章与首枚铜叶：[交接入口](architecture/开场教学与首枚铜叶/00_交接说明.md) · [室内教学](architecture/开场教学与首枚铜叶/01_室内教学流程.md) · [试炼室实景与交互](architecture/开场教学与首枚铜叶/08_试炼室制作与交互.md) · [窗庭远山扩建与实景](architecture/开场教学与首枚铜叶/07_校规庭与量水道制作单.md) · [外景路线与失度出图提示词](architecture/开场教学与首枚铜叶/04_室外场景与线性路线.md) · [同心合矩与方圆规印](architecture/开场教学与首枚铜叶/05_首枚铜叶解谜.md) · [外景三大重排方案比选](architecture/开场教学与首枚铜叶/09_外景三大重排方案比选.md)。
-- 第二章《断衡悬道》已建[独立 Unity 场景](../Assets/Scene/Chapter02_SuspendedPath.unity)，分区入口及实景截图见[美术场景搭建记录](architecture/第二章_断衡悬道/05_美术场景搭建.md)。白盒和成品交付使用 [V2.4 场景距离规格](architecture/第二章_断衡悬道/04_场景距离规格.md) · [可编辑规格书](architecture/第二章_断衡悬道/断衡悬道_V2.4_场景距离规格.docx) · [衡梁吊索与动线图](architecture/第二章_断衡悬道/断衡悬道_V2.4_衡梁吊索与动线.pdf)。早期参考保存在 [流程与玩法设计](architecture/第二章_断衡悬道/01_第二章流程与玩法设计.md)、[第一幕台本](architecture/第二章_断衡悬道/02_第一幕台本与对白表.csv)、[出图指南](architecture/第二章_断衡悬道/03_第二章关卡动线与出图指南.md) 和 [核心概念图集](visuals/20261121_chapter02_level_flow/README.md)。
-- [技能框架](architecture/SKILL_FRAMEWORK_AND_INTERACTION_ZH.md) · [扩展接口](architecture/EXTENSION_INTERFACES_ZH.md) · [玩家数据](architecture/PLAYER_DATA_DESIGN_ZH.md) · [线性 RPG 范围](architecture/LINEAR_RPG_DESIGN_ZH.md)。
+- 第二章《断衡悬道》已建[独立 Unity 场景](../Assets/Scene/Chapter02_SuspendedPath.unity)，分区入口及实景截图见[美术场景搭建记录](architecture/第二章_断衡悬道/05_美术场景搭建.md)，首领机制方案见[首领·太仪负衡偶机制设计（提案/未实现）](architecture/第二章_断衡悬道/06_首领_太仪负衡偶机制设计.md) · [首领与考场概念图集](visuals/20261206_ch02_boss_taiyi/README.md)。白盒和成品交付使用 [V2.4 场景距离规格](architecture/第二章_断衡悬道/04_场景距离规格.md) · [可编辑规格书](architecture/第二章_断衡悬道/断衡悬道_V2.4_场景距离规格.docx) · [衡梁吊索与动线图](architecture/第二章_断衡悬道/断衡悬道_V2.4_衡梁吊索与动线.pdf)。早期参考保存在 [流程与玩法设计](architecture/第二章_断衡悬道/01_第二章流程与玩法设计.md)、[第一幕台本](architecture/第二章_断衡悬道/02_第一幕台本与对白表.csv)、[出图指南](architecture/第二章_断衡悬道/03_第二章关卡动线与出图指南.md) 和 [核心概念图集](visuals/20261121_chapter02_level_flow/README.md)。
+- [技能框架](architecture/SKILL_FRAMEWORK_AND_INTERACTION_ZH.md) · [扩展接口](architecture/EXTENSION_INTERFACES_ZH.md) · [玩家数据](architecture/PLAYER_DATA_DESIGN_ZH.md) · [线性 RPG 范围](architecture/LINEAR_RPG_DESIGN_ZH.md) · [局部时间缩放架构设计（核心已实现）](architecture/TIME_SCALE_SYSTEM_DESIGN_ZH.md)。
 - [墨规笔试验场操作与画符设计](architecture/GLYPH_DESIGN_ZH.md#运行试验场) 更新于 2026-11-22。独立 GlyphLab 场景已接入主动千钧符和剧情方直之矩，可练习停笔辨符、连线推拉镇石和描符开栅。
 - [Quest/PICO 兼容](architecture/QUEST_PICO_COMPATIBILITY_PLAN_ZH.md) · [同房多人](architecture/MULTIPLAYER_LAN_PLAN_ZH.md) · [观众镜头](architecture/CAMERA_PRESENTATION_DESIGN_ZH.md)：保留原设计日期与契约；Quest 文档已标注原生语音后续接入，其余接口/跨平台/联网计划不因此视为已完成。
 
@@ -105,7 +106,7 @@
 ## 首章山间校院
 
 - [地编地形美化与风格指南（简明 Word 版）](美术需求/考工律度_地编地形美化与风格简明指南.docx) · [工程参数详解版](guides/TERRAIN_LEVEL_ART_STYLE_GUIDE_ZH.md)：面向地编的「界内稳 / 界外乱」地貌原则、先秦考工色板光照基线、三进水系/坡度/接地红线、`ExteriorTerrain` 与风动植被性能规范及防脚本覆盖流程。
-- [第一章 · 方案 Y 完整室外三进官署白盒说明与 7 视角渲染图](visuals/20261202_ch01_threejin_whitebox/README.md)：按战国秦汉三进官署制重建独立白盒场景 [Chapter01_ThreeJinWhitebox.unity](../Assets/Scene/Chapter01_ThreeJinWhitebox.unity)，沿用第一章外景群山雾效与现有建筑预制体，并划定预留外院 A/B/C。
+- [第一章 · 方案 Y 完整室外三进官署白盒说明与 7 视角渲染图](visuals/20261202_ch01_threejin_whitebox/README.md)：按战国秦汉三进官署制重建独立白盒场景 [Chapter01_ThreeJinWhitebox.unity](../Assets/Scene/Chapter01_ThreeJinWhitebox.unity)，沿用第一章外景群山雾效与现有建筑预制体，并划定预留外院 A/B/C。构建、6 套编辑模式批量检查与真机复测见 [PICO 三进构建与验收指南](guides/PICO_THREEJIN_BUILD_AND_TEST_ZH.md)。
 - [美术资产表与复用审查](美术需求/首章场景美术资产需求与缺口审查.xlsx) 收录首章所需资源、原工程中的对应资产、缺口与模型交付证据。
 - [山间校院场景、实拍与流程验证](visuals/20261119_courtyard_scene/场景验收.md) 提供独立 Unity 场景入口、初稿对照、玩家视角和测试记录。
 - [七区陈设定稿与物件特写](visuals/20261119_courtyard_furnishing_concepts/七区陈设.md) 收录每间房的定稿、陈设用途与选稿对照。[查看七区定稿总图](visuals/20261119_courtyard_furnishing_concepts/七区陈设定稿.jpg)。

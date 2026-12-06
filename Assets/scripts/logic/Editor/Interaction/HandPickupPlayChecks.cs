@@ -264,7 +264,8 @@ namespace NarutoVR.SealCombat.Editor
                 line.enabled && line.GetComponent<Oculus.Interaction.ConicalFrustum>());
             Check(marker && marker.positionCount > 2 && Vector3.Distance(marker.GetPosition(1), start) < .24f,
                   label + " visible world-space ray and endpoint on target");
-            // The tracked pointer is the primary ray. The finger can take over only on a miss.
+            // All interaction rays originate cleanly from the wrist (pointer.rayOrigin).
+            // Extending or curling the index finger must never hijack the ray or shift its origin to rightTip.
             var pointer = Pose(from, start, false);
             pointer.rayOrigin = from + head.right * .06f;
             pointer.rayDirection = (start - pointer.rayOrigin).normalized;
@@ -272,13 +273,12 @@ namespace NarutoVR.SealCombat.Editor
             picks.Evaluate(pointer, default, t);
             Check(picks.Highlighted(true) == item.transform &&
                   Vector3.Distance(marker.GetPosition(0), pointer.rayOrigin) < .001f,
-                  label + " tracked pointer hit draws from its actual origin");
+                  label + " wrist-anchored ray draws from its wrist origin");
             pointer.rightIndexDirection = (start - pointer.rightTip).normalized;
             pointer.rayDirection = -pointer.rightIndexDirection;
             picks.Evaluate(pointer, default, t);
-            Check(picks.Highlighted(true) == item.transform &&
-                  Vector3.Distance(marker.GetPosition(0), pointer.rightTip) < .001f,
-                  label + " missed pointer falls back to the straight index and its origin");
+            Check(picks.Highlighted(true) != item.transform,
+                  label + " missed wrist ray is not hijacked by the index fingertip");
             pointer.rightIndexRayValid = false;
             picks.Evaluate(pointer, default, t);
             Check(picks.Highlighted(true) != item.transform,
@@ -287,7 +287,7 @@ namespace NarutoVR.SealCombat.Editor
             picks.Evaluate(pointer, default, t);
             Check(picks.Highlighted(true) == item.transform &&
                   Vector3.Distance(marker.GetPosition(0), pointer.rayOrigin) < .001f,
-                  label + " bent index leaves the tracked pointer active");
+                  label + " bent index leaves the wrist-anchored pointer active");
             Vector3 beyond = from + head.forward * (p.pickupRayReach + 1f);
             Sample(true, beyond, start, false);
             Check(picks.Highlighted(true) != item.transform, label + " outside configured reach is unmarked");

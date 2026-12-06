@@ -1,9 +1,10 @@
+using NarutoVR.SealCombat.TimeScale;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
 {
     /// <summary>水车转轮与传动齿轮恒速驱动组件。</summary>
-    public sealed class WaterwheelRotator : MonoBehaviour
+    public sealed class WaterwheelRotator : MonoBehaviour, ITimeScalable
     {
         [Header("一、转动部件与参数")]
         [InspectorName("水车转轮（Waterwheel_Rotor）")] public Transform wheelRotor;
@@ -14,11 +15,40 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("环境水车音效（可选）")] public AudioSource ambientAudio;
 
         public float AccumulatedRotorDegrees { get; private set; }
+        public TimeScaleTargetMask TimeTargetCategory => TimeScaleTargetMask.SceneObject;
+        public float TimeFix { get; private set; } = 1f;
+        public TimeScaleCategory ActiveTimeCategory { get; private set; } = TimeScaleCategory.None;
+        public object ActiveTimeSource { get; private set; }
+
+        void OnEnable() => RegisterToTimeManager();
+
+        void OnDisable() => UnregisterFromTimeManager();
+
+        public void RegisterToTimeManager()
+        {
+            if (TimeManager.Instance is { } tm)
+                tm.Register(this);
+        }
+
+        public void UnregisterFromTimeManager()
+        {
+            if (TimeManager.HasInstance)
+                TimeManager.Instance.Unregister(this);
+            else
+                ApplyTimeScale(TimeScaleSnapshot.Normal);
+        }
+
+        public void ApplyTimeScale(in TimeScaleSnapshot snapshot)
+        {
+            TimeFix = Mathf.Max(0f, snapshot.Scale);
+            ActiveTimeCategory = snapshot.Category;
+            ActiveTimeSource = snapshot.Source;
+        }
 
         void Update()
         {
             if (Time.timeScale <= 0f) return;
-            TickRotation(Time.deltaTime);
+            TickRotation(Time.deltaTime * TimeFix);
         }
 
         /// <summary>按当前 RPM 与传动比推进水车及传动齿轮旋转；供 Update 与测试调用。</summary>

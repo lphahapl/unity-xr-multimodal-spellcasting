@@ -9,15 +9,15 @@ namespace NarutoVR.SealCombat.Rpg
     {
         [Header("三、砝码属性")]
         [InspectorName("所属天平控制器")] public LeverScaleBalanceController scale;
-        [InspectorName("质量（kg）"), Min(0.01f)] public float massKg = 0.25f;
+        [InspectorName("质量（kg）"), Min(0.01f)] public float massKg = 0.20f;
         [InspectorName("砝码名称")] public string weightLabel = "中砝码";
 
         [Header("四、自由抓放参数")]
         [InspectorName("启用手部抓取拖拽")] public bool enableHandDrag = true;
-        [InspectorName("左秤盘放置半径（米）"), Min(0.05f)] public float panSnapRadius = 0.22f;
-        [InspectorName("右秤钩挂接半径（米）"), Min(0.05f)] public float hangerSnapRadius = 0.22f;
-        [InspectorName("左盘盘面允许自由偏移半径（米）"), Min(0.01f)] public float panSurfaceSpreadRadius = 0.06f;
-        [InspectorName("桌面允许自由摆放半径（米）"), Min(0.10f)] public float tableFreeRestRadius = 0.65f;
+        [InspectorName("左秤盘放置半径（米）"), Min(0.05f)] public float panSnapRadius = 0.095f;
+        [InspectorName("右秤钩挂接半径（米）"), Min(0.05f)] public float hangerSnapRadius = 0.095f;
+        [InspectorName("左盘盘面允许自由偏移半径（米）"), Min(0.01f)] public float panSurfaceSpreadRadius = 0.035f;
+        [InspectorName("桌面允许自由摆放半径（米）"), Min(0.10f)] public float tableFreeRestRadius = 0.22f;
         [InspectorName("近距直抓半径（米）"), Min(0.05f)] public float directGrabRadius = 0.18f;
         [InspectorName("抓持丢失宽限（秒）"), Min(0.05f)] public float grabTrackLostGraceSeconds = 0.28f;
 
@@ -25,6 +25,7 @@ namespace NarutoVR.SealCombat.Rpg
         Vector3 initialWorldPosition;
         Quaternion initialWorldRotation = Quaternion.identity;
         bool tablePoseCaptured;
+        bool isOnTable = true;
 
         Transform attachedCarrier;
         Vector3 carrierLocalOffset;
@@ -36,6 +37,8 @@ namespace NarutoVR.SealCombat.Rpg
         LinearRpgController grabPlayer;
         double grabLostAt = double.NaN;
         Transform hoveredCarrier;
+        Transform lastHoveredCarrier;
+        double lastHoveredCarrierAt = double.NegativeInfinity;
         bool prevRightGraspActive;
         bool prevLeftGraspActive;
         LineRenderer dropIndicatorLine;
@@ -46,6 +49,8 @@ namespace NarutoVR.SealCombat.Rpg
         public bool IsGrabbed => isGrabbed;
         public bool IsOnLeftPan => scale && scale.leftPan && attachedCarrier == scale.leftPan;
         public bool IsOnRightHanger => scale && scale.rightHanger && attachedCarrier == scale.rightHanger;
+        internal bool AllowProximityWeighing =>
+            !isOnTable || (tablePoseCaptured && (transform.position - initialWorldPosition).sqrMagnitude > 0.0009f);
 
         protected override bool IsBusy => isGrabbed;
         protected override string InteractionVerb => "WeightMoved";
@@ -142,37 +147,46 @@ namespace NarutoVR.SealCombat.Rpg
         public void PlaceOnLeftPan(Vector3? dropWorldPos = null)
         {
             if (!scale || !scale.leftPan) return;
-            EnsureTablePoseCaptured();
-            attachedCarrier = scale.leftPan;
-
-            Vector3 baseOffset = scale.leftPanSeatLocalOffset;
+            Vector3 seatWorld = scale.GetLeftPanTargetWorldPosition();
+            Vector3 worldOffset;
             if (dropWorldPos.HasValue)
             {
-                Vector3 localDrop = scale.leftPan.InverseTransformPoint(dropWorldPos.Value);
-                Vector2 relXZ = new Vector2(localDrop.x - baseOffset.x, localDrop.z - baseOffset.z);
-                if (relXZ.magnitude > panSurfaceSpreadRadius)
-                    relXZ = relXZ.normalized * panSurfaceSpreadRadius;
-                carrierLocalOffset = new Vector3(baseOffset.x + relXZ.x, baseOffset.y, baseOffset.z + relXZ.y);
+                worldOffset = Vector3.ProjectOnPlane(dropWorldPos.Value - seatWorld, Vector3.up);
+                if (worldOffset.magnitude > panSurfaceSpreadRadius)
+                    worldOffset = worldOffset.normalized * panSurfaceSpreadRadius;
             }
             else
             {
                 int idx = scale.CountWeightsOnCarrier(scale.leftPan, this);
-                carrierLocalOffset = baseOffset + new Vector3((idx % 2) * 0.03f - 0.015f, (idx / 2) * 0.025f, 0f);
+                worldOffset = new Vector3((idx % 2) * 0.024f - 0.012f, (idx / 2) * 0.03f, 0f);
             }
 
-            SyncToCarrier(scale.UprightLeftPanWorldRotation);
-            scale.RecalculateSideMasses();
+            PlaceOnCarrier(scale.leftPan, seatWorld + worldOffset, scale.UprightLeftPanWorldRotation);
         }
 
-        /// <summary>直接将砝码挂到右秤钩并通知天平实时重算重量。</summary>
+        /// <summary>直接将砝码挂到右秤钩并通知天平实时重算重量（多枚砝码平铺于秤篮底部，避免空中竖向叠罗汉）。</summary>
         public void PlaceOnRightHanger()
         {
             if (!scale || !scale.rightHanger) return;
-            EnsureTablePoseCaptured();
-            attachedCarrier = scale.rightHanger;
+            Vector3 seatWorld = scale.GetRightHangerTargetWorldPosition();
             int idx = scale.CountWeightsOnCarrier(scale.rightHanger, this);
-            carrierLocalOffset = scale.rightHangerSeatLocalOffset + new Vector3(0f, -idx * 0.035f, 0f);
-            SyncToCarrier(scale.UprightRightHangerWorldRotation);
+            Vector3 worldOffset = idx switch
+            {
+                0 => Vector3.zero,
+                1 => new Vector3(0.022f, 0f, 0.010f),
+                2 => new Vector3(-0.022f, 0f, 0.010f),
+                _ => new Vector3(0f, 0f, -0.020f)
+            };
+            PlaceOnCarrier(scale.rightHanger, seatWorld + worldOffset, scale.UprightRightHangerWorldRotation);
+        }
+
+        void PlaceOnCarrier(Transform carrier, Vector3 targetWorldPos, Quaternion uprightWorldRotation)
+        {
+            EnsureTablePoseCaptured();
+            isOnTable = false;
+            attachedCarrier = carrier;
+            carrierLocalOffset = carrier.InverseTransformPoint(targetWorldPos);
+            SyncToCarrier(uprightWorldRotation);
             scale.RecalculateSideMasses();
         }
 
@@ -180,6 +194,7 @@ namespace NarutoVR.SealCombat.Rpg
         public void PlaceOnTable(Vector3? dropWorldPos = null)
         {
             EnsureTablePoseCaptured();
+            isOnTable = true;
             attachedCarrier = null;
             if (transform.parent != initialParent)
                 transform.SetParent(initialParent, true);
@@ -252,12 +267,16 @@ namespace NarutoVR.SealCombat.Rpg
                 return false;
 
             attachedCarrier = null;
+            isOnTable = false;
             isGrabbed = true;
             heldInLeft = left;
             this.grabbedWithFist = grabbedWithFist;
             grabClaim = newClaim;
             grabPlayer = ownerPlayer;
             grabLostAt = double.NaN;
+            hoveredCarrier = null;
+            lastHoveredCarrier = null;
+            lastHoveredCarrierAt = double.NegativeInfinity;
 
             scale.RecalculateSideMasses();
             UpdateGrabPose(handWorldPos, handRotation, 0f);
@@ -275,7 +294,12 @@ namespace NarutoVR.SealCombat.Rpg
                 targetRot = Quaternion.Slerp(transform.rotation, handRotation, rotBlend);
             }
             transform.SetPositionAndRotation(handWorldPos, targetRot);
-            hoveredCarrier = scale ? scale.ResolveCarrierAtPosition(handWorldPos, panSnapRadius, hangerSnapRadius) : null;
+            hoveredCarrier = scale ? scale.ResolveCarrierAtPosition(handWorldPos, panSnapRadius, hangerSnapRadius, generousVerticalDrop: true) : null;
+            if (hoveredCarrier)
+            {
+                lastHoveredCarrier = hoveredCarrier;
+                lastHoveredCarrierAt = Time.realtimeSinceStartupAsDouble;
+            }
             UpdateDropIndicatorVisual(hoveredCarrier);
         }
 
@@ -295,8 +319,21 @@ namespace NarutoVR.SealCombat.Rpg
             HideDropIndicator();
 
             Transform targetCarrier = scale
-                ? scale.ResolveCarrierAtPosition(transform.position, panSnapRadius, hangerSnapRadius)
+                ? scale.ResolveCarrierAtPosition(transform.position, panSnapRadius, hangerSnapRadius, generousVerticalDrop: true)
                 : null;
+            // 松手瞬间张指易产生 3~5cm 抖动：若 0.24s 内刚锁中秤盘/秤钩且仍在 1.45x 吸附圈内，则稳态落盘防误飞回桌面
+            if (!targetCarrier && scale && lastHoveredCarrier &&
+                Time.realtimeSinceStartupAsDouble - lastHoveredCarrierAt <= 0.24)
+            {
+                Vector3 seat = scale.GetCarrierTargetWorldPosition(lastHoveredCarrier);
+                float maxR = (lastHoveredCarrier == scale.leftPan ? panSnapRadius : hangerSnapRadius) * 1.45f;
+                float horiz = Vector2.Distance(new Vector2(transform.position.x, transform.position.z), new Vector2(seat.x, seat.z));
+                float dy = transform.position.y - seat.y;
+                if (horiz <= maxR && dy >= -0.10f && dy <= 0.26f)
+                    targetCarrier = lastHoveredCarrier;
+            }
+            lastHoveredCarrier = null;
+            lastHoveredCarrierAt = double.NegativeInfinity;
 
             if (scale && targetCarrier == scale.leftPan)
                 PlaceOnLeftPan(transform.position);
@@ -362,9 +399,7 @@ namespace NarutoVR.SealCombat.Rpg
             grabLostAt = double.NaN;
             bool shouldRelease = grabbedWithFist
                 ? (!hand.rightClosed && (!hand.pinchValid || hand.PinchUp(.054f)))
-                : (hand.pinchValid ? hand.PinchUp(.054f) : !hand.rightClosed);
-            if (hand.rightOpen && !hand.PinchDown(.040f))
-                shouldRelease = true;
+                : (hand.pinchValid ? hand.PinchUp(.054f) : (!hand.rightClosed || hand.rightOpen));
 
             if (shouldRelease)
             {
@@ -398,6 +433,7 @@ namespace NarutoVR.SealCombat.Rpg
                     Vector3 pt = ResolveGrabPoint(right, anchorPos);
                     float dist = Mathf.Min(Vector3.Distance(pt, anchorPos), Vector3.Distance(pt, transform.position));
                     if (PlayerHandObservation.Finite(pt) && dist <= directGrabRadius &&
+                        scale.IsClosestWeightToPoint(this, pt) &&
                         TryBeginGrab(pt, ResolveGrabRotation(right, transform.rotation), left: false, player, grabbedWithFist: !right.PinchDown(.042f), now))
                     {
                         prevRightGraspActive = true;
@@ -418,6 +454,7 @@ namespace NarutoVR.SealCombat.Rpg
                     Vector3 pt = ResolveGrabPoint(left, anchorPos);
                     float dist = Mathf.Min(Vector3.Distance(pt, anchorPos), Vector3.Distance(pt, transform.position));
                     if (PlayerHandObservation.Finite(pt) && dist <= directGrabRadius &&
+                        scale.IsClosestWeightToPoint(this, pt) &&
                         TryBeginGrab(pt, ResolveGrabRotation(left, transform.rotation), left: true, player, grabbedWithFist: !left.PinchDown(.042f), now))
                     {
                         prevLeftGraspActive = true;
@@ -453,10 +490,8 @@ namespace NarutoVR.SealCombat.Rpg
                 dropIndicatorLine.receiveShadows = false;
             }
 
-            Vector3 center = carrier == scale.leftPan
-                ? scale.GetLeftPanTargetWorldPosition()
-                : scale.GetRightHangerTargetWorldPosition();
-            const float radius = 0.065f;
+            Vector3 center = scale.GetCarrierTargetWorldPosition(carrier);
+            float radius = carrier == scale.leftPan ? 0.055f : 0.042f;
             dropIndicatorLine.enabled = true;
             for (int i = 0; i < 24; i++)
             {

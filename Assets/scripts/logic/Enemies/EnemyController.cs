@@ -187,19 +187,20 @@ namespace NarutoVR.SealCombat.Enemies
         /// <summary>暂停/演出/死亡均可显式调用。恢复不会重播已触发的首次发现事件。</summary>
         public void SetSuspended(bool value)
         {
-            if (value) ResetDodgeTime();
+            if (value) ReleaseTimePlayback();
             ++generation; suspended = value;
             if (stoneCarrier) stoneCarrier.SetCarrySuspended(value);
             summons?.SetSuspended(value);
             SetReactionPaused(value);
             SetDeathPlaybackSuspended(value);
+            if (!value && !IsDead) RefreshTimePlayback();
             if (value) { StopNavigation(); CancelAttack(); if (this && suspended) SetBehaviour(Behaviour.Suspended, "外部暂停"); }
         }
 
         public void ResetForSpawn()
         {
             if (retiredDeath || spawnLease?.Defeated == true) return;
-            ResetDodgeTime();
+            ReleaseTimePlayback();
             CancelDeathPlayback();
             SetReactionPaused(false);
             EnsureInitialized(); ++generation;
@@ -222,6 +223,7 @@ namespace NarutoVR.SealCombat.Enemies
             StopNavigation();
             if (animationValid) enemyObj.ResetAnimation();
             if (animationValid && stoneCarrier) stoneCarrier.BeginCarryPose(enemyObj.Animator);
+            SyncCurrentTimeScale();
             SetBehaviour(Behaviour.Idle, animationValid ? "等待目标或巡逻" : reason);
         }
 
@@ -254,7 +256,7 @@ namespace NarutoVR.SealCombat.Enemies
             if (!isActiveAndEnabled || (!playable && requested != EnemyReaction.Dead && !(requested == EnemyReaction.Hit && timedHitRemaining > 0)) ||
                 (int)reaction >= (int)requested) return false;
             int token = ++generation;
-            if (requested == EnemyReaction.Dead) { ResetDodgeTime(); SetReactionPaused(false); }
+            if (requested == EnemyReaction.Dead) { ReleaseTimePlayback(); SetReactionPaused(false); }
             reaction = requested; reactionElapsed = 0; reactionEntered = false;
             if (requested != EnemyReaction.Hit) timedHitRemaining = 0;
             if (requested == EnemyReaction.Dead) EndSummons();

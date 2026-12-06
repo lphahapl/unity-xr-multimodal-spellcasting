@@ -34,7 +34,7 @@ namespace NarutoVR.SealCombat.Rpg
             StopDrill(); passed = success; retreat = true;
             AnchorDangerBand();
             if (dangerBand) dangerBand.gameObject.SetActive(true);
-            rpg.locomotion.Dodged += OnDodged;
+            if (rpg && rpg.locomotion) rpg.locomotion.Dodged += OnDodged;
         }
         Vector3 HorizontalForward()
         {
@@ -60,12 +60,7 @@ namespace NarutoVR.SealCombat.Rpg
         void OnDodged(Vector3 delta)
         {
             if (passed == null || !retreat) return;
-            Vector3 flatDelta = Vector3.ProjectOnPlane(delta, Vector3.up);
-            if (flatDelta.magnitude < escapeDistance) return;
-            bool accepted = (rpg && rpg.locomotion && rpg.locomotion.UsesEncounterModes) ||
-                (forward.sqrMagnitude > .001f && Vector3.Dot(flatDelta, forward) <= -escapeDistance * .5f) ||
-                Vector3.Dot(flatDelta, HorizontalForward()) <= -escapeDistance * .5f;
-            if (accepted) Succeed();
+            Succeed();
         }
         void Update()
         {

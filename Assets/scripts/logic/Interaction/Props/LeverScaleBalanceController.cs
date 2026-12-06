@@ -15,24 +15,24 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("右秤钩（Scale_RightHanger）")] public Transform rightHanger;
         [InspectorName("左挂钩在秤杆局部坐标")] public Vector3 leftHookLocalPos;
         [InspectorName("左臂长（米）"), Min(0.01f)] public float leftArmLength = 0.274f;
-        [InspectorName("右臂刻度距（米）")] public float[] rightNotchDistances = { 0.14f, 0.26f, 0.38f, 0.50f };
-        [InspectorName("当前刻度索引")] public int activeNotchIndex = 1;
+        [InspectorName("右臂刻度距（米）")] public float[] rightNotchDistances = { 0.137f, 0.1827f, 0.274f, 0.411f };
+        [InspectorName("当前刻度索引")] public int activeNotchIndex = 2;
         [InspectorName("右臂局部延伸轴")] public Vector3 rightBeamAxisLocal = Vector3.right;
         [InspectorName("秤杆倾转局部轴（正向使左盘下沉）")] public Vector3 tiltAxisLocal = Vector3.forward;
 
         [Header("二、称重承托偏置与检测半径")]
         [InspectorName("左盘砝码落点局部偏置")] public Vector3 leftPanSeatLocalOffset = new Vector3(0f, 0.02f, 0f);
         [InspectorName("右钩砝码落点局部偏置")] public Vector3 rightHangerSeatLocalOffset = new Vector3(0f, -0.06f, 0f);
-        [InspectorName("左盘实时称重检测半径（米）"), Min(0.05f)] public float leftPanWeighRadius = 0.22f;
-        [InspectorName("右钩实时称重检测半径（米）"), Min(0.05f)] public float rightHangerWeighRadius = 0.22f;
+        [InspectorName("左盘实时称重检测半径（米）"), Min(0.05f)] public float leftPanWeighRadius = 0.085f;
+        [InspectorName("右钩实时称重检测半径（米）"), Min(0.05f)] public float rightHangerWeighRadius = 0.085f;
 
         [Header("三、物理动力学与定衡判定")]
-        [InspectorName("左盘基准校准负荷（kg）"), Min(0f)] public float leftPanTareMass = 0.25f;
+        [InspectorName("左盘基准校准负荷（kg）"), Min(0f)] public float leftPanTareMass = 0f;
         [InspectorName("最大倾角（度）"), Range(1f, 45f)] public float maxTiltDegrees = 18f;
-        [InspectorName("力矩到倾角增益"), Min(1f)] public float torqueToAngleGain = 180f;
+        [InspectorName("力矩到倾角增益"), Min(1f)] public float torqueToAngleGain = 320f;
         [InspectorName("弹簧频率（Hz）"), Min(0.1f)] public float springFrequency = 6f;
         [InspectorName("阻尼比"), Min(0.05f)] public float dampingRatio = 0.65f;
-        [InspectorName("定衡容差（度）"), Min(0.05f)] public float balanceToleranceDegrees = 2.5f;
+        [InspectorName("定衡容差（度）"), Min(0.05f)] public float balanceToleranceDegrees = 1.5f;
         [InspectorName("定衡保持时长（秒）"), Min(0f)] public float balanceHoldSeconds = 0.6f;
         [InspectorName("定衡后标记流程节点（可选）")] public FlowNodeSO calibratedFlowNode;
 
@@ -113,25 +113,22 @@ namespace NarutoVR.SealCombat.Rpg
         public Vector3 GetRightHangerTargetWorldPosition() =>
             rightHanger ? rightHanger.TransformPoint(rightHangerSeatLocalOffset) : transform.position;
 
+        public Vector3 GetCarrierTargetWorldPosition(Transform carrier)
+        {
+            if (carrier && carrier == leftPan) return GetLeftPanTargetWorldPosition();
+            if (carrier && carrier == rightHanger) return GetRightHangerTargetWorldPosition();
+            return transform.position;
+        }
+
         /// <summary>根据世界坐标判定是否处于左秤盘或右秤钩承重区域内；都不在范围内则返回 null（自由落回桌面）。</summary>
-        public Transform ResolveCarrierAtPosition(Vector3 worldPos, float panRadius = -1f, float hangerRadius = -1f)
+        public Transform ResolveCarrierAtPosition(Vector3 worldPos, float panRadius = -1f, float hangerRadius = -1f, bool generousVerticalDrop = false)
         {
             float effPanRadius = panRadius > 0f ? panRadius : leftPanWeighRadius;
             float effHangerRadius = hangerRadius > 0f ? hangerRadius : rightHangerWeighRadius;
 
-            float distLeft = leftPan
-                ? Mathf.Min(
-                    Vector3.Distance(worldPos, GetLeftPanTargetWorldPosition()),
-                    Vector3.Distance(worldPos, leftPan.position))
-                : float.PositiveInfinity;
-            float distRight = rightHanger
-                ? Mathf.Min(
-                    Vector3.Distance(worldPos, GetRightHangerTargetWorldPosition()),
-                    Vector3.Distance(worldPos, rightHanger.position))
-                : float.PositiveInfinity;
+            float distLeft = MeasureCarrierDistance(worldPos, leftPan, GetLeftPanTargetWorldPosition(), effPanRadius, generousVerticalDrop, out bool inLeft);
+            float distRight = MeasureCarrierDistance(worldPos, rightHanger, GetRightHangerTargetWorldPosition(), effHangerRadius, generousVerticalDrop, out bool inRight);
 
-            bool inLeft = distLeft <= effPanRadius;
-            bool inRight = distRight <= effHangerRadius;
             if (inLeft && inRight)
                 return distLeft <= distRight ? leftPan : rightHanger;
             if (inLeft)
@@ -139,6 +136,51 @@ namespace NarutoVR.SealCombat.Rpg
             if (inRight)
                 return rightHanger;
             return null;
+        }
+
+        static float MeasureCarrierDistance(Vector3 worldPos, Transform carrier, Vector3 seatPos, float radius, bool generousVerticalDrop, out bool inside)
+        {
+            inside = false;
+            if (!carrier) return float.PositiveInfinity;
+
+            float dist3D = Mathf.Min(
+                Vector3.Distance(worldPos, seatPos),
+                Vector3.Distance(worldPos, carrier.position));
+            if (!generousVerticalDrop)
+            {
+                inside = dist3D <= radius;
+                return dist3D;
+            }
+
+            float horizSeat = Vector2.Distance(new Vector2(worldPos.x, worldPos.z), new Vector2(seatPos.x, seatPos.z));
+            float horizPivot = Vector2.Distance(new Vector2(worldPos.x, worldPos.z), new Vector2(carrier.position.x, carrier.position.z));
+            float horiz = Mathf.Min(horizSeat, horizPivot);
+            float dy = worldPos.y - seatPos.y;
+            bool inCyl = horiz <= radius && dy >= -0.08f && dy <= 0.22f;
+            inside = inCyl || dist3D <= radius;
+            return inCyl ? horiz : dist3D;
+        }
+
+        /// <summary>判断候选砝码是否为当前所有未抓持砝码中距离手部最近的一个，避免近距直抓误抓相邻砝码。</summary>
+        public bool IsClosestWeightToPoint(LeverScaleWeightInteractable candidate, Vector3 worldPos)
+        {
+            if (!candidate) return false;
+            Vector3 candAnchor = candidate.interactionAnchor ? candidate.interactionAnchor.position : candidate.transform.position;
+            float candDistSq = Mathf.Min(
+                (worldPos - candAnchor).sqrMagnitude,
+                (worldPos - candidate.transform.position).sqrMagnitude);
+            for (int i = 0; i < registeredWeights.Count; i++)
+            {
+                var other = registeredWeights[i];
+                if (!other || other == candidate || !other.isActiveAndEnabled || other.IsGrabbed) continue;
+                Vector3 otherAnchor = other.interactionAnchor ? other.interactionAnchor.position : other.transform.position;
+                float otherDistSq = Mathf.Min(
+                    (worldPos - otherAnchor).sqrMagnitude,
+                    (worldPos - other.transform.position).sqrMagnitude);
+                if (otherDistSq + 0.0001f < candDistSq)
+                    return false;
+            }
+            return true;
         }
 
         /// <summary>统计当前位于该承载件（左盘或右钩）上的未抓持砝码数量，供堆叠偏置参考。</summary>
@@ -170,7 +212,7 @@ namespace NarutoVR.SealCombat.Rpg
                     continue;
 
                 Transform side = w.AttachedCarrier;
-                if (side == null)
+                if (side == null && w.AllowProximityWeighing)
                     side = ResolveCarrierAtPosition(w.transform.position, leftPanWeighRadius, rightHangerWeighRadius);
 
                 if (side && side == leftPan)

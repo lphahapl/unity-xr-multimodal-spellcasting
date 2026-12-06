@@ -65,6 +65,7 @@ namespace NarutoVR.SealCombat
         public SkillMatchEngine Engine { get; private set; }
         const string SealHintsPreference = "NarutoVR.SealHints.Enabled";
         SealSequenceHintView sealHintView;
+        string teachingHintSkillId;
         [InspectorName("结印候选面板预制体（可选）")] public SealHintPanel sealHintsPrefab;
         public bool SealHintsEnabled { get; private set; } = true;
         public void SetSealHintsEnabled(bool enabled)
@@ -73,6 +74,34 @@ namespace NarutoVR.SealCombat
             PlayerPrefs.SetInt(SealHintsPreference, enabled ? 1 : 0);
             PlayerPrefs.Save();
             if (!enabled) sealHintView?.Dismiss();
+        }
+        internal void SetTeachingHintSkill(string skillId)
+        {
+            teachingHintSkillId = string.IsNullOrWhiteSpace(skillId) ? null : skillId.Trim();
+            SyncTeachingHint();
+        }
+        internal void ClearTeachingHintSkill()
+        {
+            teachingHintSkillId = null;
+            sealHintView?.SetTeachingSkill(null);
+        }
+        void SyncTeachingHint()
+        {
+            if (sealHintView == null) return;
+            SkillDefinition found = null;
+            if (!string.IsNullOrEmpty(teachingHintSkillId))
+            {
+                foreach (var skill in AvailableSkills)
+                    if (skill && string.Equals(skill.skillId, teachingHintSkillId, StringComparison.OrdinalIgnoreCase))
+                    { found = skill; break; }
+                if (!found)
+                {
+                    foreach (var skill in ConfiguredSkills)
+                        if (skill && string.Equals(skill.skillId, teachingHintSkillId, StringComparison.OrdinalIgnoreCase))
+                        { found = skill; break; }
+                }
+            }
+            sealHintView.SetTeachingSkill(found);
         }
         public event Action<string,double> SealConfirmed;
         [InspectorName("稳定成印时（印名）")] public UnityEngine.Events.UnityEvent<string> onSealConfirmed = new();
@@ -271,6 +300,7 @@ namespace NarutoVR.SealCombat
             view = ConfiguredView;
             if (view) view.Bind(this);
             if (Application.isPlaying) sealHintView ??= new SealSequenceHintView(this);
+            SyncTeachingHint();
             Subscribe();
             Report($"技能训练已启动：{Recipes.Count} 个有效配方。取消口令：{Engine.CancelPhrase}。");
         }
@@ -304,11 +334,13 @@ namespace NarutoVR.SealCombat
             Engine.SealConfirmed += ForwardSeal;
             Engine.Tick(InputNow);
             voicePhrases=Engine.SpokenPhrases.Append(Engine.CancelPhrase).ToArray();
+            SyncTeachingHint();
         }
 
         // 调用方先停用组件，OnDisable 已退订传输和表现。本次装配之后只接纳新输入。
         internal void DetachPlayerMatcher()
         {
+            teachingHintSkillId = null;
             sealHintView?.Clear();
             if (effects) effects.CurrentSealHeld = null;
             if (Engine != null) Engine.SealConfirmed -= ForwardSeal;
@@ -512,6 +544,7 @@ namespace NarutoVR.SealCombat
         private void ResetInputLifecycle()
         {
             sealHintView?.Clear();
+            SyncTeachingHint();
             TraceCast("input_reset","暂停、恢复或重新启用：清除旧输入与临时效果");
             firstPlayerHandObservationAfter = InputNow;
             scheduledPhrase=null;RejectDeferredVoice("输入生命周期重置");ResetCancelGesture();Engine?.Reset(firstPlayerHandObservationAfter);effects?.ClearAll();
@@ -519,6 +552,7 @@ namespace NarutoVR.SealCombat
         private void OnApplicationPause(bool paused){applicationPaused=inputSuspended=paused;ResetInputLifecycle();}
         private void OnDisable()
         {
+            teachingHintSkillId = null;
             sealHintView?.Clear();
             scheduledPhrase=null;deferredVoice.Clear();ResetCancelGesture();
             if(voice){voice.Diagnostic-=TraceVoiceTransport;voice.PhraseReceived-=ReceiveVoice;voice.ConfigurePhrases(null);voice.ConfigureNativeCatalog(null);}

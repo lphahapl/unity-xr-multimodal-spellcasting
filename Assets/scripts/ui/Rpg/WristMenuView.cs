@@ -261,7 +261,19 @@ namespace NarutoVR.SealCombat.Rpg
             _lessonVoice.text = hasImage && lesson.Voice ? lesson.Voice.phrase : hasImage ? "保持手印" : lesson.Gesture && !lesson.HasAlternative ? SealName(lesson.Seals[0]) : "完整念出";
             _lessonAction.text = !string.IsNullOrEmpty(lesson.ActionHint) ? lesson.ActionHint : lesson.HasAlternative ? "两种方式任选其一" : "";
             string name = hasImage ? lesson.Seals[step] : null;
-            Texture texture = hasImage ? LoadSeal(name) : null;
+            Texture texture = null;
+            if (hasImage)
+            {
+                texture = LoadSeal(name);
+                if (!texture && lesson.Gesture)
+                {
+                    var profiles = lesson.Gesture.GetSealProfiles();
+                    if (step >= 0 && step < profiles.Length && profiles[step] && profiles[step].teachingSprite)
+                        texture = profiles[step].teachingSprite.texture;
+                }
+                if (!texture && reference && reference.teachingSprite)
+                    texture = reference.teachingSprite.texture;
+            }
             _sealArt.texture = texture;
             _sealArt.gameObject.SetActive(texture);
             if (texture)

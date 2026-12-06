@@ -1,0 +1,1782 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace NarutoVR.Editor
+{
+    public static class Chapter02V3WhiteboxBuilder
+    {
+        const string SourceScenePath = "Assets/Scene/Chapter02_SuspendedPath.unity";
+        const string TargetScenePath = "Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity";
+        const string WhiteboxRootName = "V3_第二章白盒拓展";
+        const string MatFolder = "Assets/Materials/Chapter02V3Whitebox";
+        const string TerrainMeshPath = "Assets/Materials/Chapter02V3Whitebox/V3_ValleyCanyonMesh.asset";
+        const string FunnelFloorMeshPath = "Assets/Materials/Chapter02V3Whitebox/V3_FunnelFloorMesh.asset";
+        const string OutputDir = "docs/visuals/20261206_ch02_v3_whitebox";
+        const string MenuRoot = "Tools/NarutoVR/第二章V3白盒/";
+
+        // Shared existing URP materials
+        const string MatQingHuiStonePath = "Assets/Materials/Chapter01/青灰石.mat";
+        const string MatDarkSlatePath = "Assets/Materials/Chapter01/石渠暗壁.mat";
+        const string MatTimberPath = "Assets/Materials/Chapter01/烟熏榆木.mat";
+        const string MatOldBronzePath = "Assets/Materials/Chapter01/旧铜.mat";
+        const string MatLimePath = "Assets/Materials/Chapter01/石灰墙.mat";
+        const string MatCourtyardStonePath = "Assets/Materials/Chapter01/CourtyardStone.mat";
+        const string MatWorkshopPavingPath = "Assets/Materials/Chapter01/WorkshopPaving.mat";
+        const string MatWorkshopWallPath = "Assets/Materials/Chapter01/WorkshopStoneWall.mat";
+        const string MatWarmMarkPath = "Assets/Materials/Chapter01/WarmSurveyMark.mat";
+        const string MatCliffFacesPath = "Assets/Art/Models/Exterior/MountainCraft/Materials/CliffFaces.mat";
+
+        // Reusable pre-Qin / Mountain prefabs (post-reorg paths)
+        const string PrefabRetainingWall = "Assets/Art/Prefabs/Buildings/ArchParts/青灰石挡土墙.prefab";
+        const string PrefabPillarBase = "Assets/Art/Prefabs/Buildings/ArchParts/雕石柱础.prefab";
+        const string PrefabRockA = "Assets/Art/Prefabs/Exterior/Rocks/风化崖岩甲.prefab";
+        const string PrefabRockB = "Assets/Art/Prefabs/Exterior/Rocks/风化崖岩乙.prefab";
+        const string PrefabRockCliff = "Assets/Art/Prefabs/Exterior/Rocks/风化绝壁岩.prefab";
+        const string PrefabRockRubble = "Assets/Art/Prefabs/Exterior/Rocks/山崖碎石堆.prefab";
+        const string PrefabBrokenWall = "Assets/Art/Prefabs/Exterior/Ruins/倾塌石墙段.prefab";
+        const string PrefabBrokenPier = "Assets/Art/Prefabs/Exterior/Ruins/脱榫石构方墩.prefab";
+        const string PrefabPineA = "Assets/Art/Prefabs/Exterior/Trees/北山松甲.prefab";
+        const string PrefabPineB = "Assets/Art/Prefabs/Exterior/Trees/北山松乙.prefab";
+        const string PrefabBronzeLamp = "Assets/Art/Prefabs/Props/WorkshopProps/先秦青铜豆灯.prefab";
+        const string PrefabCrate = "Assets/Art/Prefabs/Props/WorkshopProps/木板货箱.prefab";
+        const string PrefabSack = "Assets/Art/Prefabs/Props/WorkshopProps/平放粗麻袋.prefab";
+        const string PrefabBench = "Assets/Art/Prefabs/Props/WorkshopProps/工匠长木凳.prefab";
+        const string PrefabTripod = "Assets/Art/Prefabs/Props/WorkshopProps/青铜三足鼎.prefab";
+        const string PrefabCopperLeaf = "Assets/Art/Prefabs/Props/Zhunwang/CopperLeaves/勾股矩印.prefab";
+        const string PrefabStake = "Assets/Samples/ToolBeltItems/ChapterStakeGraybox.prefab";
+        const string PrefabCanJiOu = "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_AutoLOD.prefab";
+        const string PrefabZhiHuo = "Assets/Art/Prefabs/Monsters/ZhiHuoCanJi/ZhiHuoCanJi.prefab";
+        const string TaiyiFbxPath = "Assets/Art/Models/Monsters/TaiyiFuhengOu/TaiyiFuhengOu_Rigged.fbx";
+        const string TaiyiMatPath = "Assets/Art/Models/Monsters/TaiyiFuhengOu/Mat_TaiyiFuhengOu.mat";
+        const string TaiyiTexDir = "Assets/Art/Models/Monsters/TaiyiFuhengOu/Textures";
+        const string ArenaOctagonMeshPath = "Assets/Materials/Chapter02V3Whitebox/V3_ArenaOctagonMesh.asset";
+        const string PedestalFrustumMeshPath = "Assets/Materials/Chapter02V3Whitebox/V3_PedestalFrustumMesh.asset";
+
+        const float ValleyFloorY = -79.95f;
+        static readonly Vector2 FunnelStart = new Vector2(80.0f, 23.0f);
+        static readonly Vector2 FunnelEnd = new Vector2(7.5f, 52.0f);
+
+        static void GetFunnelFrame(out Vector2 axis, out Vector2 perp, out float axisYaw)
+        {
+            axis = (FunnelEnd - FunnelStart).normalized;
+            perp = new Vector2(-axis.y, axis.x); // +perp points SSW, -perp points NNE
+            axisYaw = -Mathf.Atan2(axis.y, axis.x) * Mathf.Rad2Deg;
+        }
+
+        static Vector3 FunnelWorldPos(float t, float perpOffset, float y = ValleyFloorY)
+        {
+            GetFunnelFrame(out _, out Vector2 perp, out _);
+            Vector2 p = Vector2.Lerp(FunnelStart, FunnelEnd, t) + perp * perpOffset;
+            return new Vector3(p.x, y, p.y);
+        }
+
+        sealed class Palette
+        {
+            public Material Stone;
+            public Material DarkSlate;
+            public Material Timber;
+            public Material Bronze;
+            public Material Lime;
+            public Material Courtyard;
+            public Material Paving;
+            public Material WorkshopWall;
+            public Material WarmMark;
+            public Material Cliff;
+            public Material CavernStone;
+            public Material BronzeGlow;
+            public Material EnemyMarker;
+            public Material SupplyAccent;
+            public Material BossBronze;
+            public Material DistantTower;
+            public Material IceBlueScale;
+            public Material PatinaBronze;
+        }
+
+        [MenuItem(MenuRoot + "一键生成V3白盒场景并出图", false, 1)]
+        public static void BuildAndCapture()
+        {
+            Directory.CreateDirectory(OutputDir);
+            var sb = new StringBuilder();
+            sb.AppendLine($"=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report ({DateTime.Now:yyyy-MM-dd HH:mm:ss zzz}) ===");
+
+            var palette = EnsurePalette();
+
+            var scene = EditorSceneManager.OpenScene(SourceScenePath, OpenSceneMode.Single);
+            if (!scene.IsValid())
+                throw new InvalidOperationException("Failed to open source scene: " + SourceScenePath);
+
+            EditorSceneManager.SaveScene(scene, TargetScenePath);
+            sb.AppendLine($"Cloned {SourceScenePath} -> {TargetScenePath} cleanly.");
+
+            foreach (var r in scene.GetRootGameObjects())
+            {
+                if (r.name == WhiteboxRootName)
+                    UnityEngine.Object.DestroyImmediate(r);
+            }
+
+            var rootGo = new GameObject(WhiteboxRootName);
+            var root = rootGo.transform;
+
+            OpenPassageInExistingGroup(scene, "02 · 祭坛战场", "祭坛区石木护栏",
+                new Bounds(new Vector3(1.9f, 81.2f, 32.0f), new Vector3(3.2f, 4.0f, 7.6f)), sb);
+
+            bool midEastFenceWasMerged = OpenRailingInBounds(scene,
+                new Bounds(new Vector3(34.5f, 0.8f, 58.0f), new Vector3(2.4f, 3.0f, 16.4f)), sb);
+
+            DisableNamedChild(scene, "05 · 谷底平地", "连续谷底地面", sb);
+            ClearBottomRockObstructions(scene, root, palette, sb);
+
+            LogExistingCliffCollisions(scene, sb);
+
+            BuildUpperLeftExploration(root, palette, sb);
+            BuildMidExtendedPlatformAndRoom(root, palette, midEastFenceWasMerged, sb);
+            BuildFunnelValleyPlaza(root, palette, sb);
+            BuildFunnelRockCaves(root, palette, sb);
+            BuildOpenFunnelBossArena(root, palette, sb);
+            Physics.SyncTransforms();
+            PlaceAllEnemyFormations(scene, root, palette, sb);
+
+            Physics.SyncTransforms();
+            VerifyShaders(scene, root, sb);
+            VerifyWalkability(sb);
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene, TargetScenePath);
+            AssetDatabase.SaveAssets();
+
+            CaptureAllViews(root, sb);
+
+            EditorSceneManager.SaveScene(scene, TargetScenePath);
+
+            string reportPath = Path.Combine(OutputDir, "whitebox_metrics.txt");
+            File.WriteAllText(reportPath, sb.ToString(), new UTF8Encoding(false));
+            Debug.Log($"[Chapter02V3Whitebox] V7 Open Funnel Build & capture finished. Report: {reportPath}");
+        }
+
+        // ==================================================================
+        // Zone 1: Upper Left Exploration Open-Air Platform (+80m, 18 x 14 m)
+        // ==================================================================
+        static void BuildUpperLeftExploration(Transform parent, Palette pal, StringBuilder sb)
+        {
+            var zone = CreateZoneRoot(parent, "V3_01_上层左侧露天探索平台 (+80m)");
+
+            MakeFloorSlab(zone, "探索平台_主石面", new Vector3(10.88f, 80.0f, 32.0f), new Vector3(18.0f, 1.6f, 14.0f), pal.Courtyard);
+            MakeFloorSlab(zone, "探索平台_入口接缝石板", new Vector3(1.88f, 80.0f, 32.0f), new Vector3(1.8f, 1.6f, 7.6f), pal.Stone);
+
+            MakeBox(zone, "探索平台_台基石边", new Vector3(10.88f, 79.0f, 32.0f), new Vector3(18.4f, 0.8f, 14.4f), pal.Stone, 0f, false);
+            MakeBox(zone, "探索平台_悬崖承重墩_南", new Vector3(10.88f, 67.0f, 26.2f), new Vector3(16.6f, 22.8f, 2.4f), pal.CavernStone);
+            MakeBox(zone, "探索平台_悬崖承重墩_北", new Vector3(10.88f, 67.0f, 37.8f), new Vector3(16.6f, 22.8f, 2.4f), pal.CavernStone);
+            MakeBox(zone, "探索平台_悬崖承重墩_东", new Vector3(18.8f, 67.0f, 32.0f), new Vector3(2.2f, 22.8f, 13.6f), pal.CavernStone);
+            PlacePrefabGrounded(PrefabRetainingWall, zone, "挡土石壁_East", new Vector3(19.2f, 74.0f, 32.0f), 90f, new Vector3(2.8f, 1.8f, 1.4f), true);
+
+            MakeBox(zone, "探索平台_入口界石_北", new Vector3(2.2f, 80.35f, 35.8f), new Vector3(0.65f, 0.7f, 0.65f), pal.Stone);
+            MakeBox(zone, "探索平台_入口界石_南", new Vector3(2.2f, 80.35f, 28.2f), new Vector3(0.65f, 0.7f, 0.65f), pal.Stone);
+
+            BuildStoneBalustradeRun(zone, pal, "南栏杆", new Vector3(2.6f, 80.0f, 25.35f), new Vector3(19.5f, 80.0f, 25.35f));
+            BuildStoneBalustradeRun(zone, pal, "东观景栏杆", new Vector3(19.5f, 80.0f, 25.35f), new Vector3(19.5f, 80.0f, 38.65f));
+            BuildStoneBalustradeRun(zone, pal, "北栏杆", new Vector3(2.6f, 80.0f, 38.65f), new Vector3(19.5f, 80.0f, 38.65f));
+            PlacePrefabGrounded(PrefabPillarBase, zone, "角柱础_SE", new Vector3(19.4f, 80.0f, 25.5f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabPillarBase, zone, "角柱础_NE", new Vector3(19.4f, 80.0f, 38.5f), 0f, Vector3.one, true);
+
+            var daisPos = new Vector3(13.5f, 80.0f, 31.5f);
+            MakeBox(zone, "露天勘察石台基", daisPos + new Vector3(0f, 0.09f, 0f), new Vector3(4.8f, 0.18f, 4.4f), pal.Stone);
+            BuildSurveyStele(zone, pal, "衡道勘察石碑", daisPos + new Vector3(0.9f, 0.18f, 0.9f), -75f, 2.1f);
+            PlacePrefabGrounded(PrefabCrate, zone, "上层补给箱_甲", daisPos + new Vector3(-1.1f, 0.18f, -0.7f), 24f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabCrate, zone, "上层补给箱_乙", daisPos + new Vector3(1.2f, 0.18f, -0.9f), -18f, new Vector3(0.85f, 0.85f, 0.85f), true);
+            PlacePrefabGrounded(PrefabSack, zone, "补给麻袋", daisPos + new Vector3(-0.2f, 0.18f, -1.3f), 40f, Vector3.one, true);
+            MakeCylinder(zone, "上层补给点标识环", daisPos + new Vector3(-1.1f, 0.19f, -0.7f), 0.9f, 0.03f, pal.SupplyAccent, false);
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "探索台豆灯", daisPos + new Vector3(-1.4f, 0.18f, 1.2f), 0f, Vector3.one, true);
+            AddWarmLight(zone, "探索平台暖光", daisPos + new Vector3(0f, 2.2f, 0f), new Color(1.0f, 0.80f, 0.50f), 11f, 2.2f);
+
+            PlacePrefabGrounded(PrefabPineA, zone, "探崖南山松", new Vector3(18.0f, 80.0f, 26.8f), 35f, new Vector3(0.9f, 0.9f, 0.9f), true);
+            sb.AppendLine("Built Zone 1: Pure Open-Air Upper Left Platform (18x14m @ X=1.88..19.88, Z=25..39, Y=80m).");
+        }
+
+        // ==================================================================
+        // Zone 2: Mid-Level Extended Open Platform (15x16m) + Seated Mohist Room + CooldownStake (0m)
+        // ==================================================================
+        static void BuildMidExtendedPlatformAndRoom(Transform parent, Palette pal, bool rebuildFlankingRail, StringBuilder sb)
+        {
+            var zone = CreateZoneRoot(parent, "V3_02_中层东扩平台与校矩秘室 (0m)");
+
+            var stakePos = new Vector3(18.5f, 0.0f, 45.2f);
+            MakeBox(zone, "冷却镇桩_石基座", stakePos + new Vector3(0f, 0.45f, 0f), new Vector3(1.4f, 0.9f, 0.95f), pal.Stone);
+            MakeBox(zone, "冷却镇桩_木卡架", stakePos + new Vector3(0f, 1.02f, 0f), new Vector3(1.0f, 0.24f, 0.55f), pal.Timber);
+            var stakeObj = PlacePrefabGrounded(PrefabStake, zone, "冷却镇桩_视觉占位", stakePos + new Vector3(0f, 1.15f, 0f), 90f, Vector3.one, true);
+            if (stakeObj == null)
+                MakeCylinder(zone, "冷却镇桩_替身铜橛", stakePos + new Vector3(0f, 1.45f, 0f), 0.14f, 0.65f, pal.BronzeGlow, false);
+
+            MakeCylinder(zone, "冷却镇桩_1.5m半径示意环", stakePos + new Vector3(0f, 0.015f, 0f), 1.5f, 0.02f, pal.SupplyAccent, false);
+            MakeCylinder(zone, "冷却镇桩_内圈铜框", stakePos + new Vector3(0f, 0.02f, 0f), 0.72f, 0.022f, pal.Bronze, false);
+            AddWarmLight(zone, "冷却镇桩指引光", stakePos + new Vector3(0f, 2.4f, 0f), new Color(0.55f, 0.95f, 0.85f), 5.5f, 1.8f);
+
+            MakeFloorSlab(zone, "东扩平台_主石台", new Vector3(41.9f, 0.0f, 58.0f), new Vector3(15.2f, 1.6f, 16.0f), pal.Courtyard);
+            MakeFloorSlab(zone, "东扩平台_西向接缝石阶", new Vector3(34.5f, 0.0f, 58.0f), new Vector3(1.4f, 1.6f, 15.6f), pal.Stone);
+            MakeBox(zone, "东扩平台_台基边石", new Vector3(41.9f, -1.0f, 58.0f), new Vector3(15.6f, 0.8f, 16.4f), pal.Stone, 0f, false);
+
+            MakeBox(zone, "东扩平台_承重石墩_南", new Vector3(41.9f, -11.8f, 51.2f), new Vector3(14.0f, 20.0f, 2.4f), pal.CavernStone);
+            MakeBox(zone, "东扩平台_承重石墩_北", new Vector3(41.9f, -11.8f, 64.8f), new Vector3(14.0f, 20.0f, 2.4f), pal.CavernStone);
+            MakeBox(zone, "东扩平台_承重石墩_东", new Vector3(48.2f, -11.8f, 58.0f), new Vector3(2.4f, 20.0f, 15.6f), pal.CavernStone);
+            PlacePrefabGrounded(PrefabRetainingWall, zone, "东扩平台_挡土岩壁", new Vector3(48.8f, -5.0f, 57.5f), 90f, new Vector3(2.8f, 1.8f, 1.4f), true);
+
+            if (rebuildFlankingRail)
+            {
+                BuildStoneBalustradeRun(zone, pal, "工坊东缘北段补栏", new Vector3(34.55f, 0.0f, 66.0f), new Vector3(34.55f, 0.0f, 72.3f));
+                BuildStoneBalustradeRun(zone, pal, "工坊东缘南段补栏", new Vector3(34.55f, 0.0f, 36.8f), new Vector3(34.55f, 0.0f, 50.0f));
+            }
+
+            BuildStoneBalustradeRun(zone, pal, "东扩平台_南观景栏", new Vector3(34.6f, 0.0f, 50.35f), new Vector3(49.1f, 0.0f, 50.35f));
+            BuildStoneBalustradeRun(zone, pal, "东扩平台_东观景栏", new Vector3(49.1f, 0.0f, 50.35f), new Vector3(49.1f, 0.0f, 65.65f));
+            BuildStoneBalustradeRun(zone, pal, "东扩平台_西北角栏", new Vector3(34.6f, 0.0f, 65.65f), new Vector3(40.5f, 0.0f, 65.65f));
+            PlacePrefabGrounded(PrefabPillarBase, zone, "东扩平台_东南角柱础", new Vector3(49.0f, 0.0f, 50.5f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "东扩平台_露天豆灯", new Vector3(38.0f, 0.0f, 53.5f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabPineA, zone, "东扩平台_崖松", new Vector3(47.8f, 0.0f, 52.0f), -20f, new Vector3(0.85f, 0.85f, 0.85f), true);
+
+            MakeBox(zone, "秘室踏阶基座", new Vector3(44.0f, 0.06f, 62.5f), new Vector3(7.4f, 0.12f, 6.4f), pal.Stone);
+            MakeBox(zone, "秘室南墙_西段", new Vector3(41.6f, 2.1f, 59.5f), new Vector3(2.2f, 4.2f, 0.45f), pal.WorkshopWall);
+            MakeBox(zone, "秘室南墙_东段", new Vector3(46.4f, 2.1f, 59.5f), new Vector3(2.2f, 4.2f, 0.45f), pal.WorkshopWall);
+            MakeBox(zone, "秘室南墙_门楣上墙", new Vector3(44.0f, 3.65f, 59.5f), new Vector3(2.6f, 1.1f, 0.45f), pal.WorkshopWall);
+            MakeBox(zone, "秘室青铜门框_顶", new Vector3(44.0f, 3.08f, 59.48f), new Vector3(2.8f, 0.22f, 0.55f), pal.Bronze);
+
+            MakeBox(zone, "秘室北墙_下", new Vector3(44.0f, 1.25f, 65.5f), new Vector3(7.2f, 2.5f, 0.45f), pal.WorkshopWall);
+            MakeBox(zone, "秘室北墙_左窗肩", new Vector3(41.6f, 2.95f, 65.5f), new Vector3(2.4f, 0.9f, 0.45f), pal.Lime);
+            MakeBox(zone, "秘室北墙_右窗肩", new Vector3(46.4f, 2.95f, 65.5f), new Vector3(2.4f, 0.9f, 0.45f), pal.Lime);
+            MakeBox(zone, "秘室北墙_上", new Vector3(44.0f, 3.8f, 65.5f), new Vector3(7.2f, 0.8f, 0.45f), pal.WorkshopWall);
+
+            MakeBox(zone, "秘室西墙_下", new Vector3(40.5f, 1.35f, 62.5f), new Vector3(0.45f, 2.7f, 6.2f), pal.WorkshopWall);
+            MakeBox(zone, "秘室西墙_上", new Vector3(40.5f, 3.85f, 62.5f), new Vector3(0.45f, 0.7f, 6.2f), pal.Lime);
+            MakeBox(zone, "秘室东墙_下", new Vector3(47.5f, 1.35f, 62.5f), new Vector3(0.45f, 2.7f, 6.2f), pal.WorkshopWall);
+            MakeBox(zone, "秘室东墙_上", new Vector3(47.5f, 3.85f, 62.5f), new Vector3(0.45f, 0.7f, 6.2f), pal.Lime);
+
+            float[] rx = { 40.65f, 47.35f };
+            float[] rz = { 59.65f, 62.5f, 65.35f };
+            int pi = 0;
+            foreach (var x in rx)
+                foreach (var z in rz)
+                    MakeBox(zone, $"秘室木柱_{pi++}", new Vector3(x, 2.1f, z), new Vector3(0.28f, 4.2f, 0.28f), pal.Timber);
+
+            MakeBox(zone, "秘室坡顶_西坡", new Vector3(42.4f, 4.7f, 62.5f), new Vector3(4.3f, 0.3f, 7.2f), pal.DarkSlate)
+                .transform.rotation = Quaternion.Euler(0f, 0f, 22f);
+            MakeBox(zone, "秘室坡顶_东坡", new Vector3(45.6f, 4.7f, 62.5f), new Vector3(4.3f, 0.3f, 7.2f), pal.DarkSlate)
+                .transform.rotation = Quaternion.Euler(0f, 0f, -22f);
+            MakeBox(zone, "秘室屋脊梁", new Vector3(44.0f, 5.48f, 62.5f), new Vector3(0.45f, 0.35f, 7.4f), pal.Timber);
+
+            var puzzlePos = new Vector3(44.0f, 0.0f, 62.2f);
+            MakeBox(zone, "墨家机关台_石座", puzzlePos + new Vector3(0f, 0.42f, 0f), new Vector3(1.35f, 0.84f, 1.55f), pal.Stone);
+            MakeBox(zone, "墨家机关台_铜盘", puzzlePos + new Vector3(0f, 0.88f, 0f), new Vector3(1.15f, 0.1f, 1.3f), pal.Bronze);
+            MakeBox(zone, "机关滑榫_甲", puzzlePos + new Vector3(0.22f, 0.98f, -0.22f), new Vector3(0.18f, 0.12f, 0.75f), pal.BronzeGlow);
+            MakeBox(zone, "机关滑榫_乙", puzzlePos + new Vector3(-0.22f, 0.98f, 0.22f), new Vector3(0.75f, 0.12f, 0.18f), pal.BronzeGlow);
+            MakeCylinder(zone, "机关校矩旋钮", puzzlePos + new Vector3(0f, 1.04f, 0f), 0.18f, 0.14f, pal.WarmMark, false);
+
+            var leafPos = new Vector3(44.0f, 0.0f, 64.2f);
+            MakeBox(zone, "新铜叶_阶座", leafPos + new Vector3(0f, 0.25f, 0f), new Vector3(1.3f, 0.5f, 1.3f), pal.Stone);
+            MakeBox(zone, "新铜叶_方矩台", leafPos + new Vector3(0f, 0.75f, 0f), new Vector3(0.75f, 0.5f, 0.75f), pal.Bronze);
+            MakeCylinder(zone, "新铜叶_承托光环", leafPos + new Vector3(0f, 1.02f, 0f), 0.36f, 0.04f, pal.BronzeGlow, false);
+            var leafObj = PlacePrefabGrounded(PrefabCopperLeaf, zone, "新铜叶_勾股矩印", leafPos + new Vector3(0f, 1.15f, 0f), 0f, new Vector3(3.2f, 3.2f, 3.2f), true);
+            if (leafObj == null)
+                MakeBox(zone, "新铜叶_替身方叶", leafPos + new Vector3(0f, 1.32f, 0f), new Vector3(0.36f, 0.44f, 0.08f), pal.BronzeGlow, 0f, false);
+
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "秘室豆灯_西", new Vector3(41.5f, 0.0f, 60.6f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "秘室豆灯_东", new Vector3(46.5f, 0.0f, 60.6f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBench, zone, "秘室测绘工案", new Vector3(41.5f, 0.0f, 63.0f), 90f, Vector3.one, true);
+            AddWarmLight(zone, "校矩秘室主灯", new Vector3(44.0f, 3.2f, 62.5f), new Color(1.0f, 0.80f, 0.52f), 9.5f, 2.8f);
+            AddWarmLight(zone, "新铜叶重点光", new Vector3(44.0f, 2.0f, 63.8f), new Color(1.0f, 0.85f, 0.55f), 4.8f, 2.4f);
+
+            sb.AppendLine("Built Zone 2: Sunlit CooldownStake @ (18.5,0,45.2) + 15x16m Open East Platform + Seated Mohist Room @ (44,0,62.5).");
+        }
+
+        // ==================================================================
+        // Bottom Rock Obstruction Cleanup (-80m): Remove/Trim deep-hanging cliffs blocking funnel
+        // ==================================================================
+        static void ClearBottomRockObstructions(Scene scene, Transform root, Palette pal, StringBuilder sb)
+        {
+            foreach (var r in scene.GetRootGameObjects())
+            {
+                if (r.name == WhiteboxRootName) continue;
+                foreach (Transform tr in r.GetComponentsInChildren<Transform>(true))
+                {
+                    if (!tr.gameObject.activeSelf) continue;
+                    if (tr.name.Contains("西崖肩"))
+                    {
+                        tr.gameObject.SetActive(false);
+                        sb.AppendLine($"Removed lower stone obstruction at -80m: deactivated '{r.name}/{tr.name}'");
+                    }
+                }
+            }
+
+            // Preserve upper rock shoulder under 0m workshop bridge (Y = -36 .. -0.1) so -80m valley stays completely open
+            var upperSupport = CreateZoneRoot(root, "工坊西桥肩_上层承托段 (仅Y>-36)");
+            PlacePrefabGrounded(PrefabRockCliff, upperSupport, "上层悬崖承托岩体", new Vector3(16.14f, -36.0f, 31.48f), 12f, new Vector3(1.1f, 0.9f, 0.75f), true);
+            MakeBox(upperSupport, "桥肩上层岩基", new Vector3(16.14f, -18.0f, 31.48f), new Vector3(14.0f, 35.6f, 10.5f), pal.Cliff);
+
+            // Trim the -80m deep skirt meshes under 0m workshop & basket-transfer deck cleanly at Y = -24m
+            TrimDeepCliffBaseMesh(scene, "03 · 失衡工坊战区", "工坊院场 · 地面与崖基", -24.0f, $"{MatFolder}/V3_WorkshopUpperTrimmed.asset", sb);
+            TrimDeepCliffBaseMesh(scene, "04 · 衡梁中控", "换篮地坪 · 双接驳缺口", -24.0f, $"{MatFolder}/V3_TransferUpperTrimmed.asset", sb);
+        }
+
+        static void TrimDeepCliffBaseMesh(Scene scene, string rootPrefix, string targetNameContains, float cutWorldY, string assetPath, StringBuilder sb)
+        {
+            foreach (var r in scene.GetRootGameObjects())
+            {
+                if (!r.name.StartsWith(rootPrefix, StringComparison.Ordinal)) continue;
+                foreach (Transform tr in r.GetComponentsInChildren<Transform>(true))
+                {
+                    if (!tr.gameObject.activeSelf || !tr.name.Contains(targetNameContains)) continue;
+                    var mf = tr.GetComponent<MeshFilter>();
+                    if (!mf || !mf.sharedMesh) continue;
+
+                    var src = mf.sharedMesh;
+                    var copy = UnityEngine.Object.Instantiate(src);
+                    copy.name = Path.GetFileNameWithoutExtension(assetPath);
+                    var verts = copy.vertices;
+                    var bCenterW = tr.TransformPoint(src.bounds.center);
+                    int clampedCount = 0;
+
+                    for (int i = 0; i < verts.Length; i++)
+                    {
+                        Vector3 w = tr.TransformPoint(verts[i]);
+                        if (w.y < cutWorldY)
+                        {
+                            float depth = cutWorldY - w.y;
+                            w.y = cutWorldY - Mathf.Clamp(depth * 0.04f, 0f, 3.0f);
+                            w.x = Mathf.Lerp(w.x, bCenterW.x, 0.14f);
+                            w.z = Mathf.Lerp(w.z, bCenterW.z, 0.14f);
+                            verts[i] = tr.InverseTransformPoint(w);
+                            clampedCount++;
+                        }
+                    }
+
+                    if (clampedCount == 0)
+                    {
+                        UnityEngine.Object.DestroyImmediate(copy);
+                        continue;
+                    }
+
+                    copy.vertices = verts;
+                    copy.RecalculateBounds();
+
+                    if (File.Exists(assetPath))
+                        AssetDatabase.DeleteAsset(assetPath);
+                    AssetDatabase.CreateAsset(copy, assetPath);
+                    AssetDatabase.SaveAssets();
+
+                    mf.sharedMesh = copy;
+                    var mc = tr.GetComponent<MeshCollider>();
+                    if (mc) mc.sharedMesh = copy;
+
+                    sb.AppendLine($"Trimmed deep stone base '{r.name}/{tr.name}' above Y={cutWorldY:F1}m: clamped {clampedCount} verts -> {assetPath}");
+                }
+            }
+        }
+
+        // ==================================================================
+        // Zone 3 (V8 Elongated Slim Funnel Plaza + Dual Exploration Caves):
+        // Basket B Outlet (80, 23) -> 42m Slim Neck -> Octagonal Boss Arena (7.5, 52)
+        // ==================================================================
+        static void BuildFunnelValleyPlaza(Transform parent, Palette pal, StringBuilder sb)
+        {
+            var zone = CreateZoneRoot(parent, "V3_03_谷底漏斗开阔广场 (-80m)");
+
+            Mesh floorMesh = BuildAndSaveFunnelMesh(FunnelFloorMeshPath, "V3_FunnelFloorMesh", true, sb);
+            var floorGo = new GameObject("谷底漏斗广场_石面");
+            floorGo.transform.SetParent(zone, false);
+            floorGo.AddComponent<MeshFilter>().sharedMesh = floorMesh;
+            floorGo.AddComponent<MeshRenderer>().sharedMaterial = pal.Courtyard;
+            floorGo.AddComponent<MeshCollider>().sharedMesh = floorMesh;
+
+            Mesh skirtMesh = BuildAndSaveFunnelMesh(TerrainMeshPath, "V3_ValleyCanyonMesh", false, sb);
+            var skirtGo = new GameObject("谷底漏斗岩基_CliffSkirt");
+            skirtGo.transform.SetParent(zone, false);
+            skirtGo.AddComponent<MeshFilter>().sharedMesh = skirtMesh;
+            skirtGo.AddComponent<MeshRenderer>().sharedMaterial = pal.Cliff;
+            skirtGo.AddComponent<MeshCollider>().sharedMesh = skirtMesh;
+
+            GetFunnelFrame(out Vector2 axis, out Vector2 perp, out float axisYaw);
+
+            // Basket B open welcome plaza rings centered right under Basket B (78.72, -80, 20.40)
+            MakeCylinder(zone, "下漏出口_落脚校准环", new Vector3(78.72f, ValleyFloorY + 0.02f, 20.40f), 2.5f, 0.025f, pal.SupplyAccent, false);
+            MakeCylinder(zone, "下漏出口_石心圈", new Vector3(78.72f, ValleyFloorY + 0.026f, 20.40f), 2.15f, 0.028f, pal.Paving, false);
+
+            // Ceremonial central promenade guide inlays pointing down the slimmed neck toward Boss
+            for (int i = 0; i < 5; i++)
+            {
+                float t = 0.14f + i * 0.13f;
+                Vector2 c = Vector2.Lerp(FunnelStart, FunnelEnd, t);
+                MakeBox(zone, $"漏斗中轴导引石纹_{i}", new Vector3(c.x, ValleyFloorY + 0.018f, c.y),
+                    new Vector3(5.4f, 0.024f, 2.8f), pal.Paving, axisYaw, false);
+            }
+
+            // Split balustrades along slimmed neck so South Cave (t~0.32) & North Cave (t~0.54) doorways (~5.6m wide) stay open!
+            void AddEdgeRun(string label, float tStart, float tEnd, float sideSign, bool placeStartTripod, bool placeEndTripod)
+            {
+                float r0 = FunnelHalfWidth(tStart) - 0.55f;
+                float r1 = FunnelHalfWidth(tEnd) - 0.55f;
+                Vector2 e0 = Vector2.Lerp(FunnelStart, FunnelEnd, tStart) + perp * (sideSign * r0);
+                Vector2 e1 = Vector2.Lerp(FunnelStart, FunnelEnd, tEnd) + perp * (sideSign * r1);
+                BuildStoneBalustradeRun(zone, pal, label, new Vector3(e0.x, ValleyFloorY, e0.y), new Vector3(e1.x, ValleyFloorY, e1.y));
+                if (placeStartTripod)
+                {
+                    Vector2 tp = e0 - perp * (sideSign * 0.85f);
+                    PlacePrefabGrounded(PrefabTripod, zone, label + "_始端火鼎", new Vector3(tp.x, ValleyFloorY, tp.y), axisYaw, Vector3.one, true);
+                }
+                if (placeEndTripod)
+                {
+                    Vector2 tp = e1 - perp * (sideSign * 0.85f);
+                    PlacePrefabGrounded(PrefabTripod, zone, label + "_末端火鼎", new Vector3(tp.x, ValleyFloorY, tp.y), axisYaw, Vector3.one, true);
+                }
+            }
+
+            // South rim (+perp): open gap [0.275 .. 0.365] for Cave 1
+            AddEdgeRun("漏斗南缘低栏_东段", 0.08f, 0.275f, +1f, true, true);
+            AddEdgeRun("漏斗南缘低栏_西段", 0.365f, 0.65f, +1f, true, false);
+
+            // North rim (-perp): open gap [0.495 .. 0.585] for Cave 2
+            AddEdgeRun("漏斗北缘低栏_东段", 0.08f, 0.29f, -1f, true, true);
+            AddEdgeRun("漏斗北缘低栏_中段", 0.29f, 0.495f, -1f, false, true);
+            AddEdgeRun("漏斗北缘低栏_西段", 0.585f, 0.65f, -1f, true, false);
+
+            // Low East rim balustrade behind Basket B arrival apron
+            BuildStoneBalustradeRun(zone, pal, "下漏出口东后缘低栏",
+                new Vector3(83.2f, ValleyFloorY, 20.5f), new Vector3(82.0f, ValleyFloorY, 29.8f));
+
+            AddWarmLight(zone, "下漏出口广场暖光", new Vector3(FunnelStart.x, ValleyFloorY + 6.0f, FunnelStart.y), new Color(1.0f, 0.78f, 0.48f), 26f, 2.8f);
+            AddWarmLight(zone, "漏斗颈部中段暖光", FunnelWorldPos(0.42f, 0f, ValleyFloorY + 7.0f), new Color(0.96f, 0.88f, 0.76f), 34f, 2.8f);
+
+            sb.AppendLine("Built Zone 3 (V8): Elongated 78m Slim Funnel Plaza (13.2-15.2m neck -> 38.4m Boss mouth) with open cave doorways.");
+        }
+
+        // ==================================================================
+        // Dual Walkable Exploration Rock Caves off Elongated Funnel Neck (-80m)
+        // ==================================================================
+        static void BuildFunnelRockCaves(Transform parent, Palette pal, StringBuilder sb)
+        {
+            GetFunnelFrame(out Vector2 axis, out Vector2 perp, out float axisYaw);
+
+            // Cave 1 (SSW, t = 0.32, +perp): Survey Cave keeping Z >= 18.4m clear of South cliff
+            var cave1 = CreateZoneRoot(parent, "V3_03a_南侧勘律岩洞 (-80m)");
+            float c1Yaw = -Mathf.Atan2(perp.y, perp.x) * Mathf.Rad2Deg; // local +X points deeper into SSW cave
+            Vector3 c1Mouth = FunnelWorldPos(0.32f, 7.0f, ValleyFloorY);
+            Vector3 c1Center = FunnelWorldPos(0.32f, 9.8f, ValleyFloorY);
+            BuildCaveShell(cave1, pal, "南勘律洞", c1Center, c1Yaw, 7.2f, 8.6f, 4.8f);
+
+            // Cave 1 interior furnishings
+            Vector3 c1BackLeft = FunnelWorldPos(0.32f, 11.8f, ValleyFloorY) + new Vector3(axis.x, 0f, axis.y) * 2.1f;
+            BuildSurveyStele(cave1, pal, "南洞_衡道勘律残碑", c1BackLeft, c1Yaw + 150f, 2.0f);
+            Vector3 c1CrateA = FunnelWorldPos(0.32f, 11.4f, ValleyFloorY) - new Vector3(axis.x, 0f, axis.y) * 2.0f;
+            Vector3 c1CrateB = FunnelWorldPos(0.32f, 10.2f, ValleyFloorY) - new Vector3(axis.x, 0f, axis.y) * 2.4f;
+            PlacePrefabGrounded(PrefabCrate, cave1, "南洞补给箱_甲", c1CrateA, c1Yaw + 20f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabCrate, cave1, "南洞补给箱_乙", c1CrateB, c1Yaw - 15f, new Vector3(0.85f, 0.85f, 0.85f), true);
+            PlacePrefabGrounded(PrefabSack, cave1, "南洞补给麻袋", FunnelWorldPos(0.32f, 11.6f, ValleyFloorY), c1Yaw + 45f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, cave1, "南洞口豆灯_左", c1Mouth - new Vector3(axis.x, 0f, axis.y) * 2.3f, 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, cave1, "南洞内豆灯_右", FunnelWorldPos(0.32f, 11.8f, ValleyFloorY) + new Vector3(axis.x, 0f, axis.y) * 0.5f, 0f, Vector3.one, true);
+            AddWarmLight(cave1, "南洞火光", FunnelWorldPos(0.32f, 9.6f, ValleyFloorY + 3.2f), new Color(1.0f, 0.72f, 0.40f), 14f, 3.4f);
+
+            // Cave 2 (NNE, t = 0.54, -perp): Secret Seal-Glyph Shrine Cave (【封印符】摹本)
+            var cave2 = CreateZoneRoot(parent, "V3_03b_北侧封印符岩洞 (-80m)");
+            float c2Yaw = -Mathf.Atan2(-perp.y, -perp.x) * Mathf.Rad2Deg; // local +X points deeper into NNE cave
+            Vector3 c2Mouth = FunnelWorldPos(0.54f, -7.2f, ValleyFloorY);
+            Vector3 c2Center = FunnelWorldPos(0.54f, -11.4f, ValleyFloorY);
+            BuildCaveShell(cave2, pal, "北封印洞", c2Center, c2Yaw, 8.2f, 9.2f, 5.0f);
+
+            // 【封印符】摹本石龛祭台 at back of North cave
+            Vector3 shrinePos = FunnelWorldPos(0.54f, -13.9f, ValleyFloorY);
+            var shrineGo = new GameObject("封印符摹本_石龛祭台").transform;
+            shrineGo.SetParent(cave2, false);
+            shrineGo.position = shrinePos;
+            shrineGo.rotation = Quaternion.Euler(0f, c2Yaw, 0f);
+            Vector3 SPos(float lx, float ly, float lz) => shrineGo.TransformPoint(new Vector3(lx, ly, lz));
+
+            MakeBox(shrineGo, "石龛_台基下阶", SPos(0f, 0.25f, 0f), new Vector3(1.9f, 0.50f, 2.8f), pal.DarkSlate, c2Yaw);
+            MakeBox(shrineGo, "石龛_台基上阶", SPos(-0.08f, 0.65f, 0f), new Vector3(1.5f, 0.30f, 2.2f), pal.Stone, c2Yaw);
+            MakeBox(shrineGo, "石龛_背屏石壁", SPos(0.55f, 1.95f, 0f), new Vector3(0.45f, 2.50f, 2.5f), pal.DarkSlate, c2Yaw);
+            MakeBox(shrineGo, "石龛_青铜龛楣", SPos(0.38f, 3.05f, 0f), new Vector3(0.75f, 0.28f, 2.7f), pal.Bronze, c2Yaw);
+            MakeCylinder(shrineGo, "石龛_左铜柱", SPos(0.32f, 1.85f, -1.08f), 0.12f, 2.3f, pal.Bronze, false);
+            MakeCylinder(shrineGo, "石龛_右铜柱", SPos(0.32f, 1.85f,  1.08f), 0.12f, 2.3f, pal.Bronze, false);
+
+            // Glowing 【封印符】 glyph tablet facing out toward funnel entrance (-local X)
+            MakeBox(shrineGo, "封印符_摹本石碑", SPos(0.24f, 1.75f, 0f), new Vector3(0.16f, 1.55f, 1.15f), pal.DarkSlate, c2Yaw, false);
+            MakeBox(shrineGo, "封印符_外框光纹_顶", SPos(0.14f, 2.36f, 0f), new Vector3(0.05f, 0.08f, 0.82f), pal.IceBlueScale, c2Yaw, false);
+            MakeBox(shrineGo, "封印符_外框光纹_底", SPos(0.14f, 1.14f, 0f), new Vector3(0.05f, 0.08f, 0.82f), pal.IceBlueScale, c2Yaw, false);
+            MakeBox(shrineGo, "封印符_外框光纹_左", SPos(0.14f, 1.75f, -0.38f), new Vector3(0.05f, 1.24f, 0.08f), pal.IceBlueScale, c2Yaw, false);
+            MakeBox(shrineGo, "封印符_外框光纹_右", SPos(0.14f, 1.75f,  0.38f), new Vector3(0.05f, 1.24f, 0.08f), pal.IceBlueScale, c2Yaw, false);
+            MakeBox(shrineGo, "封印符_中枢竖符", SPos(0.12f, 1.75f, 0f), new Vector3(0.06f, 1.05f, 0.10f), pal.BronzeGlow, c2Yaw, false);
+            MakeBox(shrineGo, "封印符_横矩符", SPos(0.12f, 1.92f, 0f), new Vector3(0.06f, 0.09f, 0.56f), pal.BronzeGlow, c2Yaw, false);
+            MakeBox(shrineGo, "封印符_底定符", SPos(0.12f, 1.50f, 0f), new Vector3(0.06f, 0.09f, 0.44f), pal.IceBlueScale, c2Yaw, false);
+
+            PlacePrefabGrounded(PrefabTripod, cave2, "北洞祭台铜鼎", FunnelWorldPos(0.54f, -11.6f, ValleyFloorY), c2Yaw, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, cave2, "北洞口豆灯_左", c2Mouth - new Vector3(axis.x, 0f, axis.y) * 2.4f, 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, cave2, "北洞口豆灯_右", c2Mouth + new Vector3(axis.x, 0f, axis.y) * 2.4f, 0f, Vector3.one, true);
+            AddWarmLight(cave2, "北洞秘龛蓝金光", FunnelWorldPos(0.54f, -12.8f, ValleyFloorY + 2.5f), new Color(0.58f, 0.92f, 1.0f), 13f, 3.2f);
+            AddWarmLight(cave2, "北洞口火炬暖光", FunnelWorldPos(0.54f, -8.2f, ValleyFloorY + 3.4f), new Color(1.0f, 0.78f, 0.44f), 14f, 3.0f);
+
+            sb.AppendLine("Built Dual Walkable Rock Caves off slim neck: South Survey Cave (t=0.32) & North 【封印符】 Shrine Cave (t=0.54).");
+        }
+
+        static void BuildCaveShell(Transform parent, Palette pal, string prefix, Vector3 center, float yawDeg, float depth, float width, float ceilingH)
+        {
+            var holder = new GameObject(prefix + "_岩洞穹壳").transform;
+            holder.SetParent(parent, false);
+            holder.position = center;
+            holder.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+            Vector3 CPos(float lx, float ly, float lz) => holder.TransformPoint(new Vector3(lx, ly, lz));
+
+            float halfW = width * 0.5f;
+            float halfD = depth * 0.5f;
+
+            // Compact textured-cliff inner collision/shadow shell buried completely inside rock boulders (sunk deep below ValleyFloorY)
+            float wallBottom = -3.8f;
+            float wallH = ceilingH - wallBottom;
+            float wallMidY = wallBottom + wallH * 0.5f;
+            MakeBox(holder, prefix + "_后岩壁", CPos(halfD + 0.55f, wallMidY, 0f), new Vector3(1.1f, wallH, width), pal.Cliff, yawDeg);
+            MakeBox(holder, prefix + "_左岩壁", CPos(0.15f, wallMidY, -halfW - 0.45f), new Vector3(depth + 0.4f, wallH, 1.0f), pal.Cliff, yawDeg);
+            MakeBox(holder, prefix + "_右岩壁", CPos(0.15f, wallMidY,  halfW + 0.45f), new Vector3(depth + 0.4f, wallH, 1.0f), pal.Cliff, yawDeg);
+
+            // Narrow stepped vault core strictly >= ceilingH so interior walkability & 3m raycasts stay 100% clear
+            MakeBox(holder, prefix + "_穹顶内拱", CPos(0.25f, ceilingH + 0.35f, 0f), new Vector3(depth - 0.2f, 0.7f, width - 0.2f), pal.Cliff, yawDeg);
+            MakeBox(holder, prefix + "_洞口门楣岩", CPos(-halfD + 0.35f, ceilingH - 0.1f, 0f), new Vector3(1.5f, 1.0f, width - 0.6f), pal.Cliff, yawDeg, false);
+
+            // Organic perimeter rock cliff walls sunk into valley slope (concealing all box edges from outside)
+            float[] sideXs = { -halfD * 0.52f, 0.0f, halfD * 0.55f };
+            for (int i = 0; i < sideXs.Length; i++)
+            {
+                float sy = 1.05f + (i % 2) * 0.15f;
+                PlacePrefabGrounded(PrefabRockCliff, holder, $"{prefix}_外围左崖_{i}",
+                    CPos(sideXs[i], -4.2f, -halfW - 1.55f), yawDeg - 35f + i * 28f, new Vector3(0.75f, sy, 0.75f), true);
+                PlacePrefabGrounded(PrefabRockCliff, holder, $"{prefix}_外围右崖_{i}",
+                    CPos(sideXs[i], -4.2f,  halfW + 1.55f), yawDeg + 40f - i * 24f, new Vector3(0.75f, sy, 0.75f), true);
+            }
+            float[] backZs = { -halfW * 0.50f, 0.0f, halfW * 0.50f };
+            for (int i = 0; i < backZs.Length; i++)
+            {
+                PlacePrefabGrounded(PrefabRockCliff, holder, $"{prefix}_后山崖峰_{i}",
+                    CPos(halfD + 1.65f, -4.2f, backZs[i]), yawDeg + 90f + i * 32f, new Vector3(0.82f, 1.15f + (i == 1 ? 0.15f : 0f), 0.82f), true);
+            }
+
+            // Organic craggy roof mound boulders overlapping all edges (strictly >= ceilingH - 0.1f so interior stays open)
+            PlacePrefabGrounded(PrefabRockA, holder, prefix + "_穹顶岩丘_前", CPos(-halfD * 0.36f, ceilingH - 0.05f, -halfW * 0.28f), yawDeg + 18f, new Vector3(1.45f, 0.85f, 1.45f), true);
+            PlacePrefabGrounded(PrefabRockB, holder, prefix + "_穹顶岩丘_前右", CPos(-halfD * 0.32f, ceilingH - 0.05f, halfW * 0.30f), yawDeg - 26f, new Vector3(1.45f, 0.82f, 1.45f), true);
+            PlacePrefabGrounded(PrefabRockB, holder, prefix + "_穹顶岩丘_中", CPos(0.15f, ceilingH + 0.15f, 0f), yawDeg + 55f, new Vector3(1.75f, 0.95f, 1.65f), true);
+            PlacePrefabGrounded(PrefabRockA, holder, prefix + "_穹顶岩丘_后左", CPos(halfD * 0.42f, ceilingH - 0.05f, -halfW * 0.32f), yawDeg + 80f, new Vector3(1.50f, 0.90f, 1.50f), true);
+            PlacePrefabGrounded(PrefabRockB, holder, prefix + "_穹顶岩丘_后右", CPos(halfD * 0.42f, ceilingH - 0.05f,  halfW * 0.32f), yawDeg - 70f, new Vector3(1.50f, 0.88f, 1.50f), true);
+
+            // Natural rock pillars & shoulder boulders framing the cave entrance (-local X)
+            PlacePrefabGrounded(PrefabRockCliff, holder, prefix + "_洞口左崖柱", CPos(-halfD + 0.2f, -1.2f, -halfW + 0.05f), yawDeg - 18f, new Vector3(0.55f, 0.85f, 0.55f), true);
+            PlacePrefabGrounded(PrefabRockCliff, holder, prefix + "_洞口右崖柱", CPos(-halfD + 0.2f, -1.2f,  halfW - 0.05f), yawDeg + 18f, new Vector3(0.55f, 0.85f, 0.55f), true);
+            PlacePrefabGrounded(PrefabRockA, holder, prefix + "_洞肩乱岩_左", CPos(-halfD + 0.6f, -0.5f, -halfW - 0.7f), yawDeg + 25f, new Vector3(1.05f, 0.95f, 1.05f), true);
+            PlacePrefabGrounded(PrefabRockB, holder, prefix + "_洞肩乱岩_右", CPos(-halfD + 0.6f, -0.5f,  halfW + 0.7f), yawDeg - 30f, new Vector3(1.05f, 0.95f, 1.05f), true);
+            PlacePrefabGrounded(PrefabRockRubble, holder, prefix + "_洞缘碎石_内", CPos(halfD - 0.8f, 0f, halfW - 1.3f), yawDeg, new Vector3(0.85f, 0.65f, 0.85f), true);
+            PlacePrefabGrounded(PrefabPineA, holder, prefix + "_洞顶山松", CPos(halfD * 0.35f, ceilingH + 1.9f, -halfW * 0.25f), yawDeg + 25f, new Vector3(0.85f, 0.85f, 0.85f), true);
+        }
+
+        // ==================================================================
+        // Zone 4 (V8 Boss Exam Arena — 1:1 from Reference Concept Art)
+        // ==================================================================
+        static void BuildOpenFunnelBossArena(Transform parent, Palette pal, StringBuilder sb)
+        {
+            var zone = CreateZoneRoot(parent, "V3_04_漏斗上口_太仪考场大坪 (-80m)");
+
+            GetFunnelFrame(out Vector2 axis, out _, out _);
+            Vector2 dirToEntry = -axis; // arenaRoot +X faces straight down funnel toward Basket B
+            float arenaYaw = -Mathf.Atan2(dirToEntry.y, dirToEntry.x) * Mathf.Rad2Deg;
+
+            var arenaRoot = new GameObject("漏斗上口_考场坐标轴").transform;
+            arenaRoot.SetParent(zone, false);
+            arenaRoot.position = new Vector3(FunnelEnd.x, ValleyFloorY, FunnelEnd.y);
+            arenaRoot.rotation = Quaternion.Euler(0f, arenaYaw, 0f);
+
+            Vector3 WPos(float lx, float ly, float lz) => arenaRoot.TransformPoint(new Vector3(lx, ly, lz));
+
+            // 1. Octagonal Dark-Slate Floor + Glowing Ice-Blue Concentric Scale Lines & Tick Marks
+            Mesh octMesh = BuildAndSaveOctagonMesh(ArenaOctagonMeshPath, "V3_ArenaOctagonMesh", 17.6f, 0.03f);
+            var octGo = new GameObject("考场坪_大八角深青石面");
+            octGo.transform.SetParent(zone, false);
+            octGo.transform.position = WPos(0f, 0.01f, 0f);
+            octGo.transform.rotation = Quaternion.Euler(0f, arenaYaw, 0f);
+            octGo.AddComponent<MeshFilter>().sharedMesh = octMesh;
+            octGo.AddComponent<MeshRenderer>().sharedMaterial = pal.DarkSlate;
+
+            // Concentric octagonal scale loops (vertices at 22.5 + k*45 deg -> flat front edge perpendicular to +X!)
+            DrawOctagonScaleLoop(zone, pal, "考场坪_外八角冰蓝刻度线", arenaRoot, 15.4f, 0.22f, 0.038f, 9, 0.56f);
+            DrawOctagonScaleLoop(zone, pal, "考场坪_中八角冰蓝刻度线", arenaRoot, 10.6f, 0.18f, 0.039f, 7, 0.40f);
+
+            // 8 Radial glowing scale spokes connecting inner disc (r=5.0m) to outer octagon (r=15.4m)
+            for (int k = 0; k < 8; k++)
+            {
+                float rad = (22.5f + k * 45f) * Mathf.Deg2Rad;
+                float dirX = Mathf.Cos(rad);
+                float dirZ = Mathf.Sin(rad);
+                float midR = (5.0f + 15.4f) * 0.5f;
+                float spokeLen = 15.4f - 5.0f;
+                float worldYaw = arenaYaw - (22.5f + k * 45f);
+                MakeBox(zone, $"考场坪_辐射刻度线_{k}", WPos(dirX * midR, 0.036f, dirZ * midR),
+                    new Vector3(spokeLen, 0.020f, 0.14f), pal.IceBlueScale, worldYaw, false);
+            }
+
+            // Center circular-octagonal disc (r=5.0m outer ice-blue ring + r=3.45m inner ring + bronze core)
+            MakeCylinder(zone, "考场坪_中心外冰蓝环", WPos(0f, 0.036f, 0f), 5.00f, 0.022f, pal.IceBlueScale, false);
+            MakeCylinder(zone, "考场坪_中心暗石环带", WPos(0f, 0.039f, 0f), 4.74f, 0.022f, pal.DarkSlate, false);
+            MakeCylinder(zone, "考场坪_中心内冰蓝环", WPos(0f, 0.042f, 0f), 3.48f, 0.022f, pal.IceBlueScale, false);
+            MakeCylinder(zone, "考场坪_中心内暗石面", WPos(0f, 0.045f, 0f), 3.24f, 0.022f, pal.DarkSlate, false);
+            MakeCylinder(zone, "考场坪_中心青铜核",   WPos(0f, 0.049f, 0f), 1.55f, 0.024f, pal.Bronze, false);
+
+            // Wide-open entrance steles (angled cleanly outside the octagonal rim)
+            BuildSurveyStele(zone, pal, "考场上口_南侧律碑", WPos(13.8f, 0f, -15.2f), arenaYaw - 35f, 2.6f);
+            BuildSurveyStele(zone, pal, "考场上口_北侧律碑", WPos(13.8f, 0f,  15.2f), arenaYaw + 35f, 2.6f);
+
+            // 2. Left (-Z screen left) & Right (+Z screen right) Heavy Patina-Bronze Pillared Pavilions
+            BuildExamColonnadePavilion(zone, pal, "考场左侧仪廊_铜绿巨柱", WPos(0.0f, 0f, -14.6f), arenaYaw, -1f);
+            BuildExamColonnadePavilion(zone, pal, "考场右侧仪廊_铜绿巨柱", WPos(0.0f, 0f,  14.6f), arenaYaw, +1f);
+
+            // 3. Overhead Carved Stone/Bronze Crossbeam spanning flush across both pavilion eaves (NO protruding top blocks!)
+            MakeBox(zone, "考场高悬_主横梁", WPos(-2.3f, 13.55f, 0f), new Vector3(1.45f, 1.30f, 30.0f), pal.DarkSlate, arenaYaw);
+            MakeBox(zone, "考场高悬_梁顶木檐", WPos(-2.3f, 14.32f, 0f), new Vector3(1.75f, 0.28f, 30.4f), pal.Timber, arenaYaw, false);
+            MakeBox(zone, "考场高悬_下缘青铜桁", WPos(-2.3f, 12.82f, 0f), new Vector3(0.88f, 0.34f, 29.4f), pal.Bronze, arenaYaw, false);
+
+            // 4. 3 Stepped-Pyramid Hanging Bronze Weights with Segmented Chain Links (asymmetric dramatic heights!)
+            var weightSpecs = new (string name, float lz, float bottomY)[]
+            {
+                ("高悬方砝码_左_低悬", -8.6f, 7.4f),
+                ("高悬方砝码_中",       0.0f, 9.2f),
+                ("高悬方砝码_右",      +8.6f, 9.8f),
+            };
+            foreach (var w in weightSpecs)
+            {
+                const float beamUnderY = 12.66f;
+                float weightTopRingY = w.bottomY + 2.38f;
+                // Bronze beam clasp collar & top hanging shackle
+                MakeBox(zone, w.name + "_梁抱铜箍", WPos(-2.3f, 13.55f, w.lz), new Vector3(1.60f, 1.42f, 0.92f), pal.Bronze, arenaYaw, false);
+                MakeCylinder(zone, w.name + "_梁吊环", WPos(-2.3f, beamUnderY - 0.12f, w.lz), 0.24f, 0.24f, pal.Bronze, false);
+
+                // Segmented alternating iron chain links
+                int links = 5;
+                float chainSpan = Mathf.Max(0.8f, (beamUnderY - 0.20f) - weightTopRingY);
+                float linkStep = chainSpan / links;
+                for (int li = 0; li < links; li++)
+                {
+                    float ly = (beamUnderY - 0.20f) - (li + 0.5f) * linkStep;
+                    float linkYaw = arenaYaw + (li % 2 == 0 ? 0f : 90f);
+                    MakeBox(zone, $"{w.name}_铁链环_{li}", WPos(-2.3f, ly, w.lz),
+                        new Vector3(0.32f, linkStep * 1.15f, 0.14f), pal.DarkSlate, linkYaw, false);
+                }
+
+                // 3-tier stepped-pyramid bronze weight + top lifting loop
+                MakeBox(zone, w.name + "_底阶", WPos(-2.3f, w.bottomY + 0.42f, w.lz), new Vector3(2.45f, 0.84f, 2.45f), pal.BossBronze, arenaYaw, false);
+                MakeBox(zone, w.name + "_中阶", WPos(-2.3f, w.bottomY + 1.16f, w.lz), new Vector3(1.88f, 0.64f, 1.88f), pal.Bronze, arenaYaw, false);
+                MakeBox(zone, w.name + "_顶阶", WPos(-2.3f, w.bottomY + 1.76f, w.lz), new Vector3(1.32f, 0.56f, 1.32f), pal.Bronze, arenaYaw, false);
+                MakeCylinder(zone, w.name + "_顶吊鼻", WPos(-2.3f, w.bottomY + 2.22f, w.lz), 0.26f, 0.36f, pal.BronzeGlow, false);
+            }
+
+            // 5. 3 Foreground Trapezoidal Ice-Blue Counterweight Pedestals (frustum body + 4 bronze clasps + tick collar + 2-tier bronze platen)
+            Mesh frustumMesh = BuildAndSaveFrustumMesh(PedestalFrustumMeshPath, "V3_PedestalFrustumMesh", 2.48f, 2.04f, 0.82f);
+            var pedOffsets = new (string name, Vector3 lpos)[]
+            {
+                ("配重台_左前", new Vector3(5.2f, 0f, -8.8f)),
+                ("配重台_正前", new Vector3(9.2f, 0f,  0.0f)),
+                ("配重台_右前", new Vector3(5.2f, 0f,  8.8f)),
+            };
+            foreach (var p in pedOffsets)
+            {
+                MakeBox(zone, p.name + "_石底座", WPos(p.lpos.x, 0.14f, p.lpos.z), new Vector3(2.85f, 0.28f, 2.85f), pal.DarkSlate, arenaYaw);
+
+                var frustumGo = new GameObject(p.name + "_梯形石台身");
+                frustumGo.transform.SetParent(zone, false);
+                frustumGo.transform.position = WPos(p.lpos.x, 0.28f, p.lpos.z);
+                frustumGo.transform.rotation = Quaternion.Euler(0f, arenaYaw, 0f);
+                frustumGo.AddComponent<MeshFilter>().sharedMesh = frustumMesh;
+                frustumGo.AddComponent<MeshRenderer>().sharedMaterial = pal.DarkSlate;
+                frustumGo.AddComponent<BoxCollider>().center = new Vector3(0f, 0.41f, 0f);
+                frustumGo.GetComponent<BoxCollider>().size = new Vector3(2.3f, 0.82f, 2.3f);
+
+                // 4 Vertical bronze center clasps hugging the 4 trapezoidal slopes
+                MakeBox(zone, p.name + "_铜扣_前", WPos(p.lpos.x + 1.13f, 0.68f, p.lpos.z), new Vector3(0.16f, 0.80f, 0.46f), pal.Bronze, arenaYaw, false);
+                MakeBox(zone, p.name + "_铜扣_后", WPos(p.lpos.x - 1.13f, 0.68f, p.lpos.z), new Vector3(0.16f, 0.80f, 0.46f), pal.Bronze, arenaYaw, false);
+                MakeBox(zone, p.name + "_铜扣_左", WPos(p.lpos.x, 0.68f, p.lpos.z - 1.13f), new Vector3(0.46f, 0.80f, 0.16f), pal.Bronze, arenaYaw, false);
+                MakeBox(zone, p.name + "_铜扣_右", WPos(p.lpos.x, 0.68f, p.lpos.z + 1.13f), new Vector3(0.46f, 0.80f, 0.16f), pal.Bronze, arenaYaw, false);
+
+                // Bright glowing ice-blue light collar + dark vertical graduation tick bars
+                MakeBox(zone, p.name + "_冰蓝光环", WPos(p.lpos.x, 1.18f, p.lpos.z), new Vector3(2.14f, 0.16f, 2.14f), pal.IceBlueScale, arenaYaw, false);
+                for (int ti = -2; ti <= 2; ti++)
+                {
+                    float offset = ti * 0.34f;
+                    MakeBox(zone, $"{p.name}_刻度条_前_{ti}", WPos(p.lpos.x + 1.08f, 1.18f, p.lpos.z + offset), new Vector3(0.03f, 0.17f, 0.05f), pal.DarkSlate, arenaYaw, false);
+                    MakeBox(zone, $"{p.name}_刻度条_左_{ti}", WPos(p.lpos.x + offset, 1.18f, p.lpos.z - 1.08f), new Vector3(0.05f, 0.17f, 0.03f), pal.DarkSlate, arenaYaw, false);
+                    MakeBox(zone, $"{p.name}_刻度条_右_{ti}", WPos(p.lpos.x + offset, 1.18f, p.lpos.z + 1.08f), new Vector3(0.05f, 0.17f, 0.03f), pal.DarkSlate, arenaYaw, false);
+                }
+
+                // 2-Tier Bronze Top Platen
+                MakeBox(zone, p.name + "_铜承盘下", WPos(p.lpos.x, 1.33f, p.lpos.z), new Vector3(1.96f, 0.14f, 1.96f), pal.Bronze, arenaYaw);
+                MakeBox(zone, p.name + "_铜承盘顶", WPos(p.lpos.x, 1.48f, p.lpos.z), new Vector3(1.66f, 0.16f, 1.66f), pal.Bronze, arenaYaw);
+                AddWarmLight(zone, p.name + "_冰蓝台光", WPos(p.lpos.x, 2.1f, p.lpos.z), new Color(0.58f, 0.94f, 1.0f), 6.5f, 2.0f);
+            }
+
+            // 6. Real Rigged Boss 【BOSS_太仪负衡偶】 (TaiyiFuhengOu_Rigged.fbx + 2K PBR Mat, 6.0m tall, facing +X down funnel!)
+            PlaceTaiyiRealBoss(zone, arenaRoot, pal, arenaYaw, sb);
+
+            AddWarmLight(zone, "考场大坪主照明", WPos(0f, 17.5f, 0f), new Color(0.95f, 0.90f, 0.84f), 54f, 3.6f);
+            AddWarmLight(zone, "BOSS正面冷暖聚焦光", WPos(-3.5f, 7.2f, 0f), new Color(1.0f, 0.78f, 0.54f), 28f, 3.0f);
+
+            // 7. Rear Low Balustrade with completely open mountain gorge vista behind Boss
+            BuildStoneBalustradeRun(zone, pal, "考场背渊低栏_中", WPos(-17.0f, 0f, -10.0f), WPos(-17.0f, 0f,  10.0f));
+            BuildStoneBalustradeRun(zone, pal, "考场背渊低栏_左斜", WPos(-14.0f, 0f, -15.5f), WPos(-17.0f, 0f, -10.0f));
+            BuildStoneBalustradeRun(zone, pal, "考场背渊低栏_右斜", WPos(-17.0f, 0f,  10.0f), WPos(-14.0f, 0f,  15.5f));
+
+            // Distant Chapter 3 landmark 【第一量天阁】
+            var towerBase = new Vector3(-28.0f, 12.0f, 145.0f);
+            MakeBox(zone, "远景_第一量天阁_一层", towerBase + new Vector3(0f, 7.0f, 0f), new Vector3(15.0f, 14.0f, 15.0f), pal.DistantTower, 0f, false);
+            MakeBox(zone, "远景_第一量天阁_二层", towerBase + new Vector3(0f, 21.0f, 0f), new Vector3(11.0f, 14.0f, 11.0f), pal.DistantTower, 0f, false);
+            MakeBox(zone, "远景_第一量天阁_三层", towerBase + new Vector3(0f, 35.0f, 0f), new Vector3(7.6f, 14.0f, 7.6f), pal.DistantTower, 0f, false);
+            MakeBox(zone, "远景_第一量天阁_顶浑仪铜冠", towerBase + new Vector3(0f, 46.0f, 0f), new Vector3(4.8f, 8.0f, 4.8f), pal.BronzeGlow, 0f, false);
+            AddWarmLight(zone, "第一量天阁远景烽光", towerBase + new Vector3(0f, 48.0f, 0f), new Color(1.0f, 0.78f, 0.45f), 60f, 4.5f);
+
+            sb.AppendLine("Built Zone 4 (V8): Concept-Art Octagonal Boss Exam Arena w/ Patina Bronze Pavilions, 3 Chain Weights, 3 Trapezoidal Pedestals & 6.0m TaiyiFuhengOu Boss.");
+        }
+
+        static void DrawOctagonScaleLoop(Transform parent, Palette pal, string prefix, Transform arenaRoot, float radius, float thickness, float yLocal, int ticksPerEdge, float tickLen)
+        {
+            Vector3 WPos(float lx, float ly, float lz) => arenaRoot.TransformPoint(new Vector3(lx, ly, lz));
+            float arenaYaw = arenaRoot.eulerAngles.y;
+
+            for (int k = 0; k < 8; k++)
+            {
+                float a0 = (22.5f + k * 45f) * Mathf.Deg2Rad;
+                float a1 = (22.5f + ((k + 1) % 8) * 45f) * Mathf.Deg2Rad;
+                Vector2 v0 = new Vector2(Mathf.Cos(a0) * radius, Mathf.Sin(a0) * radius);
+                Vector2 v1 = new Vector2(Mathf.Cos(a1) * radius, Mathf.Sin(a1) * radius);
+                Vector2 edge = v1 - v0;
+                float edgeLen = edge.magnitude;
+                Vector2 mid = (v0 + v1) * 0.5f;
+                Vector2 inward = (-mid).normalized;
+                float edgeYaw = arenaYaw - Mathf.Atan2(edge.y, edge.x) * Mathf.Rad2Deg;
+
+                MakeBox(parent, $"{prefix}_边_{k}", WPos(mid.x, yLocal, mid.y),
+                    new Vector3(edgeLen + thickness * 0.45f, 0.022f, thickness), pal.IceBlueScale, edgeYaw, false);
+
+                float tickYaw = arenaYaw - Mathf.Atan2(inward.y, inward.x) * Mathf.Rad2Deg;
+                for (int ti = 1; ti <= ticksPerEdge; ti++)
+                {
+                    float u = (float)ti / (ticksPerEdge + 1);
+                    Vector2 p = Vector2.Lerp(v0, v1, u);
+                    float len = (ti % 3 == 0) ? tickLen : tickLen * 0.65f;
+                    Vector2 tc = p + inward * (len * 0.5f + thickness * 0.35f);
+                    MakeBox(parent, $"{prefix}_刻度_{k}_{ti}", WPos(tc.x, yLocal, tc.y),
+                        new Vector3(len, 0.020f, 0.075f), pal.IceBlueScale, tickYaw, false);
+                }
+            }
+        }
+
+        static void BuildExamColonnadePavilion(Transform parent, Palette pal, string name, Vector3 center, float yawDeg, float sideSign)
+        {
+            // sideSign = -1 for screen-left (-Z), +1 for screen-right (+Z). Inward points toward -sideSign.
+            float inward = -sideSign;
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+            go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+            var t = go.transform;
+            Vector3 P(float lx, float ly, float lz) => t.TransformPoint(new Vector3(lx, ly, lz));
+
+            // Stepped stone foundation
+            MakeBox(t, "廊亭_石台基", P(0f, 0.36f, sideSign * 0.5f), new Vector3(17.2f, 0.72f, 3.8f), pal.Stone, yawDeg);
+
+            float[] xs = { -6.9f, -2.3f, 2.3f, 6.9f };
+            for (int i = 0; i < xs.Length; i++)
+            {
+                // Two-step stone column plinth + patina-bronze pillar + 3 raised bronze relief collars
+                MakeBox(t, $"廊亭_柱础_{i}", P(xs[i], 0.92f, 0f), new Vector3(1.55f, 0.42f, 1.55f), pal.DarkSlate, yawDeg, false);
+                MakeCylinder(t, $"廊亭_铜绿巨柱_{i}", P(xs[i], 5.85f, 0f), 0.62f, 9.6f, pal.PatinaBronze, true);
+                MakeCylinder(t, $"廊亭_底金铜箍_{i}", P(xs[i], 1.32f, 0f), 0.69f, 0.38f, pal.Bronze, false);
+                MakeCylinder(t, $"廊亭_浮雕铜箍_{i}", P(xs[i], 3.25f, 0f), 0.68f, 0.92f, pal.Bronze, false);
+                MakeCylinder(t, $"廊亭_顶金铜箍_{i}", P(xs[i], 8.95f, 0f), 0.68f, 0.52f, pal.Bronze, false);
+
+                // Layered Dougong timber bracket cluster cantilevering inward toward arena center
+                MakeBox(t, $"廊亭_斗拱底坐_{i}", P(xs[i], 9.75f, inward * 0.35f), new Vector3(0.95f, 0.45f, 1.75f), pal.Timber, yawDeg, false);
+                MakeBox(t, $"廊亭_斗拱二挑_{i}", P(xs[i], 10.35f, inward * 0.75f), new Vector3(0.85f, 0.42f, 2.45f), pal.Timber, yawDeg, false);
+                MakeBox(t, $"廊亭_斗拱三挑_{i}", P(xs[i], 11.00f, inward * 1.15f), new Vector3(0.75f, 0.38f, 3.05f), pal.Timber, yawDeg, false);
+                MakeBox(t, $"廊亭_挑梁铜端_{i}", P(xs[i], 11.00f, inward * 2.65f), new Vector3(0.68f, 0.30f, 0.24f), pal.Bronze, yawDeg, false);
+            }
+
+            // Longitudinal Dougong lintels & beams
+            MakeBox(t, "廊亭_下额枋", P(0f, 9.85f, 0f), new Vector3(16.4f, 0.68f, 0.85f), pal.Timber, yawDeg, false);
+            MakeBox(t, "廊亭_上檐枋", P(0f, 11.15f, inward * 0.45f), new Vector3(17.0f, 0.65f, 0.95f), pal.Timber, yawDeg, false);
+
+            // Recessed dark timber & slate coffered outer back wall behind the columns
+            float wallZ = sideSign * 2.05f;
+            MakeBox(t, "廊亭_外背格壁", P(0f, 5.4f, wallZ), new Vector3(16.2f, 9.4f, 0.32f), pal.DarkSlate, yawDeg);
+            for (int mi = -3; mi <= 3; mi++)
+                MakeBox(t, $"廊亭_格壁木棂_{mi}", P(mi * 2.3f, 5.4f, wallZ + inward * 0.14f), new Vector3(0.28f, 9.2f, 0.22f), pal.Timber, yawDeg, false);
+            MakeBox(t, "廊亭_格壁腰枋", P(0f, 5.2f, wallZ + inward * 0.14f), new Vector3(16.0f, 0.32f, 0.22f), pal.Timber, yawDeg, false);
+            MakeBox(t, "廊亭_格壁顶枋", P(0f, 8.8f, wallZ + inward * 0.14f), new Vector3(16.0f, 0.42f, 0.24f), pal.Timber, yawDeg, false);
+
+            // Exposed rafter tails & sweeping inward-sloped double slate roof eaves
+            for (int ri = -4; ri <= 4; ri++)
+            {
+                var rafter = MakeBox(t, $"廊亭_椽子_{ri}", P(ri * 2.0f, 11.95f, inward * 0.75f), new Vector3(0.22f, 0.24f, 5.4f), pal.Timber, yawDeg, false);
+                rafter.transform.Rotate(Vector3.right * (inward * 18f), Space.Self);
+            }
+            var lowerEave = MakeBox(t, "廊亭_重檐下挑", P(0f, 11.85f, inward * 1.15f), new Vector3(18.2f, 0.38f, 4.4f), pal.DarkSlate, yawDeg, false);
+            lowerEave.transform.Rotate(Vector3.right * (inward * 15f), Space.Self);
+
+            var upperRoof = MakeBox(t, "廊亭_重檐瓦顶", P(0f, 13.05f, inward * 0.55f), new Vector3(18.8f, 0.55f, 5.6f), pal.DarkSlate, yawDeg);
+            upperRoof.transform.Rotate(Vector3.right * (inward * 17f), Space.Self);
+            MakeBox(t, "廊亭_飞檐正脊", P(0f, 13.88f, sideSign * 0.95f), new Vector3(19.0f, 0.45f, 0.52f), pal.Timber, yawDeg, false);
+            MakeBox(t, "廊亭_正脊铜饰", P(0f, 14.12f, sideSign * 0.95f), new Vector3(18.6f, 0.16f, 0.32f), pal.Bronze, yawDeg, false);
+        }
+
+        static void PlaceTaiyiRealBoss(Transform zone, Transform arenaRoot, Palette pal, float arenaYaw, StringBuilder sb)
+        {
+            Vector3 groundPos = arenaRoot.TransformPoint(new Vector3(-10.5f, 0f, 0f));
+            MakeCylinder(zone, "BOSS_脚下律环", groundPos + new Vector3(0f, 0.055f, 0f), 3.4f, 0.03f, pal.EnemyMarker, false);
+
+            var mat = EnsureTaiyiPbrMaterial(sb);
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(TaiyiFbxPath);
+            if (fbx != null)
+            {
+                var inst = PrefabUtility.InstantiatePrefab(fbx, arenaRoot) as GameObject;
+                if (inst != null)
+                {
+                    inst.name = "BOSS_太仪负衡偶";
+                    inst.transform.localPosition = new Vector3(-10.5f, 0f, 0f);
+                    // TaiyiFuhengOu_Rigged.fbx forward is +Z -> local +90Y aims +X straight down the funnel toward Basket B
+                    inst.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                    inst.transform.localScale = Vector3.one;
+
+                    foreach (var rb in inst.GetComponentsInChildren<Rigidbody>(true))
+                        UnityEngine.Object.DestroyImmediate(rb);
+                    foreach (var col in inst.GetComponentsInChildren<Collider>(true))
+                        UnityEngine.Object.DestroyImmediate(col);
+                    foreach (var mb in inst.GetComponentsInChildren<MonoBehaviour>(true))
+                        if (mb) UnityEngine.Object.DestroyImmediate(mb);
+
+                    var renderers = inst.GetComponentsInChildren<Renderer>(true);
+                    if (mat != null)
+                    {
+                        foreach (var r in renderers)
+                        {
+                            var mats = new Material[Mathf.Max(1, r.sharedMaterials.Length)];
+                            for (int m = 0; m < mats.Length; m++) mats[m] = mat;
+                            r.sharedMaterials = mats;
+                        }
+                    }
+
+                    // Measure bounds height and normalize cleanly to ~6.0m tall, then ground on ValleyFloorY
+                    if (renderers.Length > 0)
+                    {
+                        Bounds b = renderers[0].bounds;
+                        for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
+                        float h = b.size.y;
+                        float scale = h > 0.1f ? Mathf.Clamp(6.0f / h, 1.5f, 5.0f) : 3.0f;
+                        inst.transform.localScale = Vector3.one * scale;
+
+                        Bounds bScaled = renderers[0].bounds;
+                        for (int i = 1; i < renderers.Length; i++) bScaled.Encapsulate(renderers[i].bounds);
+                        inst.transform.position += new Vector3(0f, arenaRoot.position.y - bScaled.min.y, 0f);
+                        sb.AppendLine($"Instantiated real rigged Boss 'TaiyiFuhengOu_Rigged.fbx': nativeH={h:F2}m -> scale={scale:F2}, worldH={bScaled.size.y:F2}m, facing=+X funnel.");
+                    }
+
+                    AddWarmLight(zone, "BOSS_胸口浑天仪红光", arenaRoot.TransformPoint(new Vector3(-9.2f, 3.6f, 0f)),
+                        new Color(1.0f, 0.34f, 0.12f), 10.5f, 3.2f);
+                    return;
+                }
+            }
+
+            // Geometric fallback only if FBX asset cannot be loaded
+            sb.AppendLine("WARN: TaiyiFuhengOu_Rigged.fbx missing; falling back to placeholder Boss silhouette.");
+            var bossRoot = new GameObject("BOSS_太仪负衡偶_占位");
+            bossRoot.transform.SetParent(zone, false);
+            bossRoot.transform.position = groundPos;
+            bossRoot.transform.rotation = Quaternion.Euler(0f, arenaYaw, 0f);
+            var bT = bossRoot.transform;
+            Vector3 BPos(float lx, float ly, float lz) => bT.TransformPoint(new Vector3(lx, ly, lz));
+            MakeBox(bT, "BOSS_青铜躯干", BPos(0f, 3.6f, 0f), new Vector3(1.8f, 3.2f, 2.6f), pal.BossBronze, arenaYaw, false);
+            MakeBox(bT, "BOSS_肩负大衡梁", BPos(0f, 5.2f, 0f), new Vector3(0.55f, 0.45f, 7.6f), pal.Bronze, arenaYaw, false);
+        }
+
+        // ==================================================================
+        // Layer 1, Layer 2 & Layer 3 Enemy Formations (Design-Aligned V8.1)
+        // ==================================================================
+        static void PlaceAllEnemyFormations(Scene scene, Transform parent, Palette pal, StringBuilder sb)
+        {
+            var root = CreateZoneRoot(parent, "V3_05_全层残机偶敌军布防");
+            GetFunnelFrame(out Vector2 axis, out _, out _);
+            float YawForForward(Vector2 dirXZ) => Mathf.Atan2(dirXZ.x, dirXZ.y) * Mathf.Rad2Deg;
+            float towardBasketBYaw = YawForForward(-axis);
+
+            Vector3 ResolveWorkshopRoofSpot(string buildingName, Vector3 localOffset, Vector3 fallbackWorld)
+            {
+                foreach (var rgo in scene.GetRootGameObjects())
+                {
+                    if (rgo.name == WhiteboxRootName) continue;
+                    foreach (var tr in rgo.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (tr.name != buildingName) continue;
+                        Vector3 probe = tr.TransformPoint(localOffset) + Vector3.up * 2.5f;
+                        var cols = tr.GetComponentsInChildren<Collider>(true);
+                        float bestY = float.NegativeInfinity;
+                        var ray = new Ray(probe, Vector3.down);
+                        foreach (var c in cols)
+                        {
+                            if (c && c.Raycast(ray, out RaycastHit hit, 5.0f) && hit.point.y > bestY)
+                                bestY = hit.point.y;
+                        }
+                        if (bestY > float.NegativeInfinity)
+                            return new Vector3(probe.x, bestY, probe.z);
+
+                        var rends = tr.GetComponentsInChildren<Renderer>(true);
+                        if (rends.Length > 0)
+                        {
+                            Bounds b = rends[0].bounds;
+                            for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+                            return new Vector3(probe.x, b.max.y, probe.z);
+                        }
+                    }
+                }
+                return fallbackWorld;
+            }
+
+            // Layer 1 (+80m Altar Battleground): 2 melee CanJiOu + 1 ranged ZhiHuoCanJi
+            PlaceEnemyStandIn(root, pal, "上层祭坛_残机偶_甲", PrefabCanJiOu, new Vector3(-14.0f, 80.0f, 40.5f),  15f);
+            PlaceEnemyStandIn(root, pal, "上层祭坛_残机偶_乙", PrefabCanJiOu, new Vector3( -6.5f, 80.0f, 34.0f), -25f);
+            PlaceEnemyStandIn(root, pal, "上层祭坛_掷火残机",  PrefabZhiHuo,  new Vector3(-11.0f, 80.0f, 27.5f),   8f);
+
+            // Layer 2 (0m Workshop Battleground): 1 Summoner Elite Commander + 2 Rooftop Ranged Shooters
+            var elitePos = new Vector3(23.5f, 0.0f, 52.0f);
+            float eliteYaw = YawForForward(new Vector2(30.6f, 36.5f) - new Vector2(elitePos.x, elitePos.z));
+            MakeCylinder(root, "精英指挥残机_外金指挥环", elitePos + new Vector3(0f, 0.014f, 0f), 1.95f, 0.020f, pal.BronzeGlow, false);
+            MakeCylinder(root, "精英指挥残机_暗石隔环",   elitePos + new Vector3(0f, 0.018f, 0f), 1.62f, 0.020f, pal.DarkSlate, false);
+            MakeCylinder(root, "精英指挥残机_赤红召唤环", elitePos + new Vector3(0f, 0.022f, 0f), 1.28f, 0.020f, pal.EnemyMarker, false);
+            PlaceEnemyStandIn(root, pal, "精英指挥残机_召唤者", PrefabCanJiOu, elitePos, eliteYaw, 1.38f);
+            AddWarmLight(root, "精英指挥残机_召唤金光", elitePos + new Vector3(0f, 2.8f, 0f), new Color(1.0f, 0.68f, 0.25f), 7.5f, 2.4f);
+
+            Vector2 courtyardCenterXZ = new Vector2(22.5f, 51.0f);
+            Vector3 forgeRoofPos = ResolveWorkshopRoofSpot("F1 · 锻造房", new Vector3(0f, 4.463f, -0.90f), new Vector3(11.50f, 4.46f, 44.42f));
+            float forgeYaw = YawForForward(courtyardCenterXZ - new Vector2(forgeRoofPos.x, forgeRoofPos.z));
+            PlaceEnemyStandIn(root, pal, "掷火残机_锻造房顶", PrefabZhiHuo, forgeRoofPos, forgeYaw);
+
+            Vector3 shedRoofPos = ResolveWorkshopRoofSpot("F2 · 炭棚", new Vector3(0f, 2.691f, -0.90f), new Vector3(10.48f, 2.69f, 55.87f));
+            float shedYaw = YawForForward(courtyardCenterXZ - new Vector2(shedRoofPos.x, shedRoofPos.z));
+            PlaceEnemyStandIn(root, pal, "掷火残机_炭棚房顶", PrefabZhiHuo, shedRoofPos, shedYaw);
+
+            // Layer 3 (-80m Slimmed Funnel Neck): 1 front Melee + 1 rear Ranged (caves kept clean for exploration)
+            Vector3 neckMeleePos = FunnelWorldPos(0.28f, 0.0f, ValleyFloorY);
+            Vector3 neckRangedPos = FunnelWorldPos(0.54f, 0.0f, ValleyFloorY);
+            PlaceEnemyStandIn(root, pal, "残机偶_漏斗前段近战",   PrefabCanJiOu, neckMeleePos,  towardBasketBYaw);
+            PlaceEnemyStandIn(root, pal, "掷火残机_漏斗后段远程", PrefabZhiHuo,  neckRangedPos, towardBasketBYaw);
+
+            sb.AppendLine($"Enemy Formations (V8.1, 8 total): Layer1=3, Layer2 Elite={elitePos:F2} (scale=1.38) + Roof1={forgeRoofPos:F2} + Roof2={shedRoofPos:F2}, Layer3 Neck Melee={neckMeleePos:F2} + Ranged={neckRangedPos:F2}.");
+        }
+
+        // ==================================================================
+        // Procedural V8 Elongated Slim Funnel + Caves + Octagon/Frustum Meshes
+        // ==================================================================
+        static Mesh BuildAndSaveFunnelMesh(string assetPath, string meshName, bool floorOnly, StringBuilder sb)
+        {
+            const float minX = -22.0f, maxX = 100.0f;
+            const float minZ =  10.0f, maxZ =  82.0f;
+            const float step = 1.0f;
+            int nx = Mathf.RoundToInt((maxX - minX) / step) + 1;
+            int nz = Mathf.RoundToInt((maxZ - minZ) / step) + 1;
+
+            var verts = new Vector3[nx * nz];
+            var uvs = new Vector2[nx * nz];
+            var dists = new float[nx * nz];
+            var tris = new List<int>((nx - 1) * (nz - 1) * 6);
+
+            for (int iz = 0; iz < nz; iz++)
+            {
+                float z = minZ + iz * step;
+                for (int ix = 0; ix < nx; ix++)
+                {
+                    float x = minX + ix * step;
+                    float dist = ComputeFunnelSignedDist(x, z);
+                    float y;
+                    if (floorOnly)
+                    {
+                        float drop = Mathf.Max(0f, dist);
+                        y = ValleyFloorY + 0.01f - drop * 0.25f;
+                    }
+                    else
+                    {
+                        if (dist <= 0f)
+                            y = ValleyFloorY - 0.12f;
+                        else if (dist <= 1.2f)
+                            y = ValleyFloorY - 0.12f - 0.55f * (dist / 1.2f);
+                        else
+                        {
+                            float dt = Mathf.Clamp01((dist - 1.2f) / 8.5f);
+                            float crag = 0.65f * Mathf.Sin(x * 0.25f + z * 0.19f) + 0.4f * Mathf.Cos(x * 0.51f - z * 0.37f);
+                            y = ValleyFloorY - 0.67f - dt * dt * 16.0f + crag * dt;
+                        }
+                    }
+
+                    int idx = iz * nx + ix;
+                    dists[idx] = dist;
+                    verts[idx] = new Vector3(x, y, z);
+                    uvs[idx] = floorOnly ? new Vector2(x * 0.16f, z * 0.16f) : new Vector2(x * 0.09f, z * 0.09f);
+                }
+            }
+
+            float maxAllowedDist = floorOnly ? 0.55f : 8.5f;
+            for (int iz = 0; iz < nz - 1; iz++)
+            {
+                for (int ix = 0; ix < nx - 1; ix++)
+                {
+                    int i00 = iz * nx + ix;
+                    int i10 = i00 + 1;
+                    int i01 = i00 + nx;
+                    int i11 = i01 + 1;
+                    float minCornerDist = Mathf.Min(Mathf.Min(dists[i00], dists[i10]), Mathf.Min(dists[i01], dists[i11]));
+                    if (minCornerDist > maxAllowedDist) continue;
+                    tris.Add(i00); tris.Add(i01); tris.Add(i10);
+                    tris.Add(i10); tris.Add(i01); tris.Add(i11);
+                }
+            }
+
+            if (File.Exists(assetPath))
+                AssetDatabase.DeleteAsset(assetPath);
+
+            var mesh = new Mesh
+            {
+                name = meshName,
+                indexFormat = UnityEngine.Rendering.IndexFormat.UInt32
+            };
+            mesh.vertices = verts;
+            mesh.uv = uvs;
+            mesh.triangles = tris.ToArray();
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            AssetDatabase.CreateAsset(mesh, assetPath);
+            AssetDatabase.SaveAssets();
+            sb.AppendLine($"Generated & persisted V8 Mesh '{meshName}': {verts.Length} verts, {tris.Count / 3} tris -> {assetPath}");
+            return mesh;
+        }
+
+        static Mesh BuildAndSaveOctagonMesh(string assetPath, string meshName, float radius, float height)
+        {
+            var verts = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            var tris = new List<int>();
+
+            Vector2 OctPt(int k)
+            {
+                float rad = (22.5f + (k % 8) * 45f) * Mathf.Deg2Rad;
+                return new Vector2(Mathf.Cos(rad) * radius, Mathf.Sin(rad) * radius);
+            }
+
+            // Top face (k = 0..7, center at 0)
+            verts.Add(new Vector3(0f, height, 0f));
+            uvs.Add(new Vector2(0.5f, 0.5f));
+            for (int k = 0; k < 8; k++)
+            {
+                Vector2 p = OctPt(k);
+                verts.Add(new Vector3(p.x, height, p.y));
+                uvs.Add(new Vector2(0.5f + p.x / (radius * 2f), 0.5f + p.y / (radius * 2f)));
+            }
+            for (int k = 0; k < 8; k++)
+            {
+                int i0 = 1 + k;
+                int i1 = 1 + ((k + 1) % 8);
+                tris.Add(0); tris.Add(i1); tris.Add(i0);
+            }
+
+            // 8 Beveled side quads
+            for (int k = 0; k < 8; k++)
+            {
+                Vector2 p0 = OctPt(k);
+                Vector2 p1 = OctPt(k + 1);
+                int b = verts.Count;
+                verts.Add(new Vector3(p0.x, height, p0.y));
+                verts.Add(new Vector3(p1.x, height, p1.y));
+                verts.Add(new Vector3(p1.x, 0f,     p1.y));
+                verts.Add(new Vector3(p0.x, 0f,     p0.y));
+                uvs.Add(new Vector2(0f, 1f));
+                uvs.Add(new Vector2(1f, 1f));
+                uvs.Add(new Vector2(1f, 0f));
+                uvs.Add(new Vector2(0f, 0f));
+                tris.Add(b + 0); tris.Add(b + 1); tris.Add(b + 2);
+                tris.Add(b + 0); tris.Add(b + 2); tris.Add(b + 3);
+            }
+
+            if (File.Exists(assetPath))
+                AssetDatabase.DeleteAsset(assetPath);
+            var mesh = new Mesh { name = meshName };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, assetPath);
+            AssetDatabase.SaveAssets();
+            return mesh;
+        }
+
+        static Mesh BuildAndSaveFrustumMesh(string assetPath, string meshName, float bottomSize, float topSize, float height)
+        {
+            float hb = bottomSize * 0.5f;
+            float ht = topSize * 0.5f;
+            var verts = new List<Vector3>(24);
+            var uvs = new List<Vector2>(24);
+            var tris = new List<int>(36);
+
+            void AddQuad(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+            {
+                int i = verts.Count;
+                verts.Add(a); verts.Add(b); verts.Add(c); verts.Add(d);
+                uvs.Add(new Vector2(0f, 1f)); uvs.Add(new Vector2(1f, 1f));
+                uvs.Add(new Vector2(1f, 0f)); uvs.Add(new Vector2(0f, 0f));
+                tris.Add(i); tris.Add(i + 1); tris.Add(i + 2);
+                tris.Add(i); tris.Add(i + 2); tris.Add(i + 3);
+            }
+
+            // Top (+Y), Bottom (-Y), +X, -X, +Z, -Z
+            AddQuad(new Vector3(-ht, height,  ht), new Vector3( ht, height,  ht), new Vector3( ht, height, -ht), new Vector3(-ht, height, -ht));
+            AddQuad(new Vector3(-hb, 0f,     -hb), new Vector3( hb, 0f,     -hb), new Vector3( hb, 0f,      hb), new Vector3(-hb, 0f,      hb));
+            AddQuad(new Vector3( ht, height, -ht), new Vector3( ht, height,  ht), new Vector3( hb, 0f,      hb), new Vector3( hb, 0f,     -hb));
+            AddQuad(new Vector3(-ht, height,  ht), new Vector3(-ht, height, -ht), new Vector3(-hb, 0f,     -hb), new Vector3(-hb, 0f,      hb));
+            AddQuad(new Vector3( ht, height,  ht), new Vector3(-ht, height,  ht), new Vector3(-hb, 0f,      hb), new Vector3( hb, 0f,      hb));
+            AddQuad(new Vector3(-ht, height, -ht), new Vector3( ht, height, -ht), new Vector3( hb, 0f,     -hb), new Vector3(-hb, 0f,     -hb));
+
+            if (File.Exists(assetPath))
+                AssetDatabase.DeleteAsset(assetPath);
+            var mesh = new Mesh { name = meshName };
+            mesh.SetVertices(verts);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, assetPath);
+            AssetDatabase.SaveAssets();
+            return mesh;
+        }
+
+        static float FunnelHalfWidth(float t)
+        {
+            t = Mathf.Clamp01(t);
+            if (t <= 0.10f)
+            {
+                float u = t / 0.10f;
+                return Mathf.Lerp(7.8f, 6.6f, u * u * (3f - 2f * u));
+            }
+            if (t <= 0.64f)
+            {
+                float u = (t - 0.10f) / 0.54f;
+                return Mathf.Lerp(6.6f, 7.6f, u);
+            }
+            float f = (t - 0.64f) / 0.36f;
+            float smooth = f * f * (3f - 2f * f);
+            return Mathf.Lerp(7.6f, 19.2f, smooth);
+        }
+
+        static float ComputeFunnelSignedDist(float x, float z)
+        {
+            GetFunnelFrame(out Vector2 axis, out Vector2 perp, out _);
+            Vector2 delta = FunnelEnd - FunnelStart;
+            Vector2 p = new Vector2(x, z);
+            float lenSq = delta.sqrMagnitude;
+            float t = lenSq > 1e-5f ? Mathf.Clamp01(Vector2.Dot(p - FunnelStart, delta) / lenSq) : 0f;
+            Vector2 c = FunnelStart + delta * t;
+            float dFunnel = Vector2.Distance(p, c) - FunnelHalfWidth(t);
+
+            // Basket B Arrival Apron Lobe (under Basket B drop-off 78.72, 20.40)
+            float dBasketApron = DistToEllipse(x, z, 78.5f, 21.5f, 4.8f, 4.5f);
+
+            // Cave 1 (South SSW, t=0.32): entrance corridor + chamber staying Z >= 18.4m clear of South cliff
+            Vector2 c1Mouth = FunnelStart + delta * 0.32f + perp * 5.5f;
+            Vector2 c1Center = FunnelStart + delta * 0.32f + perp * 9.8f;
+            float dCave1 = Mathf.Min(
+                DistToCapsule2D(p, c1Mouth, c1Center, 2.85f),
+                DistToOrientedEllipse(p, c1Center, axis, perp, 4.35f, 3.45f));
+
+            // Cave 2 (North NNE, t=0.54): entrance corridor + 【封印符】 shrine chamber
+            Vector2 c2Mouth = FunnelStart + delta * 0.54f - perp * 5.8f;
+            Vector2 c2Center = FunnelStart + delta * 0.54f - perp * 11.4f;
+            float dCave2 = Mathf.Min(
+                DistToCapsule2D(p, c2Mouth, c2Center, 2.95f),
+                DistToOrientedEllipse(p, c2Center, axis, perp, 4.65f, 4.10f));
+
+            return Mathf.Min(Mathf.Min(dFunnel, dBasketApron), Mathf.Min(dCave1, dCave2));
+        }
+
+        static float DistToCapsule2D(Vector2 p, Vector2 a, Vector2 b, float radius)
+        {
+            Vector2 ab = b - a;
+            float lenSq = ab.sqrMagnitude;
+            float h = lenSq > 1e-5f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq) : 0f;
+            return Vector2.Distance(p, a + ab * h) - radius;
+        }
+
+        static float DistToOrientedEllipse(Vector2 p, Vector2 center, Vector2 uAxis, Vector2 vAxis, float ru, float rv)
+        {
+            Vector2 d = p - center;
+            float du = Vector2.Dot(d, uAxis) / ru;
+            float dv = Vector2.Dot(d, vAxis) / rv;
+            return (Mathf.Sqrt(du * du + dv * dv) - 1.0f) * Mathf.Min(ru, rv);
+        }
+
+        static float DistToEllipse(float px, float pz, float cx, float cz, float rx, float rz)
+        {
+            float dx = (px - cx) / rx;
+            float dz = (pz - cz) / rz;
+            float r = Mathf.Sqrt(dx * dx + dz * dz);
+            return (r - 1.0f) * Mathf.Min(rx, rz);
+        }
+
+        // ==================================================================
+        // Helper Utilities & Existing Geometry Handling
+        // ==================================================================
+        static void BuildSurveyStele(Transform parent, Palette pal, string name, Vector3 groundPos, float yawDeg, float height = 2.1f)
+        {
+            var holder = new GameObject(name);
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = groundPos;
+            holder.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+
+            var plinth = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            plinth.name = "碑座";
+            plinth.transform.SetParent(holder.transform, false);
+            plinth.transform.localPosition = new Vector3(0f, 0.175f, 0f);
+            plinth.transform.localScale = new Vector3(1.05f, 0.35f, 0.56f);
+            plinth.GetComponent<MeshRenderer>().sharedMaterial = pal.Stone;
+
+            var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            body.name = "碑身";
+            body.transform.SetParent(holder.transform, false);
+            body.transform.localPosition = new Vector3(0f, 0.35f + height * 0.5f, 0f);
+            body.transform.localScale = new Vector3(0.82f, height, 0.24f);
+            body.GetComponent<MeshRenderer>().sharedMaterial = pal.Stone;
+
+            var plaque = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            plaque.name = "铜铭牌";
+            plaque.transform.SetParent(holder.transform, false);
+            plaque.transform.localPosition = new Vector3(0f, 0.35f + height * 0.56f, 0.125f);
+            plaque.transform.localScale = new Vector3(0.54f, height * 0.55f, 0.04f);
+            plaque.GetComponent<MeshRenderer>().sharedMaterial = pal.Bronze;
+            UnityEngine.Object.DestroyImmediate(plaque.GetComponent<Collider>());
+        }
+
+        static void OpenPassageInExistingGroup(Scene scene, string rootPrefix, string childKeyword, Bounds openingBox, StringBuilder sb)
+        {
+            int disabled = 0;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (!root.name.StartsWith(rootPrefix, StringComparison.Ordinal)) continue;
+                foreach (Transform t in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (!t.name.Contains(childKeyword)) continue;
+                    foreach (Transform sub in t.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (sub == t && sub.childCount > 0) continue;
+                        bool hit = false;
+                        var r = sub.GetComponent<Renderer>();
+                        if (r && r.bounds.Intersects(openingBox)) hit = true;
+                        var c = sub.GetComponent<Collider>();
+                        if (c && c.bounds.Intersects(openingBox)) hit = true;
+                        if (hit && sub.gameObject.activeSelf)
+                        {
+                            sub.gameObject.SetActive(false);
+                            disabled++;
+                            sb.AppendLine($"Opened passage: deactivated '{sub.name}' under '{root.name}/{t.name}'");
+                        }
+                    }
+                }
+            }
+            if (disabled == 0)
+                sb.AppendLine($"Note: no match for '{rootPrefix}/{childKeyword}' in {openingBox}");
+        }
+
+        static bool OpenRailingInBounds(Scene scene, Bounds box, StringBuilder sb)
+        {
+            bool deactivatedWideMerged = false;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name == WhiteboxRootName) continue;
+                foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (!tr.gameObject.activeSelf) continue;
+                    string n = tr.name;
+                    if (n.Contains("地面") || n.Contains("院坪") || n.Contains("院场") || n.Contains("崖") || n.Contains("Peaks") || n.Contains("Spire"))
+                        continue;
+
+                    Bounds b = default;
+                    bool hasBounds = false;
+                    var r = tr.GetComponent<Renderer>();
+                    if (r) { b = r.bounds; hasBounds = true; }
+                    else
+                    {
+                        var c = tr.GetComponent<Collider>();
+                        if (c) { b = c.bounds; hasBounds = true; }
+                    }
+                    if (!hasBounds || !b.Intersects(box)) continue;
+
+                    if (b.size.y < 3.4f && (b.size.x < 10.0f || b.size.z < 40.0f))
+                    {
+                        if (b.size.z > 20.0f) deactivatedWideMerged = true;
+                        tr.gameObject.SetActive(false);
+                        sb.AppendLine($"Opened Workshop East doorway: deactivated '{root.name}/{n}' bounds={b}");
+                    }
+                }
+            }
+            return deactivatedWideMerged;
+        }
+
+        static void DisableNamedChild(Scene scene, string rootPrefix, string childContains, StringBuilder sb)
+        {
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (!root.name.StartsWith(rootPrefix, StringComparison.Ordinal)) continue;
+                foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+                {
+                    if (tr.name.Contains(childContains) && tr.gameObject.activeSelf)
+                    {
+                        tr.gameObject.SetActive(false);
+                        sb.AppendLine($"Replaced V2 placeholder: deactivated '{root.name}/{tr.name}'");
+                    }
+                }
+            }
+        }
+
+        static void LogExistingCliffCollisions(Scene scene, StringBuilder sb)
+        {
+            var bossArenaBox = new Bounds(new Vector3(FunnelEnd.x, -76.0f, FunnelEnd.y), new Vector3(38.5f, 8.0f, 38.5f));
+            var valleyFlowBox = new Bounds(new Vector3(52.0f, -76.0f, 34.0f), new Vector3(54.0f, 8.0f, 32.0f));
+            int bossHits = 0, valleyHits = 0;
+
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (root.name == WhiteboxRootName) continue;
+                foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (!r.gameObject.activeInHierarchy) continue;
+                    bool isCliff = root.name.StartsWith("崖谷", StringComparison.Ordinal);
+                    bool bHit = r.bounds.Intersects(bossArenaBox);
+                    bool vHit = r.bounds.Intersects(valleyFlowBox);
+                    if (!isCliff && !bHit && !vHit) continue;
+                    if (isCliff && bHit) bossHits++;
+                    if (isCliff && vHit) valleyHits++;
+                    string tag = (bHit || vHit) ? $"OVERLAP(boss={bHit},funnel={vHit})" : "CLEAR";
+                    sb.AppendLine($"CLIFF_CHECK [{tag}]: '{root.name}/{r.name}' bounds={r.bounds}");
+                }
+            }
+            sb.AppendLine($"CLIFF_CHECK Summary: bossArenaOverlaps={bossHits}, valleyFlowOverlaps={valleyHits}");
+        }
+
+        static Transform CreateZoneRoot(Transform parent, string name)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            return go.transform;
+        }
+
+        static GameObject MakeFloorSlab(Transform parent, string name, Vector3 topCenter, Vector3 size, Material mat, float yawDeg = 0f)
+        {
+            Vector3 center = new Vector3(topCenter.x, topCenter.y - size.y * 0.5f, topCenter.z);
+            return MakeBox(parent, name, center, size, mat, yawDeg, true);
+        }
+
+        static GameObject MakeBox(Transform parent, string name, Vector3 center, Vector3 size, Material mat, float yawDeg = 0f, bool addCollider = true)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+            go.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+            go.transform.localScale = size;
+            var mr = go.GetComponent<MeshRenderer>();
+            if (mr && mat) mr.sharedMaterial = mat;
+            if (!addCollider)
+            {
+                var col = go.GetComponent<Collider>();
+                if (col) UnityEngine.Object.DestroyImmediate(col);
+            }
+            return go;
+        }
+
+        static GameObject MakeCylinder(Transform parent, string name, Vector3 center, float radius, float height, Material mat, bool addCollider)
+        {
+            var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+            go.transform.localScale = new Vector3(radius * 2f, height * 0.5f, radius * 2f);
+            var mr = go.GetComponent<MeshRenderer>();
+            if (mr && mat) mr.sharedMaterial = mat;
+            if (!addCollider)
+            {
+                var col = go.GetComponent<Collider>();
+                if (col) UnityEngine.Object.DestroyImmediate(col);
+            }
+            return go;
+        }
+
+        static void BuildStoneBalustradeRun(Transform parent, Palette pal, string prefix, Vector3 start, Vector3 end)
+        {
+            Vector3 delta = end - start;
+            float dist = delta.magnitude;
+            if (dist < 0.5f) return;
+            Vector3 mid = (start + end) * 0.5f;
+            float yaw = -Mathf.Atan2(delta.z, delta.x) * Mathf.Rad2Deg;
+            MakeBox(parent, prefix + "_石槛", mid + new Vector3(0f, 0.2f, 0f), new Vector3(dist, 0.4f, 0.35f), pal.Stone, yaw, true);
+            MakeBox(parent, prefix + "_扶手石条", mid + new Vector3(0f, 0.92f, 0f), new Vector3(dist, 0.16f, 0.28f), pal.Stone, yaw, false);
+            int posts = Mathf.Max(2, Mathf.RoundToInt(dist / 2.6f) + 1);
+            for (int i = 0; i < posts; i++)
+            {
+                float t = (float)i / (posts - 1);
+                Vector3 p = Vector3.Lerp(start, end, t);
+                MakeBox(parent, $"{prefix}_望柱_{i}", p + new Vector3(0f, 0.56f, 0f), new Vector3(0.28f, 1.12f, 0.28f), pal.Stone, yaw, false);
+            }
+        }
+
+        static GameObject PlacePrefabGrounded(string assetPath, Transform parent, string name, Vector3 targetGroundPos, float yawDeg, Vector3 scale, bool stripRuntime)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+            if (!prefab) return null;
+            var inst = PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject;
+            if (!inst) return null;
+            inst.name = name;
+            inst.transform.position = targetGroundPos;
+            inst.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+            inst.transform.localScale = scale;
+
+            if (stripRuntime)
+            {
+                foreach (var rb in inst.GetComponentsInChildren<Rigidbody>(true))
+                    UnityEngine.Object.DestroyImmediate(rb);
+                foreach (var mb in inst.GetComponentsInChildren<MonoBehaviour>(true))
+                    if (mb) UnityEngine.Object.DestroyImmediate(mb);
+            }
+
+            var renderers = inst.GetComponentsInChildren<Renderer>(true);
+            if (renderers.Length > 0)
+            {
+                Bounds b = renderers[0].bounds;
+                for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
+                inst.transform.position += new Vector3(0f, targetGroundPos.y - b.min.y, 0f);
+            }
+            return inst;
+        }
+
+        static void PlaceEnemyStandIn(Transform parent, Palette pal, string name, string prefabPath, Vector3 groundPos, float yawDeg, float scaleMul = 1.0f)
+        {
+            MakeCylinder(parent, name + "_敌位环", groundPos + new Vector3(0f, 0.03f, 0f), 0.72f * scaleMul, 0.03f, pal.EnemyMarker, false);
+            var go = PlacePrefabGrounded(prefabPath, parent, name, groundPos, yawDeg, Vector3.one * scaleMul, true);
+            if (go != null)
+            {
+                foreach (var col in go.GetComponentsInChildren<Collider>(true))
+                    UnityEngine.Object.DestroyImmediate(col);
+            }
+            else
+            {
+                MakeCylinder(parent, name + "_替身躯体", groundPos + new Vector3(0f, 0.9f * scaleMul, 0f), 0.36f * scaleMul, 1.8f * scaleMul, pal.EnemyMarker, false);
+            }
+        }
+
+        static void AddWarmLight(Transform parent, string name, Vector3 pos, Color color, float range, float intensity)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            var l = go.AddComponent<Light>();
+            l.type = LightType.Point;
+            l.color = color;
+            l.range = range;
+            l.intensity = intensity;
+            l.shadows = LightShadows.None;
+        }
+
+        static Material EnsureTaiyiPbrMaterial(StringBuilder sb)
+        {
+            var urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("URP Lit shader missing");
+            string normPath = $"{TaiyiTexDir}/Taiyi_BakedNormal_2K.png";
+            if (AssetImporter.GetAtPath(normPath) is TextureImporter normImp && normImp.textureType != TextureImporterType.NormalMap)
+            {
+                normImp.textureType = TextureImporterType.NormalMap;
+                normImp.SaveAndReimport();
+            }
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(TaiyiMatPath);
+            if (!mat)
+            {
+                mat = new Material(urpLit) { name = "Mat_TaiyiFuhengOu" };
+                AssetDatabase.CreateAsset(mat, TaiyiMatPath);
+            }
+            else if (mat.shader != urpLit)
+            {
+                mat.shader = urpLit;
+            }
+
+            var baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TaiyiTexDir}/Taiyi_BaseColor_2K.png");
+            var msTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TaiyiTexDir}/Taiyi_URP_MetallicSmoothness_2K.png");
+            var normTex = AssetDatabase.LoadAssetAtPath<Texture2D>(normPath);
+
+            mat.SetTexture("_BaseMap", baseTex);
+            mat.SetColor("_BaseColor", Color.white);
+            mat.SetTexture("_MetallicGlossMap", msTex);
+            mat.SetFloat("_Metallic", 1f);
+            mat.SetFloat("_Smoothness", 0.85f);
+            mat.SetTexture("_BumpMap", normTex);
+            mat.SetFloat("_BumpScale", 1f);
+            mat.EnableKeyword("_METALLICSPECGLOSSMAP");
+            mat.EnableKeyword("_NORMALMAP");
+            EditorUtility.SetDirty(mat);
+            sb.AppendLine($"Ensured Taiyi URP Lit PBR material: {TaiyiMatPath} (base={baseTex != null}, ms={msTex != null}, norm={normTex != null})");
+            return mat;
+        }
+
+        static Palette EnsurePalette()
+        {
+            Directory.CreateDirectory(MatFolder);
+            AssetDatabase.Refresh();
+            var urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("URP Lit shader missing");
+
+            Material LoadOrMake(string path, Color col, float metallic = 0f, float smooth = 0.25f, Color? emission = null)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (!m)
+                {
+                    m = new Material(urpLit);
+                    AssetDatabase.CreateAsset(m, path);
+                }
+                else if (m.shader != urpLit)
+                {
+                    m.shader = urpLit;
+                }
+                m.SetColor("_BaseColor", col);
+                m.SetFloat("_Metallic", metallic);
+                m.SetFloat("_Smoothness", smooth);
+                if (emission.HasValue)
+                {
+                    m.EnableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", emission.Value);
+                }
+                else
+                {
+                    m.DisableKeyword("_EMISSION");
+                    m.SetColor("_EmissionColor", Color.black);
+                }
+                EditorUtility.SetDirty(m);
+                return m;
+            }
+
+            Material ReuseOrFallback(string path, string fallbackMatPath, Color col)
+            {
+                var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+                if (m) return m;
+                return LoadOrMake(fallbackMatPath, col);
+            }
+
+            return new Palette
+            {
+                Stone        = ReuseOrFallback(MatQingHuiStonePath,   $"{MatFolder}/Fallback_Stone.mat",       new Color(0.55f, 0.56f, 0.54f)),
+                DarkSlate    = ReuseOrFallback(MatDarkSlatePath,      $"{MatFolder}/Fallback_DarkSlate.mat",   new Color(0.30f, 0.33f, 0.36f)),
+                Timber       = ReuseOrFallback(MatTimberPath,         $"{MatFolder}/Fallback_Timber.mat",      new Color(0.32f, 0.21f, 0.14f)),
+                Bronze       = ReuseOrFallback(MatOldBronzePath,      $"{MatFolder}/Fallback_Bronze.mat",      new Color(0.56f, 0.42f, 0.22f)),
+                Lime         = ReuseOrFallback(MatLimePath,           $"{MatFolder}/Fallback_Lime.mat",        new Color(0.75f, 0.73f, 0.67f)),
+                Courtyard    = ReuseOrFallback(MatCourtyardStonePath, $"{MatFolder}/Fallback_Courtyard.mat",   new Color(0.58f, 0.57f, 0.53f)),
+                Paving       = ReuseOrFallback(MatWorkshopPavingPath, $"{MatFolder}/Fallback_Paving.mat",      new Color(0.62f, 0.60f, 0.56f)),
+                WorkshopWall = ReuseOrFallback(MatWorkshopWallPath,   $"{MatFolder}/Fallback_Wall.mat",        new Color(0.47f, 0.45f, 0.42f)),
+                WarmMark     = ReuseOrFallback(MatWarmMarkPath,       $"{MatFolder}/Fallback_WarmMark.mat",    new Color(0.84f, 0.66f, 0.32f)),
+                Cliff        = ReuseOrFallback(MatCliffFacesPath,     $"{MatFolder}/Fallback_Cliff.mat",       new Color(0.34f, 0.36f, 0.38f)),
+                CavernStone  = LoadOrMake($"{MatFolder}/V3_CavernStone.mat",  new Color(0.28f, 0.30f, 0.33f), 0f, 0.18f),
+                BronzeGlow   = LoadOrMake($"{MatFolder}/V3_BronzeGlow.mat",   new Color(0.78f, 0.58f, 0.28f), 0.7f, 0.65f, new Color(0.55f, 0.35f, 0.10f)),
+                EnemyMarker  = LoadOrMake($"{MatFolder}/V3_EnemyMarker.mat",  new Color(0.72f, 0.23f, 0.17f), 0.15f, 0.35f, new Color(0.30f, 0.07f, 0.04f)),
+                SupplyAccent = LoadOrMake($"{MatFolder}/V3_SupplyAccent.mat", new Color(0.26f, 0.58f, 0.50f), 0.2f, 0.45f, new Color(0.08f, 0.25f, 0.20f)),
+                BossBronze   = LoadOrMake($"{MatFolder}/V3_BossBronze.mat",   new Color(0.30f, 0.24f, 0.19f), 0.65f, 0.55f),
+                DistantTower = LoadOrMake($"{MatFolder}/V3_DistantTower.mat", new Color(0.36f, 0.40f, 0.44f), 0.1f, 0.2f),
+                IceBlueScale = LoadOrMake($"{MatFolder}/V3_IceBlueScale.mat", new Color(0.68f, 0.96f, 1.00f), 0.25f, 0.75f, new Color(0.45f, 0.92f, 1.00f) * 1.6f),
+                PatinaBronze = LoadOrMake($"{MatFolder}/V3_PatinaBronze.mat", new Color(0.235f, 0.373f, 0.333f), 0.55f, 0.42f),
+            };
+        }
+
+        // ==================================================================
+        // Audits & Offline Camera Renders (1600 x 900)
+        // ==================================================================
+        static void VerifyShaders(Scene scene, Transform v3Root, StringBuilder sb)
+        {
+            void AuditTransformSet(IEnumerable<Renderer> renderers, string label)
+            {
+                int rCount = 0, slots = 0, nullMats = 0, errShaders = 0, stdShaders = 0;
+                foreach (var r in renderers)
+                {
+                    if (!r) continue;
+                    rCount++;
+                    var mats = r.sharedMaterials;
+                    if (mats == null) continue;
+                    foreach (var m in mats)
+                    {
+                        slots++;
+                        if (!m) { nullMats++; continue; }
+                        string sName = m.shader ? m.shader.name : "NULL_SHADER";
+                        if (sName == "Hidden/InternalErrorShader" || sName == "NULL_SHADER") errShaders++;
+                        else if (sName == "Standard" || sName.StartsWith("Legacy Shaders/", StringComparison.Ordinal)) stdShaders++;
+                    }
+                }
+                string verdict = (nullMats == 0 && errShaders == 0 && stdShaders == 0) ? "PASS" : "FAIL";
+                sb.AppendLine($"Shader Audit [{label}] ({verdict}): renderers={rCount}, slots={slots}, null={nullMats}, error={errShaders}, Standard/Legacy={stdShaders}");
+            }
+
+            AuditTransformSet(v3Root.GetComponentsInChildren<Renderer>(true), "V3_Whitebox_Only");
+            var all = new List<Renderer>();
+            foreach (var r in scene.GetRootGameObjects()) all.AddRange(r.GetComponentsInChildren<Renderer>(true));
+            AuditTransformSet(all, "Whole_Scene");
+        }
+
+        static void VerifyWalkability(StringBuilder sb)
+        {
+            var probes = new (string name, Vector3 pos, float expectedY)[]
+            {
+                ("01_Upper_Altar_EastEntry",     new Vector3( 1.9f, 83.0f, 32.0f), 80.0f),
+                ("01_Upper_Explore_Center",      new Vector3( 8.5f, 83.0f, 32.0f), 80.0f),
+                ("02_Workshop_CooldownStake",    new Vector3(18.5f,  3.0f, 47.0f),  0.0f),
+                ("02_Mid_EastPlatform_OpenDeck", new Vector3(41.5f,  3.0f, 54.5f),  0.0f),
+                ("02_MohistRoom_OpenFloor",      new Vector3(42.2f,  3.0f, 62.2f),  0.12f),
+                ("03_Funnel_BasketB_Apron",      new Vector3(78.5f, ValleyFloorY + 3.0f, 21.5f), ValleyFloorY),
+                ("03_Funnel_Outlet_Center",      FunnelWorldPos(0.04f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Funnel_Neck_T020",          FunnelWorldPos(0.20f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Funnel_Neck_T035_South",    FunnelWorldPos(0.35f,  3.5f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Cave1_South_Mouth",         FunnelWorldPos(0.32f,  6.6f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Cave1_South_Interior",      FunnelWorldPos(0.32f,  9.6f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Funnel_Neck_T045",          FunnelWorldPos(0.45f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Cave2_North_Mouth",         FunnelWorldPos(0.54f, -7.2f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Cave2_North_Interior",      FunnelWorldPos(0.54f,-10.2f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Funnel_Neck_T060",          FunnelWorldPos(0.60f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("03_Funnel_UpperTransition",    FunnelWorldPos(0.78f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("04_Boss_Arena_EastFront",      FunnelWorldPos(0.84f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("04_Boss_Arena_Center",         FunnelWorldPos(1.00f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("04_Boss_Arena_SouthWing",      FunnelWorldPos(1.00f, 12.5f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("04_Boss_Arena_NorthWing",      FunnelWorldPos(1.00f,-12.5f, ValleyFloorY + 3.0f), ValleyFloorY),
+                ("04_Boss_Arena_WestBehind",     FunnelWorldPos(1.18f,  0.0f, ValleyFloorY + 3.0f), ValleyFloorY),
+            };
+
+            int pass = 0;
+            foreach (var p in probes)
+            {
+                bool hit = Physics.Raycast(p.pos, Vector3.down, out RaycastHit rh, 6.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                bool ok = hit && Mathf.Abs(rh.point.y - p.expectedY) <= 0.15f;
+                if (ok) pass++;
+                sb.AppendLine($"Walkability [{(ok ? "PASS" : "FAIL")}] {p.name}: expectedY={p.expectedY:F2}, hit={(hit ? rh.point.y.ToString("F2") + " (" + rh.collider.name + ")" : "MISS")}");
+            }
+            sb.AppendLine($"Walkability Summary: {pass}/{probes.Length} waypoints grounded.");
+        }
+
+        static void CaptureAllViews(Transform parent, StringBuilder sb)
+        {
+            const int W = 1600, H = 900;
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false);
+
+            var camGo = new GameObject("RenderCam_V3Offline");
+            camGo.transform.SetParent(parent, false);
+            var cam = camGo.AddComponent<Camera>();
+            cam.enabled = false;
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.nearClipPlane = 0.25f;
+            cam.farClipPlane = 800f;
+            cam.targetTexture = rt;
+
+            float savedLodBias = QualitySettings.lodBias;
+            QualitySettings.lodBias = 50f;
+
+            GetFunnelFrame(out Vector2 axis, out _, out _);
+            Vector3 bossCamPos = new Vector3(FunnelEnd.x, ValleyFloorY, FunnelEnd.y)
+                + new Vector3(-axis.x, 0f, -axis.y) * 18.5f + Vector3.up * 3.6f;
+            Vector3 bossCamLook = new Vector3(FunnelEnd.x, ValleyFloorY, FunnelEnd.y)
+                + new Vector3(axis.x, 0f, axis.y) * 6.0f + Vector3.up * 4.4f;
+
+            var views = new (string file, Vector3 pos, Vector3 look, bool ortho, float orthoOrFov)[]
+            {
+                ("01_overview_vertical.png",         new Vector3(120f, 105f, 125f),    new Vector3(22f, -15f, 45f),   false, 54f),
+                ("02_upper_left_exploration.png",    new Vector3(19.0f, 83.0f, 34.0f), new Vector3(35.6f, 52.0f, 20.4f),false, 60f),
+                ("03_upper_altar_to_left_entry.png", new Vector3(-7.0f, 83.0f, 32.0f), new Vector3(13.5f, 80.8f, 32.0f),false, 56f),
+                ("04_mid_workshop_stake_room.png",   new Vector3(10.0f, 16.0f, 34.0f), new Vector3(38.0f,  1.0f, 55.0f),false, 56f),
+                ("05_mohist_small_room_interior.png",new Vector3(44.0f,  2.0f, 58.3f), new Vector3(44.0f,  1.3f, 64.5f),false, 58f),
+                ("06_valley_topdown_plan.png",       new Vector3(38.0f,-38.0f, 44.0f), new Vector3(38.0f,-80.0f, 44.0f),true,  44f),
+                ("07_valley_basket_entry_view.png",  new Vector3(88.0f,-61.0f, 12.0f), new Vector3(32.0f,-79.0f, 42.0f),false, 62f),
+                ("08_valley_linear_canyon_fpv.png",  FunnelWorldPos(0.03f, 0f, ValleyFloorY + 4.4f), FunnelWorldPos(1.0f, 0f, ValleyFloorY + 5.0f), false, 66f),
+                ("09_boss_gate_to_arena_vista.png",  bossCamPos,                       bossCamLook,                     false, 65f),
+                ("10_ch02_layer1_topdown.png",       new Vector3(-1.0f,128.0f, 43.5f), new Vector3(-1.0f, 80.0f, 43.5f),true,  29.0f),
+                ("11_ch02_layer2_topdown.png",       new Vector3(35.5f, 44.0f, 40.0f), new Vector3(35.5f,  0.0f, 40.0f),true,  37.5f),
+                ("12_valley_caves_and_puppets.png",  new Vector3(72.0f,-64.0f, 31.0f), new Vector3(46.0f,-79.0f, 37.5f),false, 66f),
+            };
+
+            foreach (var v in views)
+            {
+                Vector3 up = v.ortho ? Vector3.forward : Vector3.up;
+                cam.transform.position = v.pos;
+                cam.transform.LookAt(v.look, up);
+                cam.orthographic = v.ortho;
+                if (v.ortho) cam.orthographicSize = v.orthoOrFov;
+                else cam.fieldOfView = v.orthoOrFov;
+
+                bool savedFog = RenderSettings.fog;
+                if (v.ortho || v.pos.y < -50f) RenderSettings.fog = false;
+                cam.Render();
+                RenderSettings.fog = savedFog;
+
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0, 0, W, H), 0, 0);
+                tex.Apply();
+
+                string full = Path.Combine(OutputDir, v.file);
+                File.WriteAllBytes(full, tex.EncodeToPNG());
+                sb.AppendLine($"Rendered: {full}");
+            }
+
+            QualitySettings.lodBias = savedLodBias;
+            RenderTexture.active = null;
+            cam.targetTexture = null;
+            UnityEngine.Object.DestroyImmediate(camGo);
+            UnityEngine.Object.DestroyImmediate(tex);
+            rt.Release();
+            UnityEngine.Object.DestroyImmediate(rt);
+        }
+
+        // ==================================================================
+        // SceneView Quick Navigation Menu Items
+        // ==================================================================
+        [MenuItem(MenuRoot + "视角 · 01 上层左侧露天平台 (+80m)", false, 20)]
+        static void ViewUpperLeft() => LookAtWorld(new Vector3(19.0f, 83.0f, 34.0f), new Vector3(35.6f, 52.0f, 20.4f));
+
+        [MenuItem(MenuRoot + "视角 · 02 中层东扩平台与校矩秘室 (0m)", false, 21)]
+        static void ViewMidRoom() => LookAtWorld(new Vector3(14.0f, 12.0f, 36.0f), new Vector3(41.0f, 1.0f, 56.5f));
+
+        [MenuItem(MenuRoot + "视角 · 03 谷底漏斗广场俯瞰 (-80m)", false, 22)]
+        static void ViewValleyEntry() => LookAtWorld(new Vector3(88.0f, -61.0f, 12.0f), new Vector3(32.0f, -79.0f, 42.0f));
+
+        [MenuItem(MenuRoot + "视角 · 04 B篮下漏出口直视Boss (-80m)", false, 23)]
+        static void ViewFunnelFpv() => LookAtWorld(FunnelWorldPos(0.03f, 0f, ValleyFloorY + 4.4f), FunnelWorldPos(1.0f, 0f, ValleyFloorY + 5.0f));
+
+        [MenuItem(MenuRoot + "视角 · 05 漏斗上口与6.0m实模Boss考场大坪 (-80m)", false, 24)]
+        static void ViewBossArena()
+        {
+            GetFunnelFrame(out Vector2 axis, out _, out _);
+            Vector3 eye = new Vector3(FunnelEnd.x, ValleyFloorY, FunnelEnd.y) + new Vector3(-axis.x, 0f, -axis.y) * 18.5f + Vector3.up * 3.6f;
+            Vector3 look = new Vector3(FunnelEnd.x, ValleyFloorY, FunnelEnd.y) + new Vector3(axis.x, 0f, axis.y) * 6.0f + Vector3.up * 4.4f;
+            LookAtWorld(eye, look);
+        }
+
+        [MenuItem(MenuRoot + "视角 · 06 全景垂直三层总览", false, 25)]
+        static void ViewOverview() => LookAtWorld(new Vector3(120f, 105f, 125f), new Vector3(22f, -15f, 45f));
+
+        static void LookAtWorld(Vector3 eye, Vector3 pivot)
+        {
+            var scene = SceneManager.GetActiveScene();
+            if (scene.path != TargetScenePath && File.Exists(TargetScenePath))
+            {
+                if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+                EditorSceneManager.OpenScene(TargetScenePath, OpenSceneMode.Single);
+            }
+            var view = SceneView.lastActiveSceneView ? SceneView.lastActiveSceneView : EditorWindow.GetWindow<SceneView>();
+            if (!view) return;
+            view.in2DMode = false;
+            Vector3 dir = pivot - eye;
+            view.LookAt(pivot, Quaternion.LookRotation(dir), dir.magnitude * 0.45f, false, true);
+            view.Focus();
+        }
+    }
+}

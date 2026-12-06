@@ -56,6 +56,9 @@ namespace NarutoVR.SealCombat.Rpg
         string observationSource;
         double inputReadyAt = double.NegativeInfinity;
         OfficialHandPoseDetector handPoses;
+        readonly WristRayStabilizer leftNavRayStabilizer = new();
+        readonly WristRayStabilizer leftInteractRayStabilizer = new();
+        readonly WristRayStabilizer rightInteractRayStabilizer = new();
         public long Generation { get; private set; }
         public string HandPoseStatus => handPoses?.Status ?? "官方手形：等待初始化";
         public bool UiOwnsInput => player.wristMenu && player.wristMenu.OwnsInput;
@@ -105,6 +108,9 @@ namespace NarutoVR.SealCombat.Rpg
             Pickups.Reset();
             TurnGuard.Reset();
             handPoses?.Reset();
+            leftNavRayStabilizer.Reset();
+            leftInteractRayStabilizer.Reset();
+            rightInteractRayStabilizer.Reset();
         }
 
         public bool CanCast(out string reason) => CanCast(out reason, includeWristMenu: true);
@@ -204,7 +210,10 @@ namespace NarutoVR.SealCombat.Rpg
                 if (RpgGestureState.Finite(direction) && length >= .02f && length <= .16f)
                     result.leftFistDirection = direction / length;
             }
+            Quaternion origin = Tracking.recordingOrigin ? Tracking.recordingOrigin.rotation : Quaternion.identity;
             bool previewIndex = player.locomotion.PickingGround && result.leftValid && frame.left.jointValid[index] && !result.leftOpen;
+            Vector3 fallbackIndexDir = default;
+            bool hasFallbackIndexDir = false;
             if ((result.leftNavigationPointing || previewIndex) && frame.left.jointValid[indexBase])
             {
                 Vector3 knuckle = World(frame.left.joints[indexBase].position);
@@ -212,6 +221,8 @@ namespace NarutoVR.SealCombat.Rpg
                 float length = direction.magnitude;
                 if (RpgGestureState.Finite(direction) && length >= .02f && length <= .16f)
                 {
+                    fallbackIndexDir = direction / length;
+                    hasFallbackIndexDir = true;
                     int middle = (int)HandJointId.HandIndex2;
                     if (previewIndex && frame.left.jointValid[middle])
                     {
@@ -220,13 +231,42 @@ namespace NarutoVR.SealCombat.Rpg
                         result.leftIndexAim = proximal.sqrMagnitude > .000025f && distal.sqrMagnitude > .000025f &&
                             Vector3.Dot(proximal.normalized, distal.normalized) >= .85f;
                     }
-                    result.leftRayValid = result.leftNavigationPointing || result.leftIndexAim;
-                    if (result.leftRayValid)
-                    {
-                        result.leftRayOrigin = result.leftIndex;
-                        result.leftRayDirection = direction / length;
-                    }
                 }
+            }
+            bool wantLeftRay = result.leftValid && (result.leftNavigationPointing || result.leftIndexAim);
+            if (wantLeftRay)
+            {
+                Vector3 rawRayDir;
+                if (TryBuildWristRayDirection(frame.left, result.leftWrist, picoLocalTracking, origin, out rawRayDir, out _))
+                {
+                    result.leftRayValid = true;
+                }
+                else if (hasFallbackIndexDir)
+                {
+                    rawRayDir = fallbackIndexDir;
+                    result.leftRayValid = true;
+                }
+                else
+                {
+                    rawRayDir = default;
+                }
+                if (result.leftRayValid)
+                {
+                    // Anchor all locomotion/teleport rays cleanly at the left wrist so index-finger
+                    // curling or micro-tremor never shifts the ray or teleport landing reticle.
+                    result.leftRayOrigin = result.leftWrist;
+                    result.leftRayDirection = leftNavRayStabilizer.Filter(rawRayDir, result.leftWrist,
+                        frame.left.observedAt, frame.source, player.locomotion.gestures.sampleMaxGap,
+                        pinchValid: false, pinchOpen: true);
+                }
+                else
+                {
+                    leftNavRayStabilizer.Reset();
+                }
+            }
+            else
+            {
+                leftNavRayStabilizer.Reset();
             }
             result.rightOpen = result.rightValid && handPoses.Right.open;
             result.rightMotionOwnedBySpell = player.skills.effects && player.skills.effects.RightMotionOwnedBySpell;
@@ -336,9 +376,13 @@ namespace NarutoVR.SealCombat.Rpg
                     f.gripRotation = Quaternion.LookRotation(axis, -f.rightPalmNormal);
                     f.gripPoseValid = true;
                 }
-                if(PlayerHandObservation.Finite(axis) && axis.magnitude>=.02f && axis.magnitude<=.16f){
-                    f.rayOrigin=wristWorld;f.rayDirection=axis.normalized;f.rayValid=true;f.raySource=hasIndex && hasMiddle?"骨骼·腕到双指根":hasIndex?"骨骼·腕到食指根":"骨骼·腕到中指根";
-                }
+            }
+            if (TryBuildWristRayDirection(hand, wristWorld, localEvidence, origin, out var wristRayDir, out var wristRaySource))
+            {
+                f.rayOrigin = wristWorld;
+                f.rayDirection = wristRayDir;
+                f.rayValid = true;
+                f.raySource = wristRaySource;
             }
             if(!f.tipUnavailable && hand.jointValid[thumb]){
                 f.pinchDistance=Vector3.Distance(f.rightTip,World(hand.joints[thumb].position));
@@ -347,6 +391,20 @@ namespace NarutoVR.SealCombat.Rpg
             }
             WristHandChannels.Apply(ref f,Tracking.recordingOrigin,wristWorld,player.handSampleMaxAge,
                 Tracking.xrHandsSource,(forLeft ? Tracking.leftTrackedHand : Tracking.rightTrackedHand) as IHand,forLeft);
+            var stabilizer = forLeft ? leftInteractRayStabilizer : rightInteractRayStabilizer;
+            if (f.rayValid && PlayerHandObservation.Finite(f.rayDirection) && f.rayDirection.sqrMagnitude > .0001f)
+            {
+                // Keep all VR interaction rays anchored cleanly at the wrist and stabilized against
+                // index-finger curl/pinch deflection.
+                f.rayOrigin = wristWorld;
+                bool pinchOpen = !f.pinchValid || f.PinchUp(.054f);
+                f.rayDirection = stabilizer.Filter(f.rayDirection.normalized, wristWorld, f.rightObserved,
+                    f.source, player.handSampleMaxAge, f.pinchValid, pinchOpen);
+            }
+            else
+            {
+                stabilizer.Reset();
+            }
             if (localEvidence)
             {
                 var shape = forLeft ? handPoses.Left : handPoses.Right;
@@ -355,6 +413,161 @@ namespace NarutoVR.SealCombat.Rpg
             }
             f.rayAnchorValid=f.rayValid;
             return f;
+        }
+
+        bool TryBuildWristRayDirection(HandSnapshot hand, Vector3 wristWorld, bool allowPalmFallback,
+            Quaternion origin, out Vector3 direction, out string source)
+        {
+            direction = default;
+            source = null;
+            int index = (int)HandJointId.HandIndex1;
+            int middle = (int)HandJointId.HandMiddle1;
+            int ring = (int)HandJointId.HandRing1;
+            bool hasIndex = hand.jointValid[index];
+            bool hasMiddle = hand.jointValid[middle];
+            bool hasRing = hand.jointValid[ring];
+            if (hasIndex || hasMiddle || hasRing)
+            {
+                // Weight the rigid middle/ring metacarpals more heavily than the index knuckle so
+                // curling or pinching the index finger introduces minimal aim deflection.
+                Vector3 baseLocal;
+                if (hasIndex && hasMiddle && hasRing)
+                {
+                    baseLocal = hand.joints[index].position * .25f + hand.joints[middle].position * .50f + hand.joints[ring].position * .25f;
+                    source = "骨骼·腕掌心主轴";
+                }
+                else if (hasMiddle && hasRing)
+                {
+                    baseLocal = (hand.joints[middle].position + hand.joints[ring].position) * .5f;
+                    source = "骨骼·腕到中无名指根";
+                }
+                else if (hasIndex && hasMiddle)
+                {
+                    baseLocal = (hand.joints[index].position + hand.joints[middle].position) * .5f;
+                    source = "骨骼·腕到双指根";
+                }
+                else
+                {
+                    int chosen = hasMiddle ? middle : hasIndex ? index : ring;
+                    baseLocal = hand.joints[chosen].position;
+                    source = hasMiddle ? "骨骼·腕到中指根" : hasIndex ? "骨骼·腕到食指根" : "骨骼·腕到无名指根";
+                }
+                Vector3 axis = World(baseLocal) - wristWorld;
+                float length = axis.magnitude;
+                if (PlayerHandObservation.Finite(axis) && length >= .02f && length <= .16f)
+                {
+                    direction = axis / length;
+                    return true;
+                }
+            }
+            if (allowPalmFallback && SealFeatureExtractor.TryPicoPalmAxes(hand, out var palmForward, out _, out _))
+            {
+                Vector3 worldForward = origin * palmForward;
+                if (PlayerHandObservation.Finite(worldForward) && worldForward.sqrMagnitude > .0004f)
+                {
+                    direction = worldForward.normalized;
+                    source = "骨骼·腕掌平面主轴";
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        sealed class WristRayStabilizer
+        {
+            const float StillSmoothSeconds = .042f;
+            const float MovingSmoothSeconds = .008f;
+            const float FastAngularSpeedDeg = 120f;
+            const float MaxWristJumpMeters = .25f;
+            const double PinchLockMaxSeconds = .28;
+            const float PinchLockMaxWristTravel = .045f;
+            const float PinchLockMaxAngleDeg = 18f;
+
+            bool initialized;
+            bool wasOpen;
+            bool pinchLocked;
+            double lastObserved = double.NegativeInfinity;
+            double lastOpenAt = double.NegativeInfinity;
+            double lockStartAt = double.NegativeInfinity;
+            string lastSource;
+            Vector3 lastWrist;
+            Vector3 smoothDirection;
+            Vector3 lockWrist;
+            Vector3 lockedDirection;
+
+            public void Reset()
+            {
+                initialized = wasOpen = pinchLocked = false;
+                lastObserved = lastOpenAt = lockStartAt = double.NegativeInfinity;
+                lastSource = null;
+                lastWrist = smoothDirection = lockWrist = lockedDirection = default;
+            }
+
+            public Vector3 Filter(Vector3 rawDirection, Vector3 wristWorld, double observed, string source,
+                double maxGap, bool pinchValid, bool pinchOpen)
+            {
+                Vector3 raw = rawDirection.normalized;
+                if (!PlayerHandObservation.Finite(raw) || raw.sqrMagnitude < .5f)
+                {
+                    Reset();
+                    return rawDirection;
+                }
+                bool discontinuous = !initialized || !double.IsFinite(observed) || observed < lastObserved ||
+                    (observed - lastObserved > Math.Max(.05, maxGap)) || lastSource != source ||
+                    Vector3.Distance(wristWorld, lastWrist) > MaxWristJumpMeters;
+                if (discontinuous)
+                {
+                    initialized = true;
+                    lastObserved = observed;
+                    lastSource = source;
+                    lastWrist = wristWorld;
+                    smoothDirection = raw;
+                    wasOpen = !pinchValid || pinchOpen;
+                    pinchLocked = false;
+                    if (wasOpen) lastOpenAt = observed;
+                    return smoothDirection;
+                }
+                if (observed == lastObserved)
+                    return pinchLocked ? lockedDirection : smoothDirection;
+
+                float dt = Mathf.Clamp((float)(observed - lastObserved), .001f, .1f);
+                lastObserved = observed;
+                lastWrist = wristWorld;
+
+                if (!pinchValid || pinchOpen)
+                {
+                    pinchLocked = false;
+                    wasOpen = true;
+                    lastOpenAt = observed;
+                }
+                else
+                {
+                    if (!pinchLocked && (wasOpen || (double.IsFinite(lastOpenAt) && observed - lastOpenAt <= .15)))
+                    {
+                        pinchLocked = true;
+                        lockStartAt = observed;
+                        lockWrist = wristWorld;
+                        lockedDirection = smoothDirection;
+                    }
+                    wasOpen = false;
+                    if (pinchLocked)
+                    {
+                        bool holdLock = (observed - lockStartAt <= PinchLockMaxSeconds) &&
+                            Vector3.Distance(wristWorld, lockWrist) <= PinchLockMaxWristTravel &&
+                            Vector3.Angle(lockedDirection, raw) <= PinchLockMaxAngleDeg;
+                        if (holdLock)
+                            return lockedDirection;
+                        pinchLocked = false;
+                    }
+                }
+
+                float angleError = Vector3.Angle(smoothDirection, raw);
+                float angularSpeed = angleError / Mathf.Max(dt, .016f);
+                float tau = Mathf.Lerp(StillSmoothSeconds, MovingSmoothSeconds, Mathf.Clamp01(angularSpeed / FastAngularSpeedDeg));
+                float alpha = 1f - Mathf.Exp(-dt / Mathf.Max(.001f, tau));
+                smoothDirection = Vector3.Slerp(smoothDirection, raw, alpha).normalized;
+                return smoothDirection;
+            }
         }
         internal static bool PicoIndexPointing(OfficialHandPoseDetector.Result shape, in PlayerHandObservation hand) =>
             shape.navigationPointing && hand.rightIndexRayValid && !shape.closed &&

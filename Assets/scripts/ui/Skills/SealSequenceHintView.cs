@@ -11,12 +11,20 @@ namespace NarutoVR.SealCombat
         readonly SkillInputController source;
         readonly List<SkillSealHint> hints = new(3);
         SealHintPanel panel;
+        SkillDefinition teachingSkill;
         double nextRefresh, awakeUntil = double.NegativeInfinity;
 
         public SealSequenceHintView(SkillInputController source)
         {
             this.source = source;
             source.SealConfirmed += Wake;
+        }
+
+        public void SetTeachingSkill(SkillDefinition skill)
+        {
+            if (teachingSkill == skill) return;
+            teachingSkill = skill;
+            nextRefresh = double.NegativeInfinity;
         }
 
         void Wake(string seal, double observed)
@@ -32,7 +40,8 @@ namespace NarutoVR.SealCombat
             if (!head) { Clear(); return; }
             if (panel && panel.transform.parent != head) panel.transform.SetParent(head, false);
 
-            if (!source.SealHintsEnabled || now > awakeUntil)
+            bool hasTeaching = teachingSkill != null;
+            if (!source.SealHintsEnabled || (!hasTeaching && now > awakeUntil))
             {
                 if (panel && panel.gameObject.activeSelf) panel.Retract(now);
             }
@@ -40,6 +49,12 @@ namespace NarutoVR.SealCombat
             {
                 nextRefresh = now + .05;
                 source.Engine.GetSealHints(hints);
+                if (hints.Count == 0 && hasTeaching)
+                {
+                    var seq = teachingSkill.GetSealSequence();
+                    if (seq.Length > 0)
+                        hints.Add(new SkillSealHint(teachingSkill, 0, seq.Length, seq[0], -1f));
+                }
                 if (!panel && hints.Count > 0)
                 {
                     var prefab = source.sealHintsPrefab;
@@ -58,26 +73,52 @@ namespace NarutoVR.SealCombat
                     panel.name = "结印候选";
                 }
                 if (panel && (hints.Count != 0 || panel.gameObject.activeSelf))
-                    panel.Present(hints, ResolveNextSealProfile, now);
+                    panel.Present(hints, ResolveHintSprite, now);
             }
             if (panel && panel.gameObject.activeSelf) panel.Animate(now);
         }
 
-        SealProfile ResolveNextSealProfile(SkillSealHint hint)
+        Sprite ResolveHintSprite(SkillSealHint hint)
         {
             if (hint.Skill)
             {
                 var profiles = hint.Skill.GetSealProfiles();
-                if (hint.Matched >= 0 && hint.Matched < profiles.Length && profiles[hint.Matched])
-                    return profiles[hint.Matched];
+                if (!string.IsNullOrEmpty(hint.NextSeal))
+                {
+                    if (hint.Matched >= 0 && hint.Matched < profiles.Length && profiles[hint.Matched] && profiles[hint.Matched].teachingSprite)
+                        return profiles[hint.Matched].teachingSprite;
+                    var nextProfile = source ? source.ResolveSealProfile(hint.NextSeal) : null;
+                    if (nextProfile && nextProfile.teachingSprite)
+                        return nextProfile.teachingSprite;
+                    return Resources.Load<Sprite>("Teaching/Seals/" + hint.NextSeal);
+                }
+                if (hint.Skill.teachingSprite)
+                    return hint.Skill.teachingSprite;
+                if (profiles.Length > 0)
+                {
+                    int lastIndex = Mathf.Clamp(hint.Matched - 1, 0, profiles.Length - 1);
+                    if (profiles[lastIndex] && profiles[lastIndex].teachingSprite)
+                        return profiles[lastIndex].teachingSprite;
+                    string lastSeal = profiles[lastIndex] ? profiles[lastIndex].sealName : null;
+                    if (!string.IsNullOrEmpty(lastSeal))
+                        return Resources.Load<Sprite>("Teaching/Seals/" + lastSeal);
+                }
             }
-            return source ? source.ResolveSealProfile(hint.NextSeal) : null;
+            if (!string.IsNullOrEmpty(hint.NextSeal))
+            {
+                var fallbackProfile = source ? source.ResolveSealProfile(hint.NextSeal) : null;
+                if (fallbackProfile && fallbackProfile.teachingSprite)
+                    return fallbackProfile.teachingSprite;
+                return Resources.Load<Sprite>("Teaching/Seals/" + hint.NextSeal);
+            }
+            return null;
         }
 
         public void Dismiss() => awakeUntil = double.NegativeInfinity;
 
         public void Clear()
         {
+            teachingSkill = null;
             Dismiss();
             if (panel) panel.HideImmediately();
         }

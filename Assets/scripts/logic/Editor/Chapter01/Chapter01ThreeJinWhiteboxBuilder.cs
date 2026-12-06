@@ -14,8 +14,10 @@ using Unity.AI.Navigation;
 using NarutoVR.Audio;
 using NarutoVR.Interaction;
 using NarutoVR.LoreBook;
+using NarutoVR.SealCombat.Events;
 using NarutoVR.SealCombat.Items;
 using NarutoVR.SealCombat.Rpg;
+using NeuGameMRTools.Runtime.Components;
 
 namespace NarutoVR.Editor
 {
@@ -65,6 +67,7 @@ namespace NarutoVR.Editor
         const string A1LidPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Lid.prefab";
         const string A1StelePath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Stele.prefab";
         const string A1BenchPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Bench.prefab";
+        const string FangyuanCopperLeafPath = "Assets/Art/Prefabs/Props/Zhunwang/CopperLeaves/方圆规印.prefab";
         const string CanalStationPath = "Assets/Art/Prefabs/Props/FurnishCourtB/CanalMeasuringStation.prefab";
 
         const string MountainPolishPath = "Assets/Art/Prefabs/Exterior/MountainPolish/MountainPolish.prefab";
@@ -279,6 +282,7 @@ namespace NarutoVR.Editor
                 autoEnableBelt: true);
             ChapterPlayerAndBeltInstaller.BindInteractablesToPlayer(scene, rig);
             ThreeJinNarrationInstaller.InstallForThreeJinScene(scene, rig);
+            BindThreeJinCopperLeavesToPlayer(scene, rig);
 
             EditorSceneManager.SaveScene(scene, TargetScenePath);
             AssetDatabase.Refresh();
@@ -368,15 +372,15 @@ namespace NarutoVR.Editor
             foreach (var scale in root.GetComponentsInChildren<LeverScaleBalanceController>(true))
             {
                 if (!scale) continue;
-                // 为底座石台补充仅覆盖桌面高度以下（<= 35% 总高）的紧凑阻挡碰撞体，保持桌面交互区完全畅通
+                // 为底座石台补充仅覆盖主石台面高度以下（~1.00 本地高，即世界 Y<=0.82m）的紧凑阻挡碰撞体，保持桌面交互区完全畅通
                 if (!scale.transform.Find("PlinthTableBodyCollider") && TryComputeRendererBounds(scale.transform, out Bounds fullB))
                 {
-                    float tableHeight = fullB.size.y * 0.34f;
+                    Vector3 ls = scale.transform.lossyScale;
+                    float tableHeight = Mathf.Min(fullB.size.y * 0.62f, Mathf.Abs(ls.y) * 1.00f);
                     var tableColGo = new GameObject("PlinthTableBodyCollider");
                     tableColGo.transform.SetParent(scale.transform, false);
                     tableColGo.transform.position = new Vector3(fullB.center.x, fullB.min.y + tableHeight * 0.5f, fullB.center.z);
                     var tableBox = tableColGo.AddComponent<BoxCollider>();
-                    Vector3 ls = scale.transform.lossyScale;
                     tableBox.size = new Vector3(
                         (fullB.size.x * 0.94f) / Mathf.Max(0.05f, Mathf.Abs(ls.x)),
                         tableHeight / Mathf.Max(0.05f, Mathf.Abs(ls.y)),
@@ -398,17 +402,18 @@ namespace NarutoVR.Editor
                 if (!plumb) continue;
                 // 在 Plumb_Cord_And_Bob 本体挂非 Trigger 射线碰撞体，供 HandPickupQuery.OfferSurface 命中
                 if (!plumb.TryGetComponent<SphereCollider>(out var rayCol) || !rayCol)
-                {
                     rayCol = plumb.gameObject.AddComponent<SphereCollider>();
-                    rayCol.center = plumb.bobPoint ? plumb.transform.InverseTransformPoint(plumb.bobPoint.position) : new Vector3(0f, -0.5f, 0f);
-                    rayCol.radius = 0.11f;
-                    rayCol.isTrigger = false;
-                }
+                rayCol.center = plumb.bobPoint ? plumb.transform.InverseTransformPoint(plumb.bobPoint.position) : new Vector3(0f, -0.36f, 0f);
+                float plumbScale = Mathf.Max(0.05f, Mathf.Abs(plumb.transform.lossyScale.y));
+                rayCol.radius = 0.085f / plumbScale;
+                rayCol.isTrigger = false;
+
                 if (!plumb.bobPoint) continue;
                 GameObject bobGo = plumb.bobPoint.gameObject;
                 if (!bobGo.TryGetComponent<SphereCollider>(out var sphere) || !sphere)
                     sphere = bobGo.AddComponent<SphereCollider>();
-                sphere.radius = 0.14f;
+                float bobScale = Mathf.Max(0.05f, Mathf.Abs(plumb.bobPoint.lossyScale.y));
+                sphere.radius = 0.11f / bobScale;
                 sphere.isTrigger = true; // 保留 ThreeJinNarrationChecks 所需的 isTrigger 悬锤触发球
             }
 
@@ -817,9 +822,182 @@ namespace NarutoVR.Editor
             // 6) 先秦夯土/石裙/直棂高窗围护封墙（独立容器以接受世界 Box-UV，严丝合缝包裹东西侧跨与上檐）
             BuildZone0PerimeterEnclosure(parent, mats, sb);
 
+            // 7) 激活护盾试射架并构建墨家青石青铜防御试炼发射器模型、发光校验弹与地面警戒带
+            BuildZone0DefenseDrillVisuals(zone0Root, mats, sb);
+
             // 试炼室北出口外台石坪 (Top = +0.03m, Z=34.0..39.0，与序幕 +0.02m 仅差 1cm 无卡顿)
             CreateBox(parent, "关外迎庭石坪 (Top=+0.03m, Z=34..39)", new Vector3(0f, -0.01f, 36.5f), new Vector3(9.0f, 0.08f, 5.0f), mats["stone"]);
             sb.AppendLine($"Zone 0 AwakeningHall transplanted from {CourtyardScenePath}: {clonedCount} subtrees, offset=(0,+0.05,-0.20), North Exit Z=34.00");
+        }
+
+        static Material GetOrCreateZone0EmissiveMaterial(string fileName, Color baseColor, Color emissionColor, float metallic = 0.25f, float smoothness = 0.55f)
+        {
+            Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
+            string matPath = Zone0MeshOutDir + fileName;
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            Shader urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Universal Render Pipeline/Simple Lit");
+            if (mat == null)
+            {
+                mat = new Material(urpLit) { name = Path.GetFileNameWithoutExtension(fileName) };
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            else if (urpLit && mat.shader != urpLit)
+            {
+                mat.shader = urpLit;
+            }
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", baseColor);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", baseColor);
+            if (mat.HasProperty("_Metallic")) mat.SetFloat("_Metallic", metallic);
+            if (mat.HasProperty("_Smoothness")) mat.SetFloat("_Smoothness", smoothness);
+            if (mat.HasProperty("_EmissionColor"))
+            {
+                mat.SetColor("_EmissionColor", emissionColor);
+                mat.EnableKeyword("_EMISSION");
+                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+            }
+            EditorUtility.SetDirty(mat);
+            return mat;
+        }
+
+        static void BuildZone0DefenseDrillVisuals(Transform zone0Root, Dictionary<string, Material> mats, StringBuilder sb)
+        {
+            if (!zone0Root) return;
+
+            // 1) 激活原场隐藏的护盾试射架（TargetTrestle + MortiseSeat）并补充防穿模碰撞体
+            Transform standTf = FindDeepChild(zone0Root, "护盾试射架");
+            if (standTf)
+            {
+                standTf.gameObject.SetActive(true);
+                if (!standTf.GetComponentInChildren<Collider>(true))
+                {
+                    var col = standTf.gameObject.AddComponent<BoxCollider>();
+                    col.center = new Vector3(-2.50f, 0.54f, 4.44f);
+                    col.size = new Vector3(0.76f, 1.16f, 0.76f);
+                }
+            }
+
+            OpeningDefenseDrill drill = zone0Root.GetComponentInChildren<OpeningDefenseDrill>(true);
+            Transform muzzle = drill && drill.muzzle ? drill.muzzle : FindDeepChild(zone0Root, "训练弹发射口");
+            Transform bolt = drill && drill.bolt ? drill.bolt : FindDeepChild(zone0Root, "校验弹");
+            Transform dangerBand = drill && drill.dangerBand ? drill.dangerBand : FindDeepChild(zone0Root, "后撤训练带");
+
+            Material boltGlowMat = GetOrCreateZone0EmissiveMaterial(
+                "DrillBoltGlow.mat",
+                new Color(1.0f, 0.64f, 0.16f, 1f),
+                new Color(2.4f, 1.05f, 0.22f, 1f),
+                metallic: 0.15f, smoothness: 0.75f);
+            Material boltCoreMat = GetOrCreateZone0EmissiveMaterial(
+                "DrillBoltCoreGlow.mat",
+                new Color(1.0f, 0.92f, 0.62f, 1f),
+                new Color(3.2f, 2.20f, 0.90f, 1f),
+                metallic: 0.0f, smoothness: 0.85f);
+            Material dangerMat = GetOrCreateZone0EmissiveMaterial(
+                "DrillDangerBand.mat",
+                new Color(0.92f, 0.34f, 0.14f, 1f),
+                new Color(0.85f, 0.24f, 0.06f, 1f),
+                metallic: 0.10f, smoothness: 0.35f);
+
+            // 2) 在 muzzle (-2.50, 1.10, 4.40) 建造墨家青石青铜防御试炼弩机（炮口对齐 muzzle，朝向停稳区 (-0.90, 1.25, 1.25)）
+            Transform turretParent = muzzle ? muzzle.parent : zone0Root;
+            Vector3 muzzleLocalPos = muzzle ? muzzle.localPosition : new Vector3(-2.50f, 1.10f, 4.40f);
+            if (muzzle && muzzle.TryGetComponent<MeshRenderer>(out var muzzleMr) && muzzleMr)
+                muzzleMr.enabled = false;
+
+            Transform oldModel = turretParent ? turretParent.Find("墨家试炼弩机_MohistDrillLauncher") : null;
+            if (oldModel) UnityEngine.Object.DestroyImmediate(oldModel.gameObject);
+
+            var launcher = new GameObject("墨家试炼弩机_MohistDrillLauncher").transform;
+            launcher.SetParent(turretParent, false);
+            launcher.localPosition = muzzleLocalPos;
+            Vector3 aimDir = new Vector3(-0.90f, 1.20f, 1.25f) - muzzleLocalPos;
+            aimDir.y = 0f;
+            launcher.localRotation = aimDir.sqrMagnitude > 0.001f ? Quaternion.LookRotation(aimDir.normalized, Vector3.up) : Quaternion.Euler(0f, 153f, 0f);
+
+            // 承重底座（若护盾试射架缺失则补全落地石柱；若存在则以青石基盘稳固坐实 MortiseSeat 顶面 y=-0.214）
+            if (!standTf)
+            {
+                CreateDecorativeBox(launcher, "GroundStonePillar", new Vector3(0f, -0.58f, -0.14f), new Vector3(0.46f, 0.96f, 0.46f), mats["slate"]);
+                CreateDecorativeBox(launcher, "GroundPlinthFoot", new Vector3(0f, -1.04f, -0.14f), new Vector3(0.62f, 0.12f, 0.62f), mats["stone"]);
+                var standCol = launcher.gameObject.AddComponent<BoxCollider>();
+                standCol.center = new Vector3(0f, -0.56f, -0.14f);
+                standCol.size = new Vector3(0.62f, 1.18f, 0.62f);
+            }
+
+            // 青石转盘基座与双侧机架颊板
+            CreateDecorativeBox(launcher, "StoneSwivelBase", new Vector3(0f, -0.16f, -0.16f), new Vector3(0.44f, 0.11f, 0.48f), mats["slate"]);
+            CreateDecorativeBox(launcher, "BronzeTurretRing", new Vector3(0f, -0.10f, -0.16f), new Vector3(0.38f, 0.04f, 0.38f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "CheekPlate_L", new Vector3(-0.145f, -0.01f, -0.17f), new Vector3(0.06f, 0.18f, 0.42f), mats["timber"]);
+            CreateDecorativeBox(launcher, "CheekPlate_R", new Vector3(+0.145f, -0.01f, -0.17f), new Vector3(0.06f, 0.18f, 0.42f), mats["timber"]);
+
+            // 墨家青铜弩机主体、蓄能滑槽与前射筒（筒口齐平 z=0 即 muzzle 原点）
+            CreateDecorativeBox(launcher, "BronzeCoreHousing", new Vector3(0f, 0.01f, -0.22f), new Vector3(0.24f, 0.18f, 0.36f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "SlateCounterweight", new Vector3(0f, 0.02f, -0.44f), new Vector3(0.26f, 0.16f, 0.14f), mats["slate"]);
+            CreateDecorativeBox(launcher, "BarrelMain", new Vector3(0f, 0.0f, -0.08f), new Vector3(0.16f, 0.14f, 0.24f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "MuzzleCollar", new Vector3(0f, 0.0f, -0.01f), new Vector3(0.20f, 0.18f, 0.055f), mats["slate"]);
+            CreateDecorativeBox(launcher, "MuzzleRimBronze", new Vector3(0f, 0.0f, +0.015f), new Vector3(0.18f, 0.16f, 0.025f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "MuzzleBoreGlow", new Vector3(0f, 0.0f, +0.020f), new Vector3(0.085f, 0.085f, 0.02f), boltGlowMat);
+
+            // 左右青铜扭力臂与蓄能棘轮
+            CreateDecorativeBox(launcher, "TorsionCrossbar", new Vector3(0f, 0.0f, -0.12f), new Vector3(0.68f, 0.055f, 0.08f), mats["timber"]);
+            CreateDecorativeBox(launcher, "TorsionCap_L", new Vector3(-0.34f, 0.0f, -0.14f), new Vector3(0.07f, 0.12f, 0.12f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "TorsionCap_R", new Vector3(+0.34f, 0.0f, -0.14f), new Vector3(0.07f, 0.12f, 0.12f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "RatchetWheel_L", new Vector3(-0.19f, 0.0f, -0.26f), new Vector3(0.03f, 0.22f, 0.22f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "RatchetWheel_R", new Vector3(+0.19f, 0.0f, -0.26f), new Vector3(0.03f, 0.22f, 0.22f), mats["bronze"]);
+
+            // 顶部考工准星框
+            CreateDecorativeBox(launcher, "SightPost_L", new Vector3(-0.07f, 0.12f, -0.04f), new Vector3(0.025f, 0.10f, 0.025f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "SightPost_R", new Vector3(+0.07f, 0.12f, -0.04f), new Vector3(0.025f, 0.10f, 0.025f), mats["bronze"]);
+            CreateDecorativeBox(launcher, "SightTopBar", new Vector3(0f, 0.165f, -0.04f), new Vector3(0.165f, 0.022f, 0.025f), mats["bronze"]);
+
+            // 3) 发光校验弹网格升级（保留原有 Transform 引用，移除多余碰撞体，内置高光核心与青铜符环）
+            if (bolt)
+            {
+                bolt.localScale = Vector3.one * 0.16f;
+                if (bolt.TryGetComponent<Collider>(out var bCol) && bCol)
+                    UnityEngine.Object.DestroyImmediate(bCol);
+                if (bolt.TryGetComponent<MeshRenderer>(out var bMr) && bMr)
+                {
+                    bMr.enabled = true;
+                    bMr.sharedMaterial = boltGlowMat;
+                }
+                Transform oldCore = bolt.Find("BoltEmissiveCore");
+                if (oldCore) UnityEngine.Object.DestroyImmediate(oldCore.gameObject);
+                var coreGo = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                coreGo.name = "BoltEmissiveCore";
+                coreGo.transform.SetParent(bolt, false);
+                coreGo.transform.localPosition = Vector3.zero;
+                coreGo.transform.localScale = Vector3.one * 0.58f;
+                if (coreGo.TryGetComponent<Collider>(out var coreCol) && coreCol)
+                    UnityEngine.Object.DestroyImmediate(coreCol);
+                if (coreGo.TryGetComponent<Renderer>(out var coreR) && coreR)
+                    coreR.sharedMaterial = boltCoreMat;
+
+                CreateDecorativeBox(bolt, "BoltRuneCollar_H", Vector3.zero, new Vector3(1.26f, 0.18f, 0.18f), mats["bronze"]);
+                CreateDecorativeBox(bolt, "BoltRuneCollar_V", Vector3.zero, new Vector3(0.18f, 1.26f, 0.18f), mats["bronze"]);
+            }
+
+            // 4) 地面警戒带升级（保留原有 Transform 与尺寸 1.55x0.025x0.58，升级高对比警示材质与青铜边框）
+            if (dangerBand)
+            {
+                if (dangerBand.TryGetComponent<Collider>(out var dCol) && dCol)
+                    UnityEngine.Object.DestroyImmediate(dCol);
+                if (dangerBand.TryGetComponent<MeshRenderer>(out var dMr) && dMr)
+                {
+                    dMr.enabled = true;
+                    dMr.sharedMaterial = dangerMat;
+                }
+                foreach (string rimName in new[] { "DangerRim_Front", "DangerRim_Back", "DangerRim_Left", "DangerRim_Right" })
+                {
+                    Transform oldRim = dangerBand.Find(rimName);
+                    if (oldRim) UnityEngine.Object.DestroyImmediate(oldRim.gameObject);
+                }
+                CreateDecorativeBox(dangerBand, "DangerRim_Front", new Vector3(0f, 0.25f, +0.47f), new Vector3(1.02f, 1.15f, 0.06f), mats["bronze"]);
+                CreateDecorativeBox(dangerBand, "DangerRim_Back",  new Vector3(0f, 0.25f, -0.47f), new Vector3(1.02f, 1.15f, 0.06f), mats["bronze"]);
+                CreateDecorativeBox(dangerBand, "DangerRim_Left",  new Vector3(-0.485f, 0.25f, 0f), new Vector3(0.03f, 1.15f, 0.94f), mats["bronze"]);
+                CreateDecorativeBox(dangerBand, "DangerRim_Right", new Vector3(+0.485f, 0.25f, 0f), new Vector3(0.03f, 1.15f, 0.94f), mats["bronze"]);
+            }
+
+            sb?.AppendLine($"Zone 0 OpeningDefenseDrill visuals built: standActive={standTf != null}, muzzle={muzzle != null}, bolt={bolt != null}, dangerBand={dangerBand != null}");
         }
 
         /// <summary>
@@ -1804,15 +1982,15 @@ namespace NarutoVR.Editor
             // 主案 A1_Bench 坐于上级台面正中偏北 (前方预留 1.5m 站位操作空间)，双盘严密嵌置于主案顶面
             PlacePrefab(A1BenchPath, altar, "双盘主石案_A1_Bench", new Vector3(0f, daisTop, 0.25f), Quaternion.identity, Vector3.one);
             PlacePrefab(A1BedPath,   altar, "盘床_A1_Bed",         new Vector3(0f, daisTop + 0.99f,  0.18f), Quaternion.identity, Vector3.one * 1.15f);
-            var outerDiscGo = PlacePrefab(A1OuterPath, altar, "外圆盘_A1_Outer",     new Vector3(0f, daisTop + 0.99f,  0.18f), Quaternion.Euler(0f, 45f, 0f), Vector3.one * 1.15f);
+            var outerDiscGo = PlacePrefab(A1OuterPath, altar, "外圆盘_A1_Outer",     new Vector3(0f, daisTop + 0.99f,  0.18f), Quaternion.Euler(0f, 65f, 0f), Vector3.one * 1.15f);
             var innerDiscGo = PlacePrefab(A1InnerPath, altar, "内方盘_A1_Inner",     new Vector3(0f, daisTop + 1.008f, 0.18f), Quaternion.Euler(0f, 20f, 0f), Vector3.one * 1.15f);
-            WireConcentricDiscPuzzle(altar.gameObject, outerDiscGo, innerDiscGo);
 
             // 右侧 A1_Plinth 石墩承托铜叶匣 A1_Box/A1_Lid，左侧 A1_Stele 校规碑微斜面向玩家
             PlacePrefab(A1PlinthPath, altar, "铜叶匣石墩_A1_Plinth", new Vector3(1.22f, daisTop, 0.18f), Quaternion.identity, Vector3.one);
             PlacePrefab(A1BoxPath,    altar, "铜叶匣_A1_Box",        new Vector3(1.22f, daisTop + 0.90f, 0.18f), Quaternion.identity, Vector3.one);
-            PlacePrefab(A1LidPath,    altar, "匣盖_A1_Lid",          new Vector3(1.22f, daisTop + 1.01f, 0.18f), Quaternion.identity, Vector3.one);
+            var lidGo = PlacePrefab(A1LidPath, altar, "匣盖_A1_Lid", new Vector3(1.22f, daisTop + 1.01f, 0.18f), Quaternion.identity, Vector3.one);
             PlacePrefab(A1StelePath,  altar, "校规刻石碑_A1_Stele",  new Vector3(-1.30f, daisTop, 0.32f), Quaternion.Euler(0f, 14f, 0f), Vector3.one * 1.05f);
+            WireConcentricDiscPuzzle(altar.gameObject, outerDiscGo, innerDiscGo, lidGo);
 
             // 空置 ④：考工三坊（挂板正式挂装至后檐实墙 + 悬空桌面道具配齐实木工作案 + 可搜索木匣/铜箱占位）
             const float westFloorY = 0.90f + 0.45f; // baseY + 0.45f = 1.35m (西坊后墙内侧面 X = -26.5 - 4.62 + 0.225 = -30.895)
@@ -2149,13 +2327,16 @@ namespace NarutoVR.Editor
             TileWallX(parent, "三进北临崖墙_东内", 5.5f, 14.0f, 131.8f, baseY, 1.15f, mats);
             TileWallX(parent, "三进北临崖墙_东外", 17.6f, 33.5f, 131.8f, baseY, 1.15f, mats);
 
-            // GB11_TianyiDoubleTierDais (26x22x1.44m) @ (0, 1.815, 115.0)，自动拆建双层平台与四向阶梯平滑斜坡碰撞体
+            // GB11_TianyiDoubleTierDais (26x22x1.44m) @ (0, 1.815, 115.0)，修复阶梯平台反面剔除孔洞并拆建双层平台与四向阶梯平滑斜坡碰撞体
             var gb11 = PlaceGreybox(Gb11TianyiDaisPath, parent, "GB11_TianyiDoubleTierDais",
                 new Vector3(0f, 1.815f, 115.0f), Quaternion.identity, Vector3.one, mats);
-            float tier1Y = 2.535f;
+            float tier1Y = 2.715f;
             float gb11Top = 1.815f + 1.44f;
             if (gb11)
+            {
+                PatchGb11TianyiDaisMesh(gb11);
                 BuildTianyiDaisColliders(gb11, parent, mats, groundY: 1.815f, out tier1Y, out gb11Top);
+            }
 
             CreateSlopeRamp(parent, mats, "天仪高台西侧无障碍缓坡 (7.9 deg)",
                 new Vector3(-14.35f, 1.815f, 108.0f), new Vector3(-14.35f, tier1Y, 114.5f), 2.6f);
@@ -2192,7 +2373,7 @@ namespace NarutoVR.Editor
             BuildStoneParapetZ(vistaC, mats, "Empty7_VistaRailing_East", 5.2f, -9.8f, 9.8f, 0.16f);
             BuildStoneParapetX(vistaC, mats, "Empty7_VistaRailing_North", -4.8f, 5.2f, 9.8f, 0.16f);
             var sightingScopeGo = PlaceHeroAsset(HeroSightingScopePath, vistaC, "Empty7_Hero_BronzeSightingScope", "Hero_BronzeSightingScope",
-                new Vector3(2.4f, 0.16f, 4.2f), Quaternion.Euler(0f, 12f, 0f), 1.65f, isLengthZ: false, mats["bronze"], sb);
+                new Vector3(2.4f, 0.16f, 4.2f), Quaternion.Euler(0f, 12f, 0f), 2.35f, isLengthZ: false, mats["bronze"], sb);
             WireOpticalSightingScope(sightingScopeGo);
 
             // 凌虚悬石桥接引铺装 (Z=128..132, Top=+1.815m)
@@ -2244,6 +2425,9 @@ namespace NarutoVR.Editor
                 ? vista.config.completionFlowNode
                 : vistaFlow;
             vista.audioProfile = LoadDefaultWoodAudio();
+            vista.uiFont = AssetDatabase.LoadAssetAtPath<Font>(ThreeJinNarrationInstaller.ChineseFontPath);
+            vista.showEyepieceWorldPrompt = true;
+            vista.showVistaControlGuide = true;
 
             Transform collectorAnchor = EnsureChildAnchor(collector ? collector : scopeRoot.transform, "CollectorLightAnchor", Vector3.zero);
             Transform relayAnchor = EnsureChildAnchor(yoke ? yoke : scopeRoot.transform, "RelayLightAnchor", new Vector3(0f, 0.67f, 0f));
@@ -2270,44 +2454,74 @@ namespace NarutoVR.Editor
 
             InteractableAudioProfile defaultAudio = LoadDefaultWoodAudio();
             Transform rootTf = plumbRoot.transform;
+            Transform plinthBase = FindDeepChild(rootTf, "Plinth_Base_And_Frame");
             Transform plumbBob = FindDeepChild(rootTf, "Plumb_Cord_And_Bob");
             Transform scaleBeam = FindDeepChild(rootTf, "Scale_Beam");
             Transform leftPan = FindDeepChild(rootTf, "Scale_Pan");
             Transform rightHanger = FindDeepChild(rootTf, "Scale_RightHanger");
 
+            // 1. 切除原高挑木门架，将铅锤移至杠杆秤一侧更低矮的空白石台面，并用 7 根骨骼蒙皮麻绳悬挂铜锤
+            Vector3 scaleLocal = scaleBeam ? rootTf.InverseTransformPoint(scaleBeam.position) : new Vector3(-0.46f, 1.674f, -0.324f);
+            float scaleSideX = Mathf.Abs(scaleLocal.x) > 0.05f ? Mathf.Sign(scaleLocal.x) : -1f;
+            float scaleSideZ = Mathf.Abs(scaleLocal.z) > 0.05f ? Mathf.Sign(scaleLocal.z) : -1f;
+
+            if (plinthBase)
+                TrimOriginalHighPlumbGallows(plinthBase, rootTf, scaleSideX);
+
+            const float plinthTopLocalY = 1.005f;
+            const float standCrossbeamY = 1.545f; // 明显低于 Scale_Beam (1.674)
+            const float pivotLocalY = 1.515f;     // 挂环顶锚点（严格低于杠杆秤横梁）
+            const float ropeLocalLen = 0.305f;
+            const float bobLocalHeight = 0.175f;
+            const int ropeBoneCount = 7;
+
+            float standX = -scaleSideX * 0.56f;
+            float standZ = -scaleSideZ * 0.28f;
+            BuildLowerPlumbTimberStand(rootTf, standX, plinthTopLocalY, standZ, standCrossbeamY);
+
             GameObject plumbTarget = plumbBob ? plumbBob.gameObject : plumbRoot;
+            Material bronzeMat = null;
+            if (plumbBob)
+            {
+                if (plumbBob.TryGetComponent<MeshRenderer>(out var oldBobMr) && oldBobMr)
+                {
+                    bronzeMat = oldBobMr.sharedMaterial;
+                    oldBobMr.enabled = false;
+                }
+                if (plumbBob.TryGetComponent<LineRenderer>(out var oldLine) && oldLine)
+                    UnityEngine.Object.DestroyImmediate(oldLine);
+
+                plumbBob.localPosition = new Vector3(standX, pivotLocalY, standZ);
+                plumbBob.localRotation = Quaternion.identity;
+                plumbBob.localScale = Vector3.one;
+            }
+
             var plumb = GetOrAddComponent<PlumbPendulumInteractable>(plumbTarget);
             plumb.pendulumPivot = plumbBob ? plumbBob : rootTf;
 
-            Transform bobAnchor = EnsureChildAnchor(plumbBob ? plumbBob : rootTf, "PlumbBobAnchor", Vector3.zero);
-            if (plumbBob && TryComputeRendererBounds(plumbBob, out Bounds bobBounds))
-                bobAnchor.position = new Vector3(bobBounds.center.x, bobBounds.min.y + Mathf.Min(0.14f, bobBounds.size.y * 0.45f), bobBounds.center.z);
-            else
-                bobAnchor.position = (plumbBob ? plumbBob.position : rootTf.position) - Vector3.up * 1.4f;
+            Transform bobAnchor = EnsureChildAnchor(plumbBob ? plumbBob : rootTf, "PlumbBobAnchor", new Vector3(0f, -(ropeLocalLen + bobLocalHeight * 0.5f), 0f));
+            bobAnchor.localPosition = new Vector3(0f, -(ropeLocalLen + bobLocalHeight * 0.5f), 0f);
+            bobAnchor.localRotation = Quaternion.identity;
 
             plumb.bobPoint = bobAnchor;
             plumb.interactionAnchor = bobAnchor;
             plumb.nearReach = 0.38f;
             plumb.brushRadius = 0.22f;
             plumb.grabRadius = 0.28f;
-            plumb.cordLength = Mathf.Max(0.45f, Vector3.Distance((plumbBob ? plumbBob : rootTf).position, bobAnchor.position));
+            plumb.cordLength = Mathf.Max(0.18f, Vector3.Distance((plumbBob ? plumbBob : rootTf).position, bobAnchor.position));
             plumb.audioProfile = defaultAudio;
 
-            // 为铅锤垂线补充柔软麻绳质感 LineRenderer（随摆动自然垂挂，消除单根僵硬铁丝感）
             if (plumbBob)
             {
-                var cordLine = GetOrAddComponent<LineRenderer>(plumbBob.gameObject);
-                cordLine.useWorldSpace = false;
-                cordLine.positionCount = 2;
-                cordLine.SetPosition(0, Vector3.zero);
-                cordLine.SetPosition(1, plumbBob.InverseTransformPoint(bobAnchor.position));
-                cordLine.startWidth = 0.008f;
-                cordLine.endWidth = 0.006f;
-                cordLine.shadowCastingMode = ShadowCastingMode.Off;
-                cordLine.receiveShadows = false;
-                var cordShader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Sprites/Default");
-                if (cordShader)
-                    cordLine.sharedMaterial = CreateUnpackedLitColorMat(new Color(0.24f, 0.19f, 0.14f, 1f), 0f, 0.15f);
+                SetupMultiBoneSkinnedPlumbRope(
+                    rootTf,
+                    plumbBob,
+                    plumb,
+                    bobAnchor,
+                    ropeBoneCount,
+                    ropeLocalLen,
+                    bobLocalHeight,
+                    bronzeMat);
             }
 
             Transform axisSpace = plumbBob ? plumbBob : rootTf;
@@ -2319,15 +2533,19 @@ namespace NarutoVR.Editor
             scale.leftPan = leftPan;
             scale.rightHanger = rightHanger;
             scale.leftArmLength = 0.274f;
-            scale.rightNotchDistances = new[] { 0.14f, 0.274f, 0.36f, 0.44f };
-            scale.activeNotchIndex = 0;
-            scale.leftPanTareMass = 0.25f;
+            scale.rightNotchDistances = new[] { 0.137f, 0.1827f, 0.274f, 0.411f };
+            scale.activeNotchIndex = 2; // 默认等臂 0.274m：小(0.10)+中(0.20) = 大(0.30) 严密调平
+            scale.leftPanTareMass = 0f;
+            scale.leftPanWeighRadius = 0.085f;
+            scale.rightHangerWeighRadius = 0.085f;
+            scale.torqueToAngleGain = 320f;
+            scale.balanceToleranceDegrees = 1.5f;
             scale.calibratedFlowNode = LoadThreeJinFlowNode("Flow_ThreeJin_ScaleCalibrated");
 
             if (leftPan && TryComputeRendererBounds(leftPan, out Bounds panB))
                 scale.leftPanSeatLocalOffset = leftPan.InverseTransformPoint(new Vector3(panB.center.x, panB.min.y + 0.04f, panB.center.z));
             if (rightHanger && TryComputeRendererBounds(rightHanger, out Bounds hangerB))
-                scale.rightHangerSeatLocalOffset = rightHanger.InverseTransformPoint(new Vector3(hangerB.center.x, hangerB.min.y - 0.01f, hangerB.center.z));
+                scale.rightHangerSeatLocalOffset = rightHanger.InverseTransformPoint(new Vector3(hangerB.center.x, hangerB.min.y + 0.015f, hangerB.center.z));
 
             if (scaleBeam && leftPan && rightHanger)
             {
@@ -2335,60 +2553,366 @@ namespace NarutoVR.Editor
                 if (scaleRightWorld.sqrMagnitude > 0.0001f)
                 {
                     scaleRightWorld.Normalize();
-                    // Unity 左手系下绕 Cross(up, right) 正角旋转，使左盘下沉、右臂上扬
-                    // 修复符号：Unity 左手系下 Cross(right, up) = +Z，正角使左盘下沉、右钩上抬（与 NetTorque = LeftTorque - RightTorque 物理一致）
-            Vector3 tiltWorld = Vector3.Cross(scaleRightWorld, Vector3.up).normalized;
+                    // Unity 左手系下绕 Cross(right, up) = +Z 正角旋转，使左盘下沉、右钩上抬（与 NetTorque = LeftTorque - RightTorque 物理一致）
+                    Vector3 tiltWorld = Vector3.Cross(scaleRightWorld, Vector3.up).normalized;
                     scale.rightBeamAxisLocal = scaleBeam.InverseTransformDirection(scaleRightWorld).normalized;
                     scale.tiltAxisLocal = scaleBeam.InverseTransformDirection(tiltWorld).normalized;
                 }
             }
 
-            WireScaleWeight(FindDeepChild(rootTf, "Weight_Small"), scale, 0.10f, "小砝码", defaultAudio);
-            WireScaleWeight(FindDeepChild(rootTf, "Weight_Medium"), scale, 0.25f, "中砝码", defaultAudio);
-            WireScaleWeight(FindDeepChild(rootTf, "Weight_Large"), scale, 0.50f, "大砝码", defaultAudio);
+            WireScaleWeight(FindDeepChild(rootTf, "Weight_Small"), scale, 0.10f, "小砝码", 0.85f, defaultAudio);
+            WireScaleWeight(FindDeepChild(rootTf, "Weight_Medium"), scale, 0.20f, "中砝码", 0.85f, defaultAudio);
+            WireScaleWeight(FindDeepChild(rootTf, "Weight_Large"), scale, 0.30f, "大砝码", 0.82f, defaultAudio);
 
             if (rightHanger)
             {
                 var hanger = GetOrAddComponent<LeverScaleHangerInteractable>(rightHanger.gameObject);
                 hanger.scale = scale;
                 hanger.interactionAnchor = rightHanger;
-                hanger.nearReach = 0.28f;
+                hanger.nearReach = 0.30f;
                 hanger.audioProfile = defaultAudio;
             }
         }
 
-        static void WireScaleWeight(Transform weightTf, LeverScaleBalanceController scale, float massKg, string label, InteractableAudioProfile defaultAudio)
+        static void TrimOriginalHighPlumbGallows(Transform plinthBase, Transform rootTf, float scaleSideX)
+        {
+            if (!plinthBase || !plinthBase.TryGetComponent<MeshFilter>(out var mf) || !mf || !mf.sharedMesh)
+                return;
+
+            const string TrimmedPath = Zone0MeshOutDir + "Hero_PlumbScalePlinth_TrimmedBase.asset";
+            if (mf.sharedMesh.name == "Hero_PlumbScalePlinth_TrimmedBase")
+                return;
+
+            Mesh src = mf.sharedMesh;
+            Matrix4x4 toRoot = rootTf.worldToLocalMatrix * plinthBase.localToWorldMatrix;
+            Vector3[] verts = src.vertices;
+            int subCount = src.subMeshCount;
+            var newSubTris = new List<int>[subCount];
+            int removedTris = 0;
+
+            for (int sub = 0; sub < subCount; sub++)
+            {
+                int[] tris = src.GetTriangles(sub);
+                var kept = new List<int>(tris.Length);
+                for (int i = 0; i + 2 < tris.Length; i += 3)
+                {
+                    Vector3 p0 = toRoot.MultiplyPoint3x4(verts[tris[i]]);
+                    Vector3 p1 = toRoot.MultiplyPoint3x4(verts[tris[i + 1]]);
+                    Vector3 p2 = toRoot.MultiplyPoint3x4(verts[tris[i + 2]]);
+                    float maxY = Mathf.Max(p0.y, Mathf.Max(p1.y, p2.y));
+                    float avgX = (p0.x + p1.x + p2.x) / 3f;
+                    // 仅移除位于远离杠杆秤一侧（gallows 侧）且高出主石台面 (y > 1.02) 的原高木架三角形
+                    bool onGallowsSide = avgX * scaleSideX < 0.05f;
+                    if (maxY > 1.025f && onGallowsSide)
+                    {
+                        removedTris++;
+                        continue;
+                    }
+                    kept.Add(tris[i]);
+                    kept.Add(tris[i + 1]);
+                    kept.Add(tris[i + 2]);
+                }
+                newSubTris[sub] = kept;
+            }
+
+            if (removedTris == 0) return;
+
+            Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
+            var trimmed = UnityEngine.Object.Instantiate(src);
+            trimmed.name = "Hero_PlumbScalePlinth_TrimmedBase";
+            trimmed.subMeshCount = subCount;
+            for (int sub = 0; sub < subCount; sub++)
+                trimmed.SetTriangles(newSubTris[sub], sub);
+            trimmed.RecalculateBounds();
+
+            if (AssetDatabase.LoadAssetAtPath<Mesh>(TrimmedPath) != null)
+                AssetDatabase.DeleteAsset(TrimmedPath);
+            AssetDatabase.CreateAsset(trimmed, TrimmedPath);
+            mf.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(TrimmedPath);
+        }
+
+        static Mesh GetOrCreateTrimmedPlumbBobConeMesh(Mesh sourcePlumbMesh, float targetHeight)
+        {
+            const string BobConePath = Zone0MeshOutDir + "Hero_PlumbBob_ConeOnly.asset";
+            Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(BobConePath);
+            if (existing != null)
+                return existing;
+
+            Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
+            if (sourcePlumbMesh != null)
+            {
+                Vector3[] srcVerts = sourcePlumbMesh.vertices;
+                Vector3[] srcNorms = sourcePlumbMesh.normals;
+                var srcUvs = new List<Vector2>();
+                sourcePlumbMesh.GetUVs(0, srcUvs);
+                bool hasUvs = srcUvs.Count == srcVerts.Length;
+                bool hasNorms = srcNorms != null && srcNorms.Length == srcVerts.Length;
+
+                // FBX 局部空间中 Z 轴朝上（-1.580 为锤尖，-1.000 为锤顶挂环，以上为僵硬旧垂杆）
+                int subCount = sourcePlumbMesh.subMeshCount;
+                var keptTrisPerSub = new List<int>[subCount];
+                var usedVerts = new HashSet<int>();
+                float minZ = float.PositiveInfinity, maxZ = float.NegativeInfinity;
+
+                for (int sub = 0; sub < subCount; sub++)
+                {
+                    int[] tris = sourcePlumbMesh.GetTriangles(sub);
+                    var kept = new List<int>();
+                    for (int i = 0; i + 2 < tris.Length; i += 3)
+                    {
+                        int i0 = tris[i], i1 = tris[i + 1], i2 = tris[i + 2];
+                        if (srcVerts[i0].z <= -0.98f && srcVerts[i1].z <= -0.98f && srcVerts[i2].z <= -0.98f)
+                        {
+                            kept.Add(i0); kept.Add(i1); kept.Add(i2);
+                            usedVerts.Add(i0); usedVerts.Add(i1); usedVerts.Add(i2);
+                            minZ = Mathf.Min(minZ, Mathf.Min(srcVerts[i0].z, Mathf.Min(srcVerts[i1].z, srcVerts[i2].z)));
+                            maxZ = Mathf.Max(maxZ, Mathf.Max(srcVerts[i0].z, Mathf.Max(srcVerts[i1].z, srcVerts[i2].z)));
+                        }
+                    }
+                    keptTrisPerSub[sub] = kept;
+                }
+
+                if (usedVerts.Count > 12 && maxZ - minZ > 0.05f)
+                {
+                    float scale = targetHeight / (maxZ - minZ);
+                    var map = new Dictionary<int, int>(usedVerts.Count);
+                    var newVerts = new List<Vector3>(usedVerts.Count);
+                    var newNorms = new List<Vector3>(usedVerts.Count);
+                    var newUvs = new List<Vector2>(usedVerts.Count);
+                    Quaternion rotFix = Quaternion.Euler(-90f, 0f, 0f);
+
+                    foreach (int oldIdx in usedVerts)
+                    {
+                        map[oldIdx] = newVerts.Count;
+                        Vector3 v = srcVerts[oldIdx];
+                        v.z -= maxZ; // 锤顶挂孔归零至 (0,0,0)
+                        v *= scale;
+                        newVerts.Add(rotFix * v);
+                        if (hasNorms) newNorms.Add((rotFix * srcNorms[oldIdx]).normalized);
+                        if (hasUvs) newUvs.Add(srcUvs[oldIdx]);
+                    }
+
+                    var bobMesh = new Mesh { name = "Hero_PlumbBob_ConeOnly" };
+                    bobMesh.SetVertices(newVerts);
+                    if (hasNorms) bobMesh.SetNormals(newNorms);
+                    if (hasUvs) bobMesh.SetUVs(0, newUvs);
+                    bobMesh.subMeshCount = subCount;
+                    for (int sub = 0; sub < subCount; sub++)
+                    {
+                        var mapped = new int[keptTrisPerSub[sub].Count];
+                        for (int k = 0; k < mapped.Length; k++)
+                            mapped[k] = map[keptTrisPerSub[sub][k]];
+                        bobMesh.SetTriangles(mapped, sub);
+                    }
+                    if (!hasNorms) bobMesh.RecalculateNormals();
+                    bobMesh.RecalculateBounds();
+                    bobMesh.RecalculateTangents();
+                    AssetDatabase.CreateAsset(bobMesh, BobConePath);
+                    return AssetDatabase.LoadAssetAtPath<Mesh>(BobConePath);
+                }
+            }
+
+            // 兜底生成精巧青铜圆锥铅锤网格
+            var fallback = PlumbRopeChainDriver.BuildProceduralRopeMesh(4, targetHeight, targetHeight * 0.18f, 12, 1);
+            fallback.name = "Hero_PlumbBob_ConeOnly";
+            AssetDatabase.CreateAsset(fallback, BobConePath);
+            return AssetDatabase.LoadAssetAtPath<Mesh>(BobConePath);
+        }
+
+        static void BuildLowerPlumbTimberStand(Transform rootTf, float standX, float baseY, float standZ, float beamY)
+        {
+            Transform existing = rootTf.Find("PlumbLowerStand_Root");
+            if (existing)
+                UnityEngine.Object.DestroyImmediate(existing.gameObject);
+
+            var stand = new GameObject("PlumbLowerStand_Root").transform;
+            stand.SetParent(rootTf, false);
+            stand.localPosition = new Vector3(standX, baseY, standZ);
+            stand.localRotation = Quaternion.identity;
+            stand.localScale = Vector3.one;
+
+            Material timberMat = AssetDatabase.LoadAssetAtPath<Material>(MatTimberPath)
+                ?? GetOrCreateZone0EmissiveMaterial("PlumbStandTimber.mat", new Color(0.28f, 0.21f, 0.15f, 1f), Color.black, 0.05f, 0.28f);
+            Material bronzeMat = AssetDatabase.LoadAssetAtPath<Material>(MatBronzePath)
+                ?? GetOrCreateZone0EmissiveMaterial("PlumbStandBronze.mat", new Color(0.45f, 0.37f, 0.22f, 1f), Color.black, 0.72f, 0.45f);
+
+            float h = Mathf.Max(0.20f, beamY - baseY);
+            float postSpan = 0.28f;
+
+            void AddPart(string partName, Vector3 localPos, Vector3 localScale, Material mat, PrimitiveType prim = PrimitiveType.Cube)
+            {
+                var go = GameObject.CreatePrimitive(prim);
+                go.name = partName;
+                go.transform.SetParent(stand, false);
+                go.transform.localPosition = localPos;
+                go.transform.localScale = localScale;
+                if (go.TryGetComponent<Collider>(out var col) && col)
+                    UnityEngine.Object.DestroyImmediate(col);
+                if (go.TryGetComponent<Renderer>(out var r) && r && mat)
+                    r.sharedMaterial = mat;
+            }
+
+            // 矮木底座与左右立柱（结构紧凑且完全低于杠杆秤横梁）
+            AddPart("PlumbStand_FootBase_L", new Vector3(-postSpan, 0.028f, 0f), new Vector3(0.09f, 0.056f, 0.34f), timberMat);
+            AddPart("PlumbStand_FootBase_R", new Vector3( postSpan, 0.028f, 0f), new Vector3(0.09f, 0.056f, 0.34f), timberMat);
+            AddPart("PlumbStand_Post_L",     new Vector3(-postSpan, h * 0.5f, 0f), new Vector3(0.062f, h, 0.062f), timberMat);
+            AddPart("PlumbStand_Post_R",     new Vector3( postSpan, h * 0.5f, 0f), new Vector3(0.062f, h, 0.062f), timberMat);
+            AddPart("PlumbStand_Crossbeam",  new Vector3(0f, h, 0f), new Vector3(postSpan * 2f + 0.14f, 0.062f, 0.072f), timberMat);
+            AddPart("PlumbStand_TopHookRing", new Vector3(0f, h - 0.032f, 0f), new Vector3(0.044f, 0.034f, 0.044f), bronzeMat, PrimitiveType.Cylinder);
+        }
+
+        static void SetupMultiBoneSkinnedPlumbRope(
+            Transform rootTf,
+            Transform plumbBob,
+            PlumbPendulumInteractable plumb,
+            Transform bobAnchor,
+            int boneCount,
+            float ropeLocalLen,
+            float bobLocalHeight,
+            Material bronzeMat)
+        {
+            Transform oldRope = rootTf.Find("PlumbRope_SkinnedRoot");
+            if (oldRope)
+                UnityEngine.Object.DestroyImmediate(oldRope.gameObject);
+
+            // 1. 持久化 7 根骨骼蒙皮麻绳网格与 URP Lit 麻绳材质
+            Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
+            const string RopeMeshPath = Zone0MeshOutDir + "PlumbRope_7Bone.asset";
+            Mesh ropeMesh = PlumbRopeChainDriver.BuildProceduralRopeMesh(boneCount, ropeLocalLen, radius: 0.0085f, radialSides: 8, ringsPerSegment: 2);
+            if (AssetDatabase.LoadAssetAtPath<Mesh>(RopeMeshPath) != null)
+                AssetDatabase.DeleteAsset(RopeMeshPath);
+            AssetDatabase.CreateAsset(ropeMesh, RopeMeshPath);
+            ropeMesh = AssetDatabase.LoadAssetAtPath<Mesh>(RopeMeshPath);
+
+            Material ropeMat = GetOrCreateZone0EmissiveMaterial("PlumbHempRope.mat", new Color(0.46f, 0.37f, 0.25f, 1f), Color.black, 0.02f, 0.18f);
+
+            // 2. 创建独立绳骨容器（挂在 plumbRoot 下与 plumbBob 同级，避免父节点硬旋转覆盖 Verlet 骨骼弯折）
+            var ropeRoot = new GameObject("PlumbRope_SkinnedRoot").transform;
+            ropeRoot.SetParent(rootTf, false);
+            ropeRoot.localPosition = plumbBob.localPosition;
+            ropeRoot.localRotation = Quaternion.identity;
+            ropeRoot.localScale = Vector3.one;
+
+            var bones = new Transform[boneCount];
+            for (int i = 0; i < boneCount; i++)
+            {
+                var boneGo = new GameObject($"RopeBone_{i}");
+                boneGo.transform.SetParent(ropeRoot, false);
+                boneGo.transform.localPosition = new Vector3(0f, -(i / (float)(boneCount - 1)) * ropeLocalLen, 0f);
+                boneGo.transform.localRotation = Quaternion.identity;
+                bones[i] = boneGo.transform;
+            }
+
+            var smrGo = new GameObject("PlumbRope_SkinnedMesh");
+            smrGo.transform.SetParent(ropeRoot, false);
+            smrGo.transform.localPosition = Vector3.zero;
+            smrGo.transform.localRotation = Quaternion.identity;
+            var smr = smrGo.AddComponent<SkinnedMeshRenderer>();
+            smr.sharedMesh = ropeMesh;
+            smr.sharedMaterial = ropeMat;
+            smr.bones = bones;
+            smr.rootBone = bones[0];
+            smr.localBounds = new Bounds(new Vector3(0f, -ropeLocalLen * 0.5f, 0f), new Vector3(ropeLocalLen * 2.2f, ropeLocalLen * 2.2f, ropeLocalLen * 2.2f));
+            smr.updateWhenOffscreen = true;
+
+            // 3. 创建跟随末端绳骨的青铜铅锤本体网格（仅保留铜锤锥体，无原硬直细棍）
+            Mesh srcPlumbMesh = plumbBob.TryGetComponent<MeshFilter>(out var srcMf) ? srcMf.sharedMesh : null;
+            Mesh bobOnlyMesh = GetOrCreateTrimmedPlumbBobConeMesh(srcPlumbMesh, bobLocalHeight);
+            var bobVisualGo = new GameObject("PlumbBob_Visual");
+            bobVisualGo.transform.SetParent(ropeRoot, false);
+            bobVisualGo.transform.localPosition = new Vector3(0f, -ropeLocalLen, 0f);
+            bobVisualGo.transform.localRotation = Quaternion.identity;
+            var bobMf = bobVisualGo.AddComponent<MeshFilter>();
+            bobMf.sharedMesh = bobOnlyMesh;
+            var bobMr = bobVisualGo.AddComponent<MeshRenderer>();
+            bobMr.sharedMaterial = bronzeMat
+                ?? AssetDatabase.LoadAssetAtPath<Material>(MatBronzePath)
+                ?? GetOrCreateZone0EmissiveMaterial("PlumbBobBronze.mat", new Color(0.56f, 0.44f, 0.24f, 1f), Color.black, 0.78f, 0.52f);
+
+            // 4. 挂载并初始化 Verlet 多骨绳链驱动器
+            var driver = GetOrAddComponent<PlumbRopeChainDriver>(plumbBob.gameObject);
+            driver.pendulum = plumb;
+            driver.topAnchor = ropeRoot;
+            driver.bobAnchor = bobAnchor;
+            driver.bobVisual = bobVisualGo.transform;
+            driver.bobVisualTopOffset = Vector3.zero;
+            driver.ropeBones = bones;
+            driver.ropeLength = Vector3.Distance(ropeRoot.position, ropeRoot.TransformPoint(new Vector3(0f, -ropeLocalLen, 0f)));
+            driver.InitializeChain();
+        }
+
+        static void WireScaleWeight(Transform weightTf, LeverScaleBalanceController scale, float massKg, string label, float visualScale, InteractableAudioProfile defaultAudio)
         {
             if (!weightTf) return;
+            weightTf.localScale = Vector3.one * visualScale;
             var weight = GetOrAddComponent<LeverScaleWeightInteractable>(weightTf.gameObject);
             weight.scale = scale;
             weight.massKg = massKg;
             weight.weightLabel = label;
             weight.interactionAnchor = weightTf;
-            weight.nearReach = 0.28f;
+            weight.nearReach = 0.34f;
             weight.directGrabRadius = 0.24f;
+            weight.panSnapRadius = 0.155f;
+            weight.hangerSnapRadius = 0.155f;
+            weight.panSurfaceSpreadRadius = 0.038f;
+            weight.tableFreeRestRadius = 0.095f;
             weight.audioProfile = defaultAudio;
         }
 
-        internal static void WireConcentricDiscPuzzle(GameObject altarRoot, GameObject outerDiscGo, GameObject innerDiscGo)
+        internal static void WireConcentricDiscPuzzle(GameObject altarRoot, GameObject outerDiscGo, GameObject innerDiscGo, GameObject lidGo = null)
         {
             if (!altarRoot || !outerDiscGo || !innerDiscGo) return;
+            InteractableAudioProfile defaultAudio = LoadDefaultWoodAudio();
+
             var puzzle = GetOrAddComponent<ConcentricDiscPuzzleInteractable>(altarRoot);
             puzzle.outerDisc = outerDiscGo.transform;
             puzzle.innerDisc = innerDiscGo.transform;
-            puzzle.outerStartDegrees = 45f;
+            // 外盘 65° + 内盘 20°（相对差 45°）：对齐外盘 (-65° -> 0°) 后内盘落至 -45°（距 90° 对齐位最大偏角），确保内环必须独立旋转
+            puzzle.outerStartDegrees = 65f;
             puzzle.innerStartDegrees = 20f;
             puzzle.requireManualEnable = false;
             puzzle.managedByCoordinator = false;
-            puzzle.grabRadius = 0.16f;
+            puzzle.grabRadius = 0.14f;
             puzzle.tolerance = 8f;
-            puzzle.audioProfile = LoadDefaultWoodAudio();
+            puzzle.enableRayTurn = true;
+            puzzle.rayTurnMaxDistance = 2.2f;
+            puzzle.audioProfile = defaultAudio;
+            puzzle.solvedFlowNode = LoadThreeJinFlowNode("Flow_ThreeJin_DiscPuzzleSolved");
 
-            Transform outerHandle = EnsureChildAnchor(outerDiscGo.transform, "OuterDisc_Handle", new Vector3(0f, 0.04f, 0.36f));
-            outerHandle.localPosition = new Vector3(0f, 0.04f, 0.36f);
+            // 为 匣盖_A1_Lid 装配精确贴合盒体后沿的独立铰链枢轴（匣盖_A1_Lid_HingePivot），消除开盖悬空脱节与穿模
+            Transform boxTf = FindDeepChild(altarRoot.transform, "铜叶匣_A1_Box");
+            Transform resolvedLid = lidGo ? lidGo.transform : FindDeepChild(altarRoot.transform, "匣盖_A1_Lid");
+            Transform rewardLidTarget = resolvedLid;
+            if (resolvedLid)
+            {
+                Transform hingePivot = altarRoot.transform.Find("匣盖_A1_Lid_HingePivot");
+                if (!hingePivot)
+                {
+                    var hingeGo = new GameObject("匣盖_A1_Lid_HingePivot");
+                    hingePivot = hingeGo.transform;
+                    hingePivot.SetParent(altarRoot.transform, false);
+                    Vector3 hingeLocal = boxTf
+                        ? new Vector3(boxTf.localPosition.x, boxTf.localPosition.y + 0.094f, boxTf.localPosition.z + 0.095f)
+                        : new Vector3(resolvedLid.localPosition.x, resolvedLid.localPosition.y - 0.016f, resolvedLid.localPosition.z + 0.095f);
+                    hingePivot.localPosition = hingeLocal;
+                    hingePivot.localRotation = Quaternion.identity;
+                    hingePivot.localScale = Vector3.one;
+                }
+                if (resolvedLid.parent != hingePivot)
+                    resolvedLid.SetParent(hingePivot, worldPositionStays: true);
+                rewardLidTarget = hingePivot;
+            }
+            puzzle.rewardLid = rewardLidTarget;
+            puzzle.lidHingeLocalOffset = Vector3.zero;
+            puzzle.lidOpenLiftLocalOffset = Vector3.zero;
+            puzzle.lidOpenEuler = new Vector3(102f, 0f, 0f);
+
+            // 外盘把手精确贴合外青铜环（r=0.155 local ≈ 0.178m world），内盘把手精确位于内方盘中心提耳（r=0, 略高防外环遮挡）
+            Transform outerHandle = EnsureChildAnchor(outerDiscGo.transform, "OuterDisc_Handle", new Vector3(0f, 0.045f, 0.155f));
+            outerHandle.localPosition = new Vector3(0f, 0.045f, 0.155f);
             if (!outerHandle.TryGetComponent<SphereCollider>(out var oCol) || !oCol)
                 oCol = outerHandle.gameObject.AddComponent<SphereCollider>();
-            oCol.radius = 0.09f;
+            oCol.radius = 0.065f;
             oCol.isTrigger = false;
             if (!outerHandle.TryGetComponent<Rigidbody>(out var oRb) || !oRb)
             {
@@ -2398,11 +2922,11 @@ namespace NarutoVR.Editor
             }
             puzzle.outerHandle = outerHandle;
 
-            Transform innerHandle = EnsureChildAnchor(innerDiscGo.transform, "InnerDisc_Handle", new Vector3(0f, 0.04f, 0.16f));
-            innerHandle.localPosition = new Vector3(0f, 0.04f, 0.16f);
+            Transform innerHandle = EnsureChildAnchor(innerDiscGo.transform, "InnerDisc_Handle", new Vector3(0f, 0.058f, 0f));
+            innerHandle.localPosition = new Vector3(0f, 0.058f, 0f);
             if (!innerHandle.TryGetComponent<SphereCollider>(out var iCol) || !iCol)
                 iCol = innerHandle.gameObject.AddComponent<SphereCollider>();
-            iCol.radius = 0.09f;
+            iCol.radius = 0.065f;
             iCol.isTrigger = false;
             if (!innerHandle.TryGetComponent<Rigidbody>(out var iRb) || !iRb)
             {
@@ -2411,6 +2935,84 @@ namespace NarutoVR.Editor
                 iRb.useGravity = false;
             }
             puzzle.innerHandle = innerHandle;
+
+            // 在铜叶匣 A1_Box 内部装配奖励铜叶（方圆规印）与独立拾取入匣模块，解谜开启匣盖后即可拿取并装入腕匣导槽
+            Vector3 prizeLocalPos = boxTf
+                ? new Vector3(boxTf.localPosition.x, boxTf.localPosition.y + 0.075f, boxTf.localPosition.z)
+                : new Vector3(1.22f, 0.32f + 0.975f, 0.18f);
+            Transform prizeRest = EnsureChildAnchor(altarRoot.transform, "CopperLeaf_PrizeRest", prizeLocalPos);
+            prizeRest.localPosition = prizeLocalPos;
+            prizeRest.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+
+            Transform existingLeafTf = altarRoot.transform.Find("方圆规印_CopperLeaf");
+            GameObject leafGo = existingLeafTf
+                ? existingLeafTf.gameObject
+                : PlacePrefab(FangyuanCopperLeafPath, altarRoot.transform, "方圆规印_CopperLeaf",
+                    prizeRest.localPosition, Quaternion.Euler(-90f, 0f, 0f), Vector3.one);
+            if (leafGo)
+            {
+                leafGo.transform.localPosition = prizeRest.localPosition;
+                leafGo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                leafGo.transform.localScale = Vector3.one;
+
+                if (!leafGo.TryGetComponent<BoxCollider>(out var leafCol) || !leafCol)
+                    leafCol = leafGo.AddComponent<BoxCollider>();
+                leafCol.center = new Vector3(0f, 0.0275f, 0f);
+                leafCol.size = new Vector3(0.045f, 0.10f, 0.020f);
+                leafCol.isTrigger = false;
+
+                if (!leafGo.TryGetComponent<Rigidbody>(out var leafRb) || !leafRb)
+                    leafRb = leafGo.AddComponent<Rigidbody>();
+                leafRb.isKinematic = true;
+                leafRb.useGravity = false;
+
+                var leafPickup = GetOrAddComponent<CopperLeafPickupInteractable>(altarRoot);
+                leafPickup.leaf = leafGo;
+                leafPickup.prizeRest = prizeRest;
+                leafPickup.leafId = "leaf.fangyuan";
+                leafPickup.unlockTriggerSource = puzzle;
+                leafPickup.unlockTriggerVerb = WorldTriggerVerbs.Solved;
+                leafPickup.requireManualEnable = false;
+                leafPickup.managedByCoordinator = false;
+                leafPickup.autoCommitInventoryAndSeat = true;
+                leafPickup.audioProfile = defaultAudio;
+            }
+        }
+
+        static void BindThreeJinCopperLeavesToPlayer(Scene scene, InstalledPlayerRig rig)
+        {
+            if (!scene.IsValid() || rig == null || !rig.Player) return;
+
+            LinearRpgController player = rig.Player;
+            RpgItemInventory inventory = player.GetComponentInChildren<RpgItemInventory>(true);
+            SnapZone leafSlot = null;
+            if (player.wristMenu && player.wristMenu.wornDevice)
+            {
+                SnapZone[] zones = player.wristMenu.wornDevice.GetComponentsInChildren<SnapZone>(true);
+                for (int i = 0; i < zones.Length; i++)
+                {
+                    if (!zones[i]) continue;
+                    if (!leafSlot) leafSlot = zones[i];
+                    if (zones[i].name.Contains("方圆")) { leafSlot = zones[i]; break; }
+                }
+            }
+            Transform slotEntry = leafSlot
+                ? (leafSlot.transform.Find("导向头对位 · 70毫米行程") ?? leafSlot.transform)
+                : null;
+
+            foreach (var rootObj in scene.GetRootGameObjects())
+            {
+                if (!rootObj) continue;
+                foreach (var leaf in rootObj.GetComponentsInChildren<CopperLeafPickupInteractable>(true))
+                {
+                    if (!leaf) continue;
+                    leaf.rpg = player;
+                    leaf.inventory = inventory;
+                    leaf.slot = leafSlot;
+                    leaf.slotEntry = slotEntry;
+                    leaf.RestoreFromProgress();
+                }
+            }
         }
 
         static void WireCourtyardCombatEncounter(
@@ -3286,34 +3888,146 @@ namespace NarutoVR.Editor
             }
         }
 
+        /// <summary>
+        /// 调低 GB11_TianyiDoubleTierDais 台阶高度（0.55x，单级踢面由 30cm/27cm 降至舒适的 16.5cm/14.8cm），
+        /// 并修复上下层楼梯前平台面片法线/绕序朝下的问题，消除镂空缺口；生成独立资产供 BeautificationPass 烘焙世界 Box-UV。
+        /// </summary>
+        static void PatchGb11TianyiDaisMesh(GameObject gb11)
+        {
+            if (!gb11) return;
+            const float HeightScale = 0.55f;
+            Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
+
+            int mfIndex = 0;
+            foreach (var mf in gb11.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf || !mf.sharedMesh) continue;
+                Mesh src = mf.sharedMesh;
+                Matrix4x4 toWrapper = gb11.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                Matrix4x4 fromWrapper = toWrapper.inverse;
+                Vector3 localUpInMesh = mf.transform.InverseTransformDirection(gb11.transform.up).normalized;
+
+                var verts = new List<Vector3>(src.vertices);
+                for (int i = 0; i < verts.Count; i++)
+                {
+                    Vector3 w = toWrapper.MultiplyPoint3x4(verts[i]);
+                    w.y *= HeightScale;
+                    verts[i] = fromWrapper.MultiplyPoint3x4(w);
+                }
+
+                var norms = new List<Vector3>(src.normals != null && src.normals.Length == verts.Count
+                    ? src.normals
+                    : new Vector3[verts.Count]);
+                var uvs = new List<Vector2>();
+                src.GetUVs(0, uvs);
+                bool hasUvs = uvs.Count == verts.Count;
+
+                int subCount = src.subMeshCount;
+                var subTris = new List<int>[subCount];
+
+                for (int sub = 0; sub < subCount; sub++)
+                {
+                    int[] tris = src.GetTriangles(sub);
+                    var fixedTris = new List<int>(tris.Length);
+                    for (int i = 0; i + 2 < tris.Length; i += 3)
+                    {
+                        int i0 = tris[i], i1 = tris[i + 1], i2 = tris[i + 2];
+                        Vector3 w0 = toWrapper.MultiplyPoint3x4(verts[i0]);
+                        Vector3 w1 = toWrapper.MultiplyPoint3x4(verts[i1]);
+                        Vector3 w2 = toWrapper.MultiplyPoint3x4(verts[i2]);
+                        float avgY = (w0.y + w1.y + w2.y) / 3f;
+                        Vector3 fn = Vector3.Cross(w1 - w0, w2 - w0);
+
+                        if (avgY > 0.03f && fn.sqrMagnitude > 1e-8f && fn.y < -0.5f * fn.magnitude)
+                        {
+                            // 为翻转的水平平台三角形复制独立顶点并置为朝上法线，避免影响共用顶点的侧面法线
+                            int b = verts.Count;
+                            verts.Add(verts[i0]); verts.Add(verts[i2]); verts.Add(verts[i1]);
+                            norms.Add(localUpInMesh); norms.Add(localUpInMesh); norms.Add(localUpInMesh);
+                            if (hasUvs) { uvs.Add(uvs[i0]); uvs.Add(uvs[i2]); uvs.Add(uvs[i1]); }
+                            fixedTris.Add(b); fixedTris.Add(b + 1); fixedTris.Add(b + 2);
+                        }
+                        else
+                        {
+                            fixedTris.Add(i0); fixedTris.Add(i1); fixedTris.Add(i2);
+                        }
+                    }
+                    subTris[sub] = fixedTris;
+                }
+
+                var patched = new Mesh { name = $"GB11_TianyiDoubleTierDais_Patched_{mfIndex}" };
+                if (verts.Count > 65000) patched.indexFormat = IndexFormat.UInt32;
+                patched.SetVertices(verts);
+                patched.SetNormals(norms);
+                if (hasUvs) patched.SetUVs(0, uvs);
+                patched.subMeshCount = subCount;
+                for (int sub = 0; sub < subCount; sub++)
+                    patched.SetTriangles(subTris[sub], sub);
+                patched.RecalculateNormals();
+                patched.RecalculateBounds();
+                patched.RecalculateTangents();
+
+                string outPath = $"{Zone0MeshOutDir}GB11_TianyiDoubleTierDais_Patched_{mfIndex}.asset";
+                if (AssetDatabase.LoadAssetAtPath<Mesh>(outPath) != null)
+                    AssetDatabase.DeleteAsset(outPath);
+                AssetDatabase.CreateAsset(patched, outPath);
+                mf.sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(outPath);
+                mfIndex++;
+            }
+        }
+
         static void BuildTianyiDaisColliders(GameObject gb11, Transform parent, Dictionary<string, Material> mats,
             float groundY, out float tier1Y, out float tier2Y)
         {
-            tier1Y = groundY + 0.72f;
-            tier2Y = groundY + 1.44f;
+            tier1Y = groundY + 0.495f;
+            tier2Y = groundY + 0.792f;
             if (!TryComputeRendererBounds(gb11.transform, out Bounds b)) return;
 
+            float totalH = Mathf.Max(0.25f, b.max.y - groundY);
             float t2Y = b.max.y;
-            float t1Y = EstimateHorizontalBandY(gb11, b.min.y + b.size.y * 0.32f, b.min.y + b.size.y * 0.68f, fallbackY: (groundY + t2Y) * 0.5f);
+            float t1Y = EstimateHorizontalBandY(
+                gb11,
+                groundY + totalH * 0.48f,
+                groundY + totalH * 0.75f,
+                fallbackY: groundY + totalH * 0.625f);
             tier1Y = t1Y;
             tier2Y = t2Y;
 
-            Bounds t2Bounds = ComputeVertexBounds(gb11, v => v.y >= t2Y - 0.06f);
-            Bounds t1Bounds = ComputeVertexBounds(gb11, v => v.y >= t1Y - 0.06f && v.y <= t1Y + 0.06f);
+            Bounds t2Bounds = ComputeVertexBounds(gb11, v => v.y >= t2Y - 0.05f);
+            Bounds t1Bounds = ComputeVertexBounds(gb11, v => v.y >= t1Y - 0.05f && v.y <= t1Y + 0.05f);
             if (t2Bounds.size.x < 1f) t2Bounds = new Bounds(b.center, new Vector3(b.size.x * 0.68f, 0.1f, b.size.z * 0.68f));
             if (t1Bounds.size.x < 1f) t1Bounds = new Bounds(b.center, new Vector3(b.size.x, 0.1f, b.size.z));
 
-            float stairHalfW = 2.65f;
-            Bounds southLow = ComputeVertexBounds(gb11, v => v.y > groundY + 0.10f && v.y < t1Y - 0.10f && v.z < t2Bounds.min.z && Mathf.Abs(v.x - b.center.x) < stairHalfW);
-            Bounds southHigh = ComputeVertexBounds(gb11, v => v.y > t1Y + 0.10f && v.y < t2Y - 0.10f && v.z < b.center.z && Mathf.Abs(v.x - b.center.x) < stairHalfW);
-            Bounds northLow = ComputeVertexBounds(gb11, v => v.y > groundY + 0.10f && v.y < t1Y - 0.10f && v.z > t2Bounds.max.z && Mathf.Abs(v.x - b.center.x) < stairHalfW);
-            Bounds northHigh = ComputeVertexBounds(gb11, v => v.y > t1Y + 0.10f && v.y < t2Y - 0.10f && v.z > b.center.z && Mathf.Abs(v.x - b.center.x) < stairHalfW);
+            float stairProbeHalfW = 2.65f;
+            float yEps = Mathf.Min(0.05f, totalH * 0.06f);
+            Bounds southLow = ComputeVertexBounds(gb11, v => v.y > groundY + yEps && v.y < t1Y - yEps && v.z < t2Bounds.min.z && Mathf.Abs(v.x - b.center.x) < stairProbeHalfW);
+            Bounds southHigh = ComputeVertexBounds(gb11, v => v.y > t1Y + yEps && v.y < t2Y - yEps && v.z < b.center.z && Mathf.Abs(v.x - b.center.x) < stairProbeHalfW);
+            Bounds northLow = ComputeVertexBounds(gb11, v => v.y > groundY + yEps && v.y < t1Y - yEps && v.z > t2Bounds.max.z && Mathf.Abs(v.x - b.center.x) < stairProbeHalfW);
+            Bounds northHigh = ComputeVertexBounds(gb11, v => v.y > t1Y + yEps && v.y < t2Y - yEps && v.z > b.center.z && Mathf.Abs(v.x - b.center.x) < stairProbeHalfW);
             bool hasSouthStair = southLow.size.z > 0.2f || southHigh.size.z > 0.2f;
             bool hasNorthStair = northLow.size.z > 0.2f || northHigh.size.z > 0.2f;
 
-            // 下层平台 (tier1) 碰撞体：左右两翼 + 南北中轴阶间平段
-            float leftW = (b.center.x - stairHalfW) - t1Bounds.min.x;
-            float rightW = t1Bounds.max.x - (b.center.x + stairHalfW);
+            float lowStairHalfW = (southLow.size.x > 0.5f || northLow.size.x > 0.5f)
+                ? Mathf.Max(2.60f, Mathf.Max(southLow.extents.x, northLow.extents.x))
+                : 2.65f;
+            float highStairHalfW = (southHigh.size.x > 0.5f || northHigh.size.x > 0.5f)
+                ? Mathf.Max(2.20f, Mathf.Max(southHigh.extents.x, northHigh.extents.x))
+                : 2.20f;
+
+            // 全程踏步延伸范围（包含末级踏面，彻底消除旧版遗漏顶阶导致坡度 >35° 与平台前唇卡挡的问题）
+            float southOuterStartZ = southLow.size.z > 0.2f ? southLow.min.z - 0.18f : t1Bounds.min.z - 0.18f;
+            float southOuterEndZ = southLow.size.z > 0.2f ? Mathf.Min(t2Bounds.min.z - 1.10f, southLow.max.z + 0.30f) : t1Bounds.min.z + 1.50f;
+            float southInnerStartZ = southHigh.size.z > 0.2f ? southHigh.min.z - 0.28f : t2Bounds.min.z - 0.28f;
+            float southInnerEndZ = southHigh.size.z > 0.2f ? Mathf.Min(b.center.z - 5.5f, southHigh.max.z + 0.32f) : t2Bounds.min.z + 1.00f;
+
+            float northOuterStartZ = northLow.size.z > 0.2f ? northLow.max.z + 0.18f : t1Bounds.max.z + 0.18f;
+            float northOuterEndZ = northLow.size.z > 0.2f ? Mathf.Max(t2Bounds.max.z + 1.10f, northLow.min.z - 0.30f) : t1Bounds.max.z - 1.50f;
+            float northInnerStartZ = northHigh.size.z > 0.2f ? northHigh.max.z + 0.28f : t2Bounds.max.z + 0.28f;
+            float northInnerEndZ = northHigh.size.z > 0.2f ? Mathf.Max(b.center.z + 5.5f, northHigh.min.z - 0.32f) : t2Bounds.max.z - 1.00f;
+
+            // 下层平台 (tier1) 碰撞体：左右两翼（全纵深）+ 南北中轴阶间平段（精确接续斜坡顶端，零突兀立墙）
+            float leftW = (b.center.x - lowStairHalfW) - t1Bounds.min.x;
+            float rightW = t1Bounds.max.x - (b.center.x + lowStairHalfW);
             float t1H = Mathf.Max(0.15f, tier1Y - groundY);
             float t1MidY = groundY + t1H * 0.5f;
             if (leftW > 0.2f)
@@ -3321,72 +4035,80 @@ namespace NarutoVR.Editor
             if (rightW > 0.2f)
                 AddBoxColliderChild(gb11.transform, "GB11_Tier1_EastWing", new Vector3(t1Bounds.max.x - rightW * 0.5f, t1MidY, b.center.z), new Vector3(rightW, t1H, t1Bounds.size.z));
 
-            float southMidStart = southLow.size.z > 0.2f ? southLow.max.z : t1Bounds.min.z;
-            float southMidEnd = southHigh.size.z > 0.2f ? southHigh.min.z : t2Bounds.min.z;
-            if (southMidEnd - southMidStart > 0.2f)
+            float southMidStart = hasSouthStair ? southOuterEndZ : t1Bounds.min.z;
+            float southMidEnd = hasSouthStair ? southInnerStartZ : t2Bounds.min.z;
+            if (southMidEnd - southMidStart > 0.10f)
                 AddBoxColliderChild(gb11.transform, "GB11_Tier1_SouthLanding", new Vector3(b.center.x, t1MidY, (southMidStart + southMidEnd) * 0.5f),
-                    new Vector3(stairHalfW * 2f, t1H, southMidEnd - southMidStart));
+                    new Vector3(lowStairHalfW * 2f, t1H, southMidEnd - southMidStart + 0.12f));
 
-            float northMidStart = northHigh.size.z > 0.2f ? northHigh.max.z : t2Bounds.max.z;
-            float northMidEnd = northLow.size.z > 0.2f ? northLow.min.z : t1Bounds.max.z;
-            if (northMidEnd - northMidStart > 0.2f)
+            float northMidStart = hasNorthStair ? northInnerStartZ : t2Bounds.max.z;
+            float northMidEnd = hasNorthStair ? northOuterEndZ : t1Bounds.max.z;
+            if (northMidEnd - northMidStart > 0.10f)
                 AddBoxColliderChild(gb11.transform, "GB11_Tier1_NorthLanding", new Vector3(b.center.x, t1MidY, (northMidStart + northMidEnd) * 0.5f),
-                    new Vector3(stairHalfW * 2f, t1H, northMidEnd - northMidStart));
+                    new Vector3(lowStairHalfW * 2f, t1H, northMidEnd - northMidStart + 0.12f));
 
-            // 上层平台 (tier2) 碰撞体：左右两翼 + 避开阶梯凹槽的核心主台面
+            // 上层平台 (tier2) 碰撞体：精确按上阶实宽 highStairHalfW 划分左右两翼 + 核心主台面（零缺口零唇缘）
             float t2H = Mathf.Max(0.15f, tier2Y - tier1Y);
             float t2MidY = tier1Y + t2H * 0.5f;
-            float t2LeftW = (b.center.x - stairHalfW) - t2Bounds.min.x;
-            float t2RightW = t2Bounds.max.x - (b.center.x + stairHalfW);
+            float t2LeftW = (b.center.x - highStairHalfW) - t2Bounds.min.x;
+            float t2RightW = t2Bounds.max.x - (b.center.x + highStairHalfW);
             if (t2LeftW > 0.2f)
                 AddBoxColliderChild(gb11.transform, "GB11_Tier2_WestWing", new Vector3(t2Bounds.min.x + t2LeftW * 0.5f, t2MidY, t2Bounds.center.z), new Vector3(t2LeftW, t2H, t2Bounds.size.z));
             if (t2RightW > 0.2f)
                 AddBoxColliderChild(gb11.transform, "GB11_Tier2_EastWing", new Vector3(t2Bounds.max.x - t2RightW * 0.5f, t2MidY, t2Bounds.center.z), new Vector3(t2RightW, t2H, t2Bounds.size.z));
 
-            float coreMinZ = southHigh.size.z > 0.2f ? southHigh.max.z : t2Bounds.min.z;
-            float coreMaxZ = northHigh.size.z > 0.2f ? northHigh.min.z : t2Bounds.max.z;
+            float coreMinZ = hasSouthStair ? southInnerEndZ : t2Bounds.min.z;
+            float coreMaxZ = hasNorthStair ? northInnerEndZ : t2Bounds.max.z;
             if (coreMaxZ > coreMinZ)
                 AddBoxColliderChild(gb11.transform, "GB11_Tier2_CenterCore", new Vector3(b.center.x, t2MidY, (coreMinZ + coreMaxZ) * 0.5f),
-                    new Vector3(stairHalfW * 2f, t2H, coreMaxZ - coreMinZ));
+                    new Vector3(highStairHalfW * 2f, t2H, coreMaxZ - coreMinZ + 0.08f));
 
-            // 分段平滑斜坡碰撞体（外阶 groundY->tier1Y，内阶 tier1Y->tier2Y）
+            // 分段低坡度平滑斜坡碰撞体（外阶 ~16°，内阶 ~14°，远低于 RpgLocomotionController 35° 上限）
             if (hasSouthStair)
             {
                 if (southLow.size.z > 0.2f)
                     CreateSlopeRamp(gb11.transform, mats, "GB11_SouthOuterStair_SmoothRamp",
-                        new Vector3(b.center.x, groundY, southLow.min.z - 0.1f),
-                        new Vector3(b.center.x, tier1Y, southLow.max.z + 0.05f),
-                        Mathf.Max(3.6f, southLow.size.x * 0.96f), visible: false, localSpace: false, matKey: "slate");
+                        new Vector3(b.center.x, groundY, southOuterStartZ),
+                        new Vector3(b.center.x, tier1Y, southOuterEndZ),
+                        Mathf.Max(3.8f, southLow.size.x * 0.98f), visible: false, localSpace: false, matKey: "slate");
                 if (southHigh.size.z > 0.2f)
                     CreateSlopeRamp(gb11.transform, mats, "GB11_SouthInnerStair_SmoothRamp",
-                        new Vector3(b.center.x, tier1Y, southHigh.min.z - 0.1f),
-                        new Vector3(b.center.x, tier2Y, southHigh.max.z + 0.05f),
-                        Mathf.Max(3.6f, southHigh.size.x * 0.96f), visible: false, localSpace: false, matKey: "slate");
+                        new Vector3(b.center.x, tier1Y, southInnerStartZ),
+                        new Vector3(b.center.x, tier2Y, southInnerEndZ),
+                        Mathf.Max(3.8f, southHigh.size.x * 0.98f), visible: false, localSpace: false, matKey: "slate");
             }
             if (hasNorthStair)
             {
                 if (northLow.size.z > 0.2f)
                     CreateSlopeRamp(gb11.transform, mats, "GB11_NorthOuterStair_SmoothRamp",
-                        new Vector3(b.center.x, groundY, northLow.max.z + 0.1f),
-                        new Vector3(b.center.x, tier1Y, northLow.min.z - 0.05f),
-                        Mathf.Max(3.6f, northLow.size.x * 0.96f), visible: false, localSpace: false, matKey: "slate");
+                        new Vector3(b.center.x, groundY, northOuterStartZ),
+                        new Vector3(b.center.x, tier1Y, northOuterEndZ),
+                        Mathf.Max(3.8f, northLow.size.x * 0.98f), visible: false, localSpace: false, matKey: "slate");
                 if (northHigh.size.z > 0.2f)
                     CreateSlopeRamp(gb11.transform, mats, "GB11_NorthInnerStair_SmoothRamp",
-                        new Vector3(b.center.x, tier1Y, northHigh.max.z + 0.1f),
-                        new Vector3(b.center.x, tier2Y, northHigh.min.z - 0.05f),
-                        Mathf.Max(3.6f, northHigh.size.x * 0.96f), visible: false, localSpace: false, matKey: "slate");
+                        new Vector3(b.center.x, tier1Y, northInnerStartZ),
+                        new Vector3(b.center.x, tier2Y, northInnerEndZ),
+                        Mathf.Max(3.8f, northHigh.size.x * 0.98f), visible: false, localSpace: false, matKey: "slate");
             }
 
-            // 为西侧无障碍缓坡补齐二层上行青灰石阶与平滑斜坡 (tier1Y -> tier2Y, <= 12 deg)，确保西坡玩家可直登天仪阁顶层
+            // 为西侧与东侧补齐二层低坡度石阶与平滑斜坡 (tier1Y -> tier2Y)，并补齐东侧一层直通三进主平桥的石阶与斜坡，彻底消除断轴天仪右侧高台落差
             BuildStoneStairsWithSmoothRamp(parent, mats, "GB11_西侧二层无障碍石阶与坡道",
-                new Vector3(t2Bounds.min.x - 3.45f, tier1Y, b.center.z),
+                new Vector3(t2Bounds.min.x - 3.00f, tier1Y, b.center.z),
                 new Vector3(t2Bounds.min.x + 0.15f, tier2Y, b.center.z),
-                2.6f, stepCount: 5);
+                2.6f, stepCount: 3);
+            BuildStoneStairsWithSmoothRamp(parent, mats, "GB11_东侧二层无障碍石阶与坡道",
+                new Vector3(t2Bounds.max.x + 2.25f, tier1Y, b.center.z),
+                new Vector3(t2Bounds.max.x - 0.15f, tier2Y, b.center.z),
+                2.6f, stepCount: 3);
+            BuildStoneStairsWithSmoothRamp(parent, mats, "GB11_东侧一层通桥石阶与坡道",
+                new Vector3(t1Bounds.max.x + 1.55f, groundY + 0.06f, b.center.z),
+                new Vector3(t1Bounds.max.x - 0.10f, tier1Y, b.center.z),
+                2.8f, stepCount: 3);
 
             // GB11 外层台基边沿青灰石压顶 + 雕花石栏（parent 为世界原点节点，避让南北踏步 ±2.95m 与东西坡道/平桥口 ±2.6m）
             float rimMinX = t1Bounds.min.x + 0.25f, rimMaxX = t1Bounds.max.x - 0.25f;
             float rimMinZ = t1Bounds.min.z + 0.25f, rimMaxZ = t1Bounds.max.z - 0.25f;
-            float gapX = stairHalfW + 0.30f;
+            float gapX = lowStairHalfW + 0.30f;
             float gapZ = 2.60f;
             if (b.center.x - gapX - rimMinX > 1.2f)
             {

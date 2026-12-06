@@ -264,6 +264,24 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>回到首次捕获的出生位置，清除遭遇完成标记；敌人关闭，下一次进入才生成新运行态。</summary>
         public void ResetEncounter() => ResetEncounter(false);
 
+        /// <summary>将单次遭遇标记为已收口并回收/停用房间敌人，防止后续重入再次刷怪或唤醒。</summary>
+        public void CloseAsOneShotCleared()
+        {
+            if (clearedFlowNode && rpg)
+                rpg.MarkFlowCompleted(clearedFlowNode);
+            ResetEncounter(cleared: true);
+            if (!complete)
+            {
+                complete = true;
+                inside = false;
+                pausedEnemies = true;
+                if (rpg) rpg.RequestEncounterCombat(this, false);
+                status = "房间已完成，探索中";
+                CompletionChanged?.Invoke();
+            }
+            enabled = false;
+        }
+
         // The chapter restores its durable completion before CheckpointRestored is broadcast.
         internal void ReadCheckpointCompletion(bool cleared) => completedInRestoredCheckpoint = cleared;
 

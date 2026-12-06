@@ -1,0 +1,84 @@
+=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report (2026-12-07 02:23:18 +08:00) ===
+Cloned Assets/Scene/Chapter02_SuspendedPath.unity -> Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity cleanly.
+Opened passage: deactivated 'UpperLandingRail_LOD0' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
+Opened passage: deactivated 'UpperLandingRail_LOD1' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
+Opened passage: deactivated 'UpperLandingRail_LOD2' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
+Opened Workshop East doorway: deactivated '03 · 失衡工坊战区  ±0 m/工坊边界' bounds=Center: (20.60, 0.60, 54.41), Extents: (14.01, 0.60, 18.05)
+Replaced V2 placeholder: deactivated '05 · 谷底平地  −80 m · 布局待定/连续谷底地面'
+Removed lower stone obstruction at -80m: deactivated '崖谷 · 桥侧绝壁/工坊栈桥 · 西崖肩'
+Trimmed deep stone base '03 · 失衡工坊战区  ±0 m/工坊院场 · 地面与崖基' above Y=-24.0m: clamped 924 verts -> Assets/Materials/Chapter02V3Whitebox/V3_WorkshopUpperTrimmed.asset
+Trimmed deep stone base '04 · 衡梁中控  ±0 m/换篮地坪 · 双接驳缺口' above Y=-24.0m: clamped 378 verts -> Assets/Materials/Chapter02V3Whitebox/V3_TransferUpperTrimmed.asset
+CLIFF_CHECK [OVERLAP(boss=False,funnel=True)]: '衡梁 · 支点与绳路/B · 谷底吊篮' bounds=Center: (80.32, -78.92, 20.40), Extents: (1.60, 1.26, 1.51)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD0' bounds=Center: (-94.00, -4.50, 74.00), Extents: (63.29, 75.50, 59.97)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD1' bounds=Center: (-93.85, -4.44, 73.79), Extents: (62.34, 75.37, 59.25)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD2' bounds=Center: (-92.71, -4.67, 74.24), Extents: (59.93, 74.86, 56.57)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD0' bounds=Center: (-110.00, -5.61, -32.00), Extents: (33.76, 74.36, 38.00)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD1' bounds=Center: (-110.17, -5.50, -32.10), Extents: (33.45, 74.50, 37.79)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD2' bounds=Center: (-110.71, -9.34, -32.10), Extents: (32.29, 70.24, 35.49)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD0' bounds=Center: (39.00, -20.59, 125.00), Extents: (71.03, 59.39, 50.25)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD1' bounds=Center: (39.16, -20.50, 124.74), Extents: (70.66, 59.50, 49.79)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD2' bounds=Center: (39.07, -23.57, 123.94), Extents: (66.19, 56.10, 48.07)
+CLIFF_CHECK [OVERLAP(boss=False,funnel=True)]: '崖谷 · 周边岩脊/LOD0' bounds=Center: (108.00, -24.58, 79.00), Extents: (44.23, 55.40, 39.10)
+CLIFF_CHECK [OVERLAP(boss=False,funnel=True)]: '崖谷 · 周边岩脊/LOD1' bounds=Center: (107.98, -24.50, 78.83), Extents: (43.96, 55.50, 38.81)
+CLIFF_CHECK [OVERLAP(boss=False,funnel=True)]: '崖谷 · 周边岩脊/LOD2' bounds=Center: (107.65, -27.36, 78.49), Extents: (41.49, 52.33, 37.03)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD0' bounds=Center: (131.00, -12.50, -6.00), Extents: (37.54, 67.50, 35.78)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD1' bounds=Center: (131.15, -12.45, -5.97), Extents: (36.98, 67.38, 35.37)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD2' bounds=Center: (131.13, -12.65, -5.22), Extents: (35.55, 66.93, 33.71)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD0' bounds=Center: (8.00, -11.10, -109.00), Extents: (50.38, 68.87, 46.25)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD1' bounds=Center: (7.96, -11.00, -109.18), Extents: (50.07, 69.00, 45.93)
+CLIFF_CHECK [CLEAR]: '崖谷 · 周边岩脊/LOD2' bounds=Center: (7.57, -14.56, -109.46), Extents: (47.30, 65.06, 43.62)
+CLIFF_CHECK [CLEAR]: '崖谷 · 桥侧绝壁/石门断桥 · 西崖' bounds=Center: (-42.58, 13.30, 43.50), Extents: (29.89, 99.30, 55.50)
+CLIFF_CHECK [CLEAR]: '崖谷 · 桥侧绝壁/双岸栈道 · 南崖' bounds=Center: (28.50, -21.39, -2.35), Extents: (79.50, 64.61, 19.53)
+CLIFF_CHECK [CLEAR]: '崖谷 · 桥侧绝壁/谷口 · 北岸断层' bounds=Center: (30.00, -0.18, 95.41), Extents: (92.00, 87.62, 22.84)
+CLIFF_CHECK [CLEAR]: '崖谷 · 桥侧绝壁/东谷 · 折壁' bounds=Center: (122.23, -18.35, 41.00), Extents: (19.98, 67.65, 51.00)
+CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/Gorge_LOD0' bounds=Center: (35.60, -112.24, 24.00), Extents: (1280.00, 342.24, 1280.00)
+CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/Gorge_LOD1' bounds=Center: (35.60, -110.70, 24.00), Extents: (1280.00, 340.70, 1280.00)
+CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/Gorge_LOD2' bounds=Center: (35.60, -109.45, 24.00), Extents: (1280.00, 339.45, 1280.00)
+CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/PineStands' bounds=Center: (342.87, -114.96, -113.82), Extents: (622.10, 254.77, 391.98)
+CLIFF_CHECK Summary: bossArenaOverlaps=0, valleyFlowOverlaps=3
+Built Zone 1: Pure Open-Air Upper Left Platform (18x14m @ X=1.88..19.88, Z=25..39, Y=80m).
+Built Zone 2: Sunlit CooldownStake @ (18.5,0,45.2) + 15x16m Open East Platform + Seated Mohist Room @ (44,0,62.5).
+Generated & persisted V8 Mesh 'V3_FunnelFloorMesh': 8979 verts, 5152 tris -> Assets/Materials/Chapter02V3Whitebox/V3_FunnelFloorMesh.asset
+Generated & persisted V8 Mesh 'V3_ValleyCanyonMesh': 8979 verts, 9676 tris -> Assets/Materials/Chapter02V3Whitebox/V3_ValleyCanyonMesh.asset
+Built Zone 3 (V8): Elongated 78m Slim Funnel Plaza (13.2-15.2m neck -> 38.4m Boss mouth) with open cave doorways.
+Built Dual Walkable Rock Caves off slim neck: South Survey Cave (t=0.32) & North 【封印符】 Shrine Cave (t=0.54).
+Ensured Taiyi URP Lit PBR material: Assets/Art/Models/Monsters/TaiyiFuhengOu/Mat_TaiyiFuhengOu.mat (base=True, ms=True, norm=True)
+Instantiated real rigged Boss 'TaiyiFuhengOu_Rigged.fbx': nativeH=2.18m -> scale=2.75, worldH=6.00m, facing=+X funnel.
+Built Zone 4 (V8): Concept-Art Octagonal Boss Exam Arena w/ Patina Bronze Pavilions, 3 Chain Weights, 3 Trapezoidal Pedestals & 6.0m TaiyiFuhengOu Boss.
+Enemy Formations (V8.1, 8 total): Layer1=3, Layer2 Elite=(23.50, 0.00, 52.00) (scale=1.38) + Roof1=(11.50, 6.18, 44.42) + Roof2=(10.48, 4.41, 55.87), Layer3 Neck Melee=(59.70, -79.95, 31.12) + Ranged=(40.85, -79.95, 38.66).
+Shader Audit [V3_Whitebox_Only] (PASS): renderers=729, slots=740, null=0, error=0, Standard/Legacy=0
+Shader Audit [Whole_Scene] (PASS): renderers=1010, slots=1297, null=0, error=0, Standard/Legacy=0
+Walkability [PASS] 01_Upper_Altar_EastEntry: expectedY=80.00, hit=80.00 (探索平台_主石面)
+Walkability [PASS] 01_Upper_Explore_Center: expectedY=80.00, hit=80.00 (探索平台_主石面)
+Walkability [PASS] 02_Workshop_CooldownStake: expectedY=0.00, hit=0.00 (工坊院场 · 地面与崖基)
+Walkability [PASS] 02_Mid_EastPlatform_OpenDeck: expectedY=0.00, hit=0.00 (东扩平台_主石台)
+Walkability [PASS] 02_MohistRoom_OpenFloor: expectedY=0.12, hit=0.12 (秘室踏阶基座)
+Walkability [PASS] 03_Funnel_BasketB_Apron: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Funnel_Outlet_Center: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Funnel_Neck_T020: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Funnel_Neck_T035_South: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Cave1_South_Mouth: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Cave1_South_Interior: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Funnel_Neck_T045: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Cave2_North_Mouth: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Cave2_North_Interior: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Funnel_Neck_T060: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 03_Funnel_UpperTransition: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 04_Boss_Arena_EastFront: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 04_Boss_Arena_Center: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 04_Boss_Arena_SouthWing: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 04_Boss_Arena_NorthWing: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability [PASS] 04_Boss_Arena_WestBehind: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
+Walkability Summary: 21/21 waypoints grounded.
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\01_overview_vertical.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\02_upper_left_exploration.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\03_upper_altar_to_left_entry.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\04_mid_workshop_stake_room.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\05_mohist_small_room_interior.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\06_valley_topdown_plan.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\07_valley_basket_entry_view.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\08_valley_linear_canyon_fpv.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\09_boss_gate_to_arena_vista.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\10_ch02_layer1_topdown.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\11_ch02_layer2_topdown.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\12_valley_caves_and_puppets.png

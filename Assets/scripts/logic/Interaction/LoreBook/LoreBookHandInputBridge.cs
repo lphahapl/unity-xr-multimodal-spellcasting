@@ -296,7 +296,9 @@ namespace NarutoVR.LoreBook
                 }
             }
 
-            Vector3 rawOrigin = obs.rayValid ? obs.rayOrigin : (obs.tipUnavailable ? obs.rightWrist : obs.rightTip);
+            Vector3 rawOrigin = obs.rayValid && PlayerHandObservation.Finite(obs.rayOrigin)
+                ? obs.rayOrigin
+                : obs.rightWrist;
             Vector3 rawDir = obs.rayValid && obs.rayDirection.sqrMagnitude > 0.001f
                 ? obs.rayDirection.normalized
                 : (obs.headPosition != Vector3.zero && (rawOrigin - obs.headPosition).sqrMagnitude > 0.01f
@@ -311,6 +313,12 @@ namespace NarutoVR.LoreBook
                     state.smoothedOrigin = rawOrigin;
                     state.smoothedDirection = rawDir;
                     state.hasSmoothedRay = true;
+                }
+                else if (!state.engaged && !rawPinchUp && Vector3.Distance(state.smoothedOrigin, rawOrigin) <= 0.045f &&
+                         Vector3.Angle(state.smoothedDirection, rawDir) <= 15f)
+                {
+                    // Pinch-onset stabilization: keep wrist ray locked while index finger curls to confirm.
+                    state.smoothedOrigin = Vector3.Lerp(state.smoothedOrigin, rawOrigin, 0.25f);
                 }
                 else
                 {

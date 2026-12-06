@@ -63,10 +63,12 @@ namespace NarutoVR.SealCombat
                 string name = string.IsNullOrWhiteSpace(hint.Skill.displayName) ? hint.Skill.skillId : hint.Skill.displayName;
                 title.text = $"{name}【{hint.Matched}/{hint.Total}】";
             }
-            if (previous.Skill != hint.Skill || previous.NextSeal != hint.NextSeal || previous.Holding != hint.Holding)
+            if (previous.Skill != hint.Skill || previous.NextSeal != hint.NextSeal || previous.Holding != hint.Holding ||
+                illustration.sprite != sprite)
             {
                 instruction.text = hint.Holding ? "稳住释放" :
-                    hint.NextSeal != null ? "下一印 " + hint.NextSeal : $"念「{hint.Skill.phrase}」";
+                    hint.NextSeal != null ? "下一印 " + hint.NextSeal :
+                    !string.IsNullOrWhiteSpace(hint.Skill.phrase) ? $"念「{hint.Skill.phrase}」" : "保持手印";
                 illustration.sprite = sprite;
                 illustration.enabled = sprite != null;
                 instruction.rectTransform.anchoredPosition = sprite ? captionPosition : Vector2.zero;

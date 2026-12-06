@@ -105,6 +105,30 @@ namespace NarutoVR.SealCombat.Editor
                 Require(f.Effects.LaunchCount == 0 && !ember.gameObject.activeSelf,
                     "恢复检查点后的新输入时代不会从旧火种发射");
             }
+            using (var f = new Fixture("breath.burst"))
+            {
+                f.HandOffset = Vector3.right * .25f;
+                f.Sample(10, near:false);
+                f.Sample(8, near:false, seal:false);
+                f.ReleaseSeal = true;
+                f.Sample(10, near:false, seal:false);
+                f.Speak();
+                f.Sample(1, near:false, seal:false);
+                Require(f.Effects.LaunchCount == 1 && f.LastActivated == "breath.burst",
+                    $"先结律印→规印再迟到念飞炎术应正常发射（当前激活={f.LastActivated}，Launch={f.Effects.LaunchCount}）");
+            }
+            using (var f = new Fixture("breath.burst"))
+            {
+                f.HandOffset = Vector3.right * .25f;
+                f.Sample(10, near:false);
+                f.Sample(8, near:false, seal:false);
+                f.ReleaseSeal = true;
+                f.Sample(3, near:false, seal:false);
+                f.Speak();
+                f.Sample(1, near:false, seal:false);
+                Require(f.Effects.LaunchCount == 1 && f.LastActivated == "breath.burst",
+                    $"律印后念飞炎术并在同帧完成规印应立即发射（当前激活={f.LastActivated}，Launch={f.Effects.LaunchCount}）");
+            }
         }
 
         static void VerifyRecognizedStream()

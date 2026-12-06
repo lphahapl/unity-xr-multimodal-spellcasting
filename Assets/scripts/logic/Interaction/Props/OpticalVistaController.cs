@@ -1,6 +1,7 @@
 using System;
 using NarutoVR.SealCombat.Events;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace NarutoVR.SealCombat.Rpg
 {
@@ -30,6 +31,14 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("视野帘黑与滤镜（可选）")] public OpticalVistaCurtain curtain;
         [InspectorName("光路可视化线段（可选）")] public LineRenderer opticalRayLine;
 
+        [Header("五、目镜提示与观景操作指引")]
+        [InspectorName("中文字体（可选，缺省自动加载 NotoSansCJKsc）")] public Font uiFont;
+        [InspectorName("启用目镜世界空间交互提示")] public bool showEyepieceWorldPrompt = true;
+        [InspectorName("目镜提示可见距离（米）"), Min(1f)] public float eyepiecePromptShowDistance = 8.0f;
+        [InspectorName("目镜提示标题")] public string eyepiecePromptTitle = "【折光目镜】";
+        [InspectorName("目镜提示正文")] public string eyepiecePromptBody = "手腕射线点击 / 靠近捏合进入高空观景";
+        [InspectorName("启用观景模式操作指引 HUD")] public bool showVistaControlGuide = true;
+
         LinearRpgController activePlayer;
         Vector3 savedRigPosition;
         Quaternion savedRigRotation = Quaternion.identity;
@@ -48,6 +57,11 @@ namespace NarutoVR.SealCombat.Rpg
         Vector3 pinchDownPos;
         float beamPulseRemaining;
 
+        GameObject eyepiecePromptCanvasGo;
+        Text eyepiecePromptLabel;
+        GameObject vistaGuideCanvasGo;
+        Text vistaGuideLabel;
+
         public VistaPhase Phase { get; private set; } = VistaPhase.Ground;
         public bool IsInVista => Phase != VistaPhase.Ground;
         public int ActivePresetIndex { get; private set; }
@@ -56,6 +70,9 @@ namespace NarutoVR.SealCombat.Rpg
         public float CurtainAlpha { get; private set; }
         public float FilterStrength { get; private set; }
         public float ExitHoldProgress { get; private set; }
+        public bool IsEyepiecePromptVisible => eyepiecePromptCanvasGo && eyepiecePromptCanvasGo.activeSelf;
+        public bool IsVistaGuideVisible => vistaGuideCanvasGo && vistaGuideCanvasGo.activeSelf;
+        public string CurrentVistaGuideText => vistaGuideLabel ? vistaGuideLabel.text : string.Empty;
 
         public event Action<int> PresetChanged;
         public event Action<bool> VistaStateChanged;
@@ -65,18 +82,22 @@ namespace NarutoVR.SealCombat.Rpg
         protected override void OnDisable()
         {
             AbortVistaImmediate();
+            SetEyepiecePromptActive(false);
+            SetVistaGuideActive(false);
             base.OnDisable();
         }
 
         protected override void OnDestroy()
         {
             AbortVistaImmediate();
+            DisposePromptAndGuideUi();
             base.OnDestroy();
         }
 
         void Update()
         {
             UpdateOpticalRay();
+            UpdateEyepieceWorldPrompt();
             if (!IsInVista) return;
 
             var hand = activePlayer ? activePlayer.Input.LatestHand : default;
@@ -85,16 +106,16 @@ namespace NarutoVR.SealCombat.Rpg
 
         public override string GetHoverPrompt(in InteractionContext context)
         {
-            if (IsInVista) return "正在高空观景中";
+            if (IsInVista) return "正在高空观景中（捏合切机位｜握拳调视角｜张掌退出）";
             if (config && config.presets != null && config.presets.Length > 0)
             {
                 int index = Mathf.Clamp(ActivePresetIndex, 0, config.presets.Length - 1);
                 string label = string.IsNullOrWhiteSpace(config.presets[index].label)
                     ? $"机位 {index + 1}"
                     : config.presets[index].label;
-                return $"俯身观镜：启览「{label}」";
+                return $"【折光目镜】捏合 / 点击进入高空观景 · 启览「{label}」";
             }
-            return base.GetHoverPrompt(context);
+            return "【折光目镜】捏合 / 点击进入高空观景";
         }
 
         protected override bool CanInteractCore(in InteractionContext context, out string reason)
@@ -155,6 +176,9 @@ namespace NarutoVR.SealCombat.Rpg
 
             EnsureCurtain(player);
             EnsureOpticalRay();
+            SetEyepiecePromptActive(false);
+            EnsureVistaGuideHud(player);
+            SetVistaGuideActive(false);
 
             Phase = VistaPhase.EnteringFadeOut;
             fadeTimer = 0f;
@@ -258,6 +282,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
 
             curtain?.SetWeights(CurtainAlpha, FilterStrength);
+            RefreshVistaGuideHud();
         }
 
         /// <summary>立即完成当前进行中的帘黑过渡，便于测试在无多帧等待下验证状态切换。</summary>
@@ -478,6 +503,7 @@ namespace NarutoVR.SealCombat.Rpg
             exitHoldSeconds = 0f;
             Phase = VistaPhase.Ground;
             curtain?.SetWeights(0f, 0f);
+            SetVistaGuideActive(false);
 
             var player = activePlayer;
             activePlayer = null;
@@ -503,6 +529,7 @@ namespace NarutoVR.SealCombat.Rpg
             exitHoldSeconds = 0f;
             Phase = VistaPhase.Ground;
             curtain?.Clear();
+            SetVistaGuideActive(false);
 
             var player = activePlayer;
             activePlayer = null;
@@ -541,6 +568,230 @@ namespace NarutoVR.SealCombat.Rpg
         {
             var profile = config && config.audioProfile ? config.audioProfile : audioProfile;
             if (profile) PlayClipFromProfile(profile, true);
+        }
+
+        Font ResolveUiFont()
+        {
+            if (uiFont) return uiFont;
+            uiFont = Resources.Load<Font>("Fonts/NotoSansCJKsc-Regular");
+            if (!uiFont) uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            return uiFont;
+        }
+
+        void UpdateEyepieceWorldPrompt()
+        {
+            if (!showEyepieceWorldPrompt || IsInVista)
+            {
+                SetEyepiecePromptActive(false);
+                return;
+            }
+
+            Transform anchor = eyepieceLightAnchor ? eyepieceLightAnchor : (scope && scope.barrel ? scope.barrel : interactionAnchor);
+            if (!anchor)
+            {
+                SetEyepiecePromptActive(false);
+                return;
+            }
+
+            var player = ResolvePlayer(defaultPlayer);
+            Transform viewer = player && player.locomotion && player.locomotion.head
+                ? player.locomotion.head
+                : (Camera.main ? Camera.main.transform : null);
+
+            if (viewer)
+            {
+                float dist = Vector3.Distance(viewer.position, anchor.position);
+                if (dist > eyepiecePromptShowDistance)
+                {
+                    SetEyepiecePromptActive(false);
+                    return;
+                }
+            }
+
+            EnsureEyepiecePromptCanvas(anchor);
+            if (!eyepiecePromptCanvasGo) return;
+
+            eyepiecePromptCanvasGo.transform.position = anchor.position + Vector3.up * 0.28f;
+            if (viewer)
+            {
+                Vector3 toViewer = viewer.position - eyepiecePromptCanvasGo.transform.position;
+                toViewer.y = 0f;
+                if (toViewer.sqrMagnitude > 0.001f)
+                    eyepiecePromptCanvasGo.transform.rotation = Quaternion.LookRotation(-toViewer.normalized, Vector3.up);
+            }
+
+            if (eyepiecePromptLabel)
+                eyepiecePromptLabel.text = $"{eyepiecePromptTitle}\n{eyepiecePromptBody}";
+            SetEyepiecePromptActive(true);
+        }
+
+        void EnsureEyepiecePromptCanvas(Transform anchor)
+        {
+            if (eyepiecePromptCanvasGo) return;
+
+            eyepiecePromptCanvasGo = new GameObject("折光目镜·世界交互提示");
+            eyepiecePromptCanvasGo.transform.SetParent(transform, false);
+            eyepiecePromptCanvasGo.transform.position = anchor.position + Vector3.up * 0.28f;
+            eyepiecePromptCanvasGo.transform.localScale = Vector3.one * 0.00105f;
+
+            var canvas = eyepiecePromptCanvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 40;
+            var rt = canvas.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(540f, 132f);
+
+            var bgGo = new GameObject("PanelBg", typeof(RectTransform), typeof(Image));
+            bgGo.transform.SetParent(eyepiecePromptCanvasGo.transform, false);
+            var bgRt = bgGo.GetComponent<RectTransform>();
+            bgRt.anchorMin = Vector2.zero;
+            bgRt.anchorMax = Vector2.one;
+            bgRt.offsetMin = Vector2.zero;
+            bgRt.offsetMax = Vector2.zero;
+            var bgImg = bgGo.GetComponent<Image>();
+            bgImg.color = new Color(0.08f, 0.07f, 0.06f, 0.80f);
+            bgImg.raycastTarget = false;
+
+            var outline = bgGo.AddComponent<Outline>();
+            outline.effectColor = new Color(0.85f, 0.70f, 0.36f, 0.90f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var textGo = new GameObject("PromptText", typeof(RectTransform), typeof(Text));
+            textGo.transform.SetParent(bgGo.transform, false);
+            var textRt = textGo.GetComponent<RectTransform>();
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = new Vector2(18f, 10f);
+            textRt.offsetMax = new Vector2(-18f, -10f);
+
+            eyepiecePromptLabel = textGo.GetComponent<Text>();
+            eyepiecePromptLabel.font = ResolveUiFont();
+            eyepiecePromptLabel.fontSize = 28;
+            eyepiecePromptLabel.lineSpacing = 1.18f;
+            eyepiecePromptLabel.alignment = TextAnchor.MiddleCenter;
+            eyepiecePromptLabel.color = new Color(0.99f, 0.95f, 0.82f, 1f);
+            eyepiecePromptLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            eyepiecePromptLabel.verticalOverflow = VerticalWrapMode.Overflow;
+            eyepiecePromptLabel.raycastTarget = false;
+            eyepiecePromptLabel.text = $"{eyepiecePromptTitle}\n{eyepiecePromptBody}";
+        }
+
+        void EnsureVistaGuideHud(LinearRpgController player)
+        {
+            if (!showVistaControlGuide) return;
+            Transform head = player && player.locomotion && player.locomotion.head
+                ? player.locomotion.head
+                : (Camera.main ? Camera.main.transform : null);
+            if (!head) return;
+
+            if (vistaGuideCanvasGo)
+            {
+                if (vistaGuideCanvasGo.transform.parent != head)
+                    vistaGuideCanvasGo.transform.SetParent(head, false);
+                return;
+            }
+
+            vistaGuideCanvasGo = new GameObject("折光观景·操作指引HUD");
+            vistaGuideCanvasGo.transform.SetParent(head, false);
+            vistaGuideCanvasGo.transform.localPosition = new Vector3(0f, -0.24f, 0.96f);
+            vistaGuideCanvasGo.transform.localRotation = Quaternion.identity;
+            vistaGuideCanvasGo.transform.localScale = Vector3.one * 0.00072f;
+
+            var canvas = vistaGuideCanvasGo.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 120;
+            var rt = canvas.GetComponent<RectTransform>();
+            rt.sizeDelta = new Vector2(900f, 180f);
+
+            var bgGo = new GameObject("GuideBg", typeof(RectTransform), typeof(Image));
+            bgGo.transform.SetParent(vistaGuideCanvasGo.transform, false);
+            var bgRt = bgGo.GetComponent<RectTransform>();
+            bgRt.anchorMin = Vector2.zero;
+            bgRt.anchorMax = Vector2.one;
+            bgRt.offsetMin = Vector2.zero;
+            bgRt.offsetMax = Vector2.zero;
+            var bgImg = bgGo.GetComponent<Image>();
+            bgImg.color = new Color(0.06f, 0.06f, 0.05f, 0.78f);
+            bgImg.raycastTarget = false;
+
+            var outline = bgGo.AddComponent<Outline>();
+            outline.effectColor = new Color(0.88f, 0.72f, 0.36f, 0.88f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            var textGo = new GameObject("GuideText", typeof(RectTransform), typeof(Text));
+            textGo.transform.SetParent(bgGo.transform, false);
+            var textRt = textGo.GetComponent<RectTransform>();
+            textRt.anchorMin = Vector2.zero;
+            textRt.anchorMax = Vector2.one;
+            textRt.offsetMin = new Vector2(22f, 12f);
+            textRt.offsetMax = new Vector2(-22f, -12f);
+
+            vistaGuideLabel = textGo.GetComponent<Text>();
+            vistaGuideLabel.font = ResolveUiFont();
+            vistaGuideLabel.fontSize = 27;
+            vistaGuideLabel.lineSpacing = 1.24f;
+            vistaGuideLabel.alignment = TextAnchor.MiddleCenter;
+            vistaGuideLabel.color = new Color(0.98f, 0.94f, 0.84f, 1f);
+            vistaGuideLabel.horizontalOverflow = HorizontalWrapMode.Wrap;
+            vistaGuideLabel.verticalOverflow = VerticalWrapMode.Overflow;
+            vistaGuideLabel.raycastTarget = false;
+        }
+
+        void RefreshVistaGuideHud()
+        {
+            if (!showVistaControlGuide || Phase != VistaPhase.Active)
+            {
+                SetVistaGuideActive(false);
+                return;
+            }
+
+            EnsureVistaGuideHud(activePlayer);
+            if (!vistaGuideCanvasGo || !vistaGuideLabel) return;
+
+            int count = config && config.presets != null ? config.presets.Length : 0;
+            string presetLabel = count > 0
+                ? (string.IsNullOrWhiteSpace(config.presets[Mathf.Clamp(ActivePresetIndex, 0, count - 1)].label)
+                    ? $"机位 {ActivePresetIndex + 1}"
+                    : config.presets[Mathf.Clamp(ActivePresetIndex, 0, count - 1)].label)
+                : "高空观景";
+
+            string statusLine = ExitHoldProgress > 0.05f
+                ? $"正在退出观景… {Mathf.RoundToInt(ExitHoldProgress * 100f)}%"
+                : "捏合轻点：切换机位  ｜  握拳拖动：微调视角  ｜  张开右掌保持：退出观景";
+
+            vistaGuideLabel.text = count > 0
+                ? $"【三镜折光观景】 当前机位：「{presetLabel}」（{ActivePresetIndex + 1}/{count}）\n{statusLine}"
+                : $"【三镜折光观景】\n{statusLine}";
+            SetVistaGuideActive(true);
+        }
+
+        void SetEyepiecePromptActive(bool active)
+        {
+            if (eyepiecePromptCanvasGo && eyepiecePromptCanvasGo.activeSelf != active)
+                eyepiecePromptCanvasGo.SetActive(active);
+        }
+
+        void SetVistaGuideActive(bool active)
+        {
+            if (vistaGuideCanvasGo && vistaGuideCanvasGo.activeSelf != active)
+                vistaGuideCanvasGo.SetActive(active);
+        }
+
+        void DisposePromptAndGuideUi()
+        {
+            if (eyepiecePromptCanvasGo)
+            {
+                if (Application.isPlaying) Destroy(eyepiecePromptCanvasGo);
+                else DestroyImmediate(eyepiecePromptCanvasGo);
+                eyepiecePromptCanvasGo = null;
+                eyepiecePromptLabel = null;
+            }
+            if (vistaGuideCanvasGo)
+            {
+                if (Application.isPlaying) Destroy(vistaGuideCanvasGo);
+                else DestroyImmediate(vistaGuideCanvasGo);
+                vistaGuideCanvasGo = null;
+                vistaGuideLabel = null;
+            }
         }
 
         static bool TryResolveFistPosition(in PlayerHandObservation hand, out Vector3 position)

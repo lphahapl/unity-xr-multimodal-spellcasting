@@ -82,7 +82,7 @@ namespace NarutoVR.SealCombat.Rpg
             return false;
         }
 
-        public bool CanInteract(in InteractionContext context, out string reason)
+        public virtual bool CanInteract(in InteractionContext context, out string reason)
         {
             if (!isActiveAndEnabled)
             {

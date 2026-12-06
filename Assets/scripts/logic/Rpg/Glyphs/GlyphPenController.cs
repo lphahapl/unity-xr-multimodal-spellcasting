@@ -1,5 +1,6 @@
 using System;
 using NarutoVR.SealCombat.Items;
+using NarutoVR.SealCombat.TimeScale;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
@@ -23,6 +24,9 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("已牵引：完全丢手后收笔（秒）"), Min(.15f)] public float tetherTrackingTimeout = 6f;
         [InspectorName("主动板相对眼位（右、上、前）")] public Vector3 boardOffset = new(0, -.18f, .42f);
         [InspectorName("主动板停笔提交间隔（秒）"), Min(.1f)] public float idleSeconds = .9f;
+        [Header("时间缩放 · 神意心境")]
+        [InspectorName("画符时启用神意慢放")] public bool enableGlyphFocusTimeScale = true;
+        [InspectorName("神意心境时间倍率"), Range(0.05f, 1f)] public float glyphFocusTimeScale = 0.1f;
 
         public bool IsHeld => claim != 0 || beltSession;
         public bool BlocksCombat => IsHeld || releasedFrame == Time.frameCount;
@@ -75,6 +79,31 @@ namespace NarutoVR.SealCombat.Rpg
         Vector3 gripFromWrist;
         bool usingWrist;
         Quaternion bodyYaw = Quaternion.identity;
+        bool glyphFocusTimeActive;
+
+        void SyncGlyphFocusTimeScale()
+        {
+            bool shouldSlow = isActiveAndEnabled && enableGlyphFocusTimeScale && IsHeld &&
+                drawing != null && drawing.IsOpen && !drawing.IsShowingSuccess && effect == null;
+            if (shouldSlow == glyphFocusTimeActive)
+                return;
+
+            if (shouldSlow)
+            {
+                if (TimeManager.Instance is { } tm)
+                {
+                    tm.PushRequest(gameObject.scene, this, TimeScaleTargetMask.AllExceptPlayer,
+                        TimeScaleCategory.GlyphFocus, glyphFocusTimeScale);
+                    glyphFocusTimeActive = true;
+                }
+            }
+            else
+            {
+                if (TimeManager.HasInstance)
+                    TimeManager.Instance.CancelRequest(this);
+                glyphFocusTimeActive = false;
+            }
+        }
 
         void OnEnable()
         {
@@ -265,12 +294,19 @@ namespace NarutoVR.SealCombat.Rpg
             if (!wristOnly) gripFromWrist = hand.gripPosition - hand.rightWrist;
             Vector3 grip = wristOnly ? hand.rightWrist + gripFromWrist : hand.gripPosition;
             if (!carriedBelt) penRoot.SetPositionAndRotation(grip, wristOnly ? penRoot.rotation : hand.gripRotation);
+            bool hasWristRay = hand.rayValid && PlayerHandObservation.Finite(hand.rayOrigin) &&
+                PlayerHandObservation.Finite(hand.rayDirection) && hand.rayDirection.sqrMagnitude > .0001f;
+            Vector3 glyphRayOrigin = hasWristRay
+                ? hand.rayOrigin
+                : (PlayerHandObservation.Finite(hand.rightWrist) ? hand.rightWrist : hand.rightTip);
+            Vector3 glyphRayDir = hasWristRay ? hand.rayDirection.normalized : hand.rightIndexDirection;
             context = new GlyphEffectContext {
                 owner = player.locomotion.rigRoot, pen = penRoot, holdingBeltPen = beltSession, tracked = true, hand = grip, tip = nib.position,
                 bodyTracked = bodyTracked, rebaseHand = wristOnly != usingWrist,
                 wrist = hand.rightWrist, gripRotation = wristOnly ? penRoot.rotation : hand.gripRotation,
                 rightPointing = hand.rightPointing, rightOpen = hand.rightOpen, rightFist = hand.rightClosed,
-                indexRayValid = hand.rightIndexRayValid, indexRay = new Ray(hand.rightTip, hand.rightIndexDirection),
+                indexRayValid = hand.rightIndexRayValid || (hasWristRay && hand.rightPointing),
+                indexRay = new Ray(glyphRayOrigin, glyphRayDir),
                 // The tracked head translates with the player even inside a stationary XR origin.
                 forward = nib.forward, body = hand.headPosition, observed = hand.rightObserved
             };
@@ -291,6 +327,7 @@ namespace NarutoVR.SealCombat.Rpg
                 context.tip = nib.position;
             }
             else contactBoard = null;
+            SyncGlyphFocusTimeScale();
         }
 
         bool ShouldLowerPen(float depth, double observed, bool tethered)
@@ -389,6 +426,12 @@ namespace NarutoVR.SealCombat.Rpg
         }
 
         internal void Advance(double now)
+        {
+            try { AdvanceCore(now); }
+            finally { SyncGlyphFocusTimeScale(); }
+        }
+
+        void AdvanceCore(double now)
         {
             AdvanceIndexControl(now);
             if (!IsHeld) return;
@@ -505,6 +548,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         public void Finish()
         {
+            SyncGlyphFocusTimeScale();
             if (!IsHeld) return;
             if (nibDrag) nibDrag.ResetDrag();
             var held = claim;
@@ -531,6 +575,7 @@ namespace NarutoVR.SealCombat.Rpg
                 story = null;
                 matchedTemplate = null;
                 drawing = null;
+                SyncGlyphFocusTimeScale();
                 if (player)
                 {
                     player.Input.ReleaseInteraction(this, held);
@@ -552,6 +597,7 @@ namespace NarutoVR.SealCombat.Rpg
             HandPickupQuery.Unregister(this);
             CancelIndexControl();
             Finish();
+            SyncGlyphFocusTimeScale();
             pinchArmed = false;
             if (carriedBelt) carriedBelt.DrivenByGlyph = false;
             if (player && player.locomotion) player.locomotion.MovementStarting -= OnMovementStarting;

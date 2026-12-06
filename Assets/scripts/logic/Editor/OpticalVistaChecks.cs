@@ -73,6 +73,10 @@ namespace NarutoVR.SealCombat.Editor
             rigRoot.SetPositionAndRotation(groundPos, groundRot);
 
             Assert(!rpg.Input.PassengerTransitActive, "进入前 PassengerTransitActive 应为 false");
+            string hoverPrompt = vista.GetHoverPrompt(InteractionContext.Scripted(rpg));
+            Assert(!string.IsNullOrEmpty(hoverPrompt) && hoverPrompt.Contains("折光目镜"),
+                $"目镜悬停提示必须明确包含「折光目镜」，实际={hoverPrompt}");
+            Assert(!vista.IsVistaGuideVisible, "进入观景前不得显示观景操作指引 HUD");
             Assert(vista.OnInteract(InteractionContext.Scripted(rpg)), "进入折光观景 OnInteract 应成功");
             Assert(vista.IsInVista && vista.Phase == VistaPhase.EnteringFadeOut, "交互后应进入 EnteringFadeOut");
             Assert(rpg.Input.PassengerTransitActive, "进入观景必须占用 PlayerInputController.PassengerTransitActive");
@@ -95,6 +99,10 @@ namespace NarutoVR.SealCombat.Editor
                 "进入 Active 后 CurtainAlpha 应归零且 FilterStrength > 0");
             Assert(vista.curtain != null && Mathf.Approximately(vista.curtain.FilterStrength, vista.FilterStrength),
                 "OpticalVistaCurtain 权重必须与控制器同步");
+            Assert(vista.IsVistaGuideVisible, "进入 VistaPhase.Active 后必须显示观景操作指引 HUD");
+            string guideText = vista.CurrentVistaGuideText;
+            Assert(guideText.Contains("全院全景") && guideText.Contains("捏合") && guideText.Contains("握拳") && guideText.Contains("退出"),
+                $"观景操作指引 HUD 必须展示当前机位与捏合/握拳/退出操作说明，实际={guideText}");
         }
 
         static void VerifyPinchCycleAndOpticalRay()
@@ -122,6 +130,8 @@ namespace NarutoVR.SealCombat.Editor
             Assert(vista.Phase == VistaPhase.SwitchingFadeOut, "干净捏合松开后应触发 SwitchingFadeOut");
             vista.InstantCompleteForTest();
             Assert(vista.ActivePresetIndex == 1, "首次干净捏合点击后应切至预设 1");
+            Assert(vista.IsVistaGuideVisible && vista.CurrentVistaGuideText.Contains("天仪高阁"),
+                $"切换预设 1 后操作指引 HUD 应同步显示「天仪高阁」，实际={vista.CurrentVistaGuideText}");
             Assert(Mathf.Approximately(scope.TargetYawDegrees, vista.config.presets[1].scopeYawDegrees),
                 "SightingScopeInteractable 目标偏航角应同步为预设 1");
             Assert(Vector3.Distance(rigRoot.position, vista.config.presets[1].rigWorldPosition) < 0.01f,
@@ -228,6 +238,7 @@ namespace NarutoVR.SealCombat.Editor
                     "退出观景必须精确恢复进入前的地面 rigRoot 位姿");
                 Assert(Mathf.Approximately(vista.CurtainAlpha, 0f) && Mathf.Approximately(vista.FilterStrength, 0f),
                     "退出后帘黑与铜鉴滤镜均应归零");
+                Assert(!vista.IsVistaGuideVisible, "退出观景回到地面后必须隐藏观景操作指引 HUD");
                 Assert(received.Exists(n => n.Verb == "VistaCompleted" && n.FlowId == "flow.vista.completed"),
                     "退出观景应发布带 completionFlowNode ID 的 VistaCompleted 通用事件");
             }

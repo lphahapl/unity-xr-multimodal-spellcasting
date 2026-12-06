@@ -27,6 +27,18 @@ namespace NarutoVR.SealCombat.Rpg
         public Action OnDropped;
     }
 
+    /// <summary>旁白进度顺位规则：阻止低顺位（过时区域/阶段）旁白在高顺位旁白之后倒放。</summary>
+    [Serializable]
+    public sealed class NarrationProgressionOrderEntry
+    {
+        [InspectorName("台本或段落标识（支持完整 ID 或 :段落名）")]
+        public string requestOrSectionId;
+        [InspectorName("顺位层级")]
+        public int tier;
+        [InspectorName("到达时推进进度水位")]
+        public bool advancesWatermark = true;
+    }
+
     /// <summary>
     /// 旁白并发调度器：协调主线、支线与提示通道的抢占、排队超时与字幕刷新。
     /// </summary>
@@ -50,12 +62,18 @@ namespace NarutoVR.SealCombat.Rpg
         [Min(0), InspectorName("最大排队数量")]
         public int maxQueueSize = 4;
 
+        [Header("二、顺位门控（可选）")]
+        [InspectorName("章节顺位规则")]
+        public List<NarrationProgressionOrderEntry> progressionOrder = new();
+
         readonly List<QueuedEntry> queue = new();
         NarrationController subscribedController;
+        LinearRpgController subscribedRpg;
         OpeningSubtitlePresenter subtitlePresenter;
         NarrationRequest activeRequest;
         bool activeStartedNotified;
         long nextEnqueueOrder;
+        int highestProgressionTier = int.MinValue;
 
         public bool IsActive => activeRequest != null || (controller != null && controller.IsPlaying);
         public NarrationPriority? ActivePriority => ExternalMainSpeaking
@@ -64,19 +82,49 @@ namespace NarutoVR.SealCombat.Rpg
                 ? activeRequest.Priority
                 : (controller != null && controller.IsPlaying ? NarrationPriority.Main : (NarrationPriority?)null);
         public int QueuedCount => queue.Count;
+        public int HighestProgressionTier => highestProgressionTier;
         public bool ExternalMainSpeaking => rpg && rpg.chapter && rpg.chapter.Speaking;
 
         void Awake() => EnsureController();
 
-        void OnEnable() => EnsureController();
+        void OnEnable()
+        {
+            EnsureController();
+            BindRpg();
+        }
 
-        void OnDisable() => StopAll();
+        void OnDisable()
+        {
+            UnbindRpg();
+            StopAll();
+        }
 
-        void OnDestroy() => UnsubscribeController();
+        void OnDestroy()
+        {
+            UnbindRpg();
+            UnsubscribeController();
+        }
 
         void Update() => Tick();
 
-        /// <summary>提交旁白请求，按优先级和冲突策略决定立即播报、排队或丢弃。</summary>
+        /// <summary>重置顺位水位（用于读档或重新开局）。</summary>
+        public void ResetProgressionWatermark() => highestProgressionTier = int.MinValue;
+
+        /// <summary>检查指定段落或请求 ID 当前是否正在播报或排队中。</summary>
+        public bool IsSectionActiveOrQueued(string sectionOrRequestId)
+        {
+            if (string.IsNullOrWhiteSpace(sectionOrRequestId)) return false;
+            if (activeRequest != null && MatchesRequestId(activeRequest.RequestId, sectionOrRequestId))
+                return true;
+            for (int i = 0; i < queue.Count; i++)
+            {
+                if (MatchesRequestId(queue[i].Request?.RequestId, sectionOrRequestId))
+                    return true;
+            }
+            return false;
+        }
+
+        /// <summary>提交旁白请求，按顺位门控、优先级和冲突策略决定立即播报、排队或丢弃。</summary>
         public NarrationScheduleResult Submit(NarrationRequest request, double now = -1)
         {
             if (request == null) return NarrationScheduleResult.Dropped;
@@ -87,7 +135,23 @@ namespace NarutoVR.SealCombat.Rpg
             }
 
             EnsureController();
+            BindRpg();
             ReconcileActiveState();
+
+            bool hasTier = TryGetProgressionRule(request.RequestId, out int reqTier, out bool advancesWatermark);
+            if (hasTier)
+            {
+                if (reqTier < highestProgressionTier)
+                {
+                    request.OnDropped?.Invoke();
+                    return NarrationScheduleResult.Dropped;
+                }
+                if (advancesWatermark && reqTier > highestProgressionTier)
+                {
+                    highestProgressionTier = reqTier;
+                    DropQueuedBelowTier(reqTier);
+                }
+            }
 
             double currentTime = ResolveTime(now);
             bool externalBusy = ExternalMainSpeaking;
@@ -101,9 +165,15 @@ namespace NarutoVR.SealCombat.Rpg
                 ? NarrationPriority.Main
                 : (activeRequest != null ? activeRequest.Priority : NarrationPriority.Main);
 
-            if (request.Policy == NarrationConflictPolicy.Preempt &&
-                request.Priority >= busyPriority &&
-                !externalBusy)
+            bool activeFromLowerTierSide = hasTier && !externalBusy && activeRequest != null &&
+                activeRequest.Priority < request.Priority &&
+                TryGetProgressionRule(activeRequest.RequestId, out int activeTier, out _) &&
+                activeTier < reqTier;
+
+            if ((request.Policy == NarrationConflictPolicy.Preempt &&
+                 request.Priority >= busyPriority &&
+                 !externalBusy) ||
+                activeFromLowerTierSide)
             {
                 InterruptActive();
                 return StartRequest(request);
@@ -372,6 +442,30 @@ namespace NarutoVR.SealCombat.Rpg
                 expired[i].OnDropped?.Invoke();
         }
 
+        /// <summary>取消指定段落或请求 ID 的排队请求（可选同时打断同标识正在播报的请求）。</summary>
+        public void CancelRequests(string sectionOrRequestId, bool interruptIfActive = false)
+        {
+            if (string.IsNullOrWhiteSpace(sectionOrRequestId)) return;
+            var dropped = new List<NarrationRequest>();
+            for (int i = queue.Count - 1; i >= 0; i--)
+            {
+                if (MatchesRequestId(queue[i].Request?.RequestId, sectionOrRequestId))
+                {
+                    dropped.Add(queue[i].Request);
+                    queue.RemoveAt(i);
+                }
+            }
+
+            if (interruptIfActive && activeRequest != null &&
+                MatchesRequestId(activeRequest.RequestId, sectionOrRequestId))
+            {
+                InterruptActive();
+            }
+
+            for (int i = dropped.Count - 1; i >= 0; i--)
+                dropped[i].OnDropped?.Invoke();
+        }
+
         void StartNextQueued()
         {
             while (queue.Count > 0)
@@ -389,9 +483,94 @@ namespace NarutoVR.SealCombat.Rpg
 
                 var next = queue[best].Request;
                 queue.RemoveAt(best);
+
+                if (TryGetProgressionRule(next.RequestId, out int tier, out bool advances))
+                {
+                    if (tier < highestProgressionTier)
+                    {
+                        next.OnDropped?.Invoke();
+                        continue;
+                    }
+                    if (advances && tier > highestProgressionTier)
+                    {
+                        highestProgressionTier = tier;
+                        DropQueuedBelowTier(tier);
+                    }
+                }
+
                 if (StartRequest(next) == NarrationScheduleResult.Started)
                     break;
             }
+        }
+
+        void BindRpg()
+        {
+            if (subscribedRpg == rpg) return;
+            UnbindRpg();
+            subscribedRpg = rpg;
+            if (subscribedRpg)
+                subscribedRpg.CheckpointRestored += ResetProgressionWatermark;
+        }
+
+        void UnbindRpg()
+        {
+            if (!subscribedRpg) return;
+            subscribedRpg.CheckpointRestored -= ResetProgressionWatermark;
+            subscribedRpg = null;
+        }
+
+        bool TryGetProgressionRule(string requestId, out int tier, out bool advancesWatermark)
+        {
+            tier = 0;
+            advancesWatermark = false;
+            if (progressionOrder == null || progressionOrder.Count == 0 || string.IsNullOrWhiteSpace(requestId))
+                return false;
+
+            for (int i = 0; i < progressionOrder.Count; i++)
+            {
+                var entry = progressionOrder[i];
+                if (entry == null || string.IsNullOrWhiteSpace(entry.requestOrSectionId)) continue;
+                if (MatchesRequestId(requestId, entry.requestOrSectionId))
+                {
+                    tier = entry.tier;
+                    advancesWatermark = entry.advancesWatermark;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        void DropQueuedBelowTier(int minTier)
+        {
+            if (queue.Count == 0) return;
+            List<NarrationRequest> dropped = null;
+            for (int i = queue.Count - 1; i >= 0; i--)
+            {
+                var req = queue[i].Request;
+                if (req != null &&
+                    TryGetProgressionRule(req.RequestId, out int queuedTier, out _) &&
+                    queuedTier < minTier)
+                {
+                    dropped ??= new List<NarrationRequest>();
+                    dropped.Add(req);
+                    queue.RemoveAt(i);
+                }
+            }
+            if (dropped == null) return;
+            for (int i = dropped.Count - 1; i >= 0; i--)
+                dropped[i].OnDropped?.Invoke();
+        }
+
+        static bool MatchesRequestId(string requestId, string sectionOrRequestId)
+        {
+            if (string.IsNullOrWhiteSpace(requestId) || string.IsNullOrWhiteSpace(sectionOrRequestId))
+                return false;
+            string key = sectionOrRequestId.Trim();
+            if (string.Equals(requestId, key, StringComparison.Ordinal))
+                return true;
+            return requestId.Length > key.Length + 1 &&
+                   requestId[requestId.Length - key.Length - 1] == ':' &&
+                   requestId.EndsWith(key, StringComparison.Ordinal);
         }
 
         void OnStepStarted(NarrationController.Step step)

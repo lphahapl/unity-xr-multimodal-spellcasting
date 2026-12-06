@@ -98,6 +98,8 @@ namespace NarutoVR.Editor
 
             // 细粒度单句/双句段落（供 ChapterNarrationRouter 与 OptionalNarrationTrigger 精确触发）
             AddSplitSection(script, byLineId, "ZONE0_WAKE_MOVE",      NarrationPriority.Side, NarrationConflictPolicy.Queue, "MV01");
+            AddSplitSection(script, byLineId, "ZONE0_EXIT_ONLY",      NarrationPriority.Main, NarrationConflictPolicy.Preempt, "EX01");
+            AddSplitSection(script, byLineId, "PUZZLE_SOLVED_WITH_LEAF", NarrationPriority.Main, NarrationConflictPolicy.Preempt, "PZ02", "LF01");
             AddSplitSection(script, byLineId, "J1_PLUMB_SCALE_INTRO", NarrationPriority.Side, NarrationConflictPolicy.Queue, "PS01", "PS02");
             AddSplitSection(script, byLineId, "J1_PLUMB_SCALE_DONE",  NarrationPriority.Side, NarrationConflictPolicy.Queue, "PS03");
             AddSplitSection(script, byLineId, "J1_LIBRARY_INTRO",     NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy, "LB01");
@@ -128,18 +130,45 @@ namespace NarutoVR.Editor
 
             NarrationScriptSO script = CreateOrRefreshScriptAsset();
             SetupSchedulerAndRouter(scene, installed.Player, script, out NarrationScheduler scheduler, out ChapterNarrationRouter router);
+            ConfigureThreeJinProgressionOrder(scheduler);
 
             // 1) ChapterNarrationRouter 流程节点与机关完成事件规则
-            AddFlowRule(router, LoadFlow("Flow_ThreeJin_ScaleCalibrated"), "J1_PLUMB_SCALE_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue);
-            AddFlowRule(router, LoadFlow("Flow_ThreeJin_VistaOverview"),   "J3_OPTICAL_VISTA_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue);
+            AddFlowRule(router, LoadFlow("Flow_ThreeJin_ScaleCalibrated"), "J1_PLUMB_SCALE_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue,
+                supersedesSections: new[] { "J1_PLUMB_SCALE_INTRO", "HINT_PLUMB_SCALE" });
+            AddFlowRule(router, LoadFlow("Flow_ThreeJin_VistaOverview"),   "J3_OPTICAL_VISTA_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue,
+                supersedesSections: new[] { "J3_OPTICAL_VISTA_INTRO", "HINT_VISTA" });
 
+            // 注意：RewardChest/SupplyRack 的 completionFlowNode 在 WorldTriggerEvents.Opened 发布前已由 InteractableBase 标记完成，
+            // 故这里 playedFlow 必须传 null（靠 playOnce + 容器自身防重），否则 TryExecuteRule 会被误判已完成而跳过！
             BindNamedObjectRule(scene, router, "RewardChest_EastA_Rations", WorldTriggerVerbs.Opened,
-                LoadFlow("Flow_ThreeJin_EastARations"), "J1_EAST_A_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue);
+                null, "J1_EAST_A_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue,
+                playOnce: true, supersedesSections: new[] { "J1_EAST_A_INTRO", "J1_EAST_A_COMBAT" });
             BindNamedObjectRule(scene, router, "SupplyRack_EastB_SongmoInk", WorldTriggerVerbs.Opened,
-                LoadFlow("Flow_ThreeJin_EastBPineInk"), "J2_EAST_B_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue);
+                null, "J2_EAST_B_DONE", NarrationPriority.Side, NarrationConflictPolicy.Queue,
+                playOnce: true, supersedesSections: new[] { "J2_EAST_B_INTRO", "J2_EAST_B_COMBAT" });
 
+            bool hasCopperLeaf = FindAllInScene<CopperLeafPickupInteractable>(scene).Any(l => l && l.leaf);
             FlowNodeSO discSolvedFlow = EnsureFlowNode("Flow_ThreeJin_DiscPuzzleSolved", "threejin.puzzle.disc_solved");
-            AddFlowRule(router, discSolvedFlow, "PUZZLE_SOLVED", NarrationPriority.Main, NarrationConflictPolicy.Queue);
+            AddFlowRule(router, discSolvedFlow, hasCopperLeaf ? "PUZZLE_SOLVED_WITH_LEAF" : "PUZZLE_SOLVED",
+                NarrationPriority.Main, NarrationConflictPolicy.Preempt,
+                supersedesSections: new[] { "PUZZLE_INTRO", "J2_COURTYARD", "HINT_PUZZLE1", "HINT_PUZZLE2", "HINT_PUZZLE3" });
+
+            foreach (var leaf in FindAllInScene<CopperLeafPickupInteractable>(scene))
+            {
+                if (!leaf || !leaf.leaf) continue;
+                router.rules.Add(new NarrationTriggerRule
+                {
+                    triggerSource = leaf,
+                    verbFilter = WorldTriggerVerbs.Collected,
+                    playOnce = true,
+                    sectionId = "LEAF_SEAT",
+                    overridePriority = true,
+                    priority = NarrationPriority.Main,
+                    overrideConflictPolicy = true,
+                    conflictPolicy = NarrationConflictPolicy.Preempt,
+                    supersedesSectionIds = new[] { "PUZZLE_SOLVED_WITH_LEAF", "PUZZLE_SOLVED", "LEAF_PICKUP", "PUZZLE_INTRO", "HINT_PUZZLE1", "HINT_PUZZLE2", "HINT_PUZZLE3" }
+                });
+            }
 
             BindNamedObjectRule(scene, router, "SearchContainer_West_DrawerChest", WorldTriggerVerbs.Opened,
                 null, "J2_WORKSHOPS_CHEST", NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy, playOnce: true);
@@ -150,25 +179,24 @@ namespace NarutoVR.Editor
 
             router.RebuildIndex();
 
-            // 2) 17 处空间触发盒（第 16 处直接复用已有 VoiceTrigger_Ch01_VistaOverview）
+            // 2) 空间触发盒（16 处 + 复用已有 VoiceTrigger_Ch01_VistaOverview；已移除不存在校验座的 Trigger_J2_GateCheck）
             Transform triggerRoot = RecreateTriggerGroupRoot(scene, "11 · 三进旁白触发区");
 
             var specs = new (string name, Vector3 pos, Vector3 size, string section, NarrationPriority prio, NarrationConflictPolicy pol)[]
             {
-                ("Trigger_J1_Arrive",          new Vector3(  0.0f, 1.5f,  36.8f), new Vector3( 8.0f, 4f,  5.0f), "J1_ARRIVE",           NarrationPriority.Main, NarrationConflictPolicy.Preempt),
+                ("Trigger_J1_Arrive",          new Vector3(  0.0f, 1.5f,  36.8f), new Vector3(10.0f, 4f,  5.0f), "J1_ARRIVE",           NarrationPriority.Main, NarrationConflictPolicy.Preempt),
                 ("Trigger_J1_PlumbScale",      new Vector3(  0.0f, 1.5f,  40.8f), new Vector3( 5.5f, 4f,  4.5f), "J1_PLUMB_SCALE_INTRO", NarrationPriority.Side, NarrationConflictPolicy.Queue),
                 ("Trigger_J1_Library",         new Vector3(-22.2f, 1.8f,  48.0f), new Vector3( 9.0f, 4f, 11.0f), "J1_LIBRARY",          NarrationPriority.Side, NarrationConflictPolicy.Queue),
                 ("Trigger_J1_EastA",           new Vector3( 24.0f, 1.5f,  48.0f), new Vector3(10.0f, 4f, 12.0f), "J1_EAST_A_INTRO",     NarrationPriority.Side, NarrationConflictPolicy.Queue),
                 ("Trigger_J1_BrokenRoad",      new Vector3(-17.5f, 1.5f,  40.5f), new Vector3( 8.0f, 4f,  8.0f), "J1_BROKEN_ROAD",      NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy),
-                ("Trigger_J1_Gate",            new Vector3(  0.0f, 1.8f,  58.5f), new Vector3(10.0f, 4f,  5.0f), "J1_GATE",             NarrationPriority.Main, NarrationConflictPolicy.Queue),
-                ("Trigger_J2_Courtyard",       new Vector3(  0.0f, 2.4f,  68.5f), new Vector3(12.0f, 4f,  7.0f), "J2_COURTYARD",        NarrationPriority.Main, NarrationConflictPolicy.Queue),
-                ("Trigger_J2_PuzzleIntro",     new Vector3(  0.0f, 2.4f,  77.5f), new Vector3( 7.5f, 4f,  6.5f), "PUZZLE_INTRO",        NarrationPriority.Main, NarrationConflictPolicy.Queue),
+                ("Trigger_J1_Gate",            new Vector3(  0.0f, 1.8f,  58.5f), new Vector3(15.0f, 4f,  5.5f), "J1_GATE",             NarrationPriority.Main, NarrationConflictPolicy.Preempt),
+                ("Trigger_J2_Courtyard",       new Vector3(  0.0f, 2.4f,  68.5f), new Vector3(14.0f, 4f,  7.0f), "J2_COURTYARD",        NarrationPriority.Main, NarrationConflictPolicy.Queue),
+                ("Trigger_J2_PuzzleIntro",     new Vector3(  0.0f, 2.4f,  77.5f), new Vector3( 8.5f, 4f,  6.5f), "PUZZLE_INTRO",        NarrationPriority.Main, NarrationConflictPolicy.Queue),
                 ("Trigger_J2_Workshops_West",  new Vector3(-22.5f, 2.4f,  78.0f), new Vector3( 9.0f, 4f, 14.0f), "J2_WORKSHOPS_INTRO",  NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy),
                 ("Trigger_J2_Workshops_East",  new Vector3( 23.5f, 2.4f,  78.0f), new Vector3( 9.0f, 4f, 14.0f), "J2_WORKSHOPS_INTRO",  NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy),
                 ("Trigger_J2_HydroGear",       new Vector3( 12.2f, 2.4f,  86.0f), new Vector3( 6.5f, 4f,  7.0f), "J2_HYDRO_GEAR",       NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy),
                 ("Trigger_J2_EastB",           new Vector3( 25.0f, 2.4f,  93.4f), new Vector3( 9.0f, 4f,  7.0f), "J2_EAST_B_INTRO",     NarrationPriority.Side, NarrationConflictPolicy.Queue),
-                ("Trigger_J2_GateCheck",       new Vector3(  0.0f, 2.8f,  95.5f), new Vector3(10.0f, 4f,  5.0f), "GATE_CHECK",          NarrationPriority.Main, NarrationConflictPolicy.Queue),
-                ("Trigger_J3_WaterPath",       new Vector3(  0.0f, 3.3f, 102.5f), new Vector3(12.0f, 4f,  6.0f), "WATER_PATH",          NarrationPriority.Main, NarrationConflictPolicy.Queue),
+                ("Trigger_J3_WaterPath",       new Vector3(  0.0f, 3.3f, 102.5f), new Vector3(14.0f, 4f,  6.5f), "WATER_PATH",          NarrationPriority.Main, NarrationConflictPolicy.Preempt),
                 ("Trigger_J3_Tianyi",          new Vector3(  0.0f, 4.8f, 115.0f), new Vector3(12.0f, 5f, 12.0f), "J3_TIANYI_MAIN",      NarrationPriority.Side, NarrationConflictPolicy.Queue),
                 ("Trigger_J3_WestScenic",      new Vector3(-22.0f, 3.3f, 115.0f), new Vector3(10.0f, 4f, 12.0f), "J3_TIANYI_WEST",      NarrationPriority.Side, NarrationConflictPolicy.DropIfBusy),
                 ("Trigger_J3_CliffEnd",        new Vector3(  0.0f, 3.3f, 141.5f), new Vector3(12.0f, 4f, 10.0f), "CHAPTER_END",         NarrationPriority.Main, NarrationConflictPolicy.Preempt),
@@ -191,18 +219,12 @@ namespace NarutoVR.Editor
                 trig.priority = sp.prio;
                 trig.conflictPolicy = sp.pol;
                 trig.playOnce = true;
-                // 未完成二进双盘解谜前，禁止提前触发二进门禁及三进后续主线剧情
-                if (discSolvedFlow &&
-                    (sp.name == "Trigger_J2_GateCheck" ||
-                     sp.name == "Trigger_J3_WaterPath" ||
-                     sp.name == "Trigger_J3_Tianyi" ||
-                     sp.name == "Trigger_J3_WestScenic" ||
-                     sp.name == "Trigger_J3_CliffEnd"))
+                if (discSolvedFlow && sp.name == "Trigger_J2_PuzzleIntro")
                 {
                     trig.triggerCondition = new FlowCondition
                     {
-                        requiredFlows = new[] { discSolvedFlow },
-                        unmetRequiredReason = "需先对齐二进双盘规矩"
+                        blockedByFlows = new[] { discSolvedFlow },
+                        blockedReason = "二进双盘已校准"
                     };
                 }
             }
@@ -406,11 +428,16 @@ namespace NarutoVR.Editor
             var defenseDrill = zone0Hall.GetComponentInChildren<OpeningDefenseDrill>(true);
             var zone0Encounter = zone0Hall.GetComponentInChildren<CombatRoomEncounter>(true);
 
+            FlowNodeSO zone0TrialEnteredFlow = EnsureFlowNode("Flow_ThreeJin_Zone0TrialEntered", "threejin.zone0.trial_entered");
+            FlowNodeSO zone0TrialClearedFlow = EnsureFlowNode("Flow_ThreeJin_Zone0TrialCleared", "threejin.zone0.trial_cleared");
+            TrialRoomEncounterTrigger zone0EncounterTrigger = null;
+
             if (zone0Encounter)
             {
                 zone0Encounter.rpg = player;
                 zone0Encounter.enemyManager = enemyMgr;
                 zone0Encounter.enemies = Array.Empty<EnemyController>();
+                zone0Encounter.clearedFlowNode = zone0TrialClearedFlow;
                 if (!zone0Encounter.area)
                 {
                     GameObject areaGo = FindChildByName(zone0Hall, "战斗区域 · 仅检测玩家脚下位置");
@@ -426,6 +453,23 @@ namespace NarutoVR.Editor
                     };
                 }
                 zone0Encounter.enabled = false;
+
+                if (zone0Encounter.area)
+                {
+                    zone0Encounter.area.isTrigger = true;
+                    var triggerRb = GetOrAdd<Rigidbody>(zone0Encounter.area.gameObject);
+                    triggerRb.isKinematic = true;
+                    triggerRb.useGravity = false;
+
+                    zone0EncounterTrigger = GetOrAdd<TrialRoomEncounterTrigger>(zone0Encounter.area.gameObject);
+                    zone0EncounterTrigger.defaultPlayer = player;
+                    zone0EncounterTrigger.encounter = zone0Encounter;
+                    zone0EncounterTrigger.triggerCollider = zone0Encounter.area;
+                    zone0EncounterTrigger.registerWithHandPickup = false;
+                    zone0EncounterTrigger.closeEncounterOnExit = true;
+                    zone0EncounterTrigger.suppressBlockedFeedbackAfterTrigger = true;
+                    zone0EncounterTrigger.completionFlowNode = zone0TrialEnteredFlow;
+                }
             }
 
             var targetList = new List<SkillTrainingTarget>();
@@ -454,9 +498,14 @@ namespace NarutoVR.Editor
             trial.secondaryTarget = secondaryTarget;
             trial.defenseDrill = defenseDrill;
             trial.room2Encounter = zone0Encounter;
+            trial.room2EncounterTrigger = zone0EncounterTrigger;
             trial.innerGate = innerGate;
             trial.outerGate = outerGate;
+            trial.exitSectionId = "ZONE0_EXIT_ONLY";
             trial.zone0ExitZ = 34.0f;
+
+            if (zone0EncounterTrigger)
+                zone0EncounterTrigger.trialController = trial;
 
             InstallGateLatch(innerGate, isOuter: false, player, trial);
             InstallGateLatch(outerGate, isOuter: true, player, trial);
@@ -586,20 +635,6 @@ namespace NarutoVR.Editor
                 trig.priority = sp.prio;
                 trig.conflictPolicy = sp.pol;
                 trig.playOnce = true;
-                // 未完成二进双盘解谜前，禁止提前触发二进门禁及三进后续主线剧情
-                if (discSolvedFlow &&
-                    (sp.name == "Trigger_J2_GateCheck" ||
-                     sp.name == "Trigger_J3_WaterPath" ||
-                     sp.name == "Trigger_J3_Tianyi" ||
-                     sp.name == "Trigger_J3_WestScenic" ||
-                     sp.name == "Trigger_J3_CliffEnd"))
-                {
-                    trig.triggerCondition = new FlowCondition
-                    {
-                        requiredFlows = new[] { discSolvedFlow },
-                        unmetRequiredReason = "需先对齐二进双盘规矩"
-                    };
-                }
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
@@ -616,6 +651,8 @@ namespace NarutoVR.Editor
             scheduler = GetOrAdd<NarrationScheduler>(playerRoot);
             scheduler.rpg = player;
             scheduler.maxQueueSize = 4;
+            scheduler.progressionOrder = new List<NarrationProgressionOrderEntry>();
+            scheduler.ResetProgressionWatermark();
 
             Transform oldCtrlTf = playerRoot.transform.Find("旁白播放器");
             if (oldCtrlTf) Object.DestroyImmediate(oldCtrlTf.gameObject);
@@ -638,6 +675,73 @@ namespace NarutoVR.Editor
             router.scheduler = scheduler;
             router.defaultScript = script;
             router.rules = new List<NarrationTriggerRule>();
+        }
+
+        static void ConfigureThreeJinProgressionOrder(NarrationScheduler scheduler)
+        {
+            if (!scheduler) return;
+            scheduler.progressionOrder = new List<NarrationProgressionOrderEntry>
+            {
+                // Zone 0 严格递增顺位（0..9）
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_WAKE",              tier = 0,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ZONE0_WAKE_MOVE",        tier = 0,  advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_WRIST",             tier = 1,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_MOVE",              tier = 2,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_MOVE",              tier = 2,  advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_FIRE",              tier = 3,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_FIRE",              tier = 3,  advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_FIRE2",             tier = 4,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_REST",              tier = 5,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_SHIELD",            tier = 6,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_DODGE",             tier = 7,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_DODGE",             tier = 7,  advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_FIGHT",             tier = 8,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_FIGHT",             tier = 8,  advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ROOM_EXIT",              tier = 9,  advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "ZONE0_EXIT_ONLY",        tier = 9,  advancesWatermark = true  },
+
+                // 一进外庭（10）-> 二进仪门（20）
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_ARRIVE",              tier = 10, advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_PLUMB_SCALE_INTRO",   tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_PLUMB_SCALE_DONE",    tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_LIBRARY",             tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_LIBRARY_INTRO",       tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_LIBRARY_OPENED",      tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_EAST_A_INTRO",        tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_EAST_A_COMBAT",       tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_EAST_A_DONE",         tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_BROKEN_ROAD",         tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_PLUMB_SCALE",       tier = 10, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J1_GATE",                tier = 20, advancesWatermark = true  },
+
+                // 二进校规中庭（30 -> 31 -> 32；工坊/水车/东台B 在进入三进前均可自由触发）
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J2_COURTYARD",           tier = 30, advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "PUZZLE_INTRO",           tier = 31, advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_PUZZLE1",           tier = 31, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_PUZZLE2",           tier = 31, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_PUZZLE3",           tier = 31, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "PUZZLE_SOLVED_WITH_LEAF", tier = 32, advancesWatermark = true },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "PUZZLE_SOLVED",          tier = 32, advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "LEAF_PICKUP",            tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "LEAF_SEAT",              tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_LEAF",              tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J2_WORKSHOPS_INTRO",     tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J2_WORKSHOPS_CHEST",     tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J2_HYDRO_GEAR",          tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J2_EAST_B_INTRO",        tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J2_EAST_B_COMBAT",       tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J2_EAST_B_DONE",         tier = 32, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_PINE_INK",          tier = 32, advancesWatermark = false },
+
+                // 三进天仪高台（40）-> 崖端终章（50）
+                new NarrationProgressionOrderEntry { requestOrSectionId = "WATER_PATH",             tier = 40, advancesWatermark = true  },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J3_TIANYI_MAIN",         tier = 40, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J3_TIANYI_WEST",         tier = 40, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J3_OPTICAL_VISTA_INTRO", tier = 40, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "J3_OPTICAL_VISTA_DONE",  tier = 40, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "HINT_VISTA",             tier = 40, advancesWatermark = false },
+                new NarrationProgressionOrderEntry { requestOrSectionId = "CHAPTER_END",            tier = 50, advancesWatermark = true  },
+            };
         }
 
         static Text EnsureSubtitleHud(Scene scene, LinearRpgController player)
@@ -710,7 +814,8 @@ namespace NarutoVR.Editor
             FlowNodeSO flow,
             string sectionId,
             NarrationPriority priority,
-            NarrationConflictPolicy policy)
+            NarrationConflictPolicy policy,
+            string[] supersedesSections = null)
         {
             if (!router || !flow) return;
             router.rules.Add(new NarrationTriggerRule
@@ -721,7 +826,8 @@ namespace NarutoVR.Editor
                 overridePriority = true,
                 priority = priority,
                 overrideConflictPolicy = true,
-                conflictPolicy = policy
+                conflictPolicy = policy,
+                supersedesSectionIds = supersedesSections
             });
         }
 
@@ -734,7 +840,8 @@ namespace NarutoVR.Editor
             string sectionId,
             NarrationPriority priority,
             NarrationConflictPolicy policy,
-            bool playOnce = true)
+            bool playOnce = true,
+            string[] supersedesSections = null)
         {
             GameObject target = FindObjectByName(scene, objectName);
             if (!target || !router) return;
@@ -752,7 +859,8 @@ namespace NarutoVR.Editor
                 overridePriority = true,
                 priority = priority,
                 overrideConflictPolicy = true,
-                conflictPolicy = policy
+                conflictPolicy = policy,
+                supersedesSectionIds = supersedesSections
             });
         }
 

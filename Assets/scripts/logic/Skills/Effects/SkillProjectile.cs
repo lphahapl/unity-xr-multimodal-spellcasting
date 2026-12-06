@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using NarutoVR.SealCombat.Enemies;
+using NarutoVR.SealCombat.TimeScale;
 
 namespace NarutoVR.SealCombat
 {
     /// <summary>每个运动步进行球形扫掠，按命中锁存保证单次伤害结算。</summary>
-    public sealed class SkillProjectile : MonoBehaviour
+    public sealed class SkillProjectile : MonoBehaviour, ITimeScalable
     {
         [Header("飞行状态（由技能效果初始化）")]
         [InspectorName("飞行速度（米/秒）"), Min(0.1f)] public float speed = 9;
@@ -15,6 +16,8 @@ namespace NarutoVR.SealCombat
         [InspectorName("命中伤害"), Min(0)] public float damage = 25;
         [InspectorName("基础削韧值"), Min(0)] public float poiseDamage = 20;
         [InspectorName("最大寿命（秒）"), Min(0.1f)] public float lifetime = 4;
+        [Header("时间缩放")]
+        [SerializeField, InspectorName("时间缩放类别")] public TimeScaleTargetMask timeTargetCategory = TimeScaleTargetMask.Projectile;
         [Header("纯视觉反馈")]
         [InspectorName("命中爆散预置体")] public GameObject impactPrefab;
         internal bool AlignImpactToSurface { get; set; }
@@ -31,11 +34,16 @@ namespace NarutoVR.SealCombat
         public Transform AttackerTarget { get; set; }
         private double Now => GameClock?.Invoke() ?? (Application.isPlaying ? Time.timeAsDouble : Time.realtimeSinceStartupAsDouble);
         public bool IsFinished { get; private set; }
+        public TimeScaleTargetMask TimeTargetCategory => timeTargetCategory;
+        public float TimeFix { get; private set; } = 1f;
+        public TimeScaleCategory ActiveTimeCategory { get; private set; } = TimeScaleCategory.None;
+        public object ActiveTimeSource { get; private set; }
 
         private Vector3 direction;
         private Transform playerRoot;
         private int collisionMask;
         private double expiresAt;
+        private float remainingLifetime;
         private bool initialized;
         private Action<SkillTrainingTarget> onTargetHit;
         private Action<SkillProjectile> onFinished;
@@ -44,6 +52,29 @@ namespace NarutoVR.SealCombat
         bool lightningOffered;
         Collider[] waveOverlaps;
         RaycastHit[] waveSweeps;
+
+        void OnEnable() => RegisterToTimeManager();
+
+        public void RegisterToTimeManager()
+        {
+            if (TimeManager.Instance is { } tm)
+                tm.Register(this);
+        }
+
+        public void UnregisterFromTimeManager()
+        {
+            if (TimeManager.HasInstance)
+                TimeManager.Instance.Unregister(this);
+            else
+                ApplyTimeScale(TimeScaleSnapshot.Normal);
+        }
+
+        public void ApplyTimeScale(in TimeScaleSnapshot snapshot)
+        {
+            TimeFix = Mathf.Max(0f, snapshot.Scale);
+            ActiveTimeCategory = snapshot.Category;
+            ActiveTimeSource = snapshot.Source;
+        }
 
         public void Initialize(Vector3 flightDirection, Transform ignoredPlayerRoot, LayerMask hitMask,
             LayerMask playerLayers, Action<SkillTrainingTarget> targetHit, Action<SkillProjectile> finished)
@@ -60,7 +91,8 @@ namespace NarutoVR.SealCombat
             collisionMask = hitMask.value & ~playerLayers.value;
             onTargetHit = targetHit;
             onFinished = finished;
-            expiresAt = Now + Mathf.Max(0.1f, lifetime);
+            remainingLifetime = Mathf.Max(0.1f, lifetime);
+            expiresAt = Now + remainingLifetime;
             initialized = true;
             if (Strike != null)
             {
@@ -80,9 +112,19 @@ namespace NarutoVR.SealCombat
         private void Update()
         {
             if (!initialized || IsFinished) return;
-            if (Time.timeScale <= 0 || Now >= expiresAt) { Finish(); return; }
+            if (Time.timeScale <= 0) { Finish(); return; }
+            float dt = Time.deltaTime * TimeFix;
+            if (GameClock != null)
+            {
+                if (Now >= expiresAt) { Finish(); return; }
+            }
+            else
+            {
+                remainingLifetime -= dt;
+                if (remainingLifetime <= 0f) { Finish(); return; }
+            }
             Vector3 start = transform.position;
-            float distance = Mathf.Max(0, speed) * Time.deltaTime;
+            float distance = Mathf.Max(0, speed) * dt;
             if (distance <= 0) return;
 
             if (Strike != null) { AdvanceWave(distance); return; }
@@ -335,6 +377,7 @@ namespace NarutoVR.SealCombat
 
         private void OnDisable()
         {
+            UnregisterFromTimeManager();
             if (initialized && !IsFinished) Finish();
         }
 

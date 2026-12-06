@@ -25,18 +25,31 @@ namespace NarutoVR.SealCombat.Rpg
         MaterialPropertyBlock normalGrip, highlightedGrip;
         int tintId;
 
+        static Vector3 ResolveRemoteRayOrigin(in PlayerHandObservation hand)
+        {
+            if (hand.rayValid && PlayerHandObservation.Finite(hand.rayOrigin)) return hand.rayOrigin;
+            if (PlayerHandObservation.Finite(hand.rightWrist)) return hand.rightWrist;
+            return hand.rightTip;
+        }
+
         bool TryAimGrip(PlayerHandObservation hand, out Vector3 origin, out Vector3 hit)
         {
-            origin = hand.rightTip;
+            origin = ResolveRemoteRayOrigin(hand);
             hit = default;
             if (!InRemoteRange(origin) || gripTriangles == null ||
-                (origin - GripPosition).sqrMagnitude <= GripRadius * GripRadius) return false;
-            var direction = hand.rightIndexDirection;
-            if (!hand.rightIndexRayValid)
+                (hand.rightTip - GripPosition).sqrMagnitude <= GripRadius * GripRadius) return false;
+            Vector3 direction;
+            if (hand.rayValid && PlayerHandObservation.Finite(hand.rayDirection) && hand.rayDirection.sqrMagnitude >= .0001f)
             {
-                if (!hand.rayValid || (hand.rayOrigin - hand.rightTip).sqrMagnitude > .09f) return false;
-                origin = hand.rayOrigin;
                 direction = hand.rayDirection;
+            }
+            else if (hand.rightIndexRayValid && PlayerHandObservation.Finite(hand.rightIndexDirection) && hand.rightIndexDirection.sqrMagnitude >= .0001f)
+            {
+                direction = hand.rightIndexDirection;
+            }
+            else
+            {
+                return false;
             }
             if (!PlayerHandObservation.Finite(origin) || !PlayerHandObservation.Finite(direction) ||
                 direction.sqrMagnitude < .0001f) return false;
@@ -112,16 +125,19 @@ namespace NarutoVR.SealCombat.Rpg
 
         bool CanStartRemote(PlayerHandObservation hand, double now)
         {
+            Vector3 rayOrigin = ResolveRemoteRayOrigin(hand);
             if (now < lastAimTime || now - lastAimTime > .45 ||
-                (hand.rightTip - aimedTip).sqrMagnitude > .20f * .20f) return false;
-            if (hand.rightIndexRayValid || hand.rayValid)
+                (rayOrigin - aimedTip).sqrMagnitude > .20f * .20f) return false;
+            if (hand.rayValid || hand.rightIndexRayValid)
             {
-                if (!TryAimGrip(hand, out _, out var hit)) return false;
-                aimingContact = leverMesh.transform.InverseTransformPoint(hit);
-                return true;
+                if (TryAimGrip(hand, out _, out var hit))
+                {
+                    aimingContact = leverMesh.transform.InverseTransformPoint(hit);
+                    return true;
+                }
             }
-            // When the pointing channel drops as the index curls, allow only the recent, still-visible hit.
-            return CanReachContact(hand.rightTip, RemoteContact);
+            // Hold the recent still-visible hit through pinch-confirm even if fingers shift slightly.
+            return CanReachContact(rayOrigin, RemoteContact);
         }
 
         void BeginRemote(PlayerHandObservation hand)
@@ -130,7 +146,7 @@ namespace NarutoVR.SealCombat.Rpg
             useGripAnchor = hand.gripPoseValid && PlayerHandObservation.Finite(hand.gripPosition);
             var anchor = useGripAnchor ? hand.gripPosition : hand.rightTip;
             initialHandOffset = anchor - player.locomotion.head.position;
-            ShowRemoteRay(hand.rightTip, RemoteContact, true);
+            ShowRemoteRay(ResolveRemoteRayOrigin(hand), RemoteContact, true);
         }
 
         void PullRemote(PlayerHandObservation hand)
@@ -149,14 +165,15 @@ namespace NarutoVR.SealCombat.Rpg
             }
             float progress = Mathf.Clamp01(along / Mathf.Max(.04f, remoteStroke));
             SetThrow(progress);
-            if (!CanReachContact(hand.rightTip, RemoteContact))
+            Vector3 rayOrigin = ResolveRemoteRayOrigin(hand);
+            if (!CanReachContact(rayOrigin, RemoteContact))
             {
                 ReleaseGrip();
                 SetThrow(0);
                 return;
             }
             if (progress >= .999f) ArmDeparture();
-            else ShowRemoteRay(hand.rightTip, RemoteContact, true);
+            else ShowRemoteRay(rayOrigin, RemoteContact, true);
         }
 
         static readonly Color AimColor = new Color(1f, .81f, .43f);

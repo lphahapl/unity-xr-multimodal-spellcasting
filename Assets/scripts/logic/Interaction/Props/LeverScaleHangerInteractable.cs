@@ -14,7 +14,8 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (!scale || scale.NotchCount == 0)
                 return base.GetHoverPrompt(context);
-            return $"秤钮刻度 {scale.ActiveNotchIndex + 1}/{scale.NotchCount}（力臂 {scale.CurrentRightArmLength:F2}m）：拨至下一刻度";
+            float ratio = scale.leftArmLength > 0.001f ? scale.CurrentRightArmLength / scale.leftArmLength : 1f;
+            return $"秤钮刻度 {scale.ActiveNotchIndex + 1}/{scale.NotchCount}（右臂 {scale.CurrentRightArmLength:F3}m / {ratio:F2}×）：拨至下一刻度";
         }
 
         protected override bool CanInteractCore(in InteractionContext context, out string reason)

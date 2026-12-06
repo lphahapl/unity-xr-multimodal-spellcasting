@@ -37,6 +37,7 @@ namespace NarutoVR.SealCombat.Editor
             Check("右闲左手捏合及握拳抓持双盘外环（独立双手通道）", VerifyLeftHandAndFistOuterRingGrab, ref passed);
             Check("真实 A1_Outer/A1_Inner 缩放下距外把手 90°/180° 处抓取外环旋转外盘且内盘可独立抓取", VerifyScaledOuterRingArbitraryAngleGrab, ref passed);
             Check("首次追踪起手及 >0.2s 追踪中断恢复后抓持外环不被防抖锁定", VerifyFreshTrackingAndGapRecoveryGrab, ref passed);
+            Check("内方盘中心提耳手腕扭转与手腕射线远程旋盘独立转动内环", VerifyInnerDiscCentralTwistAndWristRayTurn, ref passed);
 
             File.AppendAllText(ReportPath, $"PASS TOTAL={passed}\nPASS END\n");
             Debug.Log($"双盘模块化与事件驱动校验通过：{passed} 项。报告：{ReportPath}");
@@ -62,6 +63,7 @@ namespace NarutoVR.SealCombat.Editor
             var innerDisc = new GameObject("InnerDisc");
             var outerHandle = new GameObject("OuterHandle");
             var innerHandle = new GameObject("InnerHandle");
+            var lid = new GameObject("A1_Lid");
             var solvedFlow = ScriptableObject.CreateInstance<FlowNodeSO>();
             var audioProfile = ScriptableObject.CreateInstance<InteractableAudioProfile>();
             var dummyClip = AudioClip.Create("DualDiscSolvedDummy", 128, 1, 44100, false);
@@ -74,6 +76,7 @@ namespace NarutoVR.SealCombat.Editor
             {
                 outerDisc.transform.SetParent(root.transform, false);
                 innerDisc.transform.SetParent(root.transform, false);
+                lid.transform.SetParent(root.transform, false);
                 outerHandle.transform.SetParent(outerDisc.transform, false);
                 outerHandle.transform.position = new Vector3(0f, 0f, 0.30f);
                 innerHandle.transform.SetParent(innerDisc.transform, false);
@@ -90,6 +93,7 @@ namespace NarutoVR.SealCombat.Editor
                 puzzle.innerDisc = innerDisc.transform;
                 puzzle.outerHandle = outerHandle.transform;
                 puzzle.innerHandle = innerHandle.transform;
+                puzzle.rewardLid = lid.transform;
                 puzzle.solvedFlowNode = solvedFlow;
                 puzzle.audioProfile = audioProfile;
                 puzzle.outerStartDegrees = 45f;
@@ -104,6 +108,7 @@ namespace NarutoVR.SealCombat.Editor
                 puzzle.RestoreFromProgress();
 
                 Assert(!puzzle.IsSolved && restoredEvents == 1, "初始还原应保持未解并触发 StateRestored");
+                Assert(Quaternion.Angle(lid.transform.localRotation, Quaternion.identity) < 0.1f, "未解谜前盒盖应处于关闭姿态");
                 Assert(puzzle.CanDemonstrate(outerHandle.transform) && !puzzle.CanDemonstrate(innerHandle.transform),
                     "外盘未齐前仅应引导外盘把手");
 
@@ -130,11 +135,18 @@ namespace NarutoVR.SealCombat.Editor
                     busNotices[0].Verb == WorldTriggerVerbs.Solved && busNotices[0].FlowId == "flow.ch01.discs_solved",
                     "必须向 WorldTriggerEvents 发布 Solved 与 FlowId");
 
+                for (int i = 0; i < 40; i++)
+                    puzzle.TickPuzzle(0.02f);
+                Assert(Quaternion.Angle(lid.transform.localRotation, Quaternion.Euler(puzzle.lidOpenEuler)) < 1.0f,
+                    "双盘解开后联动盒盖应平滑翻开至目标开盖角度");
+
                 puzzle.outerStartDegrees = 45f;
                 puzzle.innerStartDegrees = 20f;
                 puzzle.RestoreFromProgress();
                 Assert(puzzle.IsSolved && Mathf.Approximately(puzzle.OuterDegrees, 0f) && Mathf.Approximately(puzzle.InnerDegrees, 0f),
                     "RestoreFromProgress 应依据 FlowNodeSO 恢复已对齐双盘角度");
+                Assert(Quaternion.Angle(lid.transform.localRotation, Quaternion.Euler(puzzle.lidOpenEuler)) < 1.0f,
+                    "RestoreFromProgress 恢复已解状态时盒盖应直接处于打开姿态");
             }
             finally
             {
@@ -326,6 +338,7 @@ namespace NarutoVR.SealCombat.Editor
                 stage.stageId = "opening.COURT_PUZZLE";
                 outerDisc.transform.SetParent(root.transform, false);
                 innerDisc.transform.SetParent(root.transform, false);
+                lid.transform.SetParent(root.transform, false);
                 outerHandle.transform.SetParent(outerDisc.transform, false);
                 innerHandle.transform.SetParent(innerDisc.transform, false);
                 prizeRest.transform.SetParent(root.transform, false);
@@ -552,6 +565,81 @@ namespace NarutoVR.SealCombat.Editor
                 SetMockHands(rpg, MakePinchHand(ringPt, closed: true, tAfterGap, "RecoveredSource"), default);
                 puzzle.TickPuzzle(0.02f);
                 Assert(puzzle.IsGripping, "超过 0.2s 追踪中断并切换通道后，重新捏合外环必须立即可抓");
+            }
+            finally
+            {
+                Obj.DestroyImmediate(root);
+                Obj.DestroyImmediate(playerRoot);
+                CleanupTempDir(tempDir);
+            }
+        }
+
+        static void VerifyInnerDiscCentralTwistAndWristRayTurn()
+        {
+            var playerRoot = CreateReadyMockPlayer(out var rpg, out _, out string tempDir);
+            var root = CreateRealScaleDiscPuzzle(rpg, out var puzzle);
+
+            try
+            {
+                // 1) 在内方盘正中提耳 (r=0.008m) 捏合并旋转手腕 gripRotation -> 必须独立旋转内环而不动外环
+                float startOuter = puzzle.OuterDegrees;
+                float startInner = puzzle.InnerDegrees;
+                Vector3 centerHandlePt = root.transform.TransformPoint(new Vector3(0.008f, 0.055f, 0f));
+
+                double t = Time.realtimeSinceStartupAsDouble;
+                var pinchTwist0 = MakePinchHand(centerHandlePt, closed: true, t, "VR_RightPinch");
+                pinchTwist0.gripPoseValid = true;
+                pinchTwist0.gripPosition = centerHandlePt;
+                pinchTwist0.gripRotation = Quaternion.Euler(0f, 0f, 0f);
+                SetMockHands(rpg, default, pinchTwist0);
+                puzzle.TickPuzzle(0.02f);
+                Assert(puzzle.IsGrippingInner, "捏合内方盘中心提耳 (r=0.008m) 必须精确命中内环 (DiscGrip.Inner)");
+
+                t = Time.realtimeSinceStartupAsDouble;
+                var pinchTwist1 = pinchTwist0;
+                pinchTwist1.rightObserved = t;
+                pinchTwist1.gripRotation = Quaternion.Euler(0f, 40f, 0f);
+                SetMockHands(rpg, default, pinchTwist1);
+                puzzle.TickPuzzle(0.02f);
+
+                float innerTwistDelta = Mathf.DeltaAngle(startInner, puzzle.InnerDegrees);
+                Assert(Mathf.Abs(innerTwistDelta) > 20f && Mathf.Approximately(puzzle.OuterDegrees, startOuter),
+                    $"中心提耳手腕扭转必须独立转动内环（Inner {startInner:F1}->{puzzle.InnerDegrees:F1}, Outer {startOuter:F1}->{puzzle.OuterDegrees:F1}）");
+
+                // 释放右手
+                t = Time.realtimeSinceStartupAsDouble;
+                var releaseHand = MakePinchHand(centerHandlePt, closed: false, t, "VR_RightPinch");
+                SetMockHands(rpg, default, releaseHand);
+                puzzle.TickPuzzle(0.02f);
+                Assert(!puzzle.IsGripping, "松开捏合后应释放内环");
+
+                // 2) 手位于盘外 0.70m 处，用手腕射线指向内方盘 (r=0.05m) 捏合并扫转 -> 必须远程独立转动内环
+                float beforeRayOuter = puzzle.OuterDegrees;
+                float beforeRayInner = puzzle.InnerDegrees;
+                Vector3 wristOrigin = root.transform.TransformPoint(new Vector3(0f, 0.45f, -0.70f));
+                Vector3 aimPt0 = root.transform.TransformPoint(new Vector3(0.05f, 0.04f, 0f));
+                Vector3 aimPt1 = root.transform.TransformPoint(new Vector3(0.01f, 0.04f, 0.05f));
+
+                t = Time.realtimeSinceStartupAsDouble;
+                var rayGrab0 = MakePinchHand(wristOrigin, closed: true, t, "VR_RightPinch");
+                rayGrab0.rayValid = true;
+                rayGrab0.rayOrigin = wristOrigin;
+                rayGrab0.rayDirection = (aimPt0 - wristOrigin).normalized;
+                SetMockHands(rpg, default, rayGrab0);
+                puzzle.TickPuzzle(0.02f);
+                Assert(puzzle.IsGrippingInner, "手腕射线瞄准内方盘捏合必须命中内环");
+
+                t = Time.realtimeSinceStartupAsDouble;
+                var rayGrab1 = MakePinchHand(wristOrigin, closed: true, t, "VR_RightPinch");
+                rayGrab1.rayValid = true;
+                rayGrab1.rayOrigin = wristOrigin;
+                rayGrab1.rayDirection = (aimPt1 - wristOrigin).normalized;
+                SetMockHands(rpg, default, rayGrab1);
+                puzzle.TickPuzzle(0.02f);
+
+                float rayInnerDelta = Mathf.DeltaAngle(beforeRayInner, puzzle.InnerDegrees);
+                Assert(Mathf.Abs(rayInnerDelta) > 15f && Mathf.Approximately(puzzle.OuterDegrees, beforeRayOuter),
+                    $"手腕射线扫转内方盘必须独立转动内环（Inner {beforeRayInner:F1}->{puzzle.InnerDegrees:F1}, Outer {beforeRayOuter:F1}->{puzzle.OuterDegrees:F1}）");
             }
             finally
             {

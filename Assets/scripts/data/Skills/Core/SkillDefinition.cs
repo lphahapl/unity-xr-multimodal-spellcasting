@@ -69,6 +69,9 @@ namespace NarutoVR.SealCombat
         public string cooldownGroup;
         [InspectorName("效果持续时间（秒）"), Tooltip("自身加持等效果的生效时长；扩展武器可按此值定义持续时间。投射物未发射的储存超时由投射物效果单独配置。"), Min(0)]
         public float durationSeconds = 10;
+        [Header("五、教学展示")]
+        [InspectorName("教学提示图标（可选）"), Tooltip("未指向下一手印时（如单印后等待口令）在结印提示卡上展示的教学图。")]
+        public Sprite teachingSprite;
 
         [Serializable]
         public struct VoiceKeyword
