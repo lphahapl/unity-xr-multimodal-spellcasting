@@ -1,4 +1,4 @@
-=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report (2026-12-07 02:23:18 +08:00) ===
+=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report (2026-12-07 14:13:25 +08:00) ===
 Cloned Assets/Scene/Chapter02_SuspendedPath.unity -> Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity cleanly.
 Opened passage: deactivated 'UpperLandingRail_LOD0' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
 Opened passage: deactivated 'UpperLandingRail_LOD1' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
@@ -45,9 +45,11 @@ Built Dual Walkable Rock Caves off slim neck: South Survey Cave (t=0.32) & North
 Ensured Taiyi URP Lit PBR material: Assets/Art/Models/Monsters/TaiyiFuhengOu/Mat_TaiyiFuhengOu.mat (base=True, ms=True, norm=True)
 Instantiated real rigged Boss 'TaiyiFuhengOu_Rigged.fbx': nativeH=2.18m -> scale=2.75, worldH=6.00m, facing=+X funnel.
 Built Zone 4 (V8): Concept-Art Octagonal Boss Exam Arena w/ Patina Bronze Pavilions, 3 Chain Weights, 3 Trapezoidal Pedestals & 6.0m TaiyiFuhengOu Boss.
-Enemy Formations (V8.1, 8 total): Layer1=3, Layer2 Elite=(23.50, 0.00, 52.00) (scale=1.38) + Roof1=(11.50, 6.18, 44.42) + Roof2=(10.48, 4.41, 55.87), Layer3 Neck Melee=(59.70, -79.95, 31.12) + Ranged=(40.85, -79.95, 38.66).
-Shader Audit [V3_Whitebox_Only] (PASS): renderers=729, slots=740, null=0, error=0, Standard/Legacy=0
-Shader Audit [Whole_Scene] (PASS): renderers=1010, slots=1297, null=0, error=0, Standard/Legacy=0
+Preserved existing grounded rooftop enemy post: F1 · 锻造房/ForgeRoofPost (skipped duplicate stand-in).
+Preserved existing grounded rooftop enemy post: F2 · 炭棚/ShedRoofPost (skipped duplicate stand-in).
+Enemy Formations (V8.2, no red floor discs, roof dedup): Layer1=3, Layer2 Elite=(23.50, 0.00, 52.00) (scale=1.38) + Existing Roof1/Roof2, Layer3 Neck Melee=(59.70, -79.95, 31.12) + Ranged=(40.85, -79.95, 38.66).
+Shader Audit [V3_Whitebox_Only] (PASS): renderers=715, slots=726, null=0, error=0, Standard/Legacy=0
+Shader Audit [Whole_Scene] (PASS): renderers=996, slots=1283, null=0, error=0, Standard/Legacy=0
 Walkability [PASS] 01_Upper_Altar_EastEntry: expectedY=80.00, hit=80.00 (探索平台_主石面)
 Walkability [PASS] 01_Upper_Explore_Center: expectedY=80.00, hit=80.00 (探索平台_主石面)
 Walkability [PASS] 02_Workshop_CooldownStake: expectedY=0.00, hit=0.00 (工坊院场 · 地面与崖基)

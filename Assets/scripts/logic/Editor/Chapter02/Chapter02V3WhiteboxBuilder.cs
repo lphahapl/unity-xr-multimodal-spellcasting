@@ -831,7 +831,6 @@ namespace NarutoVR.Editor
         static void PlaceTaiyiRealBoss(Transform zone, Transform arenaRoot, Palette pal, float arenaYaw, StringBuilder sb)
         {
             Vector3 groundPos = arenaRoot.TransformPoint(new Vector3(-10.5f, 0f, 0f));
-            MakeCylinder(zone, "BOSS_脚下律环", groundPos + new Vector3(0f, 0.055f, 0f), 3.4f, 0.03f, pal.EnemyMarker, false);
 
             var mat = EnsureTaiyiPbrMaterial(sb);
             var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(TaiyiFbxPath);
@@ -907,6 +906,25 @@ namespace NarutoVR.Editor
             float YawForForward(Vector2 dirXZ) => Mathf.Atan2(dirXZ.x, dirXZ.y) * Mathf.Rad2Deg;
             float towardBasketBYaw = YawForForward(-axis);
 
+            bool HasExistingRoofEnemyPost(string buildingName, string postName)
+            {
+                foreach (var rgo in scene.GetRootGameObjects())
+                {
+                    if (rgo.name == WhiteboxRootName) continue;
+                    foreach (var tr in rgo.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (tr.name != buildingName) continue;
+                        foreach (var child in tr.GetComponentsInChildren<Transform>(true))
+                        {
+                            if (!child.gameObject.activeInHierarchy) continue;
+                            if (child.name == postName || child.GetComponent<NarutoVR.SealCombat.Enemies.EnemyController>() != null)
+                                return true;
+                        }
+                    }
+                }
+                return false;
+            }
+
             Vector3 ResolveWorkshopRoofSpot(string buildingName, Vector3 localOffset, Vector3 fallbackWorld)
             {
                 foreach (var rgo in scene.GetRootGameObjects())
@@ -921,7 +939,11 @@ namespace NarutoVR.Editor
                         var ray = new Ray(probe, Vector3.down);
                         foreach (var c in cols)
                         {
-                            if (c && c.Raycast(ray, out RaycastHit hit, 5.0f) && hit.point.y > bestY)
+                            if (!c || c.isTrigger) continue;
+                            if (c.GetComponentInParent<NarutoVR.SealCombat.Enemies.EnemyController>() != null ||
+                                c.GetComponentInParent<UnityEngine.AI.NavMeshAgent>() != null)
+                                continue;
+                            if (c.Raycast(ray, out RaycastHit hit, 5.0f) && hit.point.y > bestY)
                                 bestY = hit.point.y;
                         }
                         if (bestY > float.NegativeInfinity)
@@ -947,20 +969,33 @@ namespace NarutoVR.Editor
             // Layer 2 (0m Workshop Battleground): 1 Summoner Elite Commander + 2 Rooftop Ranged Shooters
             var elitePos = new Vector3(23.5f, 0.0f, 52.0f);
             float eliteYaw = YawForForward(new Vector2(30.6f, 36.5f) - new Vector2(elitePos.x, elitePos.z));
-            MakeCylinder(root, "精英指挥残机_外金指挥环", elitePos + new Vector3(0f, 0.014f, 0f), 1.95f, 0.020f, pal.BronzeGlow, false);
-            MakeCylinder(root, "精英指挥残机_暗石隔环",   elitePos + new Vector3(0f, 0.018f, 0f), 1.62f, 0.020f, pal.DarkSlate, false);
-            MakeCylinder(root, "精英指挥残机_赤红召唤环", elitePos + new Vector3(0f, 0.022f, 0f), 1.28f, 0.020f, pal.EnemyMarker, false);
             PlaceEnemyStandIn(root, pal, "精英指挥残机_召唤者", PrefabCanJiOu, elitePos, eliteYaw, 1.38f);
             AddWarmLight(root, "精英指挥残机_召唤金光", elitePos + new Vector3(0f, 2.8f, 0f), new Color(1.0f, 0.68f, 0.25f), 7.5f, 2.4f);
 
             Vector2 courtyardCenterXZ = new Vector2(22.5f, 51.0f);
-            Vector3 forgeRoofPos = ResolveWorkshopRoofSpot("F1 · 锻造房", new Vector3(0f, 4.463f, -0.90f), new Vector3(11.50f, 4.46f, 44.42f));
-            float forgeYaw = YawForForward(courtyardCenterXZ - new Vector2(forgeRoofPos.x, forgeRoofPos.z));
-            PlaceEnemyStandIn(root, pal, "掷火残机_锻造房顶", PrefabZhiHuo, forgeRoofPos, forgeYaw);
+            Vector3 forgeRoofPos = new Vector3(11.50f, 4.46f, 44.42f);
+            if (!HasExistingRoofEnemyPost("F1 · 锻造房", "ForgeRoofPost"))
+            {
+                forgeRoofPos = ResolveWorkshopRoofSpot("F1 · 锻造房", new Vector3(0f, 4.463f, -0.90f), forgeRoofPos);
+                float forgeYaw = YawForForward(courtyardCenterXZ - new Vector2(forgeRoofPos.x, forgeRoofPos.z));
+                PlaceEnemyStandIn(root, pal, "掷火残机_锻造房顶", PrefabZhiHuo, forgeRoofPos, forgeYaw);
+            }
+            else
+            {
+                sb.AppendLine("Preserved existing grounded rooftop enemy post: F1 · 锻造房/ForgeRoofPost (skipped duplicate stand-in).");
+            }
 
-            Vector3 shedRoofPos = ResolveWorkshopRoofSpot("F2 · 炭棚", new Vector3(0f, 2.691f, -0.90f), new Vector3(10.48f, 2.69f, 55.87f));
-            float shedYaw = YawForForward(courtyardCenterXZ - new Vector2(shedRoofPos.x, shedRoofPos.z));
-            PlaceEnemyStandIn(root, pal, "掷火残机_炭棚房顶", PrefabZhiHuo, shedRoofPos, shedYaw);
+            Vector3 shedRoofPos = new Vector3(10.48f, 2.69f, 55.87f);
+            if (!HasExistingRoofEnemyPost("F2 · 炭棚", "ShedRoofPost"))
+            {
+                shedRoofPos = ResolveWorkshopRoofSpot("F2 · 炭棚", new Vector3(0f, 2.691f, -0.90f), shedRoofPos);
+                float shedYaw = YawForForward(courtyardCenterXZ - new Vector2(shedRoofPos.x, shedRoofPos.z));
+                PlaceEnemyStandIn(root, pal, "掷火残机_炭棚房顶", PrefabZhiHuo, shedRoofPos, shedYaw);
+            }
+            else
+            {
+                sb.AppendLine("Preserved existing grounded rooftop enemy post: F2 · 炭棚/ShedRoofPost (skipped duplicate stand-in).");
+            }
 
             // Layer 3 (-80m Slimmed Funnel Neck): 1 front Melee + 1 rear Ranged (caves kept clean for exploration)
             Vector3 neckMeleePos = FunnelWorldPos(0.28f, 0.0f, ValleyFloorY);
@@ -968,7 +1003,7 @@ namespace NarutoVR.Editor
             PlaceEnemyStandIn(root, pal, "残机偶_漏斗前段近战",   PrefabCanJiOu, neckMeleePos,  towardBasketBYaw);
             PlaceEnemyStandIn(root, pal, "掷火残机_漏斗后段远程", PrefabZhiHuo,  neckRangedPos, towardBasketBYaw);
 
-            sb.AppendLine($"Enemy Formations (V8.1, 8 total): Layer1=3, Layer2 Elite={elitePos:F2} (scale=1.38) + Roof1={forgeRoofPos:F2} + Roof2={shedRoofPos:F2}, Layer3 Neck Melee={neckMeleePos:F2} + Ranged={neckRangedPos:F2}.");
+            sb.AppendLine($"Enemy Formations (V8.2, no red floor discs, roof dedup): Layer1=3, Layer2 Elite={elitePos:F2} (scale=1.38) + Existing Roof1/Roof2, Layer3 Neck Melee={neckMeleePos:F2} + Ranged={neckRangedPos:F2}.");
         }
 
         // ==================================================================
@@ -1463,7 +1498,23 @@ namespace NarutoVR.Editor
 
         static void PlaceEnemyStandIn(Transform parent, Palette pal, string name, string prefabPath, Vector3 groundPos, float yawDeg, float scaleMul = 1.0f)
         {
-            MakeCylinder(parent, name + "_敌位环", groundPos + new Vector3(0f, 0.03f, 0f), 0.72f * scaleMul, 0.03f, pal.EnemyMarker, false);
+            Physics.SyncTransforms();
+            var hits = Physics.RaycastAll(groundPos + Vector3.up * 2.5f, Vector3.down, 6.0f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            float bestGroundY = float.NegativeInfinity;
+            foreach (var h in hits)
+            {
+                if (!h.collider) continue;
+                var tr = h.collider.transform;
+                if (tr.GetComponentInParent<NarutoVR.SealCombat.Enemies.EnemyController>() != null ||
+                    tr.GetComponentInParent<UnityEngine.AI.NavMeshAgent>() != null ||
+                    tr.IsChildOf(parent))
+                    continue;
+                if (h.point.y > bestGroundY)
+                    bestGroundY = h.point.y;
+            }
+            if (bestGroundY > float.NegativeInfinity)
+                groundPos.y = bestGroundY;
+
             var go = PlacePrefabGrounded(prefabPath, parent, name, groundPos, yawDeg, Vector3.one * scaleMul, true);
             if (go != null)
             {
