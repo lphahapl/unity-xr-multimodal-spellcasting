@@ -14,10 +14,10 @@ namespace NarutoVR.Editor
     public static class OpeningGrassBaker
     {
         internal const string ScenePath = "Assets/Scene/Chapter01_Awakening.unity";
-        internal const string PrefabPath = "Assets/Art/Prefabs/Exterior/Grass/OpeningGrass.prefab";
+        internal const string PrefabPath = "Assets/Art/Prefabs/外景/草地/序章草地.prefab";
         internal const string ShaderPath = "Assets/Shaders/OpeningGrass.shader";
-        private const string AssetDirectory = "Assets/Art/Models/Exterior/Grass";
-        private const string ValleyMesh = "Assets/Art/Models/Exterior/MountainPolish/ValleyLandscape.asset";
+        private const string AssetDirectory = "Assets/Art/Models/外景/草地";
+        private const string ValleyMesh = "Assets/Art/Models/外景/山体精修/山谷大地形.asset";
         private const int TuftsPerPatch = 30;
         private const float PatchHalfWidth = 1.05f;
         private const float RootEmbed = 0.012f;
@@ -62,7 +62,7 @@ namespace NarutoVR.Editor
                 Vector3[][] roots = PatchCenters.Select((center, index) =>
                     FindRoots(scene.GetPhysicsScene(), center, index, surfaces)).ToArray();
                 if (!AssetDatabase.IsValidFolder(AssetDirectory))
-                    AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(AssetDirectory).Replace('\\', '/'), "Grass");
+                    AssetDatabase.CreateFolder(System.IO.Path.GetDirectoryName(AssetDirectory).Replace('\\', '/'), "草地");
                 Material material = LoadOrCreateMaterial();
                 var renderers = new MeshRenderer[roots.Length];
                 for (int i = 0; i < roots.Length; i++)
@@ -122,19 +122,19 @@ namespace NarutoVR.Editor
 
         private static Material LoadOrCreateMaterial()
         {
-            string path = AssetDirectory + "/OpeningGrass.mat";
+            string path = AssetDirectory + "/序章草地.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (material) return material;
             var shader = AssetDatabase.LoadAssetAtPath<Shader>(ShaderPath);
             if (!shader) throw new InvalidOperationException("The opening grass shader is missing.");
-            material = new Material(shader) { name = "OpeningGrass" };
+            material = new Material(shader) { name = "序章草地" };
             AssetDatabase.CreateAsset(material, path);
             return material;
         }
 
         private static MeshRenderer CreatePatch(Transform parent, Material material, Vector3[] roots, int index)
         {
-            string name = $"GrassPatch{index + 1:D2}";
+            string name = $"序章草簇_{index + 1:D2}";
             var patch = new GameObject(name);
             SceneManager.MoveGameObjectToScene(patch, parent.gameObject.scene);
             patch.transform.SetParent(parent, false);

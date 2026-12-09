@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text;
+using NarutoVR.Audio;
+using NarutoVR.SealCombat.Items;
+using NarutoVR.SealCombat.Rpg;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -30,31 +34,46 @@ namespace NarutoVR.Editor
         const string MatWorkshopPavingPath = "Assets/Materials/Chapter01/WorkshopPaving.mat";
         const string MatWorkshopWallPath = "Assets/Materials/Chapter01/WorkshopStoneWall.mat";
         const string MatWarmMarkPath = "Assets/Materials/Chapter01/WarmSurveyMark.mat";
-        const string MatCliffFacesPath = "Assets/Art/Models/Exterior/MountainCraft/Materials/CliffFaces.mat";
+        const string MatCliffFacesPath = "Assets/Art/Models/外景/山崖工巧/Materials/悬崖岩壁.mat";
 
         // Reusable pre-Qin / Mountain prefabs (post-reorg paths)
-        const string PrefabRetainingWall = "Assets/Art/Prefabs/Buildings/ArchParts/青灰石挡土墙.prefab";
-        const string PrefabPillarBase = "Assets/Art/Prefabs/Buildings/ArchParts/雕石柱础.prefab";
-        const string PrefabRockA = "Assets/Art/Prefabs/Exterior/Rocks/风化崖岩甲.prefab";
-        const string PrefabRockB = "Assets/Art/Prefabs/Exterior/Rocks/风化崖岩乙.prefab";
-        const string PrefabRockCliff = "Assets/Art/Prefabs/Exterior/Rocks/风化绝壁岩.prefab";
-        const string PrefabRockRubble = "Assets/Art/Prefabs/Exterior/Rocks/山崖碎石堆.prefab";
-        const string PrefabBrokenWall = "Assets/Art/Prefabs/Exterior/Ruins/倾塌石墙段.prefab";
-        const string PrefabBrokenPier = "Assets/Art/Prefabs/Exterior/Ruins/脱榫石构方墩.prefab";
-        const string PrefabPineA = "Assets/Art/Prefabs/Exterior/Trees/北山松甲.prefab";
-        const string PrefabPineB = "Assets/Art/Prefabs/Exterior/Trees/北山松乙.prefab";
-        const string PrefabBronzeLamp = "Assets/Art/Prefabs/Props/WorkshopProps/先秦青铜豆灯.prefab";
-        const string PrefabCrate = "Assets/Art/Prefabs/Props/WorkshopProps/木板货箱.prefab";
-        const string PrefabSack = "Assets/Art/Prefabs/Props/WorkshopProps/平放粗麻袋.prefab";
-        const string PrefabBench = "Assets/Art/Prefabs/Props/WorkshopProps/工匠长木凳.prefab";
-        const string PrefabTripod = "Assets/Art/Prefabs/Props/WorkshopProps/青铜三足鼎.prefab";
-        const string PrefabCopperLeaf = "Assets/Art/Prefabs/Props/Zhunwang/CopperLeaves/勾股矩印.prefab";
-        const string PrefabStake = "Assets/Samples/ToolBeltItems/ChapterStakeGraybox.prefab";
-        const string PrefabCanJiOu = "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_AutoLOD.prefab";
-        const string PrefabZhiHuo = "Assets/Art/Prefabs/Monsters/ZhiHuoCanJi/ZhiHuoCanJi.prefab";
-        const string TaiyiFbxPath = "Assets/Art/Models/Monsters/TaiyiFuhengOu/TaiyiFuhengOu_Rigged.fbx";
-        const string TaiyiMatPath = "Assets/Art/Models/Monsters/TaiyiFuhengOu/Mat_TaiyiFuhengOu.mat";
-        const string TaiyiTexDir = "Assets/Art/Models/Monsters/TaiyiFuhengOu/Textures";
+        const string PrefabRetainingWall = "Assets/Art/Prefabs/建筑/建筑构件/青灰石挡土墙.prefab";
+        const string PrefabPillarBase = "Assets/Art/Prefabs/建筑/建筑构件/雕石柱础.prefab";
+        const string PrefabRockA = "Assets/Art/Prefabs/外景/山岩碎石/风化崖岩甲.prefab";
+        const string PrefabRockB = "Assets/Art/Prefabs/外景/山岩碎石/风化崖岩乙.prefab";
+        const string PrefabRockCliff = "Assets/Art/Prefabs/外景/山岩碎石/风化绝壁岩.prefab";
+        const string PrefabRockRubble = "Assets/Art/Prefabs/外景/山岩碎石/山崖碎石堆.prefab";
+        const string PrefabBrokenWall = "Assets/Art/Prefabs/外景/界外残垣/倾塌石墙段.prefab";
+        const string PrefabBrokenPier = "Assets/Art/Prefabs/外景/界外残垣/脱榫石构方墩.prefab";
+        const string PrefabPineA = "Assets/Art/Prefabs/外景/树木植被/北山松甲.prefab";
+        const string PrefabPineB = "Assets/Art/Prefabs/外景/树木植被/北山松乙.prefab";
+        const string PrefabBronzeLamp = "Assets/Art/Prefabs/道具/工坊道具/先秦青铜豆灯.prefab";
+        const string PrefabCrate = "Assets/Art/Prefabs/道具/工坊道具/木板货箱.prefab";
+        const string PrefabSack = "Assets/Art/Prefabs/道具/工坊道具/平放粗麻袋.prefab";
+        const string PrefabBench = "Assets/Art/Prefabs/道具/工坊道具/工匠长木凳.prefab";
+        const string PrefabTripod = "Assets/Art/Prefabs/道具/工坊道具/青铜三足鼎.prefab";
+        const string PrefabCopperLeaf = "Assets/Art/Prefabs/道具/准望匣/五度铜叶/勾股矩印.prefab";
+        const string PrefabStake = "Assets/Art/Prefabs/道具/定律铜橛/定律铜橛.prefab";
+        const string PrefabBallastStone = "Assets/Art/Prefabs/怪物/残机偶/压舱石.prefab";
+        const string PrefabTimberBeamStack = "Assets/Art/Prefabs/道具/工坊道具/方木梁材堆.prefab";
+        const string PrefabSackStanding = "Assets/Art/Prefabs/道具/工坊道具/立放粗麻袋.prefab";
+        const string PrefabClayUrn = "Assets/Art/Prefabs/道具/工坊道具/灰陶大瓮.prefab";
+        const string PrefabGraniteSteps = "Assets/Art/Prefabs/建筑/建筑构件/风化花岗岩台阶.prefab";
+        const string PineInkPrefabPath = "Assets/Prefabs/Items/PineInkItem.prefab";
+        const string PineInkRecoveryPath = "Assets/ScriptableObjects/物品效果配置/醒神松墨回度力.asset";
+        const string AudioWoodProfilePath = "Assets/ScriptableObjects/交互音频配置/默认木器交互音.asset";
+        const string TexStoneBrick01Dir = "Assets/Art/Textures/风格化地面贴图/贴图/石砖地砖_01";
+        const string TexStoneBrick04Dir = "Assets/Art/Textures/风格化地面贴图/贴图/石砖地砖_04";
+        const string TexCliffFace01Dir = "Assets/Art/Textures/风格化地面贴图/贴图/岩石崖面_01";
+        const string FlowPinningStoneClearedPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer1_PinningStoneCleared.asset";
+        const string FlowExploreSupplyOpenedPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer1_ExploreSupplyOpened.asset";
+        const string FlowSurveySteleReadPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer1_SurveySteleRead.asset";
+        const string ConfigExploreChestPath = "Assets/ScriptableObjects/容器配置/二章校石坪补给箱.asset";
+        const string PrefabCanJiOu = "Assets/Art/Prefabs/怪物/残机偶/残机偶_自动LOD.prefab";
+        const string PrefabZhiHuo = "Assets/Art/Prefabs/怪物/炙火残机/炙火残机.prefab";
+        const string TaiyiFbxPath = "Assets/Art/Models/怪物/太一负衡偶/太一负衡偶_绑定模型.fbx";
+        const string TaiyiMatPath = "Assets/Art/Models/怪物/太一负衡偶/太一负衡偶本体.mat";
+        const string TaiyiTexDir = "Assets/Art/Models/怪物/太一负衡偶/Textures";
         const string ArenaOctagonMeshPath = "Assets/Materials/Chapter02V3Whitebox/V3_ArenaOctagonMesh.asset";
         const string PedestalFrustumMeshPath = "Assets/Materials/Chapter02V3Whitebox/V3_PedestalFrustumMesh.asset";
 
@@ -96,6 +115,25 @@ namespace NarutoVR.Editor
             public Material DistantTower;
             public Material IceBlueScale;
             public Material PatinaBronze;
+            public Material Layer1StoneDeck;
+            public Material Layer1WalkwayStone;
+            public Material Layer1DaisStone;
+            public Material Layer1CliffSupport;
+        }
+
+        sealed class Layer1ExploreAssets
+        {
+            public FlowNodeSO FlowStoneCleared;
+            public FlowNodeSO FlowSupplyOpened;
+            public FlowNodeSO FlowSteleRead;
+            public ContainerConfigSO ChestConfig;
+            public InteractableAudioProfile WoodAudio;
+        }
+
+        sealed class SceneExplorationContext
+        {
+            public LinearRpgController Player;
+            public ChapterPineInkSupply PineInkSupply;
         }
 
         [MenuItem(MenuRoot + "一键生成V3白盒场景并出图", false, 1)]
@@ -111,6 +149,8 @@ namespace NarutoVR.Editor
             if (!scene.IsValid())
                 throw new InvalidOperationException("Failed to open source scene: " + SourceScenePath);
 
+            var exploreAssets = EnsureLayer1ExploreAssets(sb);
+
             EditorSceneManager.SaveScene(scene, TargetScenePath);
             sb.AppendLine($"Cloned {SourceScenePath} -> {TargetScenePath} cleanly.");
 
@@ -124,7 +164,7 @@ namespace NarutoVR.Editor
             var root = rootGo.transform;
 
             OpenPassageInExistingGroup(scene, "02 · 祭坛战场", "祭坛区石木护栏",
-                new Bounds(new Vector3(1.9f, 81.2f, 32.0f), new Vector3(3.2f, 4.0f, 7.6f)), sb);
+                new Bounds(new Vector3(1.9f, 81.2f, 32.8f), new Vector3(3.2f, 4.0f, 8.6f)), sb);
 
             bool midEastFenceWasMerged = OpenRailingInBounds(scene,
                 new Bounds(new Vector3(34.5f, 0.8f, 58.0f), new Vector3(2.4f, 3.0f, 16.4f)), sb);
@@ -134,7 +174,8 @@ namespace NarutoVR.Editor
 
             LogExistingCliffCollisions(scene, sb);
 
-            BuildUpperLeftExploration(root, palette, sb);
+            var exploreCtx = EnsureSceneExplorationContext(scene, sb);
+            BuildUpperLeftExploration(scene, root, palette, exploreAssets, exploreCtx, sb);
             BuildMidExtendedPlatformAndRoom(root, palette, midEastFenceWasMerged, sb);
             BuildFunnelValleyPlaza(root, palette, sb);
             BuildFunnelRockCaves(root, palette, sb);
@@ -147,6 +188,16 @@ namespace NarutoVR.Editor
             VerifyWalkability(sb);
 
             EditorSceneManager.MarkSceneDirty(scene);
+            var chestsBeforeSave = scene.GetRootGameObjects()
+                .SelectMany(r => r.GetComponentsInChildren<SupplyRewardContainerInteractable>(true))
+                .Where(c => c && c.name == "千钧锁匣_考工补给箱")
+                .ToArray();
+            foreach (var c in chestsBeforeSave)
+            {
+                int rfLen = c.flowCondition?.requiredFlows?.Length ?? -1;
+                string rf0 = rfLen > 0 && c.flowCondition.requiredFlows[0] ? c.flowCondition.requiredFlows[0].name : "null";
+                sb.AppendLine($"PreSave Chest '{c.name}': requiredFlows.Length={rfLen}, first={rf0}");
+            }
             EditorSceneManager.SaveScene(scene, TargetScenePath);
             AssetDatabase.SaveAssets();
 
@@ -160,42 +211,427 @@ namespace NarutoVR.Editor
         }
 
         // ==================================================================
-        // Zone 1: Upper Left Exploration Open-Air Platform (+80m, 18 x 14 m)
+        // Zone 1: Upper Left Exploration Platform (+80m, 24 x 22 m — 司衡外库·校石候装坪)
         // ==================================================================
-        static void BuildUpperLeftExploration(Transform parent, Palette pal, StringBuilder sb)
+        static void BuildUpperLeftExploration(
+            Scene scene,
+            Transform parent,
+            Palette pal,
+            Layer1ExploreAssets assets,
+            SceneExplorationContext ctx,
+            StringBuilder sb)
         {
             var zone = CreateZoneRoot(parent, "V3_01_上层左侧露天探索平台 (+80m)");
 
-            MakeFloorSlab(zone, "探索平台_主石面", new Vector3(10.88f, 80.0f, 32.0f), new Vector3(18.0f, 1.6f, 14.0f), pal.Courtyard);
-            MakeFloorSlab(zone, "探索平台_入口接缝石板", new Vector3(1.88f, 80.0f, 32.0f), new Vector3(1.8f, 1.6f, 7.6f), pal.Stone);
+            // Main expanded stone deck: X = 1.88..25.88 (24m), Z = 25.0..47.0 (22m), Y = 80m.
+            // Uses formal URP/Lit tiled Taobao PBR materials; south edge locked at Z = 25.0 for 120m beam clearance.
+            MakeFloorSlab(zone, "探索平台_主石面", new Vector3(13.88f, 80.0f, 36.0f), new Vector3(24.0f, 1.6f, 22.0f), pal.Layer1StoneDeck);
+            MakeFloorSlab(zone, "探索平台_入口接缝石板", new Vector3(1.88f, 80.0f, 32.8f), new Vector3(1.8f, 1.6f, 8.8f), pal.Layer1WalkwayStone);
 
-            MakeBox(zone, "探索平台_台基石边", new Vector3(10.88f, 79.0f, 32.0f), new Vector3(18.4f, 0.8f, 14.4f), pal.Stone, 0f, false);
-            MakeBox(zone, "探索平台_悬崖承重墩_南", new Vector3(10.88f, 67.0f, 26.2f), new Vector3(16.6f, 22.8f, 2.4f), pal.CavernStone);
-            MakeBox(zone, "探索平台_悬崖承重墩_北", new Vector3(10.88f, 67.0f, 37.8f), new Vector3(16.6f, 22.8f, 2.4f), pal.CavernStone);
-            MakeBox(zone, "探索平台_悬崖承重墩_东", new Vector3(18.8f, 67.0f, 32.0f), new Vector3(2.2f, 22.8f, 13.6f), pal.CavernStone);
-            PlacePrefabGrounded(PrefabRetainingWall, zone, "挡土石壁_East", new Vector3(19.2f, 74.0f, 32.0f), 90f, new Vector3(2.8f, 1.8f, 1.4f), true);
+            // Structural stone trim & upper-cliff support piers (bottom Y = 55.6m, strictly clear of 0m mid workshop)
+            MakeBox(zone, "探索平台_台基石边", new Vector3(13.88f, 79.0f, 36.0f), new Vector3(24.4f, 0.8f, 22.4f), pal.Stone, 0f, false);
+            MakeBox(zone, "探索平台_悬崖承重墩_南", new Vector3(13.88f, 67.0f, 26.2f), new Vector3(22.6f, 22.8f, 2.4f), pal.Layer1CliffSupport);
+            MakeBox(zone, "探索平台_悬崖承重墩_北", new Vector3(13.88f, 67.0f, 45.8f), new Vector3(22.6f, 22.8f, 2.4f), pal.Layer1CliffSupport);
+            MakeBox(zone, "探索平台_悬崖承重墩_东", new Vector3(24.8f, 67.0f, 36.0f), new Vector3(2.2f, 22.8f, 21.6f), pal.Layer1CliffSupport);
+            PlacePrefabGrounded(PrefabRetainingWall, zone, "挡土石壁_East_南段", new Vector3(25.2f, 74.0f, 31.0f), 90f, new Vector3(2.6f, 1.8f, 1.4f), true);
+            PlacePrefabGrounded(PrefabRetainingWall, zone, "挡土石壁_East_北段", new Vector3(25.2f, 74.0f, 41.0f), 90f, new Vector3(2.6f, 1.8f, 1.4f), true);
 
-            MakeBox(zone, "探索平台_入口界石_北", new Vector3(2.2f, 80.35f, 35.8f), new Vector3(0.65f, 0.7f, 0.65f), pal.Stone);
-            MakeBox(zone, "探索平台_入口界石_南", new Vector3(2.2f, 80.35f, 28.2f), new Vector3(0.65f, 0.7f, 0.65f), pal.Stone);
+            // Entry boundary markers, guiding pavement, and flanking lanterns (8.6m ceremonial passage)
+            MakeBox(zone, "探索平台_入口界石_北", new Vector3(2.25f, 80.45f, 37.3f), new Vector3(0.75f, 0.9f, 0.75f), pal.Stone);
+            MakeBox(zone, "探索平台_入口界石_南", new Vector3(2.25f, 80.45f, 28.3f), new Vector3(0.75f, 0.9f, 0.75f), pal.Stone);
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "入口豆灯_北", new Vector3(2.25f, 80.9f, 37.3f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "入口豆灯_南", new Vector3(2.25f, 80.9f, 28.3f), 0f, Vector3.one, true);
+            AddWarmLight(zone, "探索入口暖光", new Vector3(2.8f, 82.4f, 32.8f), new Color(1.0f, 0.78f, 0.46f), 10f, 1.8f);
+            MakeBox(zone, "探索平台_引路青石板带", new Vector3(7.3f, 80.015f, 34.5f), new Vector3(9.8f, 0.03f, 3.2f), pal.Layer1WalkwayStone, 0f, false);
 
-            BuildStoneBalustradeRun(zone, pal, "南栏杆", new Vector3(2.6f, 80.0f, 25.35f), new Vector3(19.5f, 80.0f, 25.35f));
-            BuildStoneBalustradeRun(zone, pal, "东观景栏杆", new Vector3(19.5f, 80.0f, 25.35f), new Vector3(19.5f, 80.0f, 38.65f));
-            BuildStoneBalustradeRun(zone, pal, "北栏杆", new Vector3(2.6f, 80.0f, 38.65f), new Vector3(19.5f, 80.0f, 38.65f));
-            PlacePrefabGrounded(PrefabPillarBase, zone, "角柱础_SE", new Vector3(19.4f, 80.0f, 25.5f), 0f, Vector3.one, true);
-            PlacePrefabGrounded(PrefabPillarBase, zone, "角柱础_NE", new Vector3(19.4f, 80.0f, 38.5f), 0f, Vector3.one, true);
+            // Perimeter balustrades & corner pillar bases
+            BuildStoneBalustradeRun(zone, pal, "南栏杆", new Vector3(2.6f, 80.0f, 25.35f), new Vector3(25.5f, 80.0f, 25.35f));
+            BuildStoneBalustradeRun(zone, pal, "东观景栏杆", new Vector3(25.5f, 80.0f, 25.35f), new Vector3(25.5f, 80.0f, 46.65f));
+            BuildStoneBalustradeRun(zone, pal, "北栏杆", new Vector3(2.6f, 80.0f, 46.65f), new Vector3(25.5f, 80.0f, 46.65f));
+            PlacePrefabGrounded(PrefabPillarBase, zone, "角柱础_SE", new Vector3(25.4f, 80.0f, 25.5f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabPillarBase, zone, "角柱础_NE", new Vector3(25.4f, 80.0f, 46.5f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabPillarBase, zone, "角柱础_NW", new Vector3(2.7f, 80.0f, 46.5f), 0f, Vector3.one, true);
 
-            var daisPos = new Vector3(13.5f, 80.0f, 31.5f);
-            MakeBox(zone, "露天勘察石台基", daisPos + new Vector3(0f, 0.09f, 0f), new Vector3(4.8f, 0.18f, 4.4f), pal.Stone);
-            BuildSurveyStele(zone, pal, "衡道勘察石碑", daisPos + new Vector3(0.9f, 0.18f, 0.9f), -75f, 2.1f);
-            PlacePrefabGrounded(PrefabCrate, zone, "上层补给箱_甲", daisPos + new Vector3(-1.1f, 0.18f, -0.7f), 24f, Vector3.one, true);
-            PlacePrefabGrounded(PrefabCrate, zone, "上层补给箱_乙", daisPos + new Vector3(1.2f, 0.18f, -0.9f), -18f, new Vector3(0.85f, 0.85f, 0.85f), true);
-            PlacePrefabGrounded(PrefabSack, zone, "补给麻袋", daisPos + new Vector3(-0.2f, 0.18f, -1.3f), 40f, Vector3.one, true);
-            MakeCylinder(zone, "上层补给点标识环", daisPos + new Vector3(-1.1f, 0.19f, -0.7f), 0.9f, 0.03f, pal.SupplyAccent, false);
-            PlacePrefabGrounded(PrefabBronzeLamp, zone, "探索台豆灯", daisPos + new Vector3(-1.4f, 0.18f, 1.2f), 0f, Vector3.one, true);
-            AddWarmLight(zone, "探索平台暖光", daisPos + new Vector3(0f, 2.2f, 0f), new Color(1.0f, 0.80f, 0.50f), 11f, 2.2f);
+            // Sub-zone 1 (NW Staging Yard): stacked ballast stones, tilted timber gantry, formal craft props
+            PlacePrefabGrounded(PrefabBrokenWall, zone, "外库倾塌石墙_NW", new Vector3(6.2f, 80.0f, 44.2f), 14f, new Vector3(0.28f, 0.22f, 0.28f), true);
+            PlacePrefabGrounded(PrefabBrokenPier, zone, "外库脱榫方墩_NW", new Vector3(10.0f, 80.0f, 43.8f), -22f, new Vector3(0.32f, 0.28f, 0.32f), true);
+            PlaceBallastBlock(zone, pal, "候装镇石_甲", new Vector3(5.6f, 80.0f, 40.6f), 12f);
+            PlaceBallastBlock(zone, pal, "候装镇石_乙", new Vector3(7.1f, 80.0f, 41.4f), -18f);
+            PlaceBallastBlock(zone, pal, "候装镇石_丙", new Vector3(6.3f, 80.95f, 41.0f), 6f);
+            BuildTiltedGantryFrame(zone, pal, new Vector3(9.8f, 80.0f, 40.8f));
+            PlacePrefabGrounded(PrefabCrate, zone, "候装木箱_NW甲", new Vector3(11.6f, 80.0f, 42.4f), 18f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabCrate, zone, "候装木箱_NW乙", new Vector3(8.2f, 80.0f, 43.2f), -32f, new Vector3(0.88f, 0.88f, 0.88f), true);
+            PlacePrefabGrounded(PrefabSack, zone, "候装麻袋_NW甲", new Vector3(7.6f, 80.0f, 39.8f), 25f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabSackStanding, zone, "候装立袋_NW乙", new Vector3(11.2f, 80.0f, 40.2f), -48f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabTimberBeamStack, zone, "候装方木梁垛_NW", new Vector3(4.3f, 80.0f, 43.4f), 8f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabClayUrn, zone, "候装灰陶大瓮_NW", new Vector3(12.2f, 80.0f, 44.6f), 20f, Vector3.one, true);
 
-            PlacePrefabGrounded(PrefabPineA, zone, "探崖南山松", new Vector3(18.0f, 80.0f, 26.8f), 35f, new Vector3(0.9f, 0.9f, 0.9f), true);
-            sb.AppendLine("Built Zone 1: Pure Open-Air Upper Left Platform (18x14m @ X=1.88..19.88, Z=25..39, Y=80m).");
+            // Sub-zone 2 (Central-North Calibrating Dais + Real Stele & Qianjun Puzzle Supply Chest)
+            var daisPos = new Vector3(15.4f, 80.0f, 36.8f);
+            MakeBox(zone, "校衡石台基", daisPos + new Vector3(0f, 0.11f, 0f), new Vector3(6.8f, 0.22f, 6.2f), pal.Stone);
+            MakeBox(zone, "校衡石台_内嵌铺面", daisPos + new Vector3(0f, 0.225f, 0f), new Vector3(5.8f, 0.03f, 5.2f), pal.Layer1DaisStone, 0f, false);
+            foreach (var sx in new[] { -3.32f, 3.32f })
+                foreach (var sz in new[] { -3.02f, 3.02f })
+                    MakeBox(zone, $"校衡台青铜角饰_{(sx < 0 ? "W" : "E")}{(sz < 0 ? "S" : "N")}",
+                        daisPos + new Vector3(sx, 0.12f, sz), new Vector3(0.24f, 0.26f, 0.24f), pal.Bronze, 0f, false);
+
+            var steleGo = BuildSurveyStele(zone, pal, "司衡校石残碑", daisPos + new Vector3(1.6f, 0.22f, 1.8f), -110f, 2.3f);
+            WireSurveyStele(steleGo, assets, ctx);
+
+            PlacePrefabGrounded(PrefabTripod, zone, "校衡青铜三足鼎", daisPos + new Vector3(-1.7f, 0.22f, 1.7f), 20f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "校衡石台豆灯", daisPos + new Vector3(0.2f, 0.22f, 2.1f), 0f, Vector3.one, true);
+            AddWarmLight(zone, "探索平台暖光", daisPos + new Vector3(0f, 2.6f, 0.2f), new Color(1.0f, 0.80f, 0.50f), 14f, 2.6f);
+
+            // Qianjun Talisman Puzzle: Hinged Pine-Ink Supply Chest + Movable GlyphHeavyBody Pinning Stone
+            Vector3 chestPos = daisPos + new Vector3(-1.05f, 0.22f, -1.15f);
+            BuildInteractiveSupplyChest(zone, pal, assets, ctx, chestPos, 196f);
+            var ringGo = MakeCylinder(zone, "上层补给点标识环", chestPos + new Vector3(0f, 0.008f, 0f), 0.82f, 0.016f, pal.BronzeGlow, false);
+            var ringRend = ringGo.GetComponent<MeshRenderer>();
+
+            // Placed cleanly adjacent (>= 0.23m clearance gap from chest hull) on flat dais surface
+            Vector3 stonePos = daisPos + new Vector3(0.28f, 0.22f, -1.72f);
+            BuildMovablePinningStone(zone, pal, assets, ctx, stonePos, ringRend, pal.BronzeGlow, pal.SupplyAccent);
+
+            PlacePrefabGrounded(PrefabBench, zone, "校衡工匠长凳", daisPos + new Vector3(2.0f, 0.22f, -1.1f), 85f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabSack, zone, "校衡补给麻袋", daisPos + new Vector3(-2.1f, 0.22f, -0.2f), 42f, Vector3.one, true);
+
+            // Sub-zone 3 (East/South 180° Cliff Overlook): bronze sighting posts & resting bench
+            BuildOverlookPost(zone, pal, "东崖观澜标柱_南", new Vector3(23.8f, 80.0f, 28.4f), -90f);
+            BuildOverlookPost(zone, pal, "东崖观澜标柱_北", new Vector3(23.8f, 80.0f, 34.4f), -90f);
+            PlacePrefabGrounded(PrefabBench, zone, "观澜木凳", new Vector3(22.4f, 80.0f, 31.4f), 90f, Vector3.one, true);
+
+            // Sub-zone 4 (NE Natural Cliff Edge & SE Pine Accent)
+            PlacePrefabGrounded(PrefabBrokenWall, zone, "外库残垣_NE", new Vector3(21.4f, 80.0f, 43.8f), -28f, new Vector3(0.26f, 0.22f, 0.26f), true);
+            PlacePrefabGrounded(PrefabRockA, zone, "东北角风化岩甲", new Vector3(23.8f, 80.0f, 43.2f), 40f, new Vector3(0.85f, 0.85f, 0.85f), true);
+            PlacePrefabGrounded(PrefabRockB, zone, "东北角风化岩乙", new Vector3(20.6f, 80.0f, 44.8f), -55f, new Vector3(0.80f, 0.80f, 0.80f), true);
+            PlacePrefabGrounded(PrefabRockRubble, zone, "东北角碎石堆", new Vector3(22.2f, 80.0f, 41.8f), 15f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabPineA, zone, "探崖北山松_东北", new Vector3(23.9f, 80.0f, 44.8f), 115f, new Vector3(0.92f, 0.92f, 0.92f), true);
+            PlacePrefabGrounded(PrefabPineB, zone, "探崖山松_北缘", new Vector3(18.6f, 80.0f, 44.8f), -42f, new Vector3(0.80f, 0.80f, 0.80f), true);
+            PlacePrefabGrounded(PrefabPineA, zone, "探崖南山松", new Vector3(19.8f, 80.0f, 26.8f), 35f, new Vector3(0.76f, 0.76f, 0.76f), true);
+
+            sb.AppendLine("Built Zone 1: Formal Layer1 Explore Platform (24x22m @ X=1.88..25.88, Z=25..47, Y=80m) with PBR stone/cliff mats, interactive Stele, and Qianjun Stone->Chest puzzle.");
+        }
+
+        static Layer1ExploreAssets EnsureLayer1ExploreAssets(StringBuilder sb)
+        {
+            T LoadOrCreateSO<T>(string assetPath, Action<T> configure) where T : ScriptableObject
+            {
+                string dir = Path.GetDirectoryName(assetPath)?.Replace('\\', '/');
+                if (!string.IsNullOrEmpty(dir))
+                    Directory.CreateDirectory(dir);
+                var so = AssetDatabase.LoadAssetAtPath<T>(assetPath);
+                if (!so)
+                {
+                    so = ScriptableObject.CreateInstance<T>();
+                    AssetDatabase.CreateAsset(so, assetPath);
+                }
+                configure(so);
+                EditorUtility.SetDirty(so);
+                return so;
+            }
+
+            var flowStoneCleared = LoadOrCreateSO<FlowNodeSO>(FlowPinningStoneClearedPath, f =>
+            {
+                f.flowId = "ch02.layer1.pinning_stone_cleared";
+                f.displayName = "二章上层·移开压匣镇石";
+                f.description = "在第二章第一层司衡外库，以千钧符牵引移开压住考工补给箱的镇石。";
+            });
+            var flowSupplyOpened = LoadOrCreateSO<FlowNodeSO>(FlowExploreSupplyOpenedPath, f =>
+            {
+                f.flowId = "ch02.layer1.explore_supply_opened";
+                f.displayName = "二章上层·开启司衡外库补给箱";
+                f.description = "移开压匣镇石后开启司衡外库补给箱并取得醒神松墨。";
+            });
+            var flowSteleRead = LoadOrCreateSO<FlowNodeSO>(FlowSurveySteleReadPath, f =>
+            {
+                f.flowId = "ch02.layer1.survey_stele_read";
+                f.displayName = "二章上层·阅览司衡校石残碑";
+                f.description = "在司衡外库中央校衡石台阅览校石残碑铭文。";
+            });
+
+            var woodAudio = AssetDatabase.LoadAssetAtPath<InteractableAudioProfile>(AudioWoodProfilePath);
+            var chestConfig = LoadOrCreateSO<ContainerConfigSO>(ConfigExploreChestPath, c =>
+            {
+                c.displayName = "司衡外库考工补给箱";
+                c.openPrompt = "开启考工补给箱";
+                c.openedSuccessMessage = "已启司衡外库补给箱，取出醒神松墨";
+                c.alreadyOpenedMessage = "司衡外库补给箱已取空";
+                c.openMode = ContainerOpenMode.HingeLid;
+                c.openLocalEuler = new Vector3(-95f, 0f, 0f);
+                c.openLocalOffset = new Vector3(0f, 0f, 0.35f);
+                c.openDuration = 0.55f;
+                c.audioProfile = woodAudio;
+            });
+
+            AssetDatabase.SaveAssets();
+            sb.AppendLine("Ensured Layer 1 Explore FlowNodeSOs (x3) and ContainerConfigSO (二章校石坪补给箱.asset).");
+            return new Layer1ExploreAssets
+            {
+                FlowStoneCleared = flowStoneCleared,
+                FlowSupplyOpened = flowSupplyOpened,
+                FlowSteleRead = flowSteleRead,
+                ChestConfig = chestConfig,
+                WoodAudio = woodAudio
+            };
+        }
+
+        static SceneExplorationContext EnsureSceneExplorationContext(Scene scene, StringBuilder sb)
+        {
+            var players = new List<LinearRpgController>();
+            foreach (var r in scene.GetRootGameObjects())
+                players.AddRange(r.GetComponentsInChildren<LinearRpgController>(true));
+            var player = players.FirstOrDefault(p => p && p.isActiveAndEnabled) ?? players.FirstOrDefault(p => p);
+
+            var pineSupplies = new List<ChapterPineInkSupply>();
+            foreach (var r in scene.GetRootGameObjects())
+                pineSupplies.AddRange(r.GetComponentsInChildren<ChapterPineInkSupply>(true));
+            var pineInkSupply = pineSupplies.FirstOrDefault(s => s && s.isActiveAndEnabled) ?? pineSupplies.FirstOrDefault(s => s);
+
+            if (player && !pineInkSupply)
+            {
+                pineInkSupply = player.gameObject.AddComponent<ChapterPineInkSupply>();
+                pineInkSupply.player = player;
+                var belt = player.GetComponentInChildren<ChapterToolBelt>(true);
+                if (belt && belt.interaction)
+                {
+                    pineInkSupply.belt = belt.interaction;
+                    if (belt.interaction.slots != null)
+                        pineInkSupply.pocket = belt.interaction.slots.OfType<ToolBeltSlot>()
+                            .FirstOrDefault(s => s && s.opening && s.opening.name == "FlatSleeve")
+                            ?? belt.interaction.slots.OfType<ToolBeltSlot>().FirstOrDefault(s => s);
+                    if (belt.pen && belt.pen.worldFallBoundary)
+                        pineInkSupply.worldFallBoundary = belt.pen.worldFallBoundary;
+                }
+                var inkGo = AssetDatabase.LoadAssetAtPath<GameObject>(PineInkPrefabPath);
+                pineInkSupply.prefab = inkGo ? inkGo.GetComponent<PineInkItem>() : null;
+                pineInkSupply.fallbackRecovery = AssetDatabase.LoadAssetAtPath<RestoreDuLiItemEffectSO>(PineInkRecoveryPath);
+                sb.AppendLine($"Installed & wired ChapterPineInkSupply on player '{player.name}' (pocket={(pineInkSupply.pocket ? pineInkSupply.pocket.name : "null")}).");
+            }
+            else
+            {
+                sb.AppendLine($"Resolved scene exploration context: player={(player ? player.name : "null")}, pineInkSupply={(pineInkSupply ? pineInkSupply.name : "null")}.");
+            }
+
+            return new SceneExplorationContext { Player = player, PineInkSupply = pineInkSupply };
+        }
+
+        static void WireSurveyStele(GameObject steleGo, Layer1ExploreAssets assets, SceneExplorationContext ctx)
+        {
+            if (!steleGo) return;
+            var stele = steleGo.AddComponent<SurveySteleInteractable>();
+            stele.steleTitle = "司衡校石残碑";
+            stele.defaultPlayer = ctx?.Player;
+            stele.completionFlowNode = assets?.FlowSteleRead;
+            stele.audioProfile = assets?.WoodAudio;
+            stele.nearReach = 0.45f;
+            var plaque = steleGo.transform.Find("铜铭牌");
+            if (plaque)
+                stele.interactionAnchor = plaque;
+        }
+
+        static void BuildInteractiveSupplyChest(
+            Transform parent,
+            Palette pal,
+            Layer1ExploreAssets assets,
+            SceneExplorationContext ctx,
+            Vector3 groundPos,
+            float yawDeg)
+        {
+            var chestGo = new GameObject("千钧锁匣_考工补给箱");
+            chestGo.transform.SetParent(parent, false);
+            chestGo.transform.position = groundPos;
+            chestGo.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+            var root = chestGo.transform;
+
+            // Articulated Mohist timber-and-bronze supply chest (0.86 x 0.48 x 0.56 m)
+            MakeLocalBox(root, "箱底板", new Vector3(0f, 0.04f, 0f), new Vector3(0.86f, 0.08f, 0.56f), pal.Timber);
+            MakeLocalBox(root, "箱后壁", new Vector3(0f, 0.24f, -0.24f), new Vector3(0.86f, 0.32f, 0.08f), pal.Timber);
+            MakeLocalBox(root, "箱前壁", new Vector3(0f, 0.24f, 0.24f), new Vector3(0.86f, 0.32f, 0.08f), pal.Timber);
+            MakeLocalBox(root, "箱左壁", new Vector3(-0.39f, 0.24f, 0f), new Vector3(0.08f, 0.32f, 0.40f), pal.Timber);
+            MakeLocalBox(root, "箱右壁", new Vector3(0.39f, 0.24f, 0f), new Vector3(0.08f, 0.32f, 0.40f), pal.Timber);
+            MakeLocalBox(root, "前锁扣铜饰", new Vector3(0f, 0.33f, 0.29f), new Vector3(0.16f, 0.14f, 0.04f), pal.Bronze, 0f, false);
+
+            var hingeGo = new GameObject("箱盖铰链");
+            hingeGo.transform.SetParent(root, false);
+            hingeGo.transform.localPosition = new Vector3(0f, 0.40f, -0.26f);
+            MakeLocalBox(hingeGo.transform, "木盖主体", new Vector3(0f, 0.045f, 0.26f), new Vector3(0.90f, 0.09f, 0.60f), pal.Timber);
+            MakeLocalBox(hingeGo.transform, "盖面铜箍_左", new Vector3(-0.28f, 0.095f, 0.26f), new Vector3(0.06f, 0.02f, 0.58f), pal.Bronze, 0f, false);
+            MakeLocalBox(hingeGo.transform, "盖面铜箍_右", new Vector3(0.28f, 0.095f, 0.26f), new Vector3(0.06f, 0.02f, 0.58f), pal.Bronze, 0f, false);
+
+            var anchorGo = new GameObject("生成锚点");
+            anchorGo.transform.SetParent(root, false);
+            anchorGo.transform.localPosition = new Vector3(0f, 0.24f, 0f);
+
+            var placeholder = MakeLocalBox(root, "PineInkDisplayPlaceholder", new Vector3(0f, 0.18f, 0f), new Vector3(0.04f, 0.03f, 0.14f), pal.DarkSlate, 22f, false);
+            MakeLocalBox(placeholder.transform, "松墨金印点", new Vector3(0f, 0.6f, 0f), new Vector3(0.5f, 0.2f, 0.4f), pal.BronzeGlow, 0f, false);
+
+            var interactAnchor = new GameObject("开箱抓手锚点");
+            interactAnchor.transform.SetParent(hingeGo.transform, false);
+            interactAnchor.transform.localPosition = new Vector3(0f, 0.12f, 0.46f);
+
+            var reward = chestGo.AddComponent<SupplyRewardContainerInteractable>();
+            reward.config = assets?.ChestConfig;
+            reward.movingPart = hingeGo.transform;
+            reward.spawnAnchor = anchorGo.transform;
+            reward.interactionAnchor = interactAnchor.transform;
+            reward.nearReach = 0.35f;
+            reward.defaultPlayer = ctx?.Player;
+            reward.rewardKind = SupplyRewardKind.ChapterPineInk;
+            reward.pineInkSupply = ctx?.PineInkSupply;
+            reward.audioProfile = assets?.WoodAudio;
+            reward.completionFlowNode = assets?.FlowSupplyOpened;
+            if (assets != null && assets.FlowStoneCleared)
+            {
+                var flowAsset = AssetDatabase.LoadAssetAtPath<FlowNodeSO>(FlowPinningStoneClearedPath) ?? assets.FlowStoneCleared;
+                reward.flowCondition ??= new FlowCondition();
+                reward.flowCondition.requiredFlows = new[] { flowAsset };
+                reward.flowCondition.unmetRequiredReason = "石压箱盖，先以千钧符牵引移开压匣镇石";
+
+                var so = new SerializedObject(reward);
+                so.Update();
+                var condProp = so.FindProperty("flowCondition");
+                var reqProp = condProp.FindPropertyRelative("requiredFlows");
+                reqProp.ClearArray();
+                reqProp.InsertArrayElementAtIndex(0);
+                reqProp.GetArrayElementAtIndex(0).objectReferenceValue = flowAsset;
+                condProp.FindPropertyRelative("unmetRequiredReason").stringValue = "石压箱盖，先以千钧符牵引移开压匣镇石";
+                so.ApplyModifiedPropertiesWithoutUndo();
+
+                if (reward.flowCondition == null || reward.flowCondition.requiredFlows == null ||
+                    reward.flowCondition.requiredFlows.Length != 1 || reward.flowCondition.requiredFlows[0] != flowAsset)
+                    throw new InvalidOperationException("Failed to wire SupplyRewardContainerInteractable.flowCondition.requiredFlows");
+            }
+            EditorUtility.SetDirty(reward);
+        }
+
+        static GlyphHeavyBody BuildMovablePinningStone(
+            Transform parent,
+            Palette pal,
+            Layer1ExploreAssets assets,
+            SceneExplorationContext ctx,
+            Vector3 groundPos,
+            Renderer statusRing,
+            Material lockedMat,
+            Material unlockedMat)
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabBallastStone);
+            GameObject root = prefab ? PrefabUtility.InstantiatePrefab(prefab, parent) as GameObject : null;
+            bool loadedFromPrefab = root != null;
+            if (loadedFromPrefab)
+            {
+                if (PrefabUtility.IsPartOfPrefabInstance(root))
+                    PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                root.name = "千钧符轻解谜_压匣镇石";
+                root.transform.position = groundPos;
+                root.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
+
+                // Remove only the A-Basket / StoneCarrier-specific component, keeping native Rigidbody, BoxCollider, and PhysicsMaterial intact
+                var carrierStone = root.GetComponent<NarutoVR.SealCombat.Enemies.BallastStone>();
+                if (carrierStone)
+                    UnityEngine.Object.DestroyImmediate(carrierStone);
+
+                var col = root.GetComponent<BoxCollider>();
+                if (col) col.enabled = true;
+
+                Physics.SyncTransforms();
+                if (col != null)
+                {
+                    root.transform.position += new Vector3(0f, groundPos.y - col.bounds.min.y, 0f);
+                }
+                else
+                {
+                    var renderers = root.GetComponentsInChildren<Renderer>(true);
+                    if (renderers.Length > 0)
+                    {
+                        Bounds b = renderers[0].bounds;
+                        for (int i = 1; i < renderers.Length; i++) b.Encapsulate(renderers[i].bounds);
+                        root.transform.position += new Vector3(0f, groundPos.y - b.min.y, 0f);
+                    }
+                }
+            }
+            else
+            {
+                root = new GameObject("千钧符轻解谜_压匣镇石");
+                root.transform.SetParent(parent, false);
+                root.transform.position = groundPos;
+                root.transform.rotation = Quaternion.Euler(0f, 24f, 0f);
+                var col = root.AddComponent<BoxCollider>();
+                col.center = new Vector3(0f, 0.43f, 0f);
+                col.size = new Vector3(0.88f, 0.86f, 0.88f);
+                MakeLocalBox(root.transform, "压匣倾石体", new Vector3(0f, 0.43f, 0f), new Vector3(0.88f, 0.86f, 0.88f), pal.Stone, 0f, false);
+                MakeLocalBox(root.transform, "千钧缚铜带", new Vector3(0f, 0.45f, 0f), new Vector3(0.92f, 0.14f, 0.92f), pal.Bronze, 0f, false);
+            }
+
+            var rb = root.GetComponent<Rigidbody>() ?? root.AddComponent<Rigidbody>();
+            if (!loadedFromPrefab)
+            {
+                rb.mass = 5f;
+                rb.linearDamping = 0f;
+                rb.angularDamping = 0.05f;
+                rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            }
+            rb.useGravity = true;
+            rb.isKinematic = false;
+            rb.constraints &= ~RigidbodyConstraints.FreezeRotation;
+
+            var heavy = root.GetComponent<GlyphHeavyBody>() ?? root.AddComponent<GlyphHeavyBody>();
+            heavy.enabled = true;
+            heavy.localAxis = Vector3.zero;
+            heavy.player = ctx?.Player;
+            heavy.clearedFlowNode = assets?.FlowStoneCleared;
+            heavy.unlockDistance = 0.95f;
+            heavy.requireGlyphImpulse = true;
+            heavy.unlockFeedbackMessage = "压匣镇石已移开，可开启司衡外库补给箱";
+            heavy.statusRingRenderer = statusRing;
+            heavy.lockedRingMaterial = lockedMat;
+            heavy.unlockedRingMaterial = unlockedMat;
+            heavy.audioProfile = assets?.WoodAudio;
+            EditorUtility.SetDirty(heavy);
+
+            return heavy;
+        }
+
+        static void PlaceBallastBlock(Transform parent, Palette pal, string name, Vector3 groundPos, float yawDeg)
+        {
+            var inst = PlacePrefabGrounded(PrefabBallastStone, parent, name, groundPos, yawDeg, Vector3.one, true);
+            if (inst != null) return;
+            MakeBox(parent, name + "_石坯", groundPos + new Vector3(0f, 0.45f, 0f), new Vector3(0.95f, 0.9f, 0.95f), pal.Stone, yawDeg);
+            MakeBox(parent, name + "_铜箍", groundPos + new Vector3(0f, 0.45f, 0f), new Vector3(1.0f, 0.14f, 1.0f), pal.Bronze, yawDeg, false);
+        }
+
+        static void BuildTiltedGantryFrame(Transform parent, Palette pal, Vector3 pos)
+        {
+            var holder = new GameObject("倾颓候装吊架");
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = pos;
+            holder.transform.rotation = Quaternion.Euler(0f, -16f, 0f);
+
+            MakeLocalBox(holder.transform, "吊架地袱_左", new Vector3(-1.1f, 0.12f, 0f), new Vector3(0.32f, 0.24f, 1.4f), pal.Stone);
+            MakeLocalBox(holder.transform, "吊架地袱_右", new Vector3(1.1f, 0.12f, 0f), new Vector3(0.32f, 0.24f, 1.4f), pal.Stone);
+
+            var leftPost = MakeLocalBox(holder.transform, "吊架立柱_左", new Vector3(-1.05f, 1.35f, 0f), new Vector3(0.22f, 2.35f, 0.22f), pal.Timber);
+            leftPost.transform.localRotation = Quaternion.Euler(0f, 0f, -6f);
+
+            var rightPost = MakeLocalBox(holder.transform, "吊架立柱_右", new Vector3(1.15f, 1.15f, 0f), new Vector3(0.22f, 2.0f, 0.22f), pal.Timber);
+            rightPost.transform.localRotation = Quaternion.Euler(4f, 0f, -14f);
+
+            var beam = MakeLocalBox(holder.transform, "吊架倾梁", new Vector3(0.15f, 2.22f, 0f), new Vector3(2.85f, 0.24f, 0.24f), pal.Timber);
+            beam.transform.localRotation = Quaternion.Euler(0f, 0f, -9f);
+
+            var pulley = MakeLocalCylinder(holder.transform, "吊架铜滑轮", new Vector3(0.1f, 2.0f, 0f), 0.18f, 0.12f, pal.Bronze, false);
+            pulley.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+        }
+
+        static void BuildOverlookPost(Transform parent, Palette pal, string name, Vector3 groundPos, float yawDeg)
+        {
+            var holder = new GameObject(name);
+            holder.transform.SetParent(parent, false);
+            holder.transform.position = groundPos;
+            holder.transform.rotation = Quaternion.Euler(0f, yawDeg, 0f);
+
+            MakeLocalBox(holder.transform, "望台标柱石座", new Vector3(0f, 0.225f, 0f), new Vector3(0.46f, 0.45f, 0.46f), pal.Stone);
+            MakeLocalCylinder(holder.transform, "望台铜准标杆", new Vector3(0f, 1.15f, 0f), 0.06f, 1.45f, pal.Bronze, false);
+            MakeLocalCylinder(holder.transform, "望台准度刻度环", new Vector3(0f, 1.55f, 0f), 0.16f, 0.05f, pal.WarmMark, false);
         }
 
         // ==================================================================
@@ -1265,7 +1701,7 @@ namespace NarutoVR.Editor
         // ==================================================================
         // Helper Utilities & Existing Geometry Handling
         // ==================================================================
-        static void BuildSurveyStele(Transform parent, Palette pal, string name, Vector3 groundPos, float yawDeg, float height = 2.1f)
+        static GameObject BuildSurveyStele(Transform parent, Palette pal, string name, Vector3 groundPos, float yawDeg, float height = 2.1f)
         {
             var holder = new GameObject(name);
             holder.transform.SetParent(parent, false);
@@ -1293,6 +1729,7 @@ namespace NarutoVR.Editor
             plaque.transform.localScale = new Vector3(0.54f, height * 0.55f, 0.04f);
             plaque.GetComponent<MeshRenderer>().sharedMaterial = pal.Bronze;
             UnityEngine.Object.DestroyImmediate(plaque.GetComponent<Collider>());
+            return holder;
         }
 
         static void OpenPassageInExistingGroup(Scene scene, string rootPrefix, string childKeyword, Bounds openingBox, StringBuilder sb)
@@ -1432,6 +1869,14 @@ namespace NarutoVR.Editor
             return go;
         }
 
+        static GameObject MakeLocalBox(Transform parent, string name, Vector3 localCenter, Vector3 size, Material mat, float localYawDeg = 0f, bool addCollider = true)
+        {
+            var go = MakeBox(parent, name, Vector3.zero, size, mat, 0f, addCollider);
+            go.transform.localPosition = localCenter;
+            go.transform.localRotation = Quaternion.Euler(0f, localYawDeg, 0f);
+            return go;
+        }
+
         static GameObject MakeCylinder(Transform parent, string name, Vector3 center, float radius, float height, Material mat, bool addCollider)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -1446,6 +1891,14 @@ namespace NarutoVR.Editor
                 var col = go.GetComponent<Collider>();
                 if (col) UnityEngine.Object.DestroyImmediate(col);
             }
+            return go;
+        }
+
+        static GameObject MakeLocalCylinder(Transform parent, string name, Vector3 localCenter, float radius, float height, Material mat, bool addCollider)
+        {
+            var go = MakeCylinder(parent, name, Vector3.zero, radius, height, mat, addCollider);
+            go.transform.localPosition = localCenter;
+            go.transform.localRotation = Quaternion.identity;
             return go;
         }
 
@@ -1543,7 +1996,7 @@ namespace NarutoVR.Editor
         static Material EnsureTaiyiPbrMaterial(StringBuilder sb)
         {
             var urpLit = Shader.Find("Universal Render Pipeline/Lit") ?? throw new InvalidOperationException("URP Lit shader missing");
-            string normPath = $"{TaiyiTexDir}/Taiyi_BakedNormal_2K.png";
+            string normPath = $"{TaiyiTexDir}/太一_法线_2K.png";
             if (AssetImporter.GetAtPath(normPath) is TextureImporter normImp && normImp.textureType != TextureImporterType.NormalMap)
             {
                 normImp.textureType = TextureImporterType.NormalMap;
@@ -1561,8 +2014,8 @@ namespace NarutoVR.Editor
                 mat.shader = urpLit;
             }
 
-            var baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TaiyiTexDir}/Taiyi_BaseColor_2K.png");
-            var msTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TaiyiTexDir}/Taiyi_URP_MetallicSmoothness_2K.png");
+            var baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TaiyiTexDir}/太一_颜色_2K.png");
+            var msTex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{TaiyiTexDir}/太一_金属光滑_2K.png");
             var normTex = AssetDatabase.LoadAssetAtPath<Texture2D>(normPath);
 
             mat.SetTexture("_BaseMap", baseTex);
@@ -1621,6 +2074,90 @@ namespace NarutoVR.Editor
                 return LoadOrMake(fallbackMatPath, col);
             }
 
+            Material MakeTiledPbrMat(string path, string texDir, string texPrefix, Color tint, Vector2 tiling, float smoothness)
+            {
+                var m = LoadOrMake(path, tint, 0f, smoothness);
+                var baseMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{texDir}/{texPrefix}_颜色光滑.png");
+                var bumpMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{texDir}/{texPrefix}_法线.png");
+                var msMap = AssetDatabase.LoadAssetAtPath<Texture2D>($"{texDir}/{texPrefix}_金属光滑.png");
+
+                if (bumpMap)
+                {
+                    string bumpPath = AssetDatabase.GetAssetPath(bumpMap);
+                    if (AssetImporter.GetAtPath(bumpPath) is TextureImporter bi && bi.textureType != TextureImporterType.NormalMap)
+                    {
+                        bi.textureType = TextureImporterType.NormalMap;
+                        bi.SaveAndReimport();
+                    }
+                }
+
+                if (baseMap) m.SetTexture("_BaseMap", baseMap);
+                m.SetTextureScale("_BaseMap", tiling);
+                if (bumpMap)
+                {
+                    m.SetTexture("_BumpMap", bumpMap);
+                    m.SetTextureScale("_BumpMap", tiling);
+                    m.SetFloat("_BumpScale", 1.0f);
+                    m.EnableKeyword("_NORMALMAP");
+                }
+                if (msMap)
+                {
+                    m.SetTexture("_MetallicGlossMap", msMap);
+                    m.SetTextureScale("_MetallicGlossMap", tiling);
+                    m.SetFloat("_Metallic", 0.08f);
+                    m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                }
+                EditorUtility.SetDirty(m);
+                return m;
+            }
+
+            Material MakeClonedTiledMat(string path, string refMatPath, Color tint, Vector2 tiling, float smoothness)
+            {
+                var m = LoadOrMake(path, tint, 0f, smoothness);
+                var refMat = AssetDatabase.LoadAssetAtPath<Material>(refMatPath);
+                if (refMat)
+                {
+                    var baseMap = refMat.GetTexture("_BaseMap");
+                    var bumpMap = refMat.GetTexture("_BumpMap");
+                    var msMap = refMat.GetTexture("_MetallicGlossMap");
+                    var occMap = refMat.GetTexture("_OcclusionMap");
+                    if (baseMap)
+                    {
+                        m.SetTexture("_BaseMap", baseMap);
+                        m.SetTextureScale("_BaseMap", tiling);
+                    }
+                    if (bumpMap)
+                    {
+                        m.SetTexture("_BumpMap", bumpMap);
+                        m.SetTextureScale("_BumpMap", tiling);
+                        m.SetFloat("_BumpScale", 1.0f);
+                        m.EnableKeyword("_NORMALMAP");
+                    }
+                    if (msMap)
+                    {
+                        m.SetTexture("_MetallicGlossMap", msMap);
+                        m.SetTextureScale("_MetallicGlossMap", tiling);
+                        m.EnableKeyword("_METALLICSPECGLOSSMAP");
+                    }
+                    else
+                    {
+                        m.DisableKeyword("_METALLICSPECGLOSSMAP");
+                        m.SetTexture("_MetallicGlossMap", null);
+                    }
+                    if (occMap)
+                    {
+                        m.SetTexture("_OcclusionMap", occMap);
+                        m.SetTextureScale("_OcclusionMap", tiling);
+                        m.EnableKeyword("_OCCLUSIONMAP");
+                    }
+                }
+                EditorUtility.SetDirty(m);
+                return m;
+            }
+
+            var walkwayMat = MakeClonedTiledMat($"{MatFolder}/V3_Layer1_WalkwayStone.mat", MatWorkshopPavingPath,
+                new Color(0.74f, 0.78f, 0.80f), new Vector2(3.2f, 1.0f), 0.30f);
+
             return new Palette
             {
                 Stone        = ReuseOrFallback(MatQingHuiStonePath,   $"{MatFolder}/Fallback_Stone.mat",       new Color(0.55f, 0.56f, 0.54f)),
@@ -1641,6 +2178,10 @@ namespace NarutoVR.Editor
                 DistantTower = LoadOrMake($"{MatFolder}/V3_DistantTower.mat", new Color(0.36f, 0.40f, 0.44f), 0.1f, 0.2f),
                 IceBlueScale = LoadOrMake($"{MatFolder}/V3_IceBlueScale.mat", new Color(0.68f, 0.96f, 1.00f), 0.25f, 0.75f, new Color(0.45f, 0.92f, 1.00f) * 1.6f),
                 PatinaBronze = LoadOrMake($"{MatFolder}/V3_PatinaBronze.mat", new Color(0.235f, 0.373f, 0.333f), 0.55f, 0.42f),
+                Layer1StoneDeck    = MakeClonedTiledMat($"{MatFolder}/V3_Layer1_StoneDeck.mat",    MatCourtyardStonePath, new Color(0.84f, 0.83f, 0.80f), new Vector2(4.0f, 3.6f), 0.24f),
+                Layer1WalkwayStone = walkwayMat,
+                Layer1DaisStone    = MakeTiledPbrMat($"{MatFolder}/V3_Layer1_DaisStone.mat",       TexStoneBrick04Dir, "石砖地砖_04", new Color(0.64f, 0.68f, 0.70f), new Vector2(2.4f, 2.2f), 0.30f),
+                Layer1CliffSupport = MakeClonedTiledMat($"{MatFolder}/V3_Layer1_CliffSupport.mat", MatCliffFacesPath,     new Color(0.76f, 0.76f, 0.75f), new Vector2(2.5f, 2.5f), 0.18f),
             };
         }
 
@@ -1681,8 +2222,11 @@ namespace NarutoVR.Editor
         {
             var probes = new (string name, Vector3 pos, float expectedY)[]
             {
-                ("01_Upper_Altar_EastEntry",     new Vector3( 1.9f, 83.0f, 32.0f), 80.0f),
-                ("01_Upper_Explore_Center",      new Vector3( 8.5f, 83.0f, 32.0f), 80.0f),
+                ("01_Upper_Altar_EastEntry",     new Vector3( 1.9f, 83.0f, 32.8f), 80.0f),
+                ("01_Upper_Explore_EntryPath",   new Vector3( 7.5f, 83.0f, 33.5f), 80.0f),
+                ("01_Upper_Explore_SouthWalk",   new Vector3(14.5f, 83.0f, 29.0f), 80.0f),
+                ("01_Upper_Explore_EastOverlook",new Vector3(23.2f, 83.0f, 35.0f), 80.0f),
+                ("01_Upper_Explore_NorthYard",   new Vector3(13.5f, 83.0f, 44.0f), 80.0f),
                 ("02_Workshop_CooldownStake",    new Vector3(18.5f,  3.0f, 47.0f),  0.0f),
                 ("02_Mid_EastPlatform_OpenDeck", new Vector3(41.5f,  3.0f, 54.5f),  0.0f),
                 ("02_MohistRoom_OpenFloor",      new Vector3(42.2f,  3.0f, 62.2f),  0.12f),
@@ -1742,8 +2286,8 @@ namespace NarutoVR.Editor
             var views = new (string file, Vector3 pos, Vector3 look, bool ortho, float orthoOrFov)[]
             {
                 ("01_overview_vertical.png",         new Vector3(120f, 105f, 125f),    new Vector3(22f, -15f, 45f),   false, 54f),
-                ("02_upper_left_exploration.png",    new Vector3(19.0f, 83.0f, 34.0f), new Vector3(35.6f, 52.0f, 20.4f),false, 60f),
-                ("03_upper_altar_to_left_entry.png", new Vector3(-7.0f, 83.0f, 32.0f), new Vector3(13.5f, 80.8f, 32.0f),false, 56f),
+                ("02_upper_left_exploration.png",    new Vector3(25.1f, 82.8f, 30.5f), new Vector3(40.0f, 18.0f, 36.0f),false, 65f),
+                ("03_upper_altar_to_left_entry.png", new Vector3(-6.5f, 83.5f, 32.8f), new Vector3(14.5f, 80.8f, 36.5f),false, 60f),
                 ("04_mid_workshop_stake_room.png",   new Vector3(10.0f, 16.0f, 34.0f), new Vector3(38.0f,  1.0f, 55.0f),false, 56f),
                 ("05_mohist_small_room_interior.png",new Vector3(44.0f,  2.0f, 58.3f), new Vector3(44.0f,  1.3f, 64.5f),false, 58f),
                 ("06_valley_topdown_plan.png",       new Vector3(38.0f,-38.0f, 44.0f), new Vector3(38.0f,-80.0f, 44.0f),true,  44f),
@@ -1753,6 +2297,8 @@ namespace NarutoVR.Editor
                 ("10_ch02_layer1_topdown.png",       new Vector3(-1.0f,128.0f, 43.5f), new Vector3(-1.0f, 80.0f, 43.5f),true,  29.0f),
                 ("11_ch02_layer2_topdown.png",       new Vector3(35.5f, 44.0f, 40.0f), new Vector3(35.5f,  0.0f, 40.0f),true,  37.5f),
                 ("12_valley_caves_and_puppets.png",  new Vector3(72.0f,-64.0f, 31.0f), new Vector3(46.0f,-79.0f, 37.5f),false, 66f),
+                ("13_upper_explore_expanded_overview.png", new Vector3(29.5f, 97.5f, 20.5f), new Vector3(13.8f, 80.4f, 36.2f), false, 56f),
+                ("14_ch02_layer1_explore_detail_topdown.png", new Vector3(13.88f, 108.0f, 36.0f), new Vector3(13.88f, 80.0f, 36.0f), true, 13.5f),
             };
 
             foreach (var v in views)
@@ -1791,7 +2337,7 @@ namespace NarutoVR.Editor
         // SceneView Quick Navigation Menu Items
         // ==================================================================
         [MenuItem(MenuRoot + "视角 · 01 上层左侧露天平台 (+80m)", false, 20)]
-        static void ViewUpperLeft() => LookAtWorld(new Vector3(19.0f, 83.0f, 34.0f), new Vector3(35.6f, 52.0f, 20.4f));
+        static void ViewUpperLeft() => LookAtWorld(new Vector3(25.1f, 82.8f, 30.5f), new Vector3(40.0f, 18.0f, 36.0f));
 
         [MenuItem(MenuRoot + "视角 · 02 中层东扩平台与校矩秘室 (0m)", false, 21)]
         static void ViewMidRoom() => LookAtWorld(new Vector3(14.0f, 12.0f, 36.0f), new Vector3(41.0f, 1.0f, 56.5f));

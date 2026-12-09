@@ -9,8 +9,8 @@ namespace NarutoVR.Editor
 {
     internal static class PlayerHandRig
     {
-        internal const string ModelsArt = "Assets/Art/Models/Characters/PlayerHands/";
-        internal const string PrefabsArt = "Assets/Art/Prefabs/Characters/PlayerHands/";
+        internal const string ModelsArt = "Assets/Art/Models/角色/玩家双手/";
+        internal const string PrefabsArt = "Assets/Art/Prefabs/角色/玩家双手/";
         internal const string Package = "Packages/com.meta.xr.sdk.interaction/Runtime/";
         internal const string Wrist = "XRHand_Wrist";
         internal static string Master(string side) => Package + "Meshes/OpenXR" + side + "Hand.fbx";

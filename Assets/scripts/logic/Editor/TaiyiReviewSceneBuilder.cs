@@ -12,25 +12,25 @@ namespace NarutoVR.SealCombat.Editor
 {
     public static class TaiyiReviewSceneBuilder
     {
-        const string RootDir = "Assets/Art/Models/Monsters/TaiyiFuhengOu";
-        const string RiggedFbxPath = RootDir + "/TaiyiFuhengOu_Rigged.fbx";
+        const string RootDir = "Assets/Art/Models/怪物/太一负衡偶";
+        const string RiggedFbxPath = RootDir + "/太一负衡偶_绑定模型.fbx";
         const string AnimDir = RootDir + "/Animations";
         const string TexDir = RootDir + "/Textures";
-        const string MatPath = RootDir + "/Mat_TaiyiFuhengOu.mat";
-        const string PrefabPath = RootDir + "/TaiyiFuhengOu_Boss.prefab";
+        const string MatPath = RootDir + "/太一负衡偶本体.mat";
+        const string PrefabPath = RootDir + "/太一负衡偶_首领预制体.prefab";
         const string ScenePath = "Assets/Scene/TaiyiFuhengOu_AnimationReview.unity";
 
         static readonly (string file, string label, float minSec, bool loop, float tiltDeg)[] Clips =
         {
-            ("01_Taiyi_Idle.fbx",            "1. 待机 (Mutant Breathing Idle)",              4.0f, true,   0f),
-            ("02_Taiyi_Attack_Smash.fbx",    "2. 常态技1 · 单侧重砸 (Mutant Punch)",         3.2f, false, 12f),
-            ("03_Taiyi_Attack_Sweep.fbx",    "3. 常态技2 · 低速平扫 (Mutant Swiping)",       3.2f, false, -14f),
-            ("04_Taiyi_Mech_Charge.fbx",     "4. 机制阶段1 · 敞胸蓄力 (Mutant Roaring)",     3.8f, false, 18f),
-            ("05_Taiyi_Mech_Launch.fbx",     "5. 机制阶段2 · 发射射弹 (2H Magic Attack)",    3.2f, false, -20f),
-            ("06_Taiyi_HitReact.fbx",        "6. 常态受击 (Big Hit To Head)",                2.6f, false, 10f),
-            ("07_Taiyi_Imbalance_Stun.fbx",  "7. 单次破衡 · 失衡硬直 (Stunned)",             4.5f, true,  35f),
-            ("08_Taiyi_Paralyzed_Kneel.fbx", "8. 三砝码齐 · 跪地瘫痪20s (Kneeling Down)",    4.5f, false, 42f),
-            ("09_Taiyi_Death.fbx",           "9. 击杀 / 封印解体 (Mutant Dying)",            4.0f, false, 48f),
+            ("01_太一_待机.fbx",            "1. 待机 (Mutant Breathing Idle)",              4.0f, true,   0f),
+            ("02_太一_重砸攻击.fbx",        "2. 常态技1 · 单侧重砸 (Mutant Punch)",         3.2f, false, 12f),
+            ("03_太一_横扫攻击.fbx",        "3. 常态技2 · 低速平扫 (Mutant Swiping)",       3.2f, false, -14f),
+            ("04_太一_蓄力充能.fbx",        "4. 机制阶段1 · 敞胸蓄力 (Mutant Roaring)",     3.8f, false, 18f),
+            ("05_太一_机巧发射.fbx",        "5. 机制阶段2 · 发射射弹 (2H Magic Attack)",    3.2f, false, -20f),
+            ("06_太一_受击硬直.fbx",        "6. 常态受击 (Big Hit To Head)",                2.6f, false, 10f),
+            ("07_太一_失衡眩晕.fbx",        "7. 单次破衡 · 失衡硬直 (Stunned)",             4.5f, true,  35f),
+            ("08_太一_瘫痪跪地.fbx",        "8. 三砝码齐 · 跪地瘫痪20s (Kneeling Down)",    4.5f, false, 42f),
+            ("09_太一_倒地破坏.fbx",        "9. 击杀 / 封印解体 (Mutant Dying)",            4.0f, false, 48f),
         };
 
         [MenuItem("NarutoVR/首领审阅/重建太仪负衡偶动画审阅场景")]
@@ -56,7 +56,7 @@ namespace NarutoVR.SealCombat.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
 
             // 1. Configure Normal Map texture importer
-            string normPath = TexDir + "/Taiyi_BakedNormal_2K.png";
+            string normPath = TexDir + "/太一_法线_2K.png";
             if (AssetImporter.GetAtPath(normPath) is TextureImporter normImp)
             {
                 bool dirty = false;
@@ -137,8 +137,8 @@ namespace NarutoVR.SealCombat.Editor
                 mat.shader = litShader;
             }
 
-            var baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexDir + "/Taiyi_BaseColor_2K.png");
-            var msTex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexDir + "/Taiyi_URP_MetallicSmoothness_2K.png");
+            var baseTex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexDir + "/太一_颜色_2K.png");
+            var msTex = AssetDatabase.LoadAssetAtPath<Texture2D>(TexDir + "/太一_金属光滑_2K.png");
             var normTex = AssetDatabase.LoadAssetAtPath<Texture2D>(normPath);
 
             mat.SetTexture("_BaseMap", baseTex);
@@ -189,7 +189,7 @@ namespace NarutoVR.SealCombat.Editor
             var floorMat = new Material(litShader) { name = "Mat_ReviewFloor" };
             floorMat.SetColor("_BaseColor", new Color(0.22f, 0.24f, 0.27f));
             floorMat.SetFloat("_Smoothness", 0.22f);
-            AssetDatabase.CreateAsset(floorMat, RootDir + "/Mat_ReviewFloor.mat");
+            AssetDatabase.CreateAsset(floorMat, RootDir + "/太一审阅地面.mat");
             floor.GetComponent<Renderer>().sharedMaterial = floorMat;
 
             // 3-Point Studio Lighting

@@ -190,7 +190,7 @@ namespace NarutoVR.SealCombat.Editor
 
         static void CheckQianjunRepair(GlyphBoard board)
         {
-            var template = AssetDatabase.LoadAssetAtPath<GlyphTemplate>("Assets/Art/Glyphs/Qianjun.asset");
+            var template = AssetDatabase.LoadAssetAtPath<GlyphTemplate>("Assets/Art/Glyphs/千钧符.asset");
             var shape = GlyphTemplateChecks.GameProjection();
             double time = 1;
             void Trace(Vector2[] edge)

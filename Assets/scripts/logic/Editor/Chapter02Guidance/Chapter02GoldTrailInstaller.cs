@@ -135,7 +135,7 @@ namespace NarutoVR.SealCombat.Editor
                 workshopStrip.GetComponentsInChildren<MonoBehaviour>(true).Length != 0)
                 throw new InvalidOperationException("旧导引嵌条的用途已变化，请复核其组件。");
 
-            const string geometryPack = "Assets/Art/Models/Exterior/CliffPathData/SuspendedPathGeometry.asset";
+            const string geometryPack = "Assets/Art/Models/外景/断衡悬道数据/断衡悬道整段几何.asset";
             var sourceMeshes = AssetDatabase.LoadAllAssetsAtPath(geometryPack).OfType<Mesh>().ToArray();
             var banks = new[] { "A", "B" }.Select(bank =>
             {
@@ -143,7 +143,7 @@ namespace NarutoVR.SealCombat.Editor
                 var filter = bankNode.GetComponent<MeshFilter>();
                 var original = sourceMeshes.Single(mesh => mesh.name == bankNode.name);
                 var visual = AssetDatabase.LoadAssetAtPath<Mesh>(
-                    "Assets/Art/Models/Exterior/CliffPathData/CH02Bank" + bank + "WithoutFloorGuide.asset");
+                    "Assets/Art/Models/外景/断衡悬道数据/第二章_" + bank + "岸无地导槽.asset");
                 var materials = bankNode.GetComponent<MeshRenderer>().sharedMaterials;
                 Require(filter && visual && (filter.sharedMesh == original || filter.sharedMesh == visual) &&
                     visual.vertexCount == original.vertexCount && visual.subMeshCount == 6 && original.subMeshCount == 6 &&

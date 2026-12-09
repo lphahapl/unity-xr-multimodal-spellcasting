@@ -34,95 +34,95 @@ namespace NarutoVR.Editor
         public const string MetricsLogPath = OutputDir + "/whitebox_metrics.txt";
 
         // 现有资产路径（来自 Chapter01_Courtyard.unity 与 Opening 资产目录）
-        const string SkyboxPath = "Assets/Art/Models/Exterior/CourtAtmosphere/MountainCloudSky.mat";
-        const string HallRoofSetPath = "Assets/Art/Prefabs/Buildings/CourtArchitecture/CourtHallRoofSet.prefab";
-        const string MainRoofPath = "Assets/Art/Prefabs/Buildings/CourtArchitecture/CourtMainRoof/CourtMainRoof.prefab";
-        const string LowWingPath = "Assets/Art/Prefabs/Buildings/CourtArchitecture/CourtLowWing/CourtLowWing.prefab";
-        const string GatehousePath = "Assets/Art/Prefabs/Buildings/CourtArchitecture/CourtGatehouse/CourtGatehouse.prefab";
-        internal const string TianyiPavilionPath = "Assets/Art/Prefabs/Buildings/TianyiPavilionKit/TianyiPavilion.prefab";
-        internal const string TianyiDaisPath = "Assets/Art/Prefabs/Buildings/TianyiDais/TianyiDais.prefab";
-        const string TianyiInstrumentPath = "Assets/Art/Prefabs/Mechanisms/StarShell/TianyiInstrument.prefab";
-        internal const string BrokenArmillaryPath = "Assets/Art/Models/Mechanisms/BrokenArmillary/BrokenArmillary.fbx";
+        const string SkyboxPath = "Assets/Art/Models/外景/庭院天穹氛围/山云天穹.mat";
+        const string HallRoofSetPath = "Assets/Art/Prefabs/建筑/庭院建筑/庭院正殿屋顶组.prefab";
+        const string MainRoofPath = "Assets/Art/Prefabs/建筑/庭院建筑/庭院主屋顶/庭院主屋顶.prefab";
+        const string LowWingPath = "Assets/Art/Prefabs/建筑/庭院建筑/庭院低厢/庭院低厢.prefab";
+        const string GatehousePath = "Assets/Art/Prefabs/建筑/庭院建筑/庭院仪门/庭院仪门.prefab";
+        internal const string TianyiPavilionPath = "Assets/Art/Prefabs/建筑/天仪阁套件/天仪阁.prefab";
+        internal const string TianyiDaisPath = "Assets/Art/Prefabs/建筑/天仪台基/天仪台基.prefab";
+        const string TianyiInstrumentPath = "Assets/Art/Prefabs/机关/星壳天仪/天仪总成.prefab";
+        internal const string BrokenArmillaryPath = "Assets/Art/Models/机关/残破浑仪/残破浑仪.fbx";
 
-        const string WallStraightPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B01/WallStraight.prefab";
-        const string WallCornerPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B01/WallCorner.prefab";
-        const string WallEndPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B01/WallEnd.prefab";
-        const string GalleryStraightPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B02/GalleryStraight.prefab";
-        const string GalleryCornerPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B02/GalleryCorner.prefab";
-        const string PlatformEdgePath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B03/PlatformEdge.prefab";
-        const string PlatformCornerPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B03/PlatformCorner.prefab";
-        const string StairFlightPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B03/StairFlight.prefab";
-        const string CliffGateCrownPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B04/CliffGateCrown.prefab";
-        const string CanalLanternPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/B05/CanalLantern.prefab";
-        const string CanalSectionPath = "Assets/Art/Models/Buildings/Modules/CanalSection.fbx";
-        const string CliffPanelPath = "Assets/Art/Models/Buildings/Modules/CliffPanel.fbx";
-        const string StoneRailPath = "Assets/Art/Models/Buildings/Modules/StoneRail.fbx";
-        const string CliffRailPath = "Assets/Art/Prefabs/Exterior/CourtLayout/崖径石栏.prefab";
+        const string WallStraightPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙一_院墙/院墙直段.prefab";
+        const string WallCornerPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙一_院墙/院墙转角.prefab";
+        const string WallEndPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙一_院墙/院墙端头.prefab";
+        const string GalleryStraightPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙二_游廊/游廊直段.prefab";
+        const string GalleryCornerPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙二_游廊/游廊转角.prefab";
+        const string PlatformEdgePath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙三_台基台阶/台基边缘.prefab";
+        const string PlatformCornerPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙三_台基台阶/台基转角.prefab";
+        const string StairFlightPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙三_台基台阶/石阶直段.prefab";
+        const string CliffGateCrownPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙四_崖门冠饰/崖门冠饰.prefab";
+        const string CanalLanternPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙五_水渠石灯/水渠石灯.prefab";
+        const string CanalSectionPath = "Assets/Art/Models/建筑/通用石构模块/水渠直段.fbx";
+        const string CliffPanelPath = "Assets/Art/Models/建筑/通用石构模块/崖壁护板.fbx";
+        const string StoneRailPath = "Assets/Art/Models/建筑/通用石构模块/石栏杆.fbx";
+        const string CliffRailPath = "Assets/Art/Prefabs/外景/庭院布局/崖径石栏.prefab";
 
-        const string A1BedPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Bed.prefab";
-        const string A1OuterPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Outer.prefab";
-        const string A1InnerPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Inner.prefab";
-        const string A1PlinthPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Plinth.prefab";
-        const string A1BoxPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Box.prefab";
-        const string A1LidPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Lid.prefab";
-        const string A1StelePath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Stele.prefab";
-        const string A1BenchPath = "Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Bench.prefab";
-        const string FangyuanCopperLeafPath = "Assets/Art/Prefabs/Props/Zhunwang/CopperLeaves/方圆规印.prefab";
-        const string CanalStationPath = "Assets/Art/Prefabs/Props/FurnishCourtB/CanalMeasuringStation.prefab";
+        const string A1BedPath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_仪座.prefab";
+        const string A1OuterPath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_外环.prefab";
+        const string A1InnerPath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_内环.prefab";
+        const string A1PlinthPath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_台基.prefab";
+        const string A1BoxPath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_铜叶匣.prefab";
+        const string A1LidPath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_匣盖.prefab";
+        const string A1StelePath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_刻碑.prefab";
+        const string A1BenchPath = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_石案.prefab";
+        const string FangyuanCopperLeafPath = "Assets/Art/Prefabs/道具/准望匣/五度铜叶/方圆规印.prefab";
+        const string CanalStationPath = "Assets/Art/Prefabs/道具/庭院量水站/明渠量水测站.prefab";
 
-        const string MountainPolishPath = "Assets/Art/Prefabs/Exterior/MountainPolish/MountainPolish.prefab";
-        const string ValleyLandscapePath = "Assets/Art/Prefabs/Exterior/MountainPolish/ValleyLandscape.prefab";
-        const string SaddlePeaksPath = "Assets/Art/Prefabs/Exterior/CourtTerrain/SaddlePeaks.prefab";
-        internal const string GraniteSpirePath = "Assets/Art/Prefabs/Exterior/CourtTerrain/GraniteSpire.prefab";
-        const string ValleyCloudPath = "Assets/Art/Prefabs/Buildings/CourtyardInfill/C01/ValleyCloudBank.prefab";
-        const string PinePath = "Assets/Art/Models/Exterior/MountainPine/MountainPine.fbx";
-        const string RockPath = "Assets/Art/Models/Exterior/StrataRock/StrataRock.fbx";
-        const string DenseMeadowPath = "Assets/Art/Prefabs/Exterior/Grass/Samples/DenseMeadow.prefab";
-        const string ShortVergePath = "Assets/Art/Prefabs/Exterior/Grass/Samples/ShortVerge.prefab";
-        const string FlowerBankPath = "Assets/Art/Prefabs/Exterior/Grass/Samples/FlowerBank.prefab";
+        const string MountainPolishPath = "Assets/Art/Prefabs/外景/山体精修/山体精修组.prefab";
+        const string ValleyLandscapePath = "Assets/Art/Prefabs/外景/山体精修/山谷大地形.prefab";
+        const string SaddlePeaksPath = "Assets/Art/Prefabs/外景/庭院地形/马鞍双峰.prefab";
+        internal const string GraniteSpirePath = "Assets/Art/Prefabs/外景/庭院地形/花岗岩尖峰.prefab";
+        const string ValleyCloudPath = "Assets/Art/Prefabs/建筑/庭院补全构件/丙一_山谷云带/山谷云带团.prefab";
+        const string PinePath = "Assets/Art/Models/外景/北山松/北山松.fbx";
+        const string RockPath = "Assets/Art/Models/外景/层岩/层岩.fbx";
+        const string DenseMeadowPath = "Assets/Art/Prefabs/外景/草地/示例/茂密草甸.prefab";
+        const string ShortVergePath = "Assets/Art/Prefabs/外景/草地/示例/低矮草缘.prefab";
+        const string FlowerBankPath = "Assets/Art/Prefabs/外景/草地/示例/花畔草坡.prefab";
 
         // Blender 白盒资产 (GB01-GB15 + GB02b + GB07b)
-        const string GbDir = "Assets/Art/Models/Buildings/ThreeCourtV2Greybox/";
-        const string Gb01RetainingWallPath = GbDir + "GB01_BackMountainRetainingWall.fbx";
-        const string Gb02bRockCulvertPath = GbDir + "GB02b_RockCulvertSluiceOnly.fbx";
-        const string Gb03TerraceStairsPath = GbDir + "GB03_SteppedTerraceStairs.fbx";
-        const string Gb04WorkshopHoistPath = GbDir + "GB04_WorkshopHoistAutomatonRack.fbx";
-        const string Gb05CliffGatehousePath = GbDir + "GB05_FortifiedCliffGatehouse.fbx";
-        const string Gb06CliffSpillwayPath = GbDir + "GB06_CliffSpillway.fbx";
-        const string Gb07AqueductTroughPath = GbDir + "GB07_AqueductTroughModule.fbx";
-        const string Gb07bAqueductPortalPath = GbDir + "GB07b_AqueductWideSpanPortal.fbx";
-        internal const string Gb08HydroDriveShaftPath = GbDir + "GB08_HydroBronzeDriveShaft.fbx";
-        const string Gb09BrokenSupplyRoadPath = GbDir + "GB09_BrokenSupplyRoadSection.fbx";
-        const string Gb10CopperCornerstonePath = GbDir + "GB10_BoundaryCopperCornerstone.fbx";
-        const string Gb11TianyiDaisPath = GbDir + "GB11_TianyiDoubleTierDais.fbx";
-        const string Gb12LecternLoreBookPath = GbDir + "GB12_LecternLoreBook.fbx";
-        const string Gb13PlumbScalePlinthPath = GbDir + "GB13_PlumbScalePlinth.fbx";
-        const string Gb14FlatStoneBridgePath = GbDir + "GB14_FlatStoneCanalBridge.fbx";
-        const string Gb15BronzeSightingScopePath = GbDir + "GB15_BronzeSightingScopePost.fbx";
-        const string Gb16SunkenCanalPath = GbDir + "GB16_SunkenCanalModule.fbx";
-        const string Gb17SideDropBasinPath = GbDir + "GB17_SideDropSpoutAndBasin.fbx";
-        const string Gb18CascadeWeirPath = GbDir + "GB18_CascadeWeir3Tier.fbx";
-        const string WaterMeshDir = GbDir + "WaterMeshes/";
+        const string GbDir = "Assets/Art/Models/建筑/三进二期白盒/";
+        const string Gb01RetainingWallPath = GbDir + "白盒01_后山挡土墙.fbx";
+        const string Gb02bRockCulvertPath = GbDir + "白盒02乙_岩涵水闸.fbx";
+        const string Gb03TerraceStairsPath = GbDir + "白盒03_阶梯台地石阶.fbx";
+        const string Gb04WorkshopHoistPath = GbDir + "白盒04_工坊吊机偶架.fbx";
+        const string Gb05CliffGatehousePath = GbDir + "白盒05_崖壁关门楼.fbx";
+        const string Gb06CliffSpillwayPath = GbDir + "白盒06_崖壁溢洪槽.fbx";
+        const string Gb07AqueductTroughPath = GbDir + "白盒07_高架飞渠水槽.fbx";
+        const string Gb07bAqueductPortalPath = GbDir + "白盒07乙_飞渠跨门洞.fbx";
+        internal const string Gb08HydroDriveShaftPath = GbDir + "白盒08_水力青铜传动轴.fbx";
+        const string Gb09BrokenSupplyRoadPath = GbDir + "白盒09_残断补给道.fbx";
+        const string Gb10CopperCornerstonePath = GbDir + "白盒10_界碑铜角石.fbx";
+        const string Gb11TianyiDaisPath = GbDir + "白盒11_天仪双层台基.fbx";
+        const string Gb12LecternLoreBookPath = GbDir + "白盒12_讲台典籍架.fbx";
+        const string Gb13PlumbScalePlinthPath = GbDir + "白盒13_悬锤衡器台座.fbx";
+        const string Gb14FlatStoneBridgePath = GbDir + "白盒14_平石渡水桥.fbx";
+        const string Gb15BronzeSightingScopePath = GbDir + "白盒15_青铜瞄准望筒柱.fbx";
+        const string Gb16SunkenCanalPath = GbDir + "白盒16_下沉明渠模块.fbx";
+        const string Gb17SideDropBasinPath = GbDir + "白盒17_侧落铜嘴水盆.fbx";
+        const string Gb18CascadeWeirPath = GbDir + "白盒18_三级跌水堰.fbx";
+        const string WaterMeshDir = GbDir + "水体网格/";
 
         // Blender Phase B 减面 Hero FBX 与贴图目录
-        const string HeroDir = "Assets/Art/Models/Buildings/ThreeCourtV2Hero/";
+        const string HeroDir = "Assets/Art/Models/建筑/三进二期精模/";
         const string HeroTexturesDir = HeroDir + "Textures/";
         const string HeroMaterialsDir = HeroDir + "Materials/";
-        internal const string HeroWaterwheelPath = HeroDir + "Hero_BronzeWaterwheel.fbx";
-        const string HeroTimberCartPath = HeroDir + "Hero_TimberTransportCart.fbx";
+        internal const string HeroWaterwheelPath = HeroDir + "精模_青铜水车.fbx";
+        const string HeroTimberCartPath = HeroDir + "精模_运木独轮车.fbx";
         const string HeroHydroGearPath = HeroDir + "Hero_BronzeHydroGear.fbx";
-        internal const string HeroPlumbScalePath = HeroDir + "Hero_PlumbScalePlinth.fbx";
-        internal const string HeroSightingScopePath = HeroDir + "Hero_BronzeSightingScope.fbx";
-        const string HeroLecternStandPath = HeroDir + "Hero_LecternStand.fbx";
-        const string HeroBookCoverSpinePath = HeroDir + "Hero_BookCoverSpine.fbx";
-        internal const string HeroRationsChestPath = HeroDir + "Hero_RationsRewardChest.fbx";
+        internal const string HeroPlumbScalePath = HeroDir + "精模_悬锤衡器台座.fbx";
+        internal const string HeroSightingScopePath = HeroDir + "精模_青铜窥管望筒.fbx";
+        const string HeroLecternStandPath = HeroDir + "精模_典籍讲案.fbx";
+        const string HeroBookCoverSpinePath = HeroDir + "精模_典籍封皮书脊.fbx";
+        internal const string HeroRationsChestPath = HeroDir + "精模_干粮补给宝箱.fbx";
         const string LoreBookModulePrefabPath = "Assets/Prefabs/LoreBook/LoreBookModule.prefab";
 
         // 独立可翻页《考工图录》书页与宣纸材质资源
-        const string BookPagesDir = HeroDir + "BookPages/";
-        const string BookPageLeafPath = BookPagesDir + "BookPage_SingleLeaf.fbx";
-        const string BookPageStackLeftPath = BookPagesDir + "BookPage_StackBlock_Left.fbx";
-        const string BookPageStackRightPath = BookPagesDir + "BookPage_StackBlock_Right.fbx";
+        const string BookPagesDir = HeroDir + "书页/";
+        const string BookPageLeafPath = BookPagesDir + "单页书叶.fbx";
+        const string BookPageStackLeftPath = BookPagesDir + "左叠书页块.fbx";
+        const string BookPageStackRightPath = BookPagesDir + "右叠书页块.fbx";
         const string BookPageTexDir = BookPagesDir + "Textures/";
         const string PaperShaderPath = "Assets/Shaders/KaogongPaper.shader";
 
@@ -134,36 +134,36 @@ namespace NarutoVR.Editor
         const string MatCliffDarkPath = "Assets/Materials/Chapter01/石渠暗壁.mat";
         const string MatLimePath = "Assets/Materials/Chapter01/石灰墙.mat";
         const string MatTimberPath = "Assets/Materials/Chapter01/烟熏榆木.mat";
-        const string MatMeadowPath = "Assets/Art/Models/Exterior/CourtLayout/草甸表土.mat";
-        const string MatWaterPath = "Assets/Art/Models/Exterior/CourtLayout/庭院碧水.mat";
+        const string MatMeadowPath = "Assets/Art/Models/外景/庭院布局/草甸表土.mat";
+        const string MatWaterPath = "Assets/Art/Models/外景/庭院布局/庭院碧水.mat";
         const string MatReserveMarkPath = "Assets/Materials/Chapter01/WarmSurveyMark.mat";
-        const string MatFoundationPath = "Assets/Art/Models/Exterior/MountainPolish/FoundationStone.mat";
+        const string MatFoundationPath = "Assets/Art/Models/外景/山体精修/基座青石.mat";
         const string MatBronzePath = "Assets/Materials/Chapter01/旧铜.mat";
 
-        const string CanJiOuPath = "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_AutoLOD.prefab";
-        const string TenonedBeamPath = "Assets/Art/Models/Buildings/TenonedBeam/TenonedBeam.fbx";
-        const string PlumbSquarePath = "Assets/Art/Prefabs/Props/MeasureRoomProps/PlumbSquareBoard.prefab";
-        const string RuleRackPath = "Assets/Art/Prefabs/Props/MeasureRoomProps/GraduatedRuleRack.prefab";
-        const string WestVisePath = "Assets/Art/Prefabs/Props/FurnishWorkshopsB/WestViseAndInk.prefab";
-        const string EastGaugePath = "Assets/Art/Prefabs/Props/FurnishWorkshopsB/EastGaugeCase.prefab";
-        const string AssemblyCasePath = "Assets/Art/Prefabs/Props/FurnishWorkshopsB/AssemblyPartsCase.prefab";
-        const string PartsCabinetPath = "Assets/Art/Prefabs/Props/FurnishWorkshopsB/PartsCabinet.prefab";
-        const string AssemblySaddlePath = "Assets/Art/Prefabs/Props/FurnishWallGauges/AssemblySaddle.prefab";
+        const string CanJiOuPath = "Assets/Art/Prefabs/怪物/残机偶/残机偶_自动LOD.prefab";
+        const string TenonedBeamPath = "Assets/Art/Models/建筑/榫卯横梁/榫卯横梁.fbx";
+        const string PlumbSquarePath = "Assets/Art/Prefabs/道具/量具室道具/悬垂曲尺校准板.prefab";
+        const string RuleRackPath = "Assets/Art/Prefabs/道具/量具室道具/刻度直尺架.prefab";
+        const string WestVisePath = "Assets/Art/Prefabs/道具/考工坊柜架陈设/西台虎钳与墨斗.prefab";
+        const string EastGaugePath = "Assets/Art/Prefabs/道具/考工坊柜架陈设/东壁量具箱.prefab";
+        const string AssemblyCasePath = "Assets/Art/Prefabs/道具/考工坊柜架陈设/装配零件箱.prefab";
+        const string PartsCabinetPath = "Assets/Art/Prefabs/道具/考工坊柜架陈设/零件立柜.prefab";
+        const string AssemblySaddlePath = "Assets/Art/Prefabs/道具/墙面规尺陈设/装配鞍架.prefab";
 
         static readonly string[] ProbePaths =
         {
             HallRoofSetPath, MainRoofPath, LowWingPath, GatehousePath,
-            "Assets/Art/Prefabs/Buildings/TianyiPavilionKit/TianyiPavilionSet.prefab",
+            "Assets/Art/Prefabs/建筑/天仪阁套件/天仪阁组.prefab",
             TianyiPavilionPath, TianyiDaisPath, TianyiInstrumentPath,
-            "Assets/Art/Prefabs/Mechanisms/StarShell/StarShell.prefab", BrokenArmillaryPath,
+            "Assets/Art/Prefabs/机关/星壳天仪/星壳天仪.prefab", BrokenArmillaryPath,
             WallStraightPath, WallCornerPath, WallEndPath,
             GalleryStraightPath, GalleryCornerPath,
             PlatformEdgePath, PlatformCornerPath, StairFlightPath,
             CliffGateCrownPath, CanalLanternPath, CliffRailPath,
             CanalSectionPath, CliffPanelPath, StoneRailPath,
             A1OuterPath, A1InnerPath, A1BedPath, A1PlinthPath, A1BoxPath, A1LidPath, A1StelePath, A1BenchPath,
-            "Assets/Art/Prefabs/Exterior/CourtTerrain/CourtPlateau.prefab",
-            "Assets/Art/Prefabs/Exterior/CourtTerrain/GateSpur.prefab",
+            "Assets/Art/Prefabs/外景/庭院地形/庭院山台底座.prefab",
+            "Assets/Art/Prefabs/外景/庭院地形/仪门山肩.prefab",
             SaddlePeaksPath, GraniteSpirePath, ValleyLandscapePath, MountainPolishPath,
             ValleyCloudPath, PinePath, RockPath, DenseMeadowPath, ShortVergePath, FlowerBankPath, CanalStationPath,
             Gb01RetainingWallPath, Gb02bRockCulvertPath, Gb03TerraceStairsPath, Gb04WorkshopHoistPath,
@@ -495,10 +495,10 @@ namespace NarutoVR.Editor
             PlacePrefab(ValleyLandscapePath, parent, "ValleyLandscape · 深谷托底", new Vector3(0f, -28f, 65f), Quaternion.identity, new Vector3(3.4f, 1.15f, 3.2f));
 
             // 用 CourtPlateau / 缩小且不对称的 GateSpur + 层岩围合山肩脚部（避免平直对称方台）
-            PlacePrefab("Assets/Art/Prefabs/Exterior/CourtTerrain/CourtPlateau.prefab", parent, "主台基山脊托底_南中", new Vector3(0f, -2.0f, 64f), Quaternion.identity, new Vector3(1.48f, 2.15f, 1.45f));
-            PlacePrefab("Assets/Art/Prefabs/Exterior/CourtTerrain/CourtPlateau.prefab", parent, "主台基山脊托底_北肩", new Vector3(0f, -2.8f, 102f), Quaternion.identity, new Vector3(1.35f, 2.05f, 0.85f));
-            PlacePrefab("Assets/Art/Prefabs/Exterior/CourtTerrain/GateSpur.prefab", parent, "西崖山肩_GateSpur_W", new Vector3(-41f, -3.2f, 76f), Quaternion.Euler(0f, 96f, 0f), new Vector3(1.55f, 3.60f, 1.35f));
-            PlacePrefab("Assets/Art/Prefabs/Exterior/CourtTerrain/GateSpur.prefab", parent, "东崖山肩_GateSpur_E", new Vector3(41.5f, -3.4f, 88f), Quaternion.Euler(0f, -84f, 0f), new Vector3(1.35f, 3.60f, 1.40f));
+            PlacePrefab("Assets/Art/Prefabs/外景/庭院地形/庭院山台底座.prefab", parent, "主台基山脊托底_南中", new Vector3(0f, -2.0f, 64f), Quaternion.identity, new Vector3(1.48f, 2.15f, 1.45f));
+            PlacePrefab("Assets/Art/Prefabs/外景/庭院地形/庭院山台底座.prefab", parent, "主台基山脊托底_北肩", new Vector3(0f, -2.8f, 102f), Quaternion.identity, new Vector3(1.35f, 2.05f, 0.85f));
+            PlacePrefab("Assets/Art/Prefabs/外景/庭院地形/仪门山肩.prefab", parent, "西崖山肩_GateSpur_W", new Vector3(-41f, -3.2f, 76f), Quaternion.Euler(0f, 96f, 0f), new Vector3(1.55f, 3.60f, 1.35f));
+            PlacePrefab("Assets/Art/Prefabs/外景/庭院地形/仪门山肩.prefab", parent, "东崖山肩_GateSpur_E", new Vector3(41.5f, -3.4f, 88f), Quaternion.Euler(0f, -84f, 0f), new Vector3(1.35f, 3.60f, 1.40f));
             PlacePrefab(RockPath, parent, "西山肩护崖层岩_1", new Vector3(-45f, -2.2f, 71f), Quaternion.Euler(0f, 35f, 0f), Vector3.one * 2.8f);
             PlacePrefab(RockPath, parent, "西山肩护崖层岩_2", new Vector3(-46f, -2.5f, 82f), Quaternion.Euler(0f, -55f, 0f), Vector3.one * 2.5f);
             PlacePrefab(RockPath, parent, "东山肩护崖层岩_1", new Vector3(44.5f, -2.4f, 84f), Quaternion.Euler(0f, -30f, 0f), Vector3.one * 2.6f);
@@ -809,14 +809,14 @@ namespace NarutoVR.Editor
                 new Vector3(0f, 0.05f, -0.20f), Quaternion.identity, Vector3.one);
 
             // 5) 苏醒室与实战试炼室精品陈设（FurnishWakeTrial）
-            const string FurnishDir = "Assets/Art/Prefabs/Props/FurnishWakeTrial/";
-            PlacePrefab(FurnishDir + "WakeClothesChest.prefab", zone0Root, "WakeClothesChest",
+            const string FurnishDir = "Assets/Art/Prefabs/道具/苏醒与试炼陈设/";
+            PlacePrefab(FurnishDir + "苏醒室衣箱.prefab", zone0Root, "WakeClothesChest",
                 new Vector3(-2.95f, 0.0f, -2.50f), Quaternion.identity, Vector3.one);
-            PlacePrefab(FurnishDir + "WakeTeaStand.prefab", zone0Root, "WakeTeaStand",
+            PlacePrefab(FurnishDir + "苏醒室茶几.prefab", zone0Root, "WakeTeaStand",
                 new Vector3(-5.89f, 0.0f, -0.75f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
-            PlacePrefab(FurnishDir + "TrialSpareTargets.prefab", zone0Root, "TrialSpareTargets",
+            PlacePrefab(FurnishDir + "试炼备用靶标.prefab", zone0Root, "TrialSpareTargets",
                 new Vector3(4.80f, -0.01f, 18.53f), Quaternion.identity, Vector3.one * 1.48f);
-            PlacePrefab(FurnishDir + "TrialMendingBench.prefab", zone0Root, "TrialMendingBench",
+            PlacePrefab(FurnishDir + "试炼修械长凳.prefab", zone0Root, "TrialMendingBench",
                 new Vector3(-6.46f, -0.01f, 24.20f), Quaternion.Euler(0f, 90f, 0f), Vector3.one * 1.42f);
 
             // 6) 先秦夯土/石裙/直棂高窗围护封墙（独立容器以接受世界 Box-UV，严丝合缝包裹东西侧跨与上檐）
@@ -882,17 +882,17 @@ namespace NarutoVR.Editor
             Transform dangerBand = drill && drill.dangerBand ? drill.dangerBand : FindDeepChild(zone0Root, "后撤训练带");
 
             Material boltGlowMat = GetOrCreateZone0EmissiveMaterial(
-                "DrillBoltGlow.mat",
+                "试射校验弹外壳辉光.mat",
                 new Color(1.0f, 0.64f, 0.16f, 1f),
                 new Color(2.4f, 1.05f, 0.22f, 1f),
                 metallic: 0.15f, smoothness: 0.75f);
             Material boltCoreMat = GetOrCreateZone0EmissiveMaterial(
-                "DrillBoltCoreGlow.mat",
+                "试射校验弹核心辉光.mat",
                 new Color(1.0f, 0.92f, 0.62f, 1f),
                 new Color(3.2f, 2.20f, 0.90f, 1f),
                 metallic: 0.0f, smoothness: 0.85f);
             Material dangerMat = GetOrCreateZone0EmissiveMaterial(
-                "DrillDangerBand.mat",
+                "试射后撤警示带.mat",
                 new Color(0.92f, 0.34f, 0.14f, 1f),
                 new Color(0.85f, 0.24f, 0.06f, 1f),
                 metallic: 0.10f, smoothness: 0.35f);
@@ -1020,8 +1020,8 @@ namespace NarutoVR.Editor
             AddFriezeX(enclosure, mats, "Room1_South_Frieze", centerZ: -2.90f, minX: -6.48f, maxX: 6.48f, botY: 3.92f, topY: 4.55f);
             AddFriezeX(enclosure, mats, "Room1_NorthW_Frieze", centerZ: 10.00f, minX: -6.48f, maxX: -3.05f, botY: 3.95f, topY: 4.55f);
             AddFriezeX(enclosure, mats, "Room1_NorthE_Frieze", centerZ: 10.00f, minX: 3.05f, maxX: 6.48f, botY: 3.95f, topY: 4.55f);
-            CreateGableWall(enclosure, mats, "Zone0_Room1_SouthGable", centerZ: -2.92f, baseY: 4.48f, halfWidth: 6.48f, peakHeight: 2.25f);
-            CreateGableWall(enclosure, mats, "Zone0_Room1_NorthGable", centerZ: 10.02f, baseY: 4.48f, halfWidth: 6.48f, peakHeight: 2.25f);
+            CreateGableWall(enclosure, mats, "序章一室_南山墙", centerZ: -2.92f, baseY: 4.48f, halfWidth: 6.48f, peakHeight: 2.25f);
+            CreateGableWall(enclosure, mats, "序章一室_北山墙", centerZ: 10.02f, baseY: 4.48f, halfWidth: 6.48f, peakHeight: 2.25f);
 
             // 8米连接通廊上檐封口（过廊石砌顶 Y=3.00 -> 通廊屋檐 Y=3.68）
             AddFriezeZ(enclosure, mats, "Corridor_W_Frieze", centerX: -3.22f, minZ: 10.00f, maxZ: 18.00f, botY: 2.94f, topY: 3.68f);
@@ -1036,8 +1036,8 @@ namespace NarutoVR.Editor
             // 实战试炼室南北端上檐全幅封口 + 山墙三角封堵（彻底封死屋顶山花与外景之间的通透缝隙）
             AddFriezeX(enclosure, mats, "Room2_South_Frieze", centerZ: 18.00f, minX: -7.38f, maxX: 7.38f, botY: 3.96f, topY: 4.65f);
             AddFriezeX(enclosure, mats, "Room2_North_Frieze", centerZ: 34.20f, minX: -7.38f, maxX: 7.38f, botY: 3.98f, topY: 4.65f);
-            CreateGableWall(enclosure, mats, "Zone0_Room2_SouthGable", centerZ: 17.95f, baseY: 4.58f, halfWidth: 7.38f, peakHeight: 2.40f);
-            CreateGableWall(enclosure, mats, "Zone0_Room2_NorthGable", centerZ: 34.22f, baseY: 4.58f, halfWidth: 7.38f, peakHeight: 2.40f);
+            CreateGableWall(enclosure, mats, "序章二室_南山墙", centerZ: 17.95f, baseY: 4.58f, halfWidth: 7.38f, peakHeight: 2.40f);
+            CreateGableWall(enclosure, mats, "序章二室_北山墙", centerZ: 34.22f, baseY: 4.58f, halfWidth: 7.38f, peakHeight: 2.40f);
 
             // 先秦双排金柱 + 抬梁木构梁架（划分西次间/中明间/东次间，并保留全部玩法视线与通道）
             BuildZone0InteriorFraming(enclosure, mats, sb);
@@ -1053,8 +1053,8 @@ namespace NarutoVR.Editor
             sb.AppendLine("Zone 0 Perimeter Enclosure: Room1(X=±6.36, 4 bays, 2 clerestories), Corridor frieze, Room2(X=±7.26, 5 bays, 3 clerestories), Roof gables sealed.");
         }
 
-        const string Zone0MeshOutDir = "Assets/Art/Models/Buildings/ThreeCourtV2Greybox/Zone0Meshes/";
-        const string StonePillarBasePrefabPath = "Assets/Art/Prefabs/Buildings/ArchParts/雕石柱础.prefab";
+        const string Zone0MeshOutDir = "Assets/Art/Models/建筑/三进二期白盒/序章大厅网格/";
+        const string StonePillarBasePrefabPath = "Assets/Art/Prefabs/建筑/建筑构件/雕石柱础.prefab";
 
         static void BuildZone0InteriorFraming(Transform enclosure, Dictionary<string, Material> mats, StringBuilder sb)
         {
@@ -1271,7 +1271,7 @@ namespace NarutoVR.Editor
         static Mesh GetOrCreateOctagonalShaftMesh()
         {
             Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
-            string assetPath = Zone0MeshOutDir + "PreQinOctagonalShaft.asset";
+            string assetPath = Zone0MeshOutDir + "先秦八角立柱.asset";
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(assetPath);
             if (existing != null) return existing;
 
@@ -1390,7 +1390,7 @@ namespace NarutoVR.Editor
         static Material GetOrCreatePreQinReedMaterial(Material limeBase)
         {
             Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
-            const string ReedMatPath = Zone0MeshOutDir + "PreQinReedMat.mat";
+            const string ReedMatPath = Zone0MeshOutDir + "先秦芦苇席.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(ReedMatPath);
             if (mat == null)
             {
@@ -1408,7 +1408,7 @@ namespace NarutoVR.Editor
         static Material GetOrCreatePreQinHempCurtainMaterial(Material limeBase)
         {
             Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
-            const string HempMatPath = Zone0MeshOutDir + "PreQinHempCurtain.mat";
+            const string HempMatPath = Zone0MeshOutDir + "先秦素麻悬帷.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(HempMatPath);
             if (mat == null)
             {
@@ -1781,7 +1781,7 @@ namespace NarutoVR.Editor
         static void CreateGableWall(Transform parent, Dictionary<string, Material> mats, string meshName,
             float centerZ, float baseY, float halfWidth, float peakHeight)
         {
-            const string MeshOutDir = "Assets/Art/Models/Buildings/ThreeCourtV2Greybox/Zone0Meshes/";
+            const string MeshOutDir = "Assets/Art/Models/建筑/三进二期白盒/序章大厅网格/";
             Directory.CreateDirectory(MeshOutDir);
             const float halfT = 0.12f;
             const float tile = 1.80f;
@@ -2131,7 +2131,7 @@ namespace NarutoVR.Editor
             // 1) 背山源头高台水石堡 + GB02b 山岩涵洞 + Hero_BronzeWaterwheel (Y_base=+2.65m)
             CreateBox(parent, "背山源头石砌高台堡 (Top=+2.65m, 6.4x9.0m)", new Vector3(wx + 0.3f, 1.325f, 17.5f), new Vector3(6.4f, 2.65f, 9.0f), mats["wall"]);
             CreateBox(parent, "背山暗渠高位进水石槽 (WaterY=+4.45m)", new Vector3(wx, 4.10f, 11.2f), new Vector3(2.8f, 0.70f, 5.8f), mats["cliff"]);
-            CreateTransparentWaterRibbon(parent, "背山高位进水流面_Transparent", "WaterMesh_IntakeChute",
+            CreateTransparentWaterRibbon(parent, "背山高位进水流面_Transparent", "水体网格_高位进水槽",
                 new[] { new Vector3(wx, 4.46f, 8.6f), new Vector3(wx, 4.44f, 12.8f), new Vector3(wx, 4.38f, 16.5f), new Vector3(wx, 4.24f, 18.95f) },
                 1.76f, new[] { 0f, 0f, 0.15f, 0.65f }, new[] { 0.35f, 0.35f, 0.55f, 0.85f }, 4, mats["water"]);
 
@@ -2197,7 +2197,7 @@ namespace NarutoVR.Editor
                 aqAir[i] = 0f;
                 aqTurb[i] = (z > 84.5f && z < 86.5f) ? 0.42f : 0.16f;
             }
-            CreateTransparentWaterRibbon(aqueductRoot, "高架飞渠主水流面_Transparent", "WaterMesh_AqueductMain",
+            CreateTransparentWaterRibbon(aqueductRoot, "高架飞渠主水流面_Transparent", "水体网格_高架主飞渠",
                 aqPts, 1.56f, aqAir, aqTurb, 4, mats["water"]);
 
             // 3) 二进飞渠旁落分水嘴与沉淀池精修模块 GB17 + 透明水帘 + GB08 青铜齿轮箱 (Z=85.5)
@@ -2210,13 +2210,13 @@ namespace NarutoVR.Editor
                 float spoutX = ComputeFeatureAverageX(gb17, (pt, _) => pt.y > 2.4f);
                 if (spoutX < 0f) gb17.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             }
-            CreateTransparentWaterRibbon(gaugeGrp, "旁落铜嘴支流_Transparent", "WaterMesh_SideSpout",
+            CreateTransparentWaterRibbon(gaugeGrp, "旁落铜嘴支流_Transparent", "水体网格_侧落铜嘴支流",
                 new[] { new Vector3(15.05f, 3.82f, 85.5f), new Vector3(13.92f, 3.74f, 85.5f) },
                 0.42f, new[] { 0.25f, 0.55f }, new[] { 0.55f, 0.78f }, 2, mats["water"]);
-            CreateTransparentWaterRibbon(gaugeGrp, "旁落跌水水柱_Transparent", "WaterMesh_SideDropWaterfall",
+            CreateTransparentWaterRibbon(gaugeGrp, "旁落跌水水柱_Transparent", "水体网格_侧落水柱",
                 new[] { new Vector3(13.88f, 3.74f, 85.5f), new Vector3(13.88f, 2.48f, 85.5f), new Vector3(13.88f, 1.24f, 85.5f) },
                 0.42f, new[] { 0.95f, 1.0f, 0.90f }, new[] { 0.85f, 0.95f, 0.90f }, 3, mats["water"], doubleSided: true, fixedNormal: Vector3.left);
-            CreateTransparentWaterRibbon(gaugeGrp, "沉淀池水面_Transparent", "WaterMesh_SettlingBasin",
+            CreateTransparentWaterRibbon(gaugeGrp, "沉淀池水面_Transparent", "水体网格_沉淀池",
                 new[] { new Vector3(13.85f, 1.24f, 84.5f), new Vector3(13.85f, 1.24f, 86.5f) },
                 2.04f, new[] { 0f, 0f }, new[] { 0.32f, 0.22f }, 4, mats["water"]);
 
@@ -2230,13 +2230,13 @@ namespace NarutoVR.Editor
             }
             // 为 GB08 青铜水轮传动轴补齐直冲叶轮的分水石槽、跌水水柱与轮下水池，消除“无水空转”穿帮
             CreateBox(gaugeGrp, "GB08_水轮分水石嘴", new Vector3(14.35f, 3.62f, 88.4f), new Vector3(1.65f, 0.24f, 0.72f), mats["stone"]);
-            CreateTransparentWaterRibbon(gaugeGrp, "GB08_水轮分水支流_Transparent", "WaterMesh_HydroGearSpout",
+            CreateTransparentWaterRibbon(gaugeGrp, "GB08_水轮分水支流_Transparent", "水体网格_水轮分水支流",
                 new[] { new Vector3(15.10f, 3.82f, 88.4f), new Vector3(13.55f, 3.74f, 88.4f) },
                 0.48f, new[] { 0.25f, 0.60f }, new[] { 0.55f, 0.85f }, 2, mats["water"]);
-            CreateTransparentWaterRibbon(gaugeGrp, "GB08_冲轮跌水水柱_Transparent", "WaterMesh_HydroGearWaterfall",
+            CreateTransparentWaterRibbon(gaugeGrp, "GB08_冲轮跌水水柱_Transparent", "水体网格_水轮跌水瀑",
                 new[] { new Vector3(13.48f, 3.74f, 88.4f), new Vector3(13.36f, 2.45f, 88.4f), new Vector3(13.32f, 1.18f, 88.4f) },
                 0.48f, new[] { 0.95f, 1.0f, 0.92f }, new[] { 0.88f, 0.96f, 0.92f }, 3, mats["water"], doubleSided: true, fixedNormal: Vector3.left);
-            CreateTransparentWaterRibbon(gaugeGrp, "GB08_轮下接水池面_Transparent", "WaterMesh_HydroGearPit",
+            CreateTransparentWaterRibbon(gaugeGrp, "GB08_轮下接水池面_Transparent", "水体网格_水轮接水池",
                 new[] { new Vector3(13.30f, 1.18f, 87.3f), new Vector3(13.30f, 1.18f, 89.5f) },
                 1.80f, new[] { 0.1f, 0.1f }, new[] { 0.45f, 0.35f }, 4, mats["water"]);
             PlacePrefab(CanalStationPath, gaugeGrp, "量水测站案台 · CanalMeasuringStation",
@@ -2253,7 +2253,7 @@ namespace NarutoVR.Editor
                 float lowZ = ComputeFeatureAverageZ(gb18, (pt, _) => pt.y < 0.7f);
                 if (highZ > lowZ) gb18.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             }
-            CreateTransparentWaterRibbon(weirGrp, "三级跌水阶梯水瀑_Transparent", "WaterMesh_Cascade3Tier",
+            CreateTransparentWaterRibbon(weirGrp, "三级跌水阶梯水瀑_Transparent", "水体网格_三级跌水",
                 new[]
                 {
                     new Vector3(wx, 3.91f, 98.35f),
@@ -2287,7 +2287,7 @@ namespace NarutoVR.Editor
                 cnAir[i] = 0f;
                 cnTurb[i] = 0.14f;
             }
-            CreateTransparentWaterRibbon(canalRoot, "三进下沉明渠水面_Transparent", "WaterMesh_3rdJinCanal",
+            CreateTransparentWaterRibbon(canalRoot, "三进下沉明渠水面_Transparent", "水体网格_三进明渠",
                 cnPts, 2.02f, cnAir, cnTurb, 4, mats["water"]);
 
             // 双座 GB14 青石过水石板桥 (Z=104.5 与 Z=115.0)，挂载平滑桥面与两端顺接坡道碰撞体（消除桥头台阶卡顿）
@@ -2307,7 +2307,7 @@ namespace NarutoVR.Editor
                 float upperZ = ComputeFeatureAverageZ(gb06, (pt, mat) => (mat.Contains("water") || mat.Contains("canal")) && pt.y > 0.75f);
                 if (dropZ < upperZ) gb06.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             }
-            CreateTransparentWaterRibbon(canalRoot, "量水道北崖跌水水帘_Transparent", "WaterMesh_NorthCliffWaterfall",
+            CreateTransparentWaterRibbon(canalRoot, "量水道北崖跌水水帘_Transparent", "水体网格_北崖跌水帘",
                 new[] { new Vector3(wx, 1.56f, 134.5f), new Vector3(wx, -3.5f, 134.9f), new Vector3(wx, -10.5f, 135.2f) },
                 1.92f, new[] { 0.85f, 1.0f, 1.0f }, new[] { 0.80f, 0.95f, 1.0f }, 4, mats["water"], doubleSided: true, fixedNormal: Vector3.forward);
 
@@ -2579,8 +2579,8 @@ namespace NarutoVR.Editor
             if (!plinthBase || !plinthBase.TryGetComponent<MeshFilter>(out var mf) || !mf || !mf.sharedMesh)
                 return;
 
-            const string TrimmedPath = Zone0MeshOutDir + "Hero_PlumbScalePlinth_TrimmedBase.asset";
-            if (mf.sharedMesh.name == "Hero_PlumbScalePlinth_TrimmedBase")
+            const string TrimmedPath = Zone0MeshOutDir + "悬锤衡器台座_裁切底座.asset";
+            if (mf.sharedMesh.name == "悬锤衡器台座_裁切底座" || mf.sharedMesh.name == "Hero_PlumbScalePlinth_TrimmedBase")
                 return;
 
             Mesh src = mf.sharedMesh;
@@ -2633,7 +2633,7 @@ namespace NarutoVR.Editor
 
         static Mesh GetOrCreateTrimmedPlumbBobConeMesh(Mesh sourcePlumbMesh, float targetHeight)
         {
-            const string BobConePath = Zone0MeshOutDir + "Hero_PlumbBob_ConeOnly.asset";
+            const string BobConePath = Zone0MeshOutDir + "悬锤纯锥头.asset";
             Mesh existing = AssetDatabase.LoadAssetAtPath<Mesh>(BobConePath);
             if (existing != null)
                 return existing;
@@ -2777,14 +2777,14 @@ namespace NarutoVR.Editor
 
             // 1. 持久化 7 根骨骼蒙皮麻绳网格与 URP Lit 麻绳材质
             Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
-            const string RopeMeshPath = Zone0MeshOutDir + "PlumbRope_7Bone.asset";
+            const string RopeMeshPath = Zone0MeshOutDir + "悬锤七节骨骼绳.asset";
             Mesh ropeMesh = PlumbRopeChainDriver.BuildProceduralRopeMesh(boneCount, ropeLocalLen, radius: 0.0085f, radialSides: 8, ringsPerSegment: 2);
             if (AssetDatabase.LoadAssetAtPath<Mesh>(RopeMeshPath) != null)
                 AssetDatabase.DeleteAsset(RopeMeshPath);
             AssetDatabase.CreateAsset(ropeMesh, RopeMeshPath);
             ropeMesh = AssetDatabase.LoadAssetAtPath<Mesh>(RopeMeshPath);
 
-            Material ropeMat = GetOrCreateZone0EmissiveMaterial("PlumbHempRope.mat", new Color(0.46f, 0.37f, 0.25f, 1f), Color.black, 0.02f, 0.18f);
+            Material ropeMat = GetOrCreateZone0EmissiveMaterial("悬锤麻绳.mat", new Color(0.46f, 0.37f, 0.25f, 1f), Color.black, 0.02f, 0.18f);
 
             // 2. 创建独立绳骨容器（挂在 plumbRoot 下与 plumbBob 同级，避免父节点硬旋转覆盖 Verlet 骨骼弯折）
             var ropeRoot = new GameObject("PlumbRope_SkinnedRoot").transform;
@@ -3639,7 +3639,7 @@ namespace NarutoVR.Editor
         {
             if (!pavilionGo) return;
             Directory.CreateDirectory(Path.GetFullPath(Zone0MeshOutDir));
-            const string RoofMatPath = Zone0MeshOutDir + "TianyiSlateRoofTile.mat";
+            const string RoofMatPath = Zone0MeshOutDir + "天仪阁青石瓦.mat";
             Material slateTileMat = AssetDatabase.LoadAssetAtPath<Material>(RoofMatPath);
 
             foreach (var mr in pavilionGo.GetComponentsInChildren<MeshRenderer>(true))
@@ -3967,7 +3967,7 @@ namespace NarutoVR.Editor
                 patched.RecalculateBounds();
                 patched.RecalculateTangents();
 
-                string outPath = $"{Zone0MeshOutDir}GB11_TianyiDoubleTierDais_Patched_{mfIndex}.asset";
+                string outPath = mfIndex == 0 ? $"{Zone0MeshOutDir}白盒11_天仪台基修补块.asset" : $"{Zone0MeshOutDir}白盒11_天仪台基修补块_{mfIndex}.asset";
                 if (AssetDatabase.LoadAssetAtPath<Mesh>(outPath) != null)
                     AssetDatabase.DeleteAsset(outPath);
                 AssetDatabase.CreateAsset(patched, outPath);
@@ -4484,6 +4484,21 @@ namespace NarutoVR.Editor
             return inst;
         }
 
+        static string ToChineseHeroKey(string heroKey)
+        {
+            return heroKey switch
+            {
+                "Hero_BookCoverSpine" => "精模_典籍封皮书脊",
+                "Hero_BronzeSightingScope" => "精模_青铜窥管望筒",
+                "Hero_BronzeWaterwheel" => "精模_青铜水车",
+                "Hero_LecternStand" => "精模_典籍讲案",
+                "Hero_PlumbScalePlinth" => "精模_悬锤衡器台座",
+                "Hero_RationsRewardChest" => "精模_干粮补给宝箱",
+                "Hero_TimberTransportCart" => "精模_运木独轮车",
+                _ => heroKey
+            };
+        }
+
         static void BindHeroUrpMaterials(GameObject go, string heroKey, Material fallbackMat, bool isBronzeDefault)
         {
             Directory.CreateDirectory(HeroMaterialsDir);
@@ -4494,12 +4509,13 @@ namespace NarutoVR.Editor
                 return;
             }
 
+            string cnKey = ToChineseHeroKey(heroKey);
             var texEntries = CollectHeroTextures(heroKey);
-            string matAssetPath = HeroMaterialsDir + heroKey + "_URP.mat";
+            string matAssetPath = HeroMaterialsDir + cnKey + ".mat";
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(matAssetPath);
             if (!mat)
             {
-                mat = new Material(urpLit) { name = heroKey + "_URP" };
+                mat = new Material(urpLit) { name = cnKey };
                 AssetDatabase.CreateAsset(mat, matAssetPath);
             }
             else if (mat.shader != urpLit)
@@ -4529,7 +4545,7 @@ namespace NarutoVR.Editor
 
             if (texEntries.metallic != null)
             {
-                var unityMsTex = ConvertGltfMetallicRoughnessToUnity(texEntries.metallic, HeroMaterialsDir + heroKey + "_MetallicSmoothness.png");
+                var unityMsTex = ConvertGltfMetallicRoughnessToUnity(texEntries.metallic, HeroMaterialsDir + cnKey + "_金属光滑.png");
                 if (unityMsTex != null)
                 {
                     mat.SetTexture("_MetallicGlossMap", unityMsTex);
@@ -4567,6 +4583,7 @@ namespace NarutoVR.Editor
         {
             if (!Directory.Exists(HeroTexturesDir)) return (null, null, null, null);
             var files = Directory.GetFiles(HeroTexturesDir, "*.png", SearchOption.AllDirectories);
+            string cnKey = ToChineseHeroKey(heroKey).ToLowerInvariant();
             string shortKey = heroKey.Replace("Hero_", "").ToLowerInvariant();
             string altKey = shortKey.Contains("cart") ? "cart" : (shortKey.Contains("wheel") ? "waterwheel" : (shortKey.Contains("gear") ? "gear" : shortKey));
 
@@ -4575,14 +4592,14 @@ namespace NarutoVR.Editor
             {
                 string normPath = f.Replace('\\', '/');
                 string fn = Path.GetFileNameWithoutExtension(normPath).ToLowerInvariant();
-                if (!fn.Contains(shortKey) && !fn.Contains(altKey)) continue;
+                if (!fn.Contains(cnKey) && !fn.Contains(shortKey) && !fn.Contains(altKey)) continue;
 
                 var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(normPath);
                 if (!tex) continue;
 
-                if (fn.Contains("normal") || fn.Contains("nrm")) normal ??= tex;
-                else if (fn.Contains("metal") || fn.Contains("orm") || fn.Contains("rough")) metallic ??= tex;
-                else if (fn.Contains("_ao") || fn.Contains("occlusion")) ao ??= tex;
+                if (fn.Contains("normal") || fn.Contains("nrm") || fn.Contains("法线")) normal ??= tex;
+                else if (fn.Contains("metal") || fn.Contains("orm") || fn.Contains("rough") || fn.Contains("金属") || fn.Contains("粗糙")) metallic ??= tex;
+                else if (fn.Contains("_ao") || fn.Contains("occlusion") || fn.Contains("环境光遮蔽")) ao ??= tex;
                 else albedo ??= tex;
             }
             return (albedo, normal, metallic, ao);

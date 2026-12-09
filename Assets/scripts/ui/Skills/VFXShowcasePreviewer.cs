@@ -944,14 +944,14 @@ namespace NarutoVR.SealCombat
                 {
                     new VFXEntry {
                         title = "龙火之术 · 待吹火苗",
-                        assetPath = "Assets/Art/VFX/Skills/Prefabs/龙火待吹火苗.prefab",
+                        assetPath = "Assets/Art/VFX/技能/Prefabs/龙火待吹火苗.prefab",
                         description = "开吹隐藏火苗，停吹复现，施术结束熄灭。",
                         motion = PreviewMotion.BreathPilot,
                         spawnOffset = new Vector3(0f, 1f, 0f)
                     },
                     new VFXEntry {
                         title = "飞炎术 · 吐火成球",
-                        assetPath = "Assets/Art/VFX/Skills/Prefabs/飞炎吐火球.prefab",
+                        assetPath = "Assets/Art/VFX/技能/Prefabs/飞炎吐火球.prefab",
                         description = "按 C 慢放，观察火球撞上石板后的爆散与焦痕。",
                         motion = PreviewMotion.FlyingBreath,
                         spawnOffset = new Vector3(0f, 1f, -2.8f)
@@ -964,7 +964,7 @@ namespace NarutoVR.SealCombat
                     },
                     new VFXEntry {
                         title = "火遁·龙火之术 (火柱持续喷射)",
-                        assetPath = "Assets/Art/VFX/Skills/Prefabs/龙火定向喷流.prefab",
+                        assetPath = "Assets/Art/VFX/技能/Prefabs/龙火定向喷流.prefab",
                         description = "标准前方持续炽烈喷吐，火柱吞噬前方目标",
                         spawnOffset = new Vector3(0, 0.5f, 0), spawnScale = 1.0f
                     },
@@ -1059,7 +1059,7 @@ namespace NarutoVR.SealCombat
                     },
                     new VFXEntry {
                         title = "雷遁·雷光剑 (项目现行雷剑)",
-                        assetPath = "Assets/Art/VFX/ThunderSword/雷光剑.prefab",
+                        assetPath = "Assets/Art/VFX/雷光剑/雷光剑.prefab",
                         description = "项目内置雷剑附魔与挥砍青弧",
                         spawnOffset = new Vector3(0, 1.0f, 0), spawnScale = 1.0f
                     }
@@ -1118,7 +1118,7 @@ namespace NarutoVR.SealCombat
                     },
                     new VFXEntry {
                         title = "封印术·八卦金光阵法 (项目自制)",
-                        assetPath = "Assets/Art/VFX/Skills/Prefabs/地面阵法.prefab",
+                        assetPath = "Assets/Art/VFX/技能/Prefabs/地面阵法.prefab",
                         description = "项目自制八卦封印道家金光符文阵，绝无六芒星",
                         spawnOffset = Vector3.zero, spawnScale = 1.0f
                     }

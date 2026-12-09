@@ -32,12 +32,12 @@ namespace NarutoVR.Editor
         const string DonorScenePath = "Assets/Scene/Chapter01_Courtyard.unity";
         const string DefaultPlayerPath = "Assets/ScriptableObjects/玩家定义配置/默认玩家.asset";
         const string EnemyCatalogPath = "Assets/ScriptableObjects/敌人目录配置/本关怪物目录.asset";
-        const string ToolBeltPrefabPath = "Assets/Art/Prefabs/Props/ShenShangToolBelt/ChapterToolBelt.prefab";
-        const string ZhunwangPrefabPath = "Assets/Art/Prefabs/Props/Zhunwang/ButtonSplit/Zhunwang_ButtonSplit.prefab";
-        const string RationPouchPrefabPath = "Assets/Art/Prefabs/Props/TravelRation/TravelRationPouch.prefab";
+        const string ToolBeltPrefabPath = "Assets/Art/Prefabs/道具/参商工具带/腰间工坊工具带.prefab";
+        const string ZhunwangPrefabPath = "Assets/Art/Prefabs/道具/准望匣/分体按键款/准望匣_分体按键.prefab";
+        const string RationPouchPrefabPath = "Assets/Art/Prefabs/道具/行旅干粮袋/行旅干粮袋.prefab";
         const string PineInkPrefabPath = "Assets/Prefabs/Items/PineInkItem.prefab";
         const string PineInkRecoveryPath = "Assets/ScriptableObjects/物品效果配置/醒神松墨回度力.asset";
-        const string StakePrefabPath = "Assets/Samples/ToolBeltItems/ChapterStakeGraybox.prefab";
+        const string StakePrefabPath = "Assets/Art/Prefabs/道具/定律铜橛/定律铜橛.prefab";
 
         public static InstalledPlayerRig Install(
             Scene targetScene,

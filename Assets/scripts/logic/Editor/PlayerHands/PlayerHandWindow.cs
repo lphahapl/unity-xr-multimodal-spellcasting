@@ -22,21 +22,22 @@ namespace NarutoVR.Editor
         void OnEnable()
         {
             if (!master) SetSide(right);
-            string side=right ? "Right" : "Left";
-            if (!body) body=Load<Material>(ModelsArt+side+"Hand.mat");
-            if (!end) end=Load<Material>(ModelsArt+side+"Cuff.mat");
-            if (!profile) profile=Load<WatchMountProfile>(ModelsArt+"ZhunwangFit.asset");
-            if (!leftPrefab) leftPrefab=Load<GameObject>(PrefabsArt+"PlayerLeftHand.prefab");
-            if (!rightPrefab) rightPrefab=Load<GameObject>(PrefabsArt+"PlayerRightHand.prefab");
+            string sideCn = right ? "右" : "左";
+            if (!body) body=Load<Material>(ModelsArt+sideCn+"手.mat");
+            if (!end) end=Load<Material>(ModelsArt+sideCn+"手袖口.mat");
+            if (!profile) profile=Load<WatchMountProfile>(ModelsArt+"准望匣佩戴适配.asset");
+            if (!leftPrefab) leftPrefab=Load<GameObject>(PrefabsArt+"玩家左手.prefab");
+            if (!rightPrefab) rightPrefab=Load<GameObject>(PrefabsArt+"玩家右手.prefab");
         }
         void SetSide(bool useRight)
         {
             right=useRight;
             string side=right?"Right":"Left";
+            string sideCn=right?"右":"左";
             master=Load<GameObject>(PlayerHandRig.Master(side));
-            model=Load<GameObject>(ModelsArt+"Player"+side+"Hand.fbx");
-            body=Load<Material>(ModelsArt+side+"Hand.mat");
-            end=Load<Material>(ModelsArt+side+"Cuff.mat");
+            model=Load<GameObject>(ModelsArt+"玩家"+sideCn+"手.fbx");
+            body=Load<Material>(ModelsArt+sideCn+"手.mat");
+            end=Load<Material>(ModelsArt+sideCn+"手袖口.mat");
             report=null;
         }
         static T Field<T>(string name,T value) where T:UnityEngine.Object =>
@@ -63,7 +64,8 @@ namespace NarutoVR.Editor
             });
             if (GUILayout.Button("生成玩家手 Prefab…")) Run(()=>{
                 string side=PlayerHandRig.Side(master);
-                string path=EditorUtility.SaveFilePanelInProject("保存玩家手","Player"+side+"Hand","prefab","选择输出位置",PrefabsArt.TrimEnd('/'));
+                string sideCn=side=="Left" ? "左" : "右";
+                string path=EditorUtility.SaveFilePanelInProject("保存玩家手","玩家"+sideCn+"手","prefab","选择输出位置",PrefabsArt.TrimEnd('/'));
                 if (string.IsNullOrEmpty(path)) return "已取消";
                 var prefab=PlayerHandAssembly.Build(master,model,body,end,profile,path);
                 if (side=="Left") leftPrefab=prefab; else rightPrefab=prefab;

@@ -21,7 +21,7 @@ namespace NarutoVR.SealCombat.Editor
             float capacity = shield.capacity;
             using var player = new EnemyAttackChecks.RpgFixture(origin, "buff.zi", "buff.voice", "shield.left");
             var objects = new List<GameObject>();
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Monsters/ZhiHuoCanJi/ZhiHuoCanJi_Enemy.prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/怪物/炙火残机/炙火残机_敌人预制体.prefab");
             var clock = typeof(LinearRpgController).GetProperty(nameof(LinearRpgController.GameTime));
             void TimeAt(double now) => clock.SetValue(player.Controller, now);
             EnemyController Shooter(Vector3 offset)

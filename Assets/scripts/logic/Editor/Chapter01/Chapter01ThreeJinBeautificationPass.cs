@@ -17,37 +17,37 @@ namespace NarutoVR.Editor
     /// </summary>
     public static class Chapter01ThreeJinBeautificationPass
     {
-        const string ExteriorTaobaoRoot = "Assets/Art/Models/Exterior/Taobao/";
-        const string BuildingsTaobaoRoot = "Assets/Art/Models/Buildings/TaobaoArch/";
-        const string PropsTaobaoRoot = "Assets/Art/Models/Props/TaobaoProps/";
+        const string ExteriorTaobaoRoot = "Assets/Art/Models/外景/淘宝精修/";
+        const string BuildingsTaobaoRoot = "Assets/Art/Models/建筑/淘宝建筑构件/";
+        const string PropsTaobaoRoot = "Assets/Art/Models/道具/淘宝道具/";
         const string TexArchDir = BuildingsTaobaoRoot + "Textures/";
-        const string TexTreesDir = ExteriorTaobaoRoot + "Textures/Trees/";
+        const string TexTreesDir = ExteriorTaobaoRoot + "Textures/树木植被/";
         const string TexPropsDir = PropsTaobaoRoot + "Textures/";
-        const string TexRuinsDir = ExteriorTaobaoRoot + "Textures/Ruins/";
-        const string TexWtDir = ExteriorTaobaoRoot + "Textures/WindTemple/";
+        const string TexRuinsDir = ExteriorTaobaoRoot + "Textures/界外残垣/";
+        const string TexWtDir = ExteriorTaobaoRoot + "Textures/风神庙/";
         const string MatDir = ExteriorTaobaoRoot + "Materials/";
         const string MeshesDir = ExteriorTaobaoRoot + "Meshes/";
-        const string ModelsPropsDir = PropsTaobaoRoot + "Models/Props/";
-        const string ModelsRuinsDir = ExteriorTaobaoRoot + "Models/Ruins/";
-        const string ModelsFurnDir = PropsTaobaoRoot + "Models/Furniture/";
-        const string ModelsTreesDir = ExteriorTaobaoRoot + "Models/Trees/";
+        const string ModelsPropsDir = PropsTaobaoRoot + "Models/道具/";
+        const string ModelsRuinsDir = ExteriorTaobaoRoot + "Models/界外残垣/";
+        const string ModelsFurnDir = PropsTaobaoRoot + "Models/家具案几/";
+        const string ModelsTreesDir = ExteriorTaobaoRoot + "Models/树木植被/";
         const string ModelsArchDir = BuildingsTaobaoRoot + "Models/";
-        const string ModelsRocksDir = ExteriorTaobaoRoot + "Models/Rocks/";
+        const string ModelsRocksDir = ExteriorTaobaoRoot + "Models/山岩碎石/";
 
         static string PrefabAssetPath(string prefabSubPath)
         {
             if (prefabSubPath.StartsWith("树木植被/", StringComparison.Ordinal))
-                return "Assets/Art/Prefabs/Exterior/Trees/" + prefabSubPath.Substring("树木植被/".Length) + ".prefab";
+                return "Assets/Art/Prefabs/外景/树木植被/" + prefabSubPath.Substring("树木植被/".Length) + ".prefab";
             if (prefabSubPath.StartsWith("山岩碎石/", StringComparison.Ordinal))
-                return "Assets/Art/Prefabs/Exterior/Rocks/" + prefabSubPath.Substring("山岩碎石/".Length) + ".prefab";
+                return "Assets/Art/Prefabs/外景/山岩碎石/" + prefabSubPath.Substring("山岩碎石/".Length) + ".prefab";
             if (prefabSubPath.StartsWith("界外残垣/", StringComparison.Ordinal))
-                return "Assets/Art/Prefabs/Exterior/Ruins/" + prefabSubPath.Substring("界外残垣/".Length) + ".prefab";
+                return "Assets/Art/Prefabs/外景/界外残垣/" + prefabSubPath.Substring("界外残垣/".Length) + ".prefab";
             if (prefabSubPath.StartsWith("建筑构件/", StringComparison.Ordinal))
-                return "Assets/Art/Prefabs/Buildings/ArchParts/" + prefabSubPath.Substring("建筑构件/".Length) + ".prefab";
+                return "Assets/Art/Prefabs/建筑/建筑构件/" + prefabSubPath.Substring("建筑构件/".Length) + ".prefab";
             if (prefabSubPath.StartsWith("工坊道具/", StringComparison.Ordinal))
-                return "Assets/Art/Prefabs/Props/WorkshopProps/" + prefabSubPath.Substring("工坊道具/".Length) + ".prefab";
+                return "Assets/Art/Prefabs/道具/工坊道具/" + prefabSubPath.Substring("工坊道具/".Length) + ".prefab";
             if (prefabSubPath.StartsWith("家具案几/", StringComparison.Ordinal))
-                return "Assets/Art/Prefabs/Props/Furniture/" + prefabSubPath.Substring("家具案几/".Length) + ".prefab";
+                return "Assets/Art/Prefabs/道具/家具案几/" + prefabSubPath.Substring("家具案几/".Length) + ".prefab";
             throw new ArgumentException("Unknown beautify prefab category: " + prefabSubPath, nameof(prefabSubPath));
         }
 
@@ -62,43 +62,43 @@ namespace NarutoVR.Editor
             // 1. 为既有白盒核心无贴图/缺法线材质补齐先秦 PBR 贴图（1K）
             ApplyPbrTextures(
                 LoadMat(ExistingMatDir + "青灰石.mat"),
-                TexArchDir + "T_PreQin_SlateAshlar_D.png",
-                TexArchDir + "T_PreQin_SlateAshlar_N.png",
+                TexArchDir + "先秦青灰石砌_颜色.png",
+                TexArchDir + "先秦青灰石砌_法线.png",
                 new Color(0.84f, 0.87f, 0.89f, 1f), metallic: 0.0f, smoothness: 0.24f, bumpScale: 0.85f);
 
             ApplyPbrTextures(
                 LoadMat(ExistingMatDir + "石渠暗壁.mat"),
-                TexArchDir + "T_PreQin_CliffDarkStone_D.png",
-                TexArchDir + "T_PreQin_CliffDarkStone_N.png",
+                TexArchDir + "先秦石渠暗壁_颜色.png",
+                TexArchDir + "先秦石渠暗壁_法线.png",
                 new Color(0.76f, 0.80f, 0.83f, 1f), metallic: 0.0f, smoothness: 0.20f, bumpScale: 0.90f);
 
             ApplyPbrTextures(
                 LoadMat(ExistingMatDir + "烟熏榆木.mat"),
-                TexArchDir + "T_PreQin_SmokedElm_D.png",
-                TexArchDir + "T_PreQin_SmokedElm_N.png",
+                TexArchDir + "先秦烟熏榆木_颜色.png",
+                TexArchDir + "先秦烟熏榆木_法线.png",
                 new Color(0.88f, 0.84f, 0.80f, 1f), metallic: 0.0f, smoothness: 0.22f, bumpScale: 0.80f);
 
             ApplyPbrTextures(
                 LoadMat(ExistingMatDir + "旧铜.mat"),
-                TexArchDir + "T_PreQin_AgedBronze_D.png",
-                TexArchDir + "T_PreQin_AgedBronze_N.png",
+                TexArchDir + "先秦旧铜_颜色.png",
+                TexArchDir + "先秦旧铜_法线.png",
                 new Color(0.95f, 0.92f, 0.88f, 1f), metallic: 0.62f, smoothness: 0.40f, bumpScale: 0.65f);
 
             ApplyPbrTextures(
                 LoadMat(ExistingMatDir + "石灰墙.mat"),
-                TexArchDir + "T_PreQin_RammedLimeWall_D.png",
-                TexArchDir + "T_PreQin_RammedLimeWall_N.png",
+                TexArchDir + "先秦夯土白灰墙_颜色.png",
+                TexArchDir + "先秦夯土白灰墙_法线.png",
                 new Color(0.92f, 0.90f, 0.86f, 1f), metallic: 0.0f, smoothness: 0.14f, bumpScale: 0.55f);
 
-            ApplyNormalOnly(LoadMat(ExistingMatDir + "CourtyardStone.mat"), TexArchDir + "T_CourtyardStone_N.png", 0.75f);
-            ApplyNormalOnly(LoadMat(ExistingMatDir + "WorkshopPaving.mat"), TexArchDir + "T_WorkshopPaving_N.png", 0.75f);
-            ApplyNormalOnly(LoadMat(ExistingMatDir + "WorkshopStoneWall.mat"), TexArchDir + "T_WorkshopStoneWall_N.png", 0.75f);
+            ApplyNormalOnly(LoadMat(ExistingMatDir + "CourtyardStone.mat"), TexArchDir + "庭院青石_法线.png", 0.75f);
+            ApplyNormalOnly(LoadMat(ExistingMatDir + "WorkshopPaving.mat"), TexArchDir + "工坊铺地石_法线.png", 0.75f);
+            ApplyNormalOnly(LoadMat(ExistingMatDir + "WorkshopStoneWall.mat"), TexArchDir + "工坊石墙_法线.png", 0.75f);
 
             // 1b. 统一地面石材与草甸基色及贴图平铺倍率（消除暖褐/冷灰拼块冲突与 2x18 拉伸）
             HarmonizeGroundMaterial(LoadMat(ExistingMatDir + "CourtyardStone.mat"), new Color(0.80f, 0.83f, 0.85f, 1f), smoothness: 0.20f);
             HarmonizeGroundMaterial(LoadMat(ExistingMatDir + "WorkshopPaving.mat"), new Color(0.74f, 0.77f, 0.80f, 1f), smoothness: 0.20f);
-            HarmonizeGroundMaterial(LoadMat("Assets/Art/Models/Exterior/CourtLayout/草甸表土.mat"), new Color(0.62f, 0.69f, 0.54f, 1f), smoothness: 0.12f, resetTextureScale: true);
-            HarmonizeGroundMaterial(LoadMat("Assets/Art/Models/Exterior/MountainPolish/FoundationStone.mat"), new Color(0.58f, 0.62f, 0.65f, 1f), smoothness: 0.18f, resetTextureScale: true);
+            HarmonizeGroundMaterial(LoadMat("Assets/Art/Models/外景/庭院布局/草甸表土.mat"), new Color(0.62f, 0.69f, 0.54f, 1f), smoothness: 0.12f, resetTextureScale: true);
+            HarmonizeGroundMaterial(LoadMat("Assets/Art/Models/外景/山体精修/基座青石.mat"), new Color(0.58f, 0.62f, 0.65f, 1f), smoothness: 0.18f, resetTextureScale: true);
 
             AssetDatabase.SaveAssets();
         }
@@ -176,43 +176,43 @@ namespace NarutoVR.Editor
             var dict = new Dictionary<string, Material>
             {
                 // 风之寺建筑/山岩先秦调色材质
-                ["wt_balustrade"] = EnsureUrpLitMat(MatDir + "Mat_WT_Balustrade.mat", urpLit,
-                    TexWtDir + "T_WT_Balustrade_D.png", TexWtDir + "T_WT_Balustrade_N.png",
+                ["wt_balustrade"] = EnsureUrpLitMat(MatDir + "淘宝_雕花石栏杆.mat", urpLit,
+                    TexWtDir + "风神庙_石栏杆_颜色.png", TexWtDir + "风神庙_石栏杆_法线.png",
                     new Color(0.88f, 0.91f, 0.93f, 1f), metallic: 0.0f, smoothness: 0.22f, bumpScale: 0.90f),
-                ["wt_wall"] = EnsureUrpLitMat(MatDir + "Mat_WT_WallMasonry.mat", urpLit,
-                    TexWtDir + "T_WT_WallMasonry_D.png", TexWtDir + "T_WT_WallMasonry_N.png",
+                ["wt_wall"] = EnsureUrpLitMat(MatDir + "淘宝_石墙砌体.mat", urpLit,
+                    TexWtDir + "风神庙_石墙_颜色.png", TexWtDir + "风神庙_石墙_法线.png",
                     new Color(0.88f, 0.90f, 0.92f, 1f), metallic: 0.0f, smoothness: 0.20f, bumpScale: 0.95f),
-                ["wt_stairs"] = EnsureUrpLitMat(MatDir + "Mat_WT_StairStone.mat", urpLit,
-                    TexWtDir + "T_WT_StairStone_D.png", TexWtDir + "T_WT_StairStone_N.png",
+                ["wt_stairs"] = EnsureUrpLitMat(MatDir + "淘宝_花岗岩台阶.mat", urpLit,
+                    TexWtDir + "风神庙_台阶_颜色.png", TexWtDir + "风神庙_台阶_法线.png",
                     new Color(0.88f, 0.91f, 0.93f, 1f), metallic: 0.0f, smoothness: 0.20f, bumpScale: 0.90f),
-                ["wt_pillar"] = EnsureUrpLitMat(MatDir + "Mat_WT_PillarStone.mat", urpLit,
-                    TexWtDir + "T_WT_PillarStone_D.png", TexWtDir + "T_WT_PillarStone_N.png",
+                ["wt_pillar"] = EnsureUrpLitMat(MatDir + "淘宝_雕石柱础.mat", urpLit,
+                    TexWtDir + "风神庙_柱础_颜色.png", TexWtDir + "风神庙_柱础_法线.png",
                     new Color(0.88f, 0.91f, 0.93f, 1f), metallic: 0.0f, smoothness: 0.22f, bumpScale: 0.90f),
-                ["wt_rock"] = EnsureUrpLitMat(MatDir + "Mat_WT_CliffRock.mat", urpLit,
-                    TexWtDir + "T_WT_CliffRock_D.png", TexWtDir + "T_WT_CliffRock_N.png",
+                ["wt_rock"] = EnsureUrpLitMat(MatDir + "淘宝_风化崖岩.mat", urpLit,
+                    TexWtDir + "风神庙_崖岩_颜色.png", TexWtDir + "风神庙_崖岩_法线.png",
                     new Color(0.84f, 0.89f, 0.92f, 1f), metallic: 0.0f, smoothness: 0.18f, bumpScale: 1.0f),
-                ["wt_debris"] = EnsureUrpLitMat(MatDir + "Mat_WT_Debris.mat", urpLit,
-                    TexWtDir + "T_WT_Debris_D.png", TexWtDir + "T_WT_Debris_N.png",
+                ["wt_debris"] = EnsureUrpLitMat(MatDir + "淘宝_山崖碎石.mat", urpLit,
+                    TexWtDir + "风神庙_碎石_颜色.png", TexWtDir + "风神庙_碎石_法线.png",
                     new Color(0.86f, 0.90f, 0.92f, 1f), metallic: 0.0f, smoothness: 0.16f, bumpScale: 0.90f),
 
                 // 工坊与遗迹道具材质
-                ["props01"] = EnsureUrpLitMat(MatDir + "Mat_PreQin_Props01.mat", urpLit,
-                    TexPropsDir + "T_PreQin_Props01_D.png", TexPropsDir + "T_PreQin_Props01_N.png",
+                ["props01"] = EnsureUrpLitMat(MatDir + "淘宝_先秦木麻杂物一.mat", urpLit,
+                    TexPropsDir + "先秦木麻杂物一_颜色.png", TexPropsDir + "先秦木麻杂物一_法线.png",
                     Color.white, metallic: 0.05f, smoothness: 0.22f, bumpScale: 0.85f),
-                ["props06"] = EnsureUrpLitMat(MatDir + "Mat_PreQin_Props06.mat", urpLit,
-                    TexPropsDir + "T_PreQin_Props06_D.png", TexPropsDir + "T_PreQin_Props06_N.png",
+                ["props06"] = EnsureUrpLitMat(MatDir + "淘宝_先秦粗木栅.mat", urpLit,
+                    TexPropsDir + "先秦粗木栅_颜色.png", TexPropsDir + "先秦粗木栅_法线.png",
                     Color.white, metallic: 0.0f, smoothness: 0.20f, bumpScale: 0.85f),
-                ["props08"] = EnsureUrpLitMat(MatDir + "Mat_PreQin_Props08.mat", urpLit,
-                    TexPropsDir + "T_PreQin_Props08_D.png", TexPropsDir + "T_PreQin_Props08_N.png",
+                ["props08"] = EnsureUrpLitMat(MatDir + "淘宝_先秦原木梁材.mat", urpLit,
+                    TexPropsDir + "先秦原木梁材_颜色.png", TexPropsDir + "先秦原木梁材_法线.png",
                     Color.white, metallic: 0.0f, smoothness: 0.20f, bumpScale: 0.85f),
-                ["well"] = EnsureUrpLitMat(MatDir + "Mat_PreQin_Well.mat", urpLit,
-                    TexPropsDir + "T_PreQin_Well_D.png", TexPropsDir + "T_PreQin_Well_N.png",
+                ["well"] = EnsureUrpLitMat(MatDir + "淘宝_先秦青石水井.mat", urpLit,
+                    TexPropsDir + "先秦青石水井_颜色.png", TexPropsDir + "先秦青石水井_法线.png",
                     Color.white, metallic: 0.0f, smoothness: 0.20f, bumpScale: 0.85f),
-                ["pottery"] = EnsureUrpLitMat(MatDir + "Mat_PreQin_GreyPottery.mat", urpLit,
-                    TexPropsDir + "T_PreQin_GreyPottery_D.png", TexPropsDir + "T_PreQin_GreyPottery_N.png",
+                ["pottery"] = EnsureUrpLitMat(MatDir + "淘宝_先秦灰陶.mat", urpLit,
+                    TexPropsDir + "先秦灰陶_颜色.png", TexPropsDir + "先秦灰陶_法线.png",
                     new Color(0.90f, 0.91f, 0.90f, 1f), metallic: 0.0f, smoothness: 0.16f, bumpScale: 0.85f),
-                ["ruins"] = EnsureUrpLitMat(MatDir + "Mat_PreQin_RuinStone.mat", urpLit,
-                    TexRuinsDir + "T_PreQin_RuinStone_D.png", TexRuinsDir + "T_PreQin_RuinStone_N.png",
+                ["ruins"] = EnsureUrpLitMat(MatDir + "淘宝_先秦残垣石块.mat", urpLit,
+                    TexRuinsDir + "先秦残垣石_颜色.png", TexRuinsDir + "先秦残垣石_法线.png",
                     new Color(0.92f, 0.94f, 0.95f, 1f), metallic: 0.0f, smoothness: 0.22f, bumpScale: 0.95f),
                 ["bronze"] = palette["bronze"],
                 ["timber"] = palette["timber"],
@@ -220,23 +220,23 @@ namespace NarutoVR.Editor
                 ["slate"] = palette["slate"],
                 ["wall"] = palette["wall"],
                 ["lime"] = palette["lime"],
-                ["hemp"] = EnsureUrpLitMat(MatDir + "Mat_PreQin_HempCloth.mat", urpLit,
-                    TexPropsDir + "T_PreQin_HempCloth_D.png", TexPropsDir + "T_PreQin_HempCloth_N.png",
+                ["hemp"] = EnsureUrpLitMat(MatDir + "淘宝_先秦粗麻布.mat", urpLit,
+                    TexPropsDir + "先秦素麻_颜色.png", TexPropsDir + "先秦素麻_法线.png",
                     new Color(0.95f, 0.94f, 0.90f, 1f), metallic: 0.0f, smoothness: 0.06f, bumpScale: 0.45f),
                 ["workshop_baked"] = EnsureWorkshopBakedRoofMat(),
 
                 // 北山松与冷杉（Simple Lit + Alpha Clip）
-                ["pine_bark"] = EnsureUrpLitMat(MatDir + "Mat_MountainPine_Bark.mat", urpSimple,
-                    TexTreesDir + "T_MountainPine_Bark_D.png", TexTreesDir + "T_MountainPine_Bark_N.png",
+                ["pine_bark"] = EnsureUrpLitMat(MatDir + "淘宝_北山松树皮.mat", urpSimple,
+                    TexTreesDir + "北山松树皮_颜色.png", TexTreesDir + "北山松树皮_法线.png",
                     Color.white, metallic: 0.0f, smoothness: 0.10f, bumpScale: 0.80f),
-                ["pine_leaves"] = EnsureUrpCutoutFoliageMat(MatDir + "Mat_MountainPine_Leaves.mat", urpSimple,
-                    TexTreesDir + "T_MountainPine_Leaves_D.png", TexTreesDir + "T_MountainPine_Leaves_N.png",
+                ["pine_leaves"] = EnsureUrpCutoutFoliageMat(MatDir + "淘宝_北山松松针.mat", urpSimple,
+                    TexTreesDir + "北山松松针_颜色.png", TexTreesDir + "北山松松针_法线.png",
                     new Color(0.92f, 0.96f, 0.92f, 1f), cutoff: 0.38f),
-                ["fir_bark"] = EnsureUrpLitMat(MatDir + "Mat_CliffFir_Bark.mat", urpSimple,
-                    TexTreesDir + "T_CliffFir_Bark_D.png", TexTreesDir + "T_CliffFir_Bark_N.png",
+                ["fir_bark"] = EnsureUrpLitMat(MatDir + "淘宝_崖壁冷杉树皮.mat", urpSimple,
+                    TexTreesDir + "崖壁冷杉树皮_颜色.png", TexTreesDir + "崖壁冷杉树皮_法线.png",
                     Color.white, metallic: 0.0f, smoothness: 0.10f, bumpScale: 0.80f),
-                ["fir_leaves"] = EnsureUrpCutoutFoliageMat(MatDir + "Mat_CliffFir_Leaves.mat", urpSimple,
-                    TexTreesDir + "T_CliffFir_Leaves_D.png", TexTreesDir + "T_CliffFir_Leaves_N.png",
+                ["fir_leaves"] = EnsureUrpCutoutFoliageMat(MatDir + "淘宝_崖壁冷杉松针.mat", urpSimple,
+                    TexTreesDir + "崖壁冷杉松针_颜色.png", TexTreesDir + "崖壁冷杉松针_法线.png",
                     new Color(0.90f, 0.94f, 0.90f, 1f), cutoff: 0.38f),
             };
 
@@ -263,13 +263,17 @@ namespace NarutoVR.Editor
 
             void Register(string key, string fbxDir, string prefabSubPath, Material[] mats, bool standUprightWall = false)
             {
-                var p = BuildSingleChinesePrefab(fbxDir + key + ".fbx", prefabSubPath, mats, standUprightWall, namedSlotLookup);
+                int slash = prefabSubPath.IndexOf('/');
+                string fbxName = slash >= 0 ? prefabSubPath.Substring(slash + 1) : prefabSubPath;
+                var p = BuildSingleChinesePrefab(fbxDir + fbxName + ".fbx", prefabSubPath, mats, standUprightWall, namedSlotLookup);
                 if (p) prefabs[key] = p;
             }
 
             void RegisterTree(string key, string prefabSubPath, Material barkMat, Material leafMat)
             {
-                var p = BuildTreeChinesePrefab(ModelsTreesDir + key + ".fbx", prefabSubPath, barkMat, leafMat);
+                int slash = prefabSubPath.IndexOf('/');
+                string fbxName = slash >= 0 ? prefabSubPath.Substring(slash + 1) : prefabSubPath;
+                var p = BuildTreeChinesePrefab(ModelsTreesDir + fbxName + ".fbx", prefabSubPath, barkMat, leafMat);
                 if (p) prefabs[key] = p;
             }
 
@@ -482,8 +486,8 @@ namespace NarutoVR.Editor
             prefabs.TryGetValue("PreQin_RibbedRoof_CliffGate", out var cliffRoofPrefab);
             prefabs.TryGetValue("WT_AqueductPier", out var aqueductPierPrefab);
             prefabs.TryGetValue("WT_CliffFaceMassif", out var cliffMassifPrefab);
-            var courtLowWingPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Buildings/CourtArchitecture/CourtLowWing/CourtLowWing.prefab");
-            var lampFlameVfxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/VFX/Skills/Prefabs/龙火待吹火苗.prefab");
+            var courtLowWingPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/建筑/庭院建筑/庭院低厢/庭院低厢.prefab");
+            var lampFlameVfxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/VFX/技能/Prefabs/龙火待吹火苗.prefab");
             sharedMats.TryGetValue("timber", out var timberMat);
 
             // 收集全部根节点下所有子节点，避免 GetComponentsInChildren 覆盖列表
@@ -1602,8 +1606,8 @@ namespace NarutoVR.Editor
                 TexArchDir,
                 TexPropsDir,
                 ExteriorTaobaoRoot + "Textures/",
-                "Assets/Art/Models/Buildings/CourtyardWorkshop/Textures/",
-                "Assets/Art/Models/Buildings/CourtArchitecture/"
+                "Assets/Art/Models/建筑/庭院考工坊/Textures/",
+                "Assets/Art/Models/建筑/庭院建筑/"
             })
             {
                 if (!Directory.Exists(texRoot)) continue;
@@ -1800,7 +1804,7 @@ namespace NarutoVR.Editor
 
         static Material EnsureWorkshopBakedRoofMat()
         {
-            var mat = LoadMat("Assets/Art/Models/Buildings/CourtyardWorkshop/Workshop_Baked.mat");
+            var mat = LoadMat("Assets/Art/Models/建筑/庭院考工坊/考工坊_烘焙.mat");
             if (!mat) return null;
             if (mat.HasProperty("_Smoothness") && mat.GetFloat("_Smoothness") > 0.28f)
             {
@@ -1853,7 +1857,7 @@ namespace NarutoVR.Editor
 
         static void HarmonizeGalleryRoofMaterials(Scene scene)
         {
-            const string HarmMatPath = MatDir + "Mat_PreQin_GalleryHarmonized.mat";
+            const string HarmMatPath = MatDir + "淘宝_先秦游廊调和石.mat";
             var cache = new Dictionary<Material, Material>();
 
             foreach (var root in scene.GetRootGameObjects())

@@ -61,7 +61,8 @@ namespace NarutoVR.Editor
             TrackedAvatarArms.Arm arm,bool left,string path)
         {
             string side=left?"Left":"Right";
-            var v2=AssetDatabase.LoadAssetAtPath<GameObject>(PlayerHandRig.PrefabsArt+"Player"+side+"Hand.prefab");
+            string sideCn=left?"左":"右";
+            var v2=AssetDatabase.LoadAssetAtPath<GameObject>(PlayerHandRig.PrefabsArt+"玩家"+sideCn+"手.prefab");
             var src=v2.GetComponentInChildren<SkinnedMeshRenderer>(true);
             var wrist=arm.targets[0];
             Vector3 wristAxis=(wrist.position-(arm.targets[4].position+arm.targets[13].position)*.5f).normalized;
@@ -101,7 +102,7 @@ namespace NarutoVR.Editor
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             AssetDatabase.AddObjectToAsset(mesh,path);
-            var mat=new Material(AssetDatabase.LoadAssetAtPath<Material>(PlayerHandRig.ModelsArt+side+"Cuff.mat"))
+            var mat=new Material(AssetDatabase.LoadAssetAtPath<Material>(PlayerHandRig.ModelsArt+sideCn+"手袖口.mat"))
                 {name=side+"SleeveCloth"};
             mat.DisableKeyword("_FOREARM_FADE");mat.SetFloat("_ForearmFade",0);
             AssetDatabase.AddObjectToAsset(mat,path);

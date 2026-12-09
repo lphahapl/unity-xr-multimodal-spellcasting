@@ -40,10 +40,10 @@ namespace NarutoVR.SealCombat.Editor
             var feedback = controller.GetComponentInChildren<RpgInteractionFeedback>(true);
             if (!feedback) feedback = PresentationGroup(controller).AddComponent<RpgInteractionFeedback>();
             feedback.controller = controller;
-            const string marks = "Assets/Art/VFX/NavigationMarks/";
-            if (!feedback.restingMark) feedback.restingMark = AssetDatabase.LoadAssetAtPath<Material>(marks + "SurveyCompassIdle.mat");
-            if (!feedback.explorationMark) feedback.explorationMark = AssetDatabase.LoadAssetAtPath<Material>(marks + "SurveyCompass.mat");
-            if (!feedback.combatMark) feedback.combatMark = AssetDatabase.LoadAssetAtPath<Material>(marks + "SurveyCompass.mat");
+            const string marks = "Assets/Art/VFX/导引地标/";
+            if (!feedback.restingMark) feedback.restingMark = AssetDatabase.LoadAssetAtPath<Material>(marks + "勘测罗盘待机.mat");
+            if (!feedback.explorationMark) feedback.explorationMark = AssetDatabase.LoadAssetAtPath<Material>(marks + "勘测罗盘.mat");
+            if (!feedback.combatMark) feedback.combatMark = AssetDatabase.LoadAssetAtPath<Material>(marks + "勘测罗盘.mat");
             foreach (var skill in controller.skills.catalog.skills)
             {
                 if (!skill || !(skill.effectDefinition is ProjectileEffectDefinition projectile)) continue;

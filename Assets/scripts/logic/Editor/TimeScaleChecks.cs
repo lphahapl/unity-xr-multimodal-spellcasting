@@ -262,7 +262,7 @@ namespace NarutoVR.SealCombat.Editor
             try
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                    "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_Enemy.prefab");
+                    "Assets/Art/Prefabs/怪物/残机偶/残机偶_敌人预制体.prefab");
                 Assert(prefab != null, "缺少 CanJiOu_Enemy.prefab");
 
                 var enemyGo = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);

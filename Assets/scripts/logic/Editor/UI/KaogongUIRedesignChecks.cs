@@ -159,7 +159,7 @@ namespace NarutoVR.SealCombat.Editor
                 }
 
                 // 校验准望匣实物展示控件（ZhunwangWristDisplay）字体锐度与倒下玉牌底框
-                var zhunwangPrefab = AssetDatabase.LoadAssetAtPath<ZhunwangWristDisplay>("Assets/Art/Prefabs/Props/Zhunwang/ButtonSplit/Zhunwang_ButtonSplit.prefab");
+                var zhunwangPrefab = AssetDatabase.LoadAssetAtPath<ZhunwangWristDisplay>("Assets/Art/Prefabs/道具/准望匣/分体按键款/准望匣_分体按键.prefab");
                 Check(zhunwangPrefab != null, "未找到 Zhunwang_ButtonSplit.prefab");
                 var zhunwangInstance = UnityEngine.Object.Instantiate(zhunwangPrefab);
                 try

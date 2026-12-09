@@ -22,7 +22,7 @@ namespace NarutoVR.SealCombat.Editor
         public const string Log = "Logs/enemy-pooling-20261104";
         public const string CatalogPath = "Assets/ScriptableObjects/敌人目录配置/本关怪物目录.asset";
         public const string DefinitionPath = "Assets/ScriptableObjects/敌人定义配置/残机偶.asset";
-        public const string PrefabPath = "Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_Room.prefab";
+        public const string PrefabPath = "Assets/Art/Prefabs/怪物/残机偶/残机偶_房间预制体.prefab";
         static T[] Components<T>(Scene scene) where T : Component => scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<T>(true)).ToArray();
         public static string Configure()
         {
@@ -82,7 +82,7 @@ namespace NarutoVR.SealCombat.Editor
             schema.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackTogether;
             var entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(PrefabPath), group);
             entry.address = "enemies/canjiou"; entry.SetLabel("EnemyPrefab", true, true);
-            settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID("Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_AutoLOD.prefab"), group).address = "models/canjiou-patrol";
+            settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID("Assets/Art/Prefabs/怪物/残机偶/残机偶_自动LOD.prefab"), group).address = "models/canjiou-patrol";
             EditorUtility.SetDirty(group); EditorUtility.SetDirty(schema);
         }
 

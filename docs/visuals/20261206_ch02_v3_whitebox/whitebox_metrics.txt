@@ -1,4 +1,5 @@
-=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report (2026-12-07 14:13:25 +08:00) ===
+=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report (2026-12-09 11:00:17 +08:00) ===
+Ensured Layer 1 Explore FlowNodeSOs (x3) and ContainerConfigSO (二章校石坪补给箱.asset).
 Cloned Assets/Scene/Chapter02_SuspendedPath.unity -> Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity cleanly.
 Opened passage: deactivated 'UpperLandingRail_LOD0' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
 Opened passage: deactivated 'UpperLandingRail_LOD1' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
@@ -36,22 +37,26 @@ CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/Gorge_LOD1' bounds=
 CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/Gorge_LOD2' bounds=Center: (35.60, -109.45, 24.00), Extents: (1280.00, 339.45, 1280.00)
 CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/PineStands' bounds=Center: (342.87, -114.96, -113.82), Extents: (622.10, 254.77, 391.98)
 CLIFF_CHECK Summary: bossArenaOverlaps=0, valleyFlowOverlaps=3
-Built Zone 1: Pure Open-Air Upper Left Platform (18x14m @ X=1.88..19.88, Z=25..39, Y=80m).
+Installed & wired ChapterPineInkSupply on player '二章 · 玩家与工坊校准' (pocket=Receiver).
+Built Zone 1: Formal Layer1 Explore Platform (24x22m @ X=1.88..25.88, Z=25..47, Y=80m) with PBR stone/cliff mats, interactive Stele, and Qianjun Stone->Chest puzzle.
 Built Zone 2: Sunlit CooldownStake @ (18.5,0,45.2) + 15x16m Open East Platform + Seated Mohist Room @ (44,0,62.5).
 Generated & persisted V8 Mesh 'V3_FunnelFloorMesh': 8979 verts, 5152 tris -> Assets/Materials/Chapter02V3Whitebox/V3_FunnelFloorMesh.asset
 Generated & persisted V8 Mesh 'V3_ValleyCanyonMesh': 8979 verts, 9676 tris -> Assets/Materials/Chapter02V3Whitebox/V3_ValleyCanyonMesh.asset
 Built Zone 3 (V8): Elongated 78m Slim Funnel Plaza (13.2-15.2m neck -> 38.4m Boss mouth) with open cave doorways.
 Built Dual Walkable Rock Caves off slim neck: South Survey Cave (t=0.32) & North 【封印符】 Shrine Cave (t=0.54).
-Ensured Taiyi URP Lit PBR material: Assets/Art/Models/Monsters/TaiyiFuhengOu/Mat_TaiyiFuhengOu.mat (base=True, ms=True, norm=True)
+Ensured Taiyi URP Lit PBR material: Assets/Art/Models/怪物/太一负衡偶/太一负衡偶本体.mat (base=True, ms=True, norm=True)
 Instantiated real rigged Boss 'TaiyiFuhengOu_Rigged.fbx': nativeH=2.18m -> scale=2.75, worldH=6.00m, facing=+X funnel.
 Built Zone 4 (V8): Concept-Art Octagonal Boss Exam Arena w/ Patina Bronze Pavilions, 3 Chain Weights, 3 Trapezoidal Pedestals & 6.0m TaiyiFuhengOu Boss.
 Preserved existing grounded rooftop enemy post: F1 · 锻造房/ForgeRoofPost (skipped duplicate stand-in).
 Preserved existing grounded rooftop enemy post: F2 · 炭棚/ShedRoofPost (skipped duplicate stand-in).
 Enemy Formations (V8.2, no red floor discs, roof dedup): Layer1=3, Layer2 Elite=(23.50, 0.00, 52.00) (scale=1.38) + Existing Roof1/Roof2, Layer3 Neck Melee=(59.70, -79.95, 31.12) + Ranged=(40.85, -79.95, 38.66).
-Shader Audit [V3_Whitebox_Only] (PASS): renderers=715, slots=726, null=0, error=0, Standard/Legacy=0
-Shader Audit [Whole_Scene] (PASS): renderers=996, slots=1283, null=0, error=0, Standard/Legacy=0
+Shader Audit [V3_Whitebox_Only] (PASS): renderers=809, slots=832, null=0, error=0, Standard/Legacy=0
+Shader Audit [Whole_Scene] (PASS): renderers=1090, slots=1389, null=0, error=0, Standard/Legacy=0
 Walkability [PASS] 01_Upper_Altar_EastEntry: expectedY=80.00, hit=80.00 (探索平台_主石面)
-Walkability [PASS] 01_Upper_Explore_Center: expectedY=80.00, hit=80.00 (探索平台_主石面)
+Walkability [PASS] 01_Upper_Explore_EntryPath: expectedY=80.00, hit=80.00 (探索平台_主石面)
+Walkability [PASS] 01_Upper_Explore_SouthWalk: expectedY=80.00, hit=80.00 (探索平台_主石面)
+Walkability [PASS] 01_Upper_Explore_EastOverlook: expectedY=80.00, hit=80.00 (探索平台_主石面)
+Walkability [PASS] 01_Upper_Explore_NorthYard: expectedY=80.00, hit=80.00 (探索平台_主石面)
 Walkability [PASS] 02_Workshop_CooldownStake: expectedY=0.00, hit=0.00 (工坊院场 · 地面与崖基)
 Walkability [PASS] 02_Mid_EastPlatform_OpenDeck: expectedY=0.00, hit=0.00 (东扩平台_主石台)
 Walkability [PASS] 02_MohistRoom_OpenFloor: expectedY=0.12, hit=0.12 (秘室踏阶基座)
@@ -71,7 +76,8 @@ Walkability [PASS] 04_Boss_Arena_Center: expectedY=-79.95, hit=-79.94 (谷底漏
 Walkability [PASS] 04_Boss_Arena_SouthWing: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
 Walkability [PASS] 04_Boss_Arena_NorthWing: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
 Walkability [PASS] 04_Boss_Arena_WestBehind: expectedY=-79.95, hit=-79.94 (谷底漏斗广场_石面)
-Walkability Summary: 21/21 waypoints grounded.
+Walkability Summary: 24/24 waypoints grounded.
+PreSave Chest '千钧锁匣_考工补给箱': requiredFlows.Length=1, first=Flow_Ch02_Layer1_PinningStoneCleared
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\01_overview_vertical.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\02_upper_left_exploration.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\03_upper_altar_to_left_entry.png
@@ -84,3 +90,5 @@ Rendered: docs/visuals/20261206_ch02_v3_whitebox\09_boss_gate_to_arena_vista.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\10_ch02_layer1_topdown.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\11_ch02_layer2_topdown.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\12_valley_caves_and_puppets.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\13_upper_explore_expanded_overview.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\14_ch02_layer1_explore_detail_topdown.png

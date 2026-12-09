@@ -122,7 +122,7 @@ namespace NarutoVR.SealCombat.Editor
                     if (node != other && Vector3.Distance(node.floorPosition, other.floorPosition) <= 3.65f && ClearPath(node.floorPosition, other.floorPosition, rpg)) node.neighbors.Add(other);
                 EditorUtility.SetDirty(node);
             }
-            var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Monsters/CanJiOu/CanJiOu_Enemy.prefab");
+            var enemyPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/怪物/残机偶/残机偶_敌人预制体.prefab");
             var enemyGo = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab, root);
             enemyGo.name = "房间敌人 · 进入后唤醒"; enemyGo.transform.SetPositionAndRotation(new Vector3(0, -.03f, 29), Quaternion.Euler(0, 180, 0));
             var enemy = enemyGo.GetComponent<EnemyController>(); enemy.target = rpg.locomotion.head;

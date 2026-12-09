@@ -7,8 +7,8 @@ namespace NarutoVR.SealCombat.Editor
     /// <summary>只创建天空专属目录中缺失的材质；重复执行不会覆盖已经调好的材质，也不操作场景。</summary>
     public static class ThinCloudSkyAssets
     {
-        public const string Root = "Assets/Art/Models/Exterior/Skybox";
-        public const string TexturePath = Root + "/CirrusDensity.png";
+        public const string Root = "Assets/Art/Models/外景/天空盒";
+        public const string TexturePath = Root + "/卷云密度图.png";
 
         [MenuItem("Tools/NarutoVR/环境/创建缺失的天空材质")]
         public static void CreateMissing()

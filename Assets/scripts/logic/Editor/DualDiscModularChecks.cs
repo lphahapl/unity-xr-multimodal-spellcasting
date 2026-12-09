@@ -652,8 +652,8 @@ namespace NarutoVR.SealCombat.Editor
         static GameObject CreateRealScaleDiscPuzzle(LinearRpgController rpg, out ConcentricDiscPuzzleInteractable puzzle)
         {
             var root = new GameObject("RealScaleDiscAltar");
-            GameObject outerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Outer.prefab");
-            GameObject innerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/Mechanisms/ConcentricGauge/A1_Inner.prefab");
+            GameObject outerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/机关/同心规仪/同心规仪_外环.prefab");
+            GameObject innerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/机关/同心规仪/同心规仪_内环.prefab");
             Assert(outerPrefab != null && innerPrefab != null, "缺少 A1_Outer.prefab 或 A1_Inner.prefab");
 
             var outerDisc = (GameObject)PrefabUtility.InstantiatePrefab(outerPrefab, root.transform);

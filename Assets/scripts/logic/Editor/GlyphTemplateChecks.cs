@@ -10,8 +10,8 @@ namespace NarutoVR.SealCombat.Editor
 {
     public static class GlyphTemplateChecks
     {
-        const string AssetPath = "Assets/Art/Glyphs/Qianjun.asset";
-        const string StoryAssetPath = "Assets/Art/Glyphs/SquareRule.asset";
+        const string AssetPath = "Assets/Art/Glyphs/千钧符.asset";
+        const string StoryAssetPath = "Assets/Art/Glyphs/方圆规矩符.asset";
 
         [MenuItem("Tools/考工律度/墨规笔/验证画符模板")]
         public static void Run()

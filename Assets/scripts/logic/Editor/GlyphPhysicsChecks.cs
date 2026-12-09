@@ -579,7 +579,7 @@ namespace NarutoVR.SealCombat.Editor
 
         static void CheckQianjunAssetReachAndBasketDistance(Scene scene, Action<bool, string> check)
         {
-            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<QianjunEffectDefinition>("Assets/Art/Glyphs/QianjunTether.asset");
+            var asset = UnityEditor.AssetDatabase.LoadAssetAtPath<QianjunEffectDefinition>("Assets/Art/Glyphs/千钧牵引配置.asset");
             check(asset != null && asset.reach >= 22f && asset.lateralForceGain >= 150f &&
                 asset.forceGain <= 150f && asset.tetherHorizontalDamping >= 10f,
                 "QianjunTether.asset 应覆盖22m射程并配置平衡前后与左右横移及阻尼");

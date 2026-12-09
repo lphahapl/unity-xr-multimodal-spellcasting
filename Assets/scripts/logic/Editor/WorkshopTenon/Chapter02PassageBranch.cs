@@ -31,8 +31,8 @@ namespace NarutoVR.SealCombat.Editor
             var lesson = transforms.Select(t => t.GetComponent<Chapter02BridgeEquipment>()).Single(o => o);
             var floor = transforms.Single(t => t.name == "天堑台 · 战斗地面");
             var repaired = lesson.repairedDeck.transform;
-            var passage = Asset<GlyphTemplate>(GlyphDir + "Passage.asset");
-            var weight = Asset<GlyphTemplate>(GlyphDir + "Qianjun.asset");
+            var passage = Asset<GlyphTemplate>(GlyphDir + "通渡符.asset");
+            var weight = Asset<GlyphTemplate>(GlyphDir + "千钧符.asset");
             if (!(lesson.drawingStage is Chapter02PassageStage bridgeStage) || bridgeStage.passage != passage || lesson.glyph.penRoot != lesson.equipment.pen.transform)
                 throw new InvalidOperationException("请先核对主断桥通路符与正式墨规笔的引用。");
             var existing = transforms.Select(t => t.GetComponent<PassageGlyphAnchor>()).Where(a => a).ToArray();
@@ -47,8 +47,8 @@ namespace NarutoVR.SealCombat.Editor
                 return false;
             }
 
-            var socket = Asset<GameObject>(GlyphDir + "PassageBankSocket.prefab");
-            var stone = Asset<Material>("Assets/Art/Models/Exterior/MountainPolish/FoundationStone.mat");
+            var socket = Asset<GameObject>(GlyphDir + "通渡崖岸符槽.prefab");
+            var stone = Asset<Material>("Assets/Art/Models/外景/山体精修/基座青石.mat");
             var ledge = floor.GetComponents<BoxCollider>().Single(c => c.size.x > 25 && c.size.z > 18);
             // Local -X is the open north edge of the altar. The encounter entrance lies further south.
             var lip = ledge.center + new Vector3(-ledge.size.x * .5f, ledge.size.y * .5f, 3.40f);

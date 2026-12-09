@@ -10,9 +10,9 @@ namespace NarutoVR.Editor
 {
     public static class GrassSampleBaker
     {
-        private const string GrassFolder = "Assets/Art/Models/Exterior/Grass";
-        private const string SampleFolder = GrassFolder + "/Samples";
-        private const string SamplePrefabFolder = "Assets/Art/Prefabs/Exterior/Grass/Samples";
+        private const string GrassFolder = "Assets/Art/Models/外景/草地";
+        private const string SampleFolder = GrassFolder + "/示例";
+        private const string SamplePrefabFolder = "Assets/Art/Prefabs/外景/草地/示例";
 
         [MenuItem("NarutoVR/Environment/Rebuild Grass Samples")]
         public static void Rebuild()
@@ -24,14 +24,14 @@ namespace NarutoVR.Editor
             var preview = EditorSceneManager.NewPreviewScene();
             try
             {
-                var soft = WindMaterial("SoftWind", .015f);
-                var breeze = WindMaterial("MeadowWind", .025f);
-                Bake(preview, "ShortVerge", 483, 8, 6, 2.6f, 1.05f, 0f, soft,
+                var soft = WindMaterial("微风草韵", .015f);
+                var breeze = WindMaterial("草甸风摆", .025f);
+                Bake(preview, "低矮草缘", 483, 8, 6, 2.6f, 1.05f, 0f, soft,
                     new GrassPatchMesh.Shape(.56f, 1.12f, 1.20f, 2, new Color(.19f, .245f, .102f)), null);
-                Bake(preview, "DenseMeadow", 532, 7, 6, 2.10f, 2.10f, 0f, breeze,
+                Bake(preview, "茂密草甸", 532, 7, 6, 2.10f, 2.10f, 0f, breeze,
                     new GrassPatchMesh.Shape(1.02f, 1.62f, 1.34f, 3, new Color(.192f, .275f, .105f),
                         flowerHeight: 1.14f, footSpread: 5f), Scatter(715, 10, 8, 2.10f, 2.10f, 0f), 5, 12, 16, 27, 36);
-                Bake(preview, "FlowerBank", 624, 8, 6, 2.70f, 1.25f, .25f, breeze,
+                Bake(preview, "花畔草坡", 624, 8, 6, 2.70f, 1.25f, .25f, breeze,
                     new GrassPatchMesh.Shape(1.12f, 1.03f, .92f, 3, new Color(.115f, .235f, .15f),
                         flowerHeight: 1.35f, bloomSize: 1.35f), null, 9, 10, 17, 18, 26, 21, 22, 29, 30, 37);
                 AssetDatabase.SaveAssets();
@@ -48,7 +48,7 @@ namespace NarutoVR.Editor
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!material)
             {
-                var source = AssetDatabase.LoadAssetAtPath<Material>(GrassFolder + "/OpeningGrass.mat");
+                var source = AssetDatabase.LoadAssetAtPath<Material>(GrassFolder + "/序章草地.mat");
                 if (!source) throw new InvalidOperationException("Opening grass material is missing.");
                 material = new Material(source) { name = name };
                 AssetDatabase.CreateAsset(material, path);

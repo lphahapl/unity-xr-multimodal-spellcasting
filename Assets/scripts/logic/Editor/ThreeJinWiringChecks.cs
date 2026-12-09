@@ -23,11 +23,11 @@ namespace NarutoVR.SealCombat.Editor
     {
         const string ReportPath = "Logs/threejin-wiring-checks.txt";
 
-        const string HeroPlumbScalePath = "Assets/Art/Models/Buildings/ThreeCourtV2Hero/Hero_PlumbScalePlinth.fbx";
-        const string HeroRationsChestPath = "Assets/Art/Models/Buildings/ThreeCourtV2Hero/Hero_RationsRewardChest.fbx";
-        const string HeroWaterwheelPath = "Assets/Art/Models/Buildings/ThreeCourtV2Hero/Hero_BronzeWaterwheel.fbx";
-        const string Gb08DriveShaftPath = "Assets/Art/Models/Buildings/ThreeCourtV2Greybox/GB08_HydroBronzeDriveShaft.fbx";
-        const string HeroSightingScopePath = "Assets/Art/Models/Buildings/ThreeCourtV2Hero/Hero_BronzeSightingScope.fbx";
+        const string HeroPlumbScalePath = "Assets/Art/Models/建筑/三进二期精模/精模_悬锤衡器台座.fbx";
+        const string HeroRationsChestPath = "Assets/Art/Models/建筑/三进二期精模/精模_干粮补给宝箱.fbx";
+        const string HeroWaterwheelPath = "Assets/Art/Models/建筑/三进二期精模/精模_青铜水车.fbx";
+        const string Gb08DriveShaftPath = "Assets/Art/Models/建筑/三进二期白盒/白盒08_水力青铜传动轴.fbx";
+        const string HeroSightingScopePath = "Assets/Art/Models/建筑/三进二期精模/精模_青铜窥管望筒.fbx";
 
         const string DefaultWoodAudioPath = "Assets/ScriptableObjects/交互音频配置/默认木器交互音.asset";
         const string VistaConfigPath = "Assets/ScriptableObjects/观景配置/三进折光观景配置.asset";

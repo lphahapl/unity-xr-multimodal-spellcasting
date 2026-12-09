@@ -10,7 +10,7 @@ namespace NarutoVR.Editor
 {
     public static class CanalReflectionBaker
     {
-        private const string CourtFolder = "Assets/Art/Models/Exterior/CourtLayout/";
+        private const string CourtFolder = "Assets/Art/Models/外景/庭院布局/";
         private const int Size = 128;
 
         [MenuItem("NarutoVR/Environment/Bake Canal Gauge Reflection")]
@@ -27,17 +27,17 @@ namespace NarutoVR.Editor
                 if (!mesh) throw new InvalidOperationException("Missing canal mesh: " + path);
                 return filters.Single(filter => filter.sharedMesh == mesh).GetComponent<Renderer>();
             }
-            var gauge = Surface(courtyard ? CourtFolder + "CourtGaugeChannel.asset" : "Assets/Meshes/Chapter01/CanalRibbon.asset");
+            var gauge = Surface(courtyard ? CourtFolder + "庭院量水渠.asset" : "Assets/Meshes/Chapter01/CanalRibbon.asset");
             var surfaces = courtyard ? new[] { gauge, Surface(CourtFolder + "入庭明渠水面.asset") } : new[] { gauge };
             var hidden = surfaces.Select(s => s.forceRenderingOff).ToArray();
             try
             {
                 foreach (var surface in surfaces) surface.forceRenderingOff = true;
                 Capture(gauge.transform.TransformPoint(new Vector3(.54f, .39f, 52.6f)), courtyard
-                    ? CourtFolder + "CourtGaugeReflection.asset" : "Assets/Materials/Chapter01/CanalGaugeReflection.asset");
+                    ? CourtFolder + "庭院量水渠倒影探针.asset" : "Assets/Materials/Chapter01/CanalGaugeReflection.asset");
                 if (courtyard)
                     Capture(surfaces[1].transform.TransformPoint(new Vector3(.539f, .39f, 5.575f)),
-                        CourtFolder + "CourtChannelReflection.asset");
+                        CourtFolder + "庭院明渠倒影探针.asset");
                 AssetDatabase.SaveAssets();
             }
             finally

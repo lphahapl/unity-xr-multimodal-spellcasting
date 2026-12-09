@@ -12,7 +12,7 @@ namespace NarutoVR.SealCombat.Editor
     public static class ChapterStakeInstaller
     {
         public const string ScenePath="Assets/Scene/Chapter02_SuspendedPath.unity";
-        public const string PrefabPath="Assets/Samples/ToolBeltItems/ChapterStakeGraybox.prefab";
+        public const string PrefabPath="Assets/Art/Prefabs/道具/定律铜橛/定律铜橛.prefab";
 
         [MenuItem("NarutoVR/第二章/接入定律铜橛领取入口")]
         public static void ConfigureActive() => Configure(SceneManager.GetActiveScene());

@@ -86,7 +86,7 @@ namespace NarutoVR.SealCombat.Editor
         internal static void BindApprovedPen(GlyphPenController pen)
         {
             if (pen.penRoot && pen.nib) return;
-            const string path = "Assets/Art/Prefabs/Props/MoGuiPen/MoGuiPen.prefab";
+            const string path = "Assets/Art/Prefabs/道具/墨规笔/墨规笔.prefab";
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (!asset || !asset.transform.Find("Nib"))
                 throw new InvalidOperationException("正式墨规笔或笔尖资源缺失：" + path);
@@ -105,26 +105,26 @@ namespace NarutoVR.SealCombat.Editor
             if (!AssetDatabase.IsValidFolder(AssetFolder))
                 AssetDatabase.CreateFolder("Assets/Art", "Glyphs");
 
-            var qianjun = Asset<GlyphTemplate>("Qianjun", template =>
+            var qianjun = Asset<GlyphTemplate>("千钧符", template =>
             {
                 template.symbolId = "glyph.qianjun";
                 template.displayName = "千钧符";
                 SetDefaultFeedback(template);
-                template.effect = Asset<QianjunEffectDefinition>("QianjunTether", null);
+                template.effect = Asset<QianjunEffectDefinition>("千钧牵引配置", null);
                 template.SetShape(
                     new[] { new Vector2(-.85f, .85f), new Vector2(.85f, .85f) },
                     new[] { new Vector2(0, .85f), new Vector2(0, -.2f) },
                     new[] { new Vector2(-.29f, -.2f), new Vector2(.29f, -.2f), new Vector2(.59f, -.85f),
                         new Vector2(-.59f, -.85f), new Vector2(-.29f, -.2f) });
             });
-            var square = Asset<GlyphTemplate>("SquareRule", template =>
+            var square = Asset<GlyphTemplate>("方圆规矩符", template =>
             {
                 template.symbolId = "glyph.square-rule";
                 template.displayName = "方直之矩";
                 SetDefaultFeedback(template);
                 template.SetShape(new[] { new Vector2(-.8f, .8f), new Vector2(-.8f, -.8f), new Vector2(.8f, -.8f) });
             });
-            var stage = Asset<RpgStageDefinition>("WorkshopStage", definition =>
+            var stage = Asset<RpgStageDefinition>("工坊关卡配置", definition =>
             {
                 definition.stageId = "glyph.workshop";
                 definition.displayName = "墨规笔试验场";
@@ -181,7 +181,7 @@ namespace NarutoVR.SealCombat.Editor
             }
 
             var stone = Required<Material>("Assets/Materials/Chapter01/CourtyardStone.mat");
-            var bronze = Required<Material>("Assets/Art/Models/Mechanisms/ConcentricGauge/Bronze/CG_A1_Bronze.mat");
+            var bronze = Required<Material>("Assets/Art/Models/机关/同心规仪/青铜/同心规仪_青铜.mat");
             var gold = GuideMaterial();
             var font = Required<Font>("Assets/SealLab/Resources/Fonts/NotoSansCJKsc-Regular.otf");
             AddStone(lab.transform, "自由镇石", new Vector3(-.55f, .36f, 1.92f), Vector3.zero, stone);
@@ -308,14 +308,14 @@ namespace NarutoVR.SealCombat.Editor
 
         static void SetDefaultFeedback(GlyphTemplate template)
         {
-            template.completionVfx = Required<GameObject>(AssetFolder + "/GlyphGoldDust.prefab")
+            template.completionVfx = Required<GameObject>(AssetFolder + "/画符金尘.prefab")
                 .GetComponent<ParticleSystem>();
-            template.completionSfx = Required<AudioClip>("Assets/Art/VFX/Skills/SealConfirmation/LvChime.wav");
+            template.completionSfx = Required<AudioClip>("Assets/Art/VFX/技能/结印确认/律印磬音.wav");
         }
 
         static Material GuideMaterial()
         {
-            const string path = AssetFolder + "/GuideInk.mat";
+            const string path = AssetFolder + "/导引墨线.mat";
             var previous = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (previous) return previous;
             var material = new Material(Shader.Find("Universal Render Pipeline/Unlit"))
