@@ -1,5 +1,6 @@
 using System;
 using NarutoVR.SealCombat.Events;
+using NarutoVR.SealCombat.UI;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -422,7 +423,7 @@ namespace NarutoVR.SealCombat.Rpg
 
                     float horiz = Vector3.Dot(delta, basis.right);
                     float vert = delta.y;
-                    float speed = Mathf.Max(1f, config.manualDragSpeedDegPerMeter);
+                    float speed = Mathf.Max(1f, config.manualDragSpeedDegPerMeter * GameSettingsService.VistaTurnSensitivity);
 
                     ManualYawOffset = Mathf.Clamp(ManualYawOffset + horiz * speed, -config.manualYawLimit, config.manualYawLimit);
                     ManualPitchOffset = Mathf.Clamp(ManualPitchOffset + vert * speed, -config.manualPitchLimit, config.manualPitchLimit);
@@ -692,15 +693,15 @@ namespace NarutoVR.SealCombat.Rpg
 
             vistaGuideCanvasGo = new GameObject("折光观景·操作指引HUD");
             vistaGuideCanvasGo.transform.SetParent(head, false);
-            vistaGuideCanvasGo.transform.localPosition = new Vector3(0f, -0.24f, 0.96f);
-            vistaGuideCanvasGo.transform.localRotation = Quaternion.identity;
-            vistaGuideCanvasGo.transform.localScale = Vector3.one * 0.00072f;
+            vistaGuideCanvasGo.transform.localPosition = new Vector3(0.32f, 0.23f, 0.98f);
+            vistaGuideCanvasGo.transform.localRotation = Quaternion.Euler(-6f, 14f, 0f);
+            vistaGuideCanvasGo.transform.localScale = Vector3.one * 0.00058f;
 
             var canvas = vistaGuideCanvasGo.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.sortingOrder = 120;
             var rt = canvas.GetComponent<RectTransform>();
-            rt.sizeDelta = new Vector2(900f, 180f);
+            rt.sizeDelta = new Vector2(760f, 175f);
 
             var bgGo = new GameObject("GuideBg", typeof(RectTransform), typeof(Image));
             bgGo.transform.SetParent(vistaGuideCanvasGo.transform, false);

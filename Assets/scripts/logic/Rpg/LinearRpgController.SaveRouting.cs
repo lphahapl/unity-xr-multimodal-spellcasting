@@ -17,11 +17,14 @@ namespace NarutoVR.SealCombat.Rpg
 
     public sealed partial class LinearRpgController
     {
-        const string AwakeningScene = "Assets/Scene/Chapter01_Awakening.unity";
-        const string CourtyardScene = "Assets/Scene/Chapter01_Courtyard.unity";
-        const string SuspendedScene = "Assets/Scene/Chapter02_SuspendedPath.unity";
-        const string FirstSlot = "kaogong-chapter01-v2.json";
-        const string SecondSlot = "chapter02-suspended-path.json";
+        const string AwakeningScene = CampaignSceneCatalog.LegacyAwakeningScene;
+        const string CourtyardScene = CampaignSceneCatalog.LegacyCourtyardScene;
+        const string SuspendedScene = CampaignSceneCatalog.LegacySuspendedScene;
+        const string ThreeJinScene = CampaignSceneCatalog.Chapter01ScenePath;
+        const string SuspendedV3Scene = CampaignSceneCatalog.Chapter02ScenePath;
+        const string FirstSlot = CampaignSceneCatalog.LegacyChapter01SaveFile;
+        const string ThreeJinSlot = CampaignSceneCatalog.Chapter01SaveFile;
+        const string SecondSlot = CampaignSceneCatalog.Chapter02SaveFile;
 
         sealed class SaveLocation
         {
@@ -50,12 +53,7 @@ namespace NarutoVR.SealCombat.Rpg
             inTransit = null;
         }
 
-        static string SlotForScene(string path) => path switch
-        {
-            AwakeningScene or CourtyardScene => FirstSlot,
-            SuspendedScene => SecondSlot,
-            _ => null
-        };
+        static string SlotForScene(string path) => CampaignSceneCatalog.SlotFileForScene(path);
 
         bool OwnsCampaignSlot => SlotForScene(gameObject.scene.path) == saveFileName && !string.IsNullOrEmpty(saveFileName);
         bool AcceptsLocalSaveLocation(RpgProgressData progress) => !OwnsCampaignSlot || AcceptsSlot(progress, saveFileName);
@@ -79,9 +77,12 @@ namespace NarutoVR.SealCombat.Rpg
                 return FindCheckpoint(snapshot.checkpointId) ? gameObject.scene.path : null;
             if (slot == SecondSlot)
                 return snapshot.checkpointId is "CH02_ENTRANCE" or "CH02_BRIDGE_DRAW" or "CH02_A_MIDDLE"
-                    or "CH02_HUB" or "CH02_B_VALLEY" ? SuspendedScene : null;
+                    or "CH02_HUB" or "CH02_B_VALLEY"
+                    ? (gameObject.scene.path == SuspendedV3Scene ? SuspendedV3Scene : SuspendedScene) : null;
             if (snapshot.checkpointId is not ("courtyard.0.0" or "approach.0.12" or "room.2.5" or
-                "opening.outside" or "opening.court" or "opening.pass" or "opening.end")) return null;
+                "opening.outside" or "opening.court" or "opening.pass" or "opening.end" or "threejin.zone0")) return null;
+            if (slot == ThreeJinSlot)
+                return gameObject.scene.path == ThreeJinScene ? gameObject.scene.path : ThreeJinScene;
             return SlotForScene(gameObject.scene.path) == FirstSlot ? gameObject.scene.path : AwakeningScene;
         }
 
@@ -97,7 +98,7 @@ namespace NarutoVR.SealCombat.Rpg
         SaveLocation ReadSlot(string slot, out string error)
         {
             error = null;
-            var path = Path.Combine(Application.persistentDataPath, slot);
+            var path = ActiveSaveSlotContext.ResolveSaveFilePath(slot);
             try
             {
                 if (!File.Exists(path) && !File.Exists(path + ".bak")) return null;
@@ -117,9 +118,17 @@ namespace NarutoVR.SealCombat.Rpg
         SaveLocation SelectSave(CampaignSaveSource source, out string error)
         {
             if (source == CampaignSaveSource.CurrentScene) return ReadSlot(saveFileName, out error);
-            if (source == CampaignSaveSource.ChapterOne) return ReadSlot(FirstSlot, out error);
+            if (source == CampaignSaveSource.ChapterOne)
+            {
+                var threeJin = ReadSlot(ThreeJinSlot, out var threeJinErr);
+                var legacyFirst = ReadSlot(FirstSlot, out var firstErr);
+                error = threeJinErr ?? firstErr;
+                if (threeJin == null) return legacyFirst;
+                if (legacyFirst == null) return threeJin;
+                return threeJin.time >= legacyFirst.time ? threeJin : legacyFirst;
+            }
             if (source == CampaignSaveSource.ChapterTwo) return ReadSlot(SecondSlot, out error);
-            var first = ReadSlot(FirstSlot, out var firstError);
+            var first = SelectSave(CampaignSaveSource.ChapterOne, out var firstError);
             var second = ReadSlot(SecondSlot, out var secondError);
             error = firstError ?? secondError;
             if (first == null) return second;
@@ -147,13 +156,35 @@ namespace NarutoVR.SealCombat.Rpg
         bool PrepareSaveEntry(CampaignSaveSource source, bool requestLoad, out bool readLocal)
         {
             readLocal = requestLoad;
+            if (ActiveSaveSlotContext.TryConsumeLaunchOverride(gameObject.scene.path, out var launchMode, out var slotSnapshot))
+            {
+                if (launchMode == NarutoVR.SealCombat.UI.SlotLaunchMode.NewGame)
+                {
+                    preparedSave = null;
+                    startupSaveError = null;
+                    readLocal = false;
+                    return true;
+                }
+                if (launchMode == NarutoVR.SealCombat.UI.SlotLaunchMode.LoadSnapshot && slotSnapshot != null)
+                {
+                    readLocal = true;
+                    preparedSave = new SaveLocation
+                    {
+                        snapshot = slotSnapshot,
+                        scene = gameObject.scene.path,
+                        slot = saveFileName,
+                        time = slotSnapshot.savedUtcTicks
+                    };
+                    return true;
+                }
+            }
             if (!OwnsCampaignSlot) return true;
             if (inTransit != null && inTransit.scene == gameObject.scene.path)
             {
                 var incoming = inTransit;
                 inTransit = null;
                 readLocal = true;
-                var local = LocalSlotReader(Path.Combine(Application.persistentDataPath, saveFileName));
+                var local = LocalSlotReader(ActiveSaveSlotContext.ResolveSaveFilePath(saveFileName));
                 if (local.ValidateLoadedProgress(incoming.snapshot, out var reason))
                 { preparedSave = incoming; return true; }
 
@@ -195,6 +226,42 @@ namespace NarutoVR.SealCombat.Rpg
             if (OwnerOf(saved, saveFileName) == null) { Reject("存档的所属场景与当前章节文件不符"); return true; }
             scheduled = TravelToSave(new SaveLocation { snapshot = saved, scene = saved.scenePath, slot = saveFileName });
             return true;
+        }
+
+        void WriteActiveSlotMetadata()
+        {
+            int slotIndex = ActiveSaveSlotContext.SlotIndex;
+            if (slotIndex < 1 || slotIndex > SaveSlotCatalog.SlotCount || Model == null || Player == null) return;
+
+            var latest = checkpoints?.CaptureLatest();
+            string cpId = latest != null ? latest.checkpointId : CurrentStageCheckpoint ? CurrentStageCheckpoint.nodeId : string.Empty;
+            var resolved = CampaignSceneCatalog.ResolveChapter(gameObject.scene.path, cpId, saveFileName);
+            int leafCount = 0;
+            foreach (var pair in Model.Inventory)
+            {
+                if (!string.IsNullOrEmpty(pair.Key) && pair.Key.StartsWith("leaf.", StringComparison.OrdinalIgnoreCase))
+                    leafCount++;
+            }
+
+            var meta = new NarutoVR.SealCombat.UI.SaveSlotMetaData
+            {
+                slotIndex = slotIndex,
+                chapterId = resolved.ChapterId,
+                chapterDisplayName = resolved.ChapterName,
+                scenePath = gameObject.scene.path,
+                saveFileName = saveFileName,
+                checkpointId = cpId,
+                checkpointDisplayName = resolved.CheckpointName,
+                savedUtcTicks = DateTime.UtcNow.Ticks,
+                health = Player.Health,
+                maxHealth = Player.MaxHealth,
+                mana = Player.Mana,
+                maxMana = Player.MaxMana,
+                unlockedSkillCount = Model.UnlockedSkills.Count,
+                collectedLeafCount = leafCount,
+                currency = Model.Currency
+            };
+            SaveSlotCatalog.WriteSlotMeta(Application.persistentDataPath, slotIndex, UnityRpgSaveJson.Instance, meta);
         }
 
         /// <summary>按 Inspector 选定的来源读取磁盘；跨场景时目标消费同一份已选快照。</summary>

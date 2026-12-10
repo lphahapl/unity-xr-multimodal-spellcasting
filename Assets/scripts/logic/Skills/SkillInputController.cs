@@ -491,6 +491,8 @@ namespace NarutoVR.SealCombat
                 if(Engine.Epoch!=epoch){if(CancelOverride!=null)CancelOverride();else FinishCancel(pending);}
                 return;
             }
+            if (!NarutoVR.SealCombat.UI.GameSettingsService.Current.voiceCastEnabled)
+            { RejectVoice(phrase, endedAt, "离线语音口令已在设置中关闭"); return; }
             if(VoiceInputBlocked?.Invoke()??false) { RejectVoice(phrase,endedAt,VoiceOwnershipDetail?.Invoke()??"动作仲裁占用"); return; }
             Engine.Voice(phrase,endedAt,InputNow);
             if(Engine.LastVoiceRejection!=null) RejectVoice(phrase,endedAt,Engine.LastVoiceRejection);

@@ -62,6 +62,18 @@ namespace NarutoVR.SealCombat.Rpg
         internal double LastPointWalkAt => lastPointAt;
         readonly object groundTarget = new();
 
+        float appliedUserHeightOffset;
+
+        internal void SetUserHeightOffset(float offsetMeters)
+        {
+            float clamped = Mathf.Clamp(offsetMeters, -0.30f, 0.30f);
+            float delta = clamped - appliedUserHeightOffset;
+            if (Mathf.Abs(delta) < 0.0001f) return;
+            appliedUserHeightOffset = clamped;
+            rigFloorOffset -= delta;
+            if (rigRoot) rigRoot.position += Vector3.up * delta;
+        }
+
         internal void LoadExplorationPreference()
         {
             int saved = PlayerPrefs.GetInt(ExplorationPreference, (int)defaultExplorationMovement);

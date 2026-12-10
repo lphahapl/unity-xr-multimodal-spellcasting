@@ -1,6 +1,7 @@
 // WristMenuView.cs
 // WristUiTarget 由父项目提供；本文件不重复声明契约类型。
 using System.Collections.Generic;
+using NarutoVR.SealCombat.UI;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
@@ -9,7 +10,7 @@ using UnityEngine.UI;
 namespace NarutoVR.SealCombat.Rpg
 {
     [ExecuteAlways, DisallowMultipleComponent]
-    public sealed class WristMenuView : MonoBehaviour
+    public sealed class WristMenuView : UIBase
     {
         [InspectorName("确认音效（可选）")] public AudioClip acceptedSound;
         [InspectorName("拒绝音效（可选）")] public AudioClip rejectedSound;
@@ -56,14 +57,22 @@ namespace NarutoVR.SealCombat.Rpg
         [Range(0f, 1f)]
         public float cueVolume = 0.18f;
 
-        public IReadOnlyList<WristUiTarget> Targets => _targets;
+        public override UILayer Layer => UILayer.WristLauncher;
+        public override UIAnchorMode AnchorMode => UIAnchorMode.AttachedAnchor;
+        public override bool SupportsNearPoke => true;
+        public override bool PausesWorld => false;
+        public override bool CloseOnSceneChange => false;
+        public override IReadOnlyList<WristUiTarget> Targets => _targets;
+        protected override bool IsVisible =>
+            _ownedRoot && _ownedRoot.activeInHierarchy &&
+            ((_launcher && _launcher.gameObject.activeSelf) || (_panel && _panel.gameObject.activeSelf));
         public GameObject OwnedRoot => _ownedRoot;
 
         private const float LauncherWidth = 720f;
-        private const float LauncherHeight = 650f;
+        private const float LauncherHeight = 468f;
         private const float PanelWidth = 1120f;
         private const float PanelHeight = 824f;
-        private const int TargetCount = 16;
+        private const int TargetCount = 15;
         private const float GlanceWidth = 516f;
         private const float GlanceHeight = 276f;
 
@@ -111,7 +120,7 @@ namespace NarutoVR.SealCombat.Rpg
         private RectTransform _panel;
         private RectTransform _statusPage, _rightGlance;
         private SkillStatusRows _pageRows, _glanceRows;
-        private ButtonVisual _previous, _next, _glanceToggle, _sealHintsToggle, _exploration, _combatMovement, _aimAssist;
+        private ButtonVisual _previous, _next, _glanceToggle, _sealHintsToggle, _settingsBtn, _pauseBtn;
         private Text _emptyStatus;
         public bool RightHandStatusVisible => _rightGlance && _rightGlance.gameObject.activeInHierarchy;
         private RectTransform _microphoneRetry;
@@ -143,7 +152,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         private Font _fallbackFont;
         private bool _fallbackResolved;
-        private bool _built;
+        private new bool _built;
         private bool _styleDirty = true;
         private void OnValidate() { _styleDirty = true; }
         private bool _pointerPressed;
@@ -159,12 +168,12 @@ namespace NarutoVR.SealCombat.Rpg
         private Sprite _dividerGold;
         private Sprite _reticleSprite;
 
-        public void EnsureBuilt()
+        public override void EnsureBuilt()
         {
             if (!_built || !_ownedRoot || _targets.Count != TargetCount)
             {
                 ReleaseVisuals();
-                try { Build(); _built = true; }
+                try { Build(); _built = true; base._built = true; }
                 catch { ReleaseVisuals(); throw; }
             }
 
@@ -389,7 +398,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
         }
 
-        public void PlayCue(bool accepted)
+        public new void PlayCue(bool accepted)
         {
             if (!audioFeedback || !Application.isPlaying) return;
 
@@ -402,7 +411,7 @@ namespace NarutoVR.SealCombat.Rpg
 
             EnsureAudio();
             _audioSource.transform.position = position;
-            _audioSource.volume = Mathf.Clamp01(cueVolume);
+            _audioSource.volume = Mathf.Clamp01(cueVolume) * GameSettingsService.SfxGain;
 
             _audioSource.Stop();
             _audioSource.clip = accepted ? (acceptedSound ? acceptedSound : _acceptedClip) :
@@ -483,41 +492,16 @@ namespace NarutoVR.SealCombat.Rpg
             AddButton(_launcher, "status", 596f, btnY, btnW, btnH, "术法状态", null, 25, "Icon_StatusWheel");
 
             if (usesCase)
-                _launcherVitals = AddText("气血与度力 · 大字读数", _launcher, 360f, 280f, 620f, 56f,
+                _launcherVitals = AddText("气血与度力 · 大字读数", _launcher, 360f, 286f, 620f, 56f,
                     "", 32, TextAnchor.MiddleCenter, Ink.Text);
             else
-                AddText("交互提示", _launcher, 360f, 280f, 620f, 40f,
+                AddText("交互提示", _launcher, 360f, 286f, 620f, 40f,
                     "右食指点按圭牌 · 远距射线轻捏", 23, TextAnchor.MiddleCenter, Ink.Muted);
 
-            _exploration = AddButton(_launcher, "exploration", 360f, 354f, 620f, 76f, "探索移动", null, 28);
-            _combatMovement = AddButton(_launcher, "combat-movement", 360f, 440f, 620f, 76f, "战斗移动", null, 28);
-            _aimAssist = AddButton(_launcher, "aim-assist", 360f, 526f, 620f, 76f, "轻辅助瞄准", null, 28);
-            movementHelp = AddText("当前移动操作", _launcher, 360f, 600f, 620f, 66f, "", 21, TextAnchor.MiddleCenter, Ink.Muted);
-        }
+            AddDivider("底部错金线", _launcher, LauncherWidth * 0.5f, 330f, 616f, 16f);
 
-        internal void SetAimAssist(bool enabled)
-        {
-            _aimAssist.label.text = enabled ? "轻辅助瞄准 · 开" : "轻辅助瞄准 · 关";
-        }
-
-        private Text movementHelp;
-        private string shownExplorationMode, shownCombatMode;
-
-        internal void SetMovementChoices(RpgLocomotionController movement)
-        {
-            bool available = movement && movement.UsesEncounterModes;
-            if (_exploration.rect.gameObject.activeSelf != available)
-            {
-                _exploration.rect.gameObject.SetActive(available);
-                _combatMovement.rect.gameObject.SetActive(available);
-            }
-            string hint = available ? (movement.EncounterCombat ? movement.CombatHint : movement.ExplorationHint) : "";
-            if (movementHelp.text != hint) movementHelp.text = hint;
-            if (!available) return;
-            if (shownExplorationMode != movement.ExplorationModeName)
-                _exploration.label.text = "探索移动 · " + (shownExplorationMode = movement.ExplorationModeName);
-            if (shownCombatMode != movement.CombatModeName)
-                _combatMovement.label.text = "战斗移动 · " + (shownCombatMode = movement.CombatModeName);
+            _settingsBtn = AddButton(_launcher, "settings", 198f, 390f, 296f, 84f, "系统设置", null, 28);
+            _pauseBtn = AddButton(_launcher, "pause", 522f, 390f, 296f, 84f, "暂停菜单", null, 28);
         }
 
         public void SetLauncherVitals(WristGauge health, WristGauge power)
@@ -542,7 +526,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (_launcherProgress && _launcherProgress.text != value) _launcherProgress.text = value;
         }
 
-        public void SetPanelPose(Pose pose) { if (_panel) Place(_panel, pose); }
+        public override void SetPanelPose(Pose pose) { if (_panel) Place(_panel, pose); }
 
         private void SetStatusPage(bool visible)
         {
@@ -1224,14 +1208,19 @@ namespace NarutoVR.SealCombat.Rpg
             }
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
+            base.OnDisable();
             if (!Application.isPlaying) { ReleaseVisuals(); return; }
             if (_ownedRoot != null) _ownedRoot.SetActive(false);
             if (_audioSource != null) _audioSource.Stop();
         }
 
-        private void OnDestroy() => ReleaseVisuals();
+        protected override void OnDestroy()
+        {
+            ReleaseVisuals();
+            base.OnDestroy();
+        }
 
         /// <summary>Owns only generated objects/materials/clips. Idempotent for preview teardown and script reload.</summary>
         public void ReleaseVisuals(bool immediately = false)
@@ -1259,8 +1248,7 @@ namespace NarutoVR.SealCombat.Rpg
             _launcher = _panel = _microphoneRetry = _openingHint = _openingFill = null;
             _statusPage = _rightGlance = null;
             _pageRows = _glanceRows = null;
-            _previous = _next = _glanceToggle = _sealHintsToggle = _exploration = _combatMovement = _aimAssist = null;
-            shownExplorationMode = shownCombatMode = null;
+            _previous = _next = _glanceToggle = _sealHintsToggle = _settingsBtn = _pauseBtn = null;
             shownHp = shownMaxHp = shownMp = shownMaxMp = -1;
             _emptyStatus = null;
             _launcherVitals = _panelTitle = _panelBody = _panelFooter = _openingText = null;
@@ -1275,6 +1263,7 @@ namespace NarutoVR.SealCombat.Rpg
             _texts.Clear();
             _hovered = null;
             _built = false;
+            base._built = false;
             _styleDirty = true;
         }
 

@@ -10,10 +10,12 @@ using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Unity.AI.Navigation;
 using NarutoVR.Audio;
 using NarutoVR.Interaction;
 using NarutoVR.LoreBook;
+using NarutoVR.SceneArt;
 using NarutoVR.SealCombat.Events;
 using NarutoVR.SealCombat.Items;
 using NarutoVR.SealCombat.Rpg;
@@ -29,6 +31,8 @@ namespace NarutoVR.Editor
     {
         public const string TargetScenePath = "Assets/Scene/Chapter01_ThreeJinWhitebox.unity";
         public const string CourtyardScenePath = "Assets/Scene/Chapter01_Courtyard.unity";
+        public const string Chapter02ScenePath = "Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity";
+        public const string SceneLoadingOverlayPrefabPath = "Assets/Prefabs/SceneLoadingOverlay.prefab";
         public const string OutputDir = "docs/visuals/20261202_ch01_threejin_whitebox";
         public const string ProbeLogPath = OutputDir + "/asset_bounds_probe.txt";
         public const string MetricsLogPath = OutputDir + "/whitebox_metrics.txt";
@@ -3326,8 +3330,9 @@ namespace NarutoVR.Editor
             CreateBox(parent, "凌虚关台下撑主岩柱", new Vector3(0f, -16.3f, 144.02f), new Vector3(14.0f, 35.4f, 8.8f), mats["cliff"]);
 
             float py = baseY + 0.015f;
-            PlaceGreybox(Gb05CliffGatehousePath, parent, "GB05_FortifiedCliffGatehouse",
+            var gb05 = PlaceGreybox(Gb05CliffGatehousePath, parent, "GB05_FortifiedCliffGatehouse",
                 new Vector3(0f, py, 143.5f), Quaternion.identity, Vector3.one, mats);
+            EnsureCliffChapter02TravelGate(gb05 ? gb05.transform : parent);
             // 崖关门楼中轴通行隐形平顺地坪碰撞体，防止 GB05 门槛出现细微卡边
             var gateFloorColGo = new GameObject("GB05_SmoothCenterPassageFloor");
             gateFloorColGo.transform.SetParent(parent, false);
@@ -4927,6 +4932,126 @@ namespace NarutoVR.Editor
         }
 
         static string Fmt(Vector3 v) => $"({v.x:F2}, {v.y:F2}, {v.z:F2})";
+
+        /// <summary>确保三进崖端关门存在指向第二章 V3 白盒的 SceneTravelGate 与指引牌。</summary>
+        public static void EnsureCliffChapter02TravelGate(Transform gateParent)
+        {
+            if (!gateParent) return;
+            Transform existing = gateParent.Find("Chapter02_TravelGate");
+            GameObject gateGo = existing ? existing.gameObject : new GameObject("Chapter02_TravelGate");
+            if (!existing) gateGo.transform.SetParent(gateParent, false);
+            gateGo.transform.position = new Vector3(0f, 3.30f, 144.80f);
+            gateGo.transform.rotation = Quaternion.identity;
+            gateGo.transform.localScale = Vector3.one;
+
+            var col = GetOrAddComponent<BoxCollider>(gateGo);
+            col.isTrigger = true;
+            col.center = Vector3.zero;
+            col.size = new Vector3(4.6f, 3.4f, 3.2f);
+
+            var gate = GetOrAddComponent<SceneTravelGate>(gateGo);
+            var overlay = AssetDatabase.LoadAssetAtPath<SceneLoadingOverlay>(SceneLoadingOverlayPrefabPath);
+            var so = new SerializedObject(gate);
+            so.FindProperty("destinationScene").stringValue = Chapter02ScenePath;
+            so.FindProperty("loadEnabled").boolValue = true;
+            so.FindProperty("minimumDelaySeconds").floatValue = 0f;
+            so.FindProperty("loadingOverlayPrefab").objectReferenceValue = overlay;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(gate);
+
+            Transform plaqueTf = gateGo.transform.Find("Chapter02_TravelGatePlaque");
+            GameObject plaqueGo = plaqueTf ? plaqueTf.gameObject : new GameObject("Chapter02_TravelGatePlaque", typeof(RectTransform), typeof(Canvas));
+            if (!plaqueTf) plaqueGo.transform.SetParent(gateGo.transform, false);
+
+            var canvas = GetOrAddComponent<Canvas>(plaqueGo);
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.sortingOrder = 35;
+            var rt = plaqueGo.GetComponent<RectTransform>();
+            rt.localPosition = new Vector3(0f, 1.85f, -1.2f);
+            rt.localRotation = Quaternion.identity;
+            rt.localScale = Vector3.one * 0.0032f;
+            rt.sizeDelta = new Vector2(560f, 110f);
+
+            Transform bgTf = plaqueGo.transform.Find("PlaqueBg");
+            GameObject bgGo = bgTf ? bgTf.gameObject : new GameObject("PlaqueBg", typeof(RectTransform), typeof(Image));
+            if (!bgTf) bgGo.transform.SetParent(plaqueGo.transform, false);
+            var bgRt = bgGo.GetComponent<RectTransform>();
+            bgRt.anchorMin = Vector2.zero;
+            bgRt.anchorMax = Vector2.one;
+            bgRt.offsetMin = Vector2.zero;
+            bgRt.offsetMax = Vector2.zero;
+            var bgImg = bgGo.GetComponent<Image>();
+            bgImg.color = new Color(0.08f, 0.07f, 0.06f, 0.86f);
+            bgImg.raycastTarget = false;
+
+            var outline = GetOrAddComponent<Outline>(bgGo);
+            outline.effectColor = new Color(0.86f, 0.72f, 0.36f, 0.92f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            Transform txtTf = bgGo.transform.Find("PlaqueText");
+            GameObject txtGo = txtTf ? txtTf.gameObject : new GameObject("PlaqueText", typeof(RectTransform), typeof(Text));
+            if (!txtTf) txtGo.transform.SetParent(bgGo.transform, false);
+            var txtRt = txtGo.GetComponent<RectTransform>();
+            txtRt.anchorMin = Vector2.zero;
+            txtRt.anchorMax = Vector2.one;
+            txtRt.offsetMin = new Vector2(18f, 10f);
+            txtRt.offsetMax = new Vector2(-18f, -10f);
+
+            var label = txtGo.GetComponent<Text>();
+            label.font = Resources.Load<Font>("Fonts/NotoSansCJKsc-Regular") ?? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 30;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.color = new Color(0.96f, 0.89f, 0.66f, 1f);
+            label.text = "步入关门 · 前往第二章 断衡悬道";
+            label.raycastTarget = false;
+            EditorUtility.SetDirty(gateGo);
+        }
+
+        [MenuItem("NarutoVR/工具/补齐三进崖门二章传送门与清理重复松墨")]
+        public static void PatchThreeJinSceneGateAndCleanDuplicateSupply()
+        {
+            Scene scene = EditorSceneManager.OpenScene(TargetScenePath, OpenSceneMode.Single);
+            if (!scene.IsValid())
+                throw new InvalidOperationException("无法打开场景：" + TargetScenePath);
+
+            GameObject gb05 = GameObject.Find("GB05_FortifiedCliffGatehouse");
+            if (!gb05)
+                gb05 = GameObject.Find("三进高台与崖端");
+            if (!gb05)
+                throw new InvalidOperationException("场景中未找到 GB05_FortifiedCliffGatehouse 或 三进高台与崖端");
+
+            EnsureCliffChapter02TravelGate(gb05.transform);
+
+            var containers = UnityEngine.Object.FindObjectsByType<SupplyRewardContainerInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var referenced = new HashSet<ChapterPineInkSupply>();
+            for (int i = 0; i < containers.Length; i++)
+            {
+                if (containers[i] && containers[i].pineInkSupply)
+                    referenced.Add(containers[i].pineInkSupply);
+            }
+
+            int removedDupes = 0;
+            var supplies = UnityEngine.Object.FindObjectsByType<ChapterPineInkSupply>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < supplies.Length; i++)
+            {
+                var s = supplies[i];
+                if (!s || referenced.Contains(s)) continue;
+                if (!s.player && !s.belt && !s.pocket && !s.prefab)
+                {
+                    GameObject host = s.gameObject;
+                    UnityEngine.Object.DestroyImmediate(s);
+                    if (host && host.name == "ThreeJin_ChapterSupplies" && host.GetComponents<Component>().Length <= 1)
+                        UnityEngine.Object.DestroyImmediate(host);
+                    removedDupes++;
+                }
+            }
+
+            EditorSceneManager.MarkSceneDirty(scene);
+            if (!EditorSceneManager.SaveScene(scene))
+                throw new InvalidOperationException("保存场景失败：" + TargetScenePath);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"[ThreeJinPatch] Cliff gate ensured under '{gb05.name}', removed unconfigured duplicate ChapterPineInkSupply count={removedDupes}.");
+        }
     }
 }
 #endif

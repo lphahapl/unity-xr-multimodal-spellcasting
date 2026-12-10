@@ -59,7 +59,7 @@ namespace NarutoVR.SealCombat
                 Configure(source, profile);
                 source.transform.position = position;
                 source.clip = pick;
-                source.volume = Mathf.Clamp01(choice.volume) * Mathf.Clamp01(masterVolume);
+                source.volume = Mathf.Clamp01(choice.volume) * Mathf.Clamp01(masterVolume) * NarutoVR.SealCombat.UI.GameSettingsService.SfxGain;
                 float variation = float.IsFinite(choice.pitchVariation) ? Mathf.Clamp(choice.pitchVariation, 0, .15f) : 0;
                 source.pitch = 1 + ((float)random.NextDouble() * 2 - 1) * variation;
                 source.Play();

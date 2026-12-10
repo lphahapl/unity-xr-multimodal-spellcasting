@@ -61,7 +61,8 @@ namespace NarutoVR.SealCombat.Rpg
         readonly WristRayStabilizer rightInteractRayStabilizer = new();
         public long Generation { get; private set; }
         public string HandPoseStatus => handPoses?.Status ?? "官方手形：等待初始化";
-        public bool UiOwnsInput => player.wristMenu && player.wristMenu.OwnsInput;
+        public bool UiOwnsInput => (player.wristMenu && player.wristMenu.OwnsInput) ||
+            (NarutoVR.SealCombat.UI.UIManager.HasInstance && NarutoVR.SealCombat.UI.UIManager.Instance.HasBlockingMenuOpen);
         public bool InteractionOwnsHand => interactionOwner;
         public HandPickupQuery Pickups { get; }
         public HeadTurnAndFovGuard TurnGuard { get; } = new();

@@ -162,7 +162,7 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>显式检查入口，使用玩家地面点而非手、射线或投射物。重复调用不重置敌人。</summary>
         public void TickEncounter()
         {
-            if (!isActiveAndEnabled || ticking || resetting || !EnsureSetup()) return;
+            if (NarutoVR.SealCombat.UI.GamePauseService.IsMenuPaused || !isActiveAndEnabled || ticking || resetting || !EnsureSetup()) return;
             ticking = true;
             try
             {

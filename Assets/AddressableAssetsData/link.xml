@@ -1,0 +1,96 @@
+<linker>
+  <assembly fullname="NarutoVR.Game.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="NarutoVR.SealCombat.BreathEffectDefinition" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyCombatDefinition" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyController" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyDefinition" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyDetectionSensor" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyFireCore" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyHitZone" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyObj" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyPoiseBar" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyRangedAttack" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.FlyingFlameVisual" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.MeleeHitDetector" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.ProjectileEffectDefinition" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.SealGlyphPulse" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.ShieldEffectDefinition" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.SkillAimProfile" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.SkillAudioProfile" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.SkillDefinition" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.SkillVisualLifetime" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.SkillVisualMotion" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.SurfaceMarkStyle" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.ThunderSwordEffectDefinition" preserve="all" />
+    <type fullname="NarutoVR.SealLab.SealProfile" preserve="all" />
+    <type fullname="NarutoVR.SealCombat.Enemies.AttackData" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyController/AttackEvent" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.Enemies.EnemyObj/AnimationMapping" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.Enemies.FireThrowerPositioning" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.AssistedThrowSettings" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.HandThrowSettings" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.SkillAudioVariation" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.SkillDefinition/VoiceKeyword" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealCombat.SkillVisualMotion/Orbit" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealLab.FeatureRule" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealLab.PicoSealAlternative" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealLab.PicoSealEvidence" preserve="nothing" serialized="true" />
+    <type fullname="NarutoVR.SealLab.PicoSealTuning" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.Addressables, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.AddressableAssets.Addressables" preserve="all" />
+    <type fullname="UnityEngine.AddressableAssets.AssetReferenceGameObject" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalLightData" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.ResourceManager, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null" preserve="all">
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.AssetBundleProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.BundledAssetProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.InstanceProvider" preserve="all" />
+    <type fullname="UnityEngine.ResourceManagement.ResourceProviders.SceneProvider" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AIModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AI.NavMeshAgent" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AnimationModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AnimationClip" preserve="all" />
+    <type fullname="UnityEngine.Animator" preserve="all" />
+    <type fullname="UnityEngine.Avatar" preserve="all" />
+    <type fullname="UnityEngine.RuntimeAnimatorController" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.AudioModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.AudioClip" preserve="all" />
+    <type fullname="UnityEngine.AudioSource" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.GameObject" preserve="all" />
+    <type fullname="UnityEngine.Light" preserve="all" />
+    <type fullname="UnityEngine.LineRenderer" preserve="all" />
+    <type fullname="UnityEngine.LODGroup" preserve="all" />
+    <type fullname="UnityEngine.Material" preserve="all" />
+    <type fullname="UnityEngine.Mesh" preserve="all" />
+    <type fullname="UnityEngine.MeshFilter" preserve="all" />
+    <type fullname="UnityEngine.MeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Object" preserve="all" />
+    <type fullname="UnityEngine.Shader" preserve="all" />
+    <type fullname="UnityEngine.SkinnedMeshRenderer" preserve="all" />
+    <type fullname="UnityEngine.Sprite" preserve="all" />
+    <type fullname="UnityEngine.SpriteRenderer" preserve="all" />
+    <type fullname="UnityEngine.Texture2D" preserve="all" />
+    <type fullname="UnityEngine.TrailRenderer" preserve="all" />
+    <type fullname="UnityEngine.Transform" preserve="all" />
+    <type fullname="UnityEngine.Events.PersistentCallGroup" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.Events.UnityEvent" preserve="nothing" serialized="true" />
+    <type fullname="UnityEngine.RenderingLayerMask" preserve="nothing" serialized="true" />
+  </assembly>
+  <assembly fullname="UnityEngine.ParticleSystemModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.ParticleSystem" preserve="all" />
+    <type fullname="UnityEngine.ParticleSystemRenderer" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.PhysicsModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null">
+    <type fullname="UnityEngine.CapsuleCollider" preserve="all" />
+    <type fullname="UnityEngine.Rigidbody" preserve="all" />
+    <type fullname="UnityEngine.SphereCollider" preserve="all" />
+  </assembly>
+</linker>

@@ -123,7 +123,8 @@ namespace NarutoVR.SealCombat.Editor
             {
                 var view = viewHost.AddComponent<WristMenuView>();
                 view.EnsureBuilt();
-                Check(view.Targets.Count == 16, $"WristMenuView 目标数应为 16，实际为 {view.Targets.Count}");
+                Check(view is NarutoVR.SealCombat.UI.UIBase, "WristMenuView 必须继承统一 UIBase 基类");
+                Check(view.Targets.Count == 15, $"WristMenuView 目标数应为 15，实际为 {view.Targets.Count}");
                 Check(view.OwnedRoot != null, "WristMenuView 应生成 OwnedRoot");
 
                 var scalers = view.OwnedRoot.GetComponentsInChildren<CanvasScaler>(true);

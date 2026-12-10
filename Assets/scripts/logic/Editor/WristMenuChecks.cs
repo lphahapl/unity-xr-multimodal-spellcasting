@@ -274,9 +274,9 @@ namespace NarutoVR.SealCombat.Editor
         }
         internal static bool HasExpectedTargets(WristMenuView view)
         {
-            string[] ids = { "seal", "glyph", "voice", "status", "follow", "drag", "retry-microphone",
-                "previous", "next", "relocate", "close", "right-status", "seal-hints",
-                "exploration", "combat-movement", "aim-assist" };
+            string[] ids = { "seal", "glyph", "voice", "status", "settings", "pause",
+                "follow", "drag", "retry-microphone",
+                "previous", "next", "relocate", "close", "right-status", "seal-hints" };
             return view.Targets.Count == ids.Length && ids.All(id => view.Targets.Count(target => target.id == id) == 1);
         }
 

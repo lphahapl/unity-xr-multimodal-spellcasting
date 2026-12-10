@@ -96,12 +96,15 @@ namespace NarutoVR.SealCombat.Rpg
         }
         void ApplyVolumes()
         {
-            if (explorationSource) explorationSource.volume = musicVolume * DuckGain * Mathf.Sqrt(1-CombatMix);
-            if (combatSource) combatSource.volume = musicVolume * DuckGain * Mathf.Sqrt(CombatMix);
-            if (ambientSource) ambientSource.volume = ambienceVolume * DuckGain;
-            if (entity) entity.SetFootstepGain(DuckGain);
+            float pauseDuck = NarutoVR.SealCombat.UI.GamePauseService.IsMenuPaused ? 0.20f : 1f;
+            float musicGain = NarutoVR.SealCombat.UI.GameSettingsService.MusicGain * pauseDuck;
+            float sfxGain = NarutoVR.SealCombat.UI.GameSettingsService.SfxGain;
+            if (explorationSource) explorationSource.volume = musicVolume * musicGain * DuckGain * Mathf.Sqrt(1-CombatMix);
+            if (combatSource) combatSource.volume = musicVolume * musicGain * DuckGain * Mathf.Sqrt(CombatMix);
+            if (ambientSource) ambientSource.volume = ambienceVolume * sfxGain * DuckGain;
+            if (entity) entity.SetFootstepGain(DuckGain * sfxGain);
             for (int i=0; i<effectsSources.Length; ++i)
-                if (effectsSources[i] && duckable[i]) effectsSources[i].volume = voiceVolume[i] * DuckGain;
+                if (effectsSources[i] && duckable[i]) effectsSources[i].volume = voiceVolume[i] * sfxGain * DuckGain;
         }
 
         void OnFootstep(Vector3 position)

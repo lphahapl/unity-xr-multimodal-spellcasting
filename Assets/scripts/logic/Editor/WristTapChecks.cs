@@ -113,33 +113,20 @@ namespace NarutoVR.SealCombat.Editor
                     string.IsNullOrEmpty(matcher.PendingSkillId),"点腕确认后仅一次接管输入、清除待施法与导航驻留，玩家不移动");
                 movement.encounterModesEnabled = true;
                 menu.Tick(WristMenuChecks.Sample(10.32), rpg, false, 10.32);
-                var target = view.Targets.Single(entry => entry.id == "exploration").rect;
-                const string preference = RpgLocomotionController.ExplorationPreference;
-                bool hadPreference = PlayerPrefs.HasKey(preference);
-                int previousPreference = PlayerPrefs.GetInt(preference);
+                var statusTarget = view.Targets.Single(entry => entry.id == "status").rect;
                 double pressTime = 10.36;
-                try
-                {
-                    foreach (var expected in new[] { ExplorationMovement.AutoWalk, ExplorationMovement.Teleport, ExplorationMovement.PointWalk })
-                    {
-                        var away = WristMenuChecks.Sample(pressTime);
-                        menu.Tick(away, rpg, false, pressTime);
-                        var hover = WristMenuChecks.Sample(pressTime + .04);
-                        hover.rightTip = target.position - target.forward * .04f;
-                        menu.Tick(hover, rpg, false, pressTime + .04);
-                        var touch = WristMenuChecks.Sample(pressTime + .08);
-                        touch.rightTip = target.position - target.forward * .001f;
-                        menu.Tick(touch, rpg, false, pressTime + .08);
-                        Check(movement.ExplorationMode == expected && PlayerPrefs.GetInt(preference, -1) == (int)expected,
-                            "腕匣实际按钮切换并保存探索方式：" + expected + "；" + menu.DebugDetails);
-                        pressTime += .14;
-                    }
-                }
-                finally
-                {
-                    if (hadPreference) PlayerPrefs.SetInt(preference, previousPreference); else PlayerPrefs.DeleteKey(preference);
-                    PlayerPrefs.Save();
-                }
+                var away = WristMenuChecks.Sample(pressTime);
+                menu.Tick(away, rpg, false, pressTime);
+                var hover = WristMenuChecks.Sample(pressTime + .04);
+                hover.rightTip = statusTarget.position - statusTarget.forward * .04f;
+                menu.Tick(hover, rpg, false, pressTime + .04);
+                var touch = WristMenuChecks.Sample(pressTime + .08);
+                touch.rightTip = statusTarget.position - statusTarget.forward * .001f;
+                menu.Tick(touch, rpg, false, pressTime + .08);
+                Check(menu.PanelOpen && menu.PanelKind == WristPanelKind.SkillStatus,
+                    "腕匣实际按钮可近按打开术法状态面板；" + menu.DebugDetails);
+                pressTime += .14;
+                menu.ClosePanel();
                 menu.Tick(WristMenuChecks.Sample(pressTime),rpg,true,pressTime);
                 Check(!menu.State.LauncherOpen,"硬阻断及时关闭入口");
             }

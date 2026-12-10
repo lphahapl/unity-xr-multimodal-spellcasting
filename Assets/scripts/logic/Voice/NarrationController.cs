@@ -134,7 +134,27 @@ namespace NarutoVR.SealCombat
         long generation;
         int callbackDepth;
         bool startPending;
+        bool menuPaused;
         string status = "未开始";
+
+        public void SetMenuPaused(bool paused)
+        {
+            if (menuPaused == paused) return;
+            menuPaused = paused;
+            if (!voice) voice = GetComponent<AudioSource>();
+            if (voice && step != null && step.HasAudio && !step.AudioDone)
+            {
+                if (paused)
+                {
+                    if (voice.isPlaying) voice.Pause();
+                }
+                else
+                {
+                    voice.volume = NarutoVR.SealCombat.UI.GameSettingsService.VoiceGain;
+                    voice.UnPause();
+                }
+            }
+        }
 
         void Reset() => GetComponent<AudioSource>().playOnAwake = false;
         void OnEnable()
@@ -284,13 +304,15 @@ namespace NarutoVR.SealCombat
                 FailPlayback(current, "无法播放音频：" + current.Line.audioFileName); return false;
             }
             voice.clip = current.Clip = clip; current.HasAudio = true;
+            voice.volume = NarutoVR.SealCombat.UI.GameSettingsService.VoiceGain;
             current.Loading = clip.loadState == AudioDataLoadState.Loading;
-            if (!current.Loading) voice.Play();
+            if (!current.Loading && !menuPaused) voice.Play();
             return true;
         }
 
         void Update()
         {
+            if (menuPaused) return;
             if (startPending)
             {
                 startPending = false; StartDialogue(); return;
@@ -359,9 +381,15 @@ namespace NarutoVR.SealCombat
         IEnumerator ContinueAfterDelay(Step current, int nextIndex)
         {
             // Inspector 限制非负；脚本传入非法数值时按 0 处理，避免永远等不到下一句。
-            float delay = float.IsFinite(current.Line.delayAfter) ? Mathf.Max(0, current.Line.delayAfter) : 0;
-            current.DelayUntil = Time.timeAsDouble + delay;
-            if (delay > 0) yield return new WaitForSeconds(delay);
+            float remaining = float.IsFinite(current.Line.delayAfter) ? Mathf.Max(0, current.Line.delayAfter) : 0;
+            current.DelayUntil = Time.timeAsDouble + remaining;
+            while (remaining > 0f)
+            {
+                if (!menuPaused)
+                    remaining -= Time.deltaTime;
+                current.DelayUntil = Time.timeAsDouble + Mathf.Max(0f, remaining);
+                yield return null;
+            }
             if (!IsCurrent(current)) yield break;
             pendingNextIndex = -1;
             index = nextIndex;

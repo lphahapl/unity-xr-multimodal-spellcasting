@@ -4,8 +4,12 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using NarutoVR.Audio;
+using NarutoVR.SealCombat;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.SealCombat.Events;
 using NarutoVR.SealCombat.Items;
 using NarutoVR.SealCombat.Rpg;
+using NeuGameMRTools.Runtime.Components;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,6 +21,7 @@ namespace NarutoVR.Editor
     {
         const string SourceScenePath = "Assets/Scene/Chapter02_SuspendedPath.unity";
         const string TargetScenePath = "Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity";
+        const string ArtEditScenePath = "Assets/Scene/Chapter02_SuspendedPath_ArtEdit.unity";
         const string WhiteboxRootName = "V3_第二章白盒拓展";
         const string MatFolder = "Assets/Materials/Chapter02V3Whitebox";
         const string TerrainMeshPath = "Assets/Materials/Chapter02V3Whitebox/V3_ValleyCanyonMesh.asset";
@@ -53,6 +58,13 @@ namespace NarutoVR.Editor
         const string PrefabBench = "Assets/Art/Prefabs/道具/工坊道具/工匠长木凳.prefab";
         const string PrefabTripod = "Assets/Art/Prefabs/道具/工坊道具/青铜三足鼎.prefab";
         const string PrefabCopperLeaf = "Assets/Art/Prefabs/道具/准望匣/五度铜叶/勾股矩印.prefab";
+        const string PrefabGouguTable = "Assets/Art/Prefabs/机关/校矩双榫台/校矩双榫机关台.prefab";
+        const string PrefabGouguWallPainting = "Assets/Art/Prefabs/机关/校矩双榫台/墙面勾股图挂画.prefab";
+        const string PrefabCopperLeafBox = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_铜叶匣.prefab";
+        const string PrefabCopperLeafLid = "Assets/Art/Prefabs/机关/同心规仪/同心规仪_匣盖.prefab";
+        const string PrefabGlyphStoneDesk = "Assets/Art/Prefabs/道具/墨规画符石案/墨规画符石案.prefab";
+        const string PrefabBasketBHero = "Assets/Art/Prefabs/机关/谷底吊篮/谷底乘员吊篮.prefab";
+        const string PrefabCarvedStoneRailing = "Assets/Art/Prefabs/建筑/建筑构件/雕花石栏杆.prefab";
         const string PrefabStake = "Assets/Art/Prefabs/道具/定律铜橛/定律铜橛.prefab";
         const string PrefabBallastStone = "Assets/Art/Prefabs/怪物/残机偶/压舱石.prefab";
         const string PrefabTimberBeamStack = "Assets/Art/Prefabs/道具/工坊道具/方木梁材堆.prefab";
@@ -68,6 +80,9 @@ namespace NarutoVR.Editor
         const string FlowPinningStoneClearedPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer1_PinningStoneCleared.asset";
         const string FlowExploreSupplyOpenedPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer1_ExploreSupplyOpened.asset";
         const string FlowSurveySteleReadPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer1_SurveySteleRead.asset";
+        const string FlowGouguPuzzleSolvedPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer2_GouguPuzzleSolved.asset";
+        const string FlowGouguLeafCollectedPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer2_GouguLeafCollected.asset";
+        const string FlowGouguLeafSeatedPath = "Assets/ScriptableObjects/流程节点配置/Flow_Ch02_Layer2_GouguLeafSeated.asset";
         const string ConfigExploreChestPath = "Assets/ScriptableObjects/容器配置/二章校石坪补给箱.asset";
         const string PrefabCanJiOu = "Assets/Art/Prefabs/怪物/残机偶/残机偶_自动LOD.prefab";
         const string PrefabZhiHuo = "Assets/Art/Prefabs/怪物/炙火残机/炙火残机.prefab";
@@ -126,6 +141,9 @@ namespace NarutoVR.Editor
             public FlowNodeSO FlowStoneCleared;
             public FlowNodeSO FlowSupplyOpened;
             public FlowNodeSO FlowSteleRead;
+            public FlowNodeSO FlowGouguSolved;
+            public FlowNodeSO FlowGouguLeafCollected;
+            public FlowNodeSO FlowGouguLeafSeated;
             public ContainerConfigSO ChestConfig;
             public InteractableAudioProfile WoodAudio;
         }
@@ -134,6 +152,16 @@ namespace NarutoVR.Editor
         {
             public LinearRpgController Player;
             public ChapterPineInkSupply PineInkSupply;
+            public BoxCollider Layer1ExploreArea;
+            public BoxCollider Layer1DaisArea;
+            public BoxCollider Layer1OverlookArea;
+            public GlyphHeavyBody Layer1PinningStone;
+            public LootContainerInteractable Layer1SupplyChest;
+            public BoxCollider StakePickupArea;
+            public BoxCollider EastPlatformArea;
+            public BoxCollider MohistRoomArea;
+            public GouguTenonPuzzleInteractable GouguPuzzle;
+            public CopperLeafPickupInteractable GouguLeaf;
         }
 
         [MenuItem(MenuRoot + "一键生成V3白盒场景并出图", false, 1)]
@@ -176,12 +204,14 @@ namespace NarutoVR.Editor
 
             var exploreCtx = EnsureSceneExplorationContext(scene, sb);
             BuildUpperLeftExploration(scene, root, palette, exploreAssets, exploreCtx, sb);
-            BuildMidExtendedPlatformAndRoom(root, palette, midEastFenceWasMerged, sb);
+            BuildMidExtendedPlatformAndRoom(root, palette, midEastFenceWasMerged, exploreAssets, exploreCtx, sb);
+            UpgradeHeroSceneVisuals(scene, palette, sb);
             BuildFunnelValleyPlaza(root, palette, sb);
             BuildFunnelRockCaves(root, palette, sb);
             BuildOpenFunnelBossArena(root, palette, sb);
             Physics.SyncTransforms();
             PlaceAllEnemyFormations(scene, root, palette, sb);
+            WireChapter02V2Narration(scene, exploreCtx, sb);
 
             Physics.SyncTransforms();
             VerifyShaders(scene, root, sb);
@@ -204,6 +234,8 @@ namespace NarutoVR.Editor
             CaptureAllViews(root, sb);
 
             EditorSceneManager.SaveScene(scene, TargetScenePath);
+            File.Copy(TargetScenePath, ArtEditScenePath, overwrite: true);
+            sb.AppendLine($"Synced {TargetScenePath} -> {ArtEditScenePath} cleanly.");
 
             string reportPath = Path.Combine(OutputDir, "whitebox_metrics.txt");
             File.WriteAllText(reportPath, sb.ToString(), new UTF8Encoding(false));
@@ -284,13 +316,21 @@ namespace NarutoVR.Editor
 
             // Qianjun Talisman Puzzle: Hinged Pine-Ink Supply Chest + Movable GlyphHeavyBody Pinning Stone
             Vector3 chestPos = daisPos + new Vector3(-1.05f, 0.22f, -1.15f);
-            BuildInteractiveSupplyChest(zone, pal, assets, ctx, chestPos, 196f);
+            var supplyChest = BuildInteractiveSupplyChest(zone, pal, assets, ctx, chestPos, 196f);
             var ringGo = MakeCylinder(zone, "上层补给点标识环", chestPos + new Vector3(0f, 0.008f, 0f), 0.82f, 0.016f, pal.BronzeGlow, false);
             var ringRend = ringGo.GetComponent<MeshRenderer>();
 
             // Placed cleanly adjacent (>= 0.23m clearance gap from chest hull) on flat dais surface
             Vector3 stonePos = daisPos + new Vector3(0.28f, 0.22f, -1.72f);
-            BuildMovablePinningStone(zone, pal, assets, ctx, stonePos, ringRend, pal.BronzeGlow, pal.SupplyAccent);
+            var pinningStone = BuildMovablePinningStone(zone, pal, assets, ctx, stonePos, ringRend, pal.BronzeGlow, pal.SupplyAccent);
+            if (ctx != null)
+            {
+                ctx.Layer1SupplyChest = supplyChest;
+                ctx.Layer1PinningStone = pinningStone;
+                ctx.Layer1ExploreArea = CreateNarrationAreaTrigger(zone, "旁白触发区_上层司衡外库", new Vector3(13.88f, 81.5f, 36.0f), new Vector3(23.5f, 4.0f, 21.5f));
+                ctx.Layer1DaisArea = CreateNarrationAreaTrigger(zone, "旁白触发区_上层校衡石台", new Vector3(15.4f, 81.5f, 36.8f), new Vector3(8.0f, 4.0f, 7.6f));
+                ctx.Layer1OverlookArea = CreateNarrationAreaTrigger(zone, "旁白触发区_上层东崖观澜", new Vector3(22.8f, 81.5f, 31.4f), new Vector3(5.4f, 4.0f, 10.0f));
+            }
 
             PlacePrefabGrounded(PrefabBench, zone, "校衡工匠长凳", daisPos + new Vector3(2.0f, 0.22f, -1.1f), 85f, Vector3.one, true);
             PlacePrefabGrounded(PrefabSack, zone, "校衡补给麻袋", daisPos + new Vector3(-2.1f, 0.22f, -0.2f), 42f, Vector3.one, true);
@@ -348,6 +388,24 @@ namespace NarutoVR.Editor
                 f.displayName = "二章上层·阅览司衡校石残碑";
                 f.description = "在司衡外库中央校衡石台阅览校石残碑铭文。";
             });
+            var flowGouguSolved = LoadOrCreateSO<FlowNodeSO>(FlowGouguPuzzleSolvedPath, f =>
+            {
+                f.flowId = "ch02.layer2.gougu_puzzle_solved";
+                f.displayName = "二章中层·校矩秘室勾股合榫";
+                f.description = "在校矩秘室将勾、股滑榫对准(3,4)或(4,3)并旋定校矩旋钮。";
+            });
+            var flowGouguLeafCollected = LoadOrCreateSO<FlowNodeSO>(FlowGouguLeafCollectedPath, f =>
+            {
+                f.flowId = "ch02.layer2.gougu_leaf_collected";
+                f.displayName = "二章中层·拾取勾股矩印铜叶";
+                f.description = "解开校矩双榫台并从铜叶匣中取出勾股矩印铜叶。";
+            });
+            var flowGouguLeafSeated = LoadOrCreateSO<FlowNodeSO>(FlowGouguLeafSeatedPath, f =>
+            {
+                f.flowId = "ch02.layer2.gougu_leaf_seated";
+                f.displayName = "二章中层·装入勾股矩印铜叶";
+                f.description = "将勾股矩印铜叶装入左腕准望匣导槽。";
+            });
 
             var woodAudio = AssetDatabase.LoadAssetAtPath<InteractableAudioProfile>(AudioWoodProfilePath);
             var chestConfig = LoadOrCreateSO<ContainerConfigSO>(ConfigExploreChestPath, c =>
@@ -364,12 +422,15 @@ namespace NarutoVR.Editor
             });
 
             AssetDatabase.SaveAssets();
-            sb.AppendLine("Ensured Layer 1 Explore FlowNodeSOs (x3) and ContainerConfigSO (二章校石坪补给箱.asset).");
+            sb.AppendLine("Ensured Chapter 2 Explore FlowNodeSOs (x6) and ContainerConfigSO (二章校石坪补给箱.asset).");
             return new Layer1ExploreAssets
             {
                 FlowStoneCleared = flowStoneCleared,
                 FlowSupplyOpened = flowSupplyOpened,
                 FlowSteleRead = flowSteleRead,
+                FlowGouguSolved = flowGouguSolved,
+                FlowGouguLeafCollected = flowGouguLeafCollected,
+                FlowGouguLeafSeated = flowGouguLeafSeated,
                 ChestConfig = chestConfig,
                 WoodAudio = woodAudio
             };
@@ -429,7 +490,7 @@ namespace NarutoVR.Editor
                 stele.interactionAnchor = plaque;
         }
 
-        static void BuildInteractiveSupplyChest(
+        static SupplyRewardContainerInteractable BuildInteractiveSupplyChest(
             Transform parent,
             Palette pal,
             Layer1ExploreAssets assets,
@@ -502,6 +563,7 @@ namespace NarutoVR.Editor
                     throw new InvalidOperationException("Failed to wire SupplyRewardContainerInteractable.flowCondition.requiredFlows");
             }
             EditorUtility.SetDirty(reward);
+            return reward;
         }
 
         static GlyphHeavyBody BuildMovablePinningStone(
@@ -637,20 +699,28 @@ namespace NarutoVR.Editor
         // ==================================================================
         // Zone 2: Mid-Level Extended Open Platform (15x16m) + Seated Mohist Room + CooldownStake (0m)
         // ==================================================================
-        static void BuildMidExtendedPlatformAndRoom(Transform parent, Palette pal, bool rebuildFlankingRail, StringBuilder sb)
+        static void BuildMidExtendedPlatformAndRoom(
+            Transform parent,
+            Palette pal,
+            bool rebuildFlankingRail,
+            Layer1ExploreAssets assets,
+            SceneExplorationContext ctx,
+            StringBuilder sb)
         {
             var zone = CreateZoneRoot(parent, "V3_02_中层东扩平台与校矩秘室 (0m)");
 
             var stakePos = new Vector3(18.5f, 0.0f, 45.2f);
-            MakeBox(zone, "冷却镇桩_石基座", stakePos + new Vector3(0f, 0.45f, 0f), new Vector3(1.4f, 0.9f, 0.95f), pal.Stone);
-            MakeBox(zone, "冷却镇桩_木卡架", stakePos + new Vector3(0f, 1.02f, 0f), new Vector3(1.0f, 0.24f, 0.55f), pal.Timber);
-            var stakeObj = PlacePrefabGrounded(PrefabStake, zone, "冷却镇桩_视觉占位", stakePos + new Vector3(0f, 1.15f, 0f), 90f, Vector3.one, true);
+            var stakePlaceholderRoot = CreateZoneRoot(zone, "冷却镇桩_白盒视觉占位");
+            MakeBox(stakePlaceholderRoot, "冷却镇桩_石基座", stakePos + new Vector3(0f, 0.45f, 0f), new Vector3(1.4f, 0.9f, 0.95f), pal.Stone);
+            MakeBox(stakePlaceholderRoot, "冷却镇桩_木卡架", stakePos + new Vector3(0f, 1.02f, 0f), new Vector3(1.0f, 0.24f, 0.55f), pal.Timber);
+            var stakeObj = PlacePrefabGrounded(PrefabStake, stakePlaceholderRoot, "冷却镇桩_视觉占位", stakePos + new Vector3(0f, 1.15f, 0f), 90f, Vector3.one, true);
             if (stakeObj == null)
-                MakeCylinder(zone, "冷却镇桩_替身铜橛", stakePos + new Vector3(0f, 1.45f, 0f), 0.14f, 0.65f, pal.BronzeGlow, false);
+                MakeCylinder(stakePlaceholderRoot, "冷却镇桩_替身铜橛", stakePos + new Vector3(0f, 1.45f, 0f), 0.14f, 0.65f, pal.BronzeGlow, false);
 
-            MakeCylinder(zone, "冷却镇桩_1.5m半径示意环", stakePos + new Vector3(0f, 0.015f, 0f), 1.5f, 0.02f, pal.SupplyAccent, false);
-            MakeCylinder(zone, "冷却镇桩_内圈铜框", stakePos + new Vector3(0f, 0.02f, 0f), 0.72f, 0.022f, pal.Bronze, false);
-            AddWarmLight(zone, "冷却镇桩指引光", stakePos + new Vector3(0f, 2.4f, 0f), new Color(0.55f, 0.95f, 0.85f), 5.5f, 1.8f);
+            MakeCylinder(stakePlaceholderRoot, "冷却镇桩_1.5m半径示意环", stakePos + new Vector3(0f, 0.015f, 0f), 1.5f, 0.02f, pal.SupplyAccent, false);
+            MakeCylinder(stakePlaceholderRoot, "冷却镇桩_内圈铜框", stakePos + new Vector3(0f, 0.02f, 0f), 0.72f, 0.022f, pal.Bronze, false);
+            AddWarmLight(stakePlaceholderRoot, "冷却镇桩指引光", stakePos + new Vector3(0f, 2.4f, 0f), new Color(0.55f, 0.95f, 0.85f), 5.5f, 1.8f);
+            stakePlaceholderRoot.gameObject.SetActive(false);
 
             MakeFloorSlab(zone, "东扩平台_主石台", new Vector3(41.9f, 0.0f, 58.0f), new Vector3(15.2f, 1.6f, 16.0f), pal.Courtyard);
             MakeFloorSlab(zone, "东扩平台_西向接缝石阶", new Vector3(34.5f, 0.0f, 58.0f), new Vector3(1.4f, 1.6f, 15.6f), pal.Stone);
@@ -703,28 +773,418 @@ namespace NarutoVR.Editor
                 .transform.rotation = Quaternion.Euler(0f, 0f, -22f);
             MakeBox(zone, "秘室屋脊梁", new Vector3(44.0f, 5.48f, 62.5f), new Vector3(0.45f, 0.35f, 7.4f), pal.Timber);
 
-            var puzzlePos = new Vector3(44.0f, 0.0f, 62.2f);
-            MakeBox(zone, "墨家机关台_石座", puzzlePos + new Vector3(0f, 0.42f, 0f), new Vector3(1.35f, 0.84f, 1.55f), pal.Stone);
-            MakeBox(zone, "墨家机关台_铜盘", puzzlePos + new Vector3(0f, 0.88f, 0f), new Vector3(1.15f, 0.1f, 1.3f), pal.Bronze);
-            MakeBox(zone, "机关滑榫_甲", puzzlePos + new Vector3(0.22f, 0.98f, -0.22f), new Vector3(0.18f, 0.12f, 0.75f), pal.BronzeGlow);
-            MakeBox(zone, "机关滑榫_乙", puzzlePos + new Vector3(-0.22f, 0.98f, 0.22f), new Vector3(0.75f, 0.12f, 0.18f), pal.BronzeGlow);
-            MakeCylinder(zone, "机关校矩旋钮", puzzlePos + new Vector3(0f, 1.04f, 0f), 0.18f, 0.14f, pal.WarmMark, false);
+            // 1. Formal Mohist Dual-Tenon Calibrating Table (校矩双榫机关台.prefab) grounded on room floor Y = 0.12m
+            //    Bottom X-groove faces -Z (south doorway), right Y-groove faces +X, bottom-right knob at (+0.38, 0.88, -0.38).
+            var puzzlePos = new Vector3(44.0f, 0.12f, 62.2f);
+            GouguTenonPuzzleInteractable gouguPuzzle = null;
+            var gouguPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabGouguTable);
+            if (gouguPrefab != null)
+            {
+                var tableGo = PrefabUtility.InstantiatePrefab(gouguPrefab, zone) as GameObject;
+                if (tableGo != null)
+                {
+                    tableGo.name = "校矩双榫机关台";
+                    tableGo.transform.position = puzzlePos;
+                    tableGo.transform.rotation = Quaternion.identity;
+                    tableGo.transform.localScale = Vector3.one;
 
+                    if (!tableGo.TryGetComponent(out gouguPuzzle) || !gouguPuzzle)
+                        gouguPuzzle = tableGo.AddComponent<GouguTenonPuzzleInteractable>();
+                    Transform gouTf = tableGo.transform.Find("校矩双榫台_勾滑榫");
+                    Transform guTf = tableGo.transform.Find("校矩双榫台_股滑榫");
+                    Transform knobTf = tableGo.transform.Find("校矩双榫台_校矩旋钮");
+
+                    gouguPuzzle.rpg = ctx?.Player;
+                    if (gouTf) gouguPuzzle.gouTenon = gouTf;
+                    if (guTf) gouguPuzzle.guTenon = guTf;
+                    if (knobTf) gouguPuzzle.centerKnob = knobTf;
+                    if (gouTf && gouTf.Find("GouHandle")) gouguPuzzle.gouHandle = gouTf.Find("GouHandle");
+                    if (guTf && guTf.Find("GuHandle")) gouguPuzzle.guHandle = guTf.Find("GuHandle");
+                    if (knobTf && knobTf.Find("KnobHandle")) gouguPuzzle.knobHandle = knobTf.Find("KnobHandle");
+
+                    gouguPuzzle.maxTick = 5;
+                    gouguPuzzle.gouRestLocalX = 0.2865f;
+                    gouguPuzzle.gouTargetLocalX = -0.3019f;
+                    gouguPuzzle.guRestLocalZ = -0.2772f;
+                    gouguPuzzle.guTargetLocalZ = 0.4053f;
+                    gouguPuzzle.grabRadius = 0.12f;
+                    gouguPuzzle.tickSnapTolerance = 0.38f;
+                    gouguPuzzle.tenonSnapCapture = 0.055f;
+                    gouguPuzzle.alwaysSnapNearestOnRelease = true;
+                    gouguPuzzle.nearSlotDamping = 0.48f;
+                    gouguPuzzle.dragPullStrength = 0.18f;
+                    gouguPuzzle.knobTolerance = 10f;
+                    gouguPuzzle.knobSnapCaptureDegrees = 22f;
+                    gouguPuzzle.enableRayTurn = true;
+                    gouguPuzzle.rayTurnMaxDistance = 2.2f;
+                    gouguPuzzle.requireManualEnable = false;
+                    gouguPuzzle.managedByCoordinator = false;
+                    gouguPuzzle.solvedFlowNode = assets?.FlowGouguSolved;
+                    gouguPuzzle.audioProfile = assets?.WoodAudio;
+
+                    // Subtle collar indicator ring right beneath 校矩旋钮 for instant visual feedback when (3,4)/(4,3) locks
+                    if (knobTf)
+                    {
+                        var ringGo = MakeLocalCylinder(tableGo.transform, "校矩解锁指示环",
+                            knobTf.localPosition + new Vector3(0f, -0.008f, 0f), 0.095f, 0.012f, pal.Bronze, false);
+                        gouguPuzzle.statusRenderer = ringGo.GetComponent<MeshRenderer>();
+                        gouguPuzzle.lockedIndicatorMat = pal.Bronze;
+                        gouguPuzzle.alignedIndicatorMat = pal.IceBlueScale;
+                    }
+
+                    EditorUtility.SetDirty(gouguPuzzle);
+                    sb.AppendLine($"Installed & wired 校矩双榫机关台.prefab @ {puzzlePos} (gou=[0.2865..-0.3019], gu=[-0.2772..0.4053], flow={assets?.FlowGouguSolved?.name ?? "null"}).");
+                }
+            }
+            else
+            {
+                sb.AppendLine("WARN: 校矩双榫机关台.prefab missing; skipping formal puzzle table.");
+            }
+
+            // 2. Framed Wall Gougu 3-4-5 Painting mounted flush on north inner wall facing south (-Z)
+            var paintingPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabGouguWallPainting);
+            if (paintingPrefab != null)
+            {
+                var paintingGo = PrefabUtility.InstantiatePrefab(paintingPrefab, zone) as GameObject;
+                if (paintingGo != null)
+                {
+                    paintingGo.name = "墙面勾股图挂画";
+                    paintingGo.transform.position = new Vector3(44.0f, 1.75f, 65.24f);
+                    paintingGo.transform.rotation = Quaternion.Euler(0f, 180f, 0f); // CANVAS_NORMAL +Z -> -Z toward player
+                    paintingGo.transform.localScale = Vector3.one;
+                    sb.AppendLine("Mounted 墙面勾股图挂画.prefab on Mohist Room north wall @ (44.0, 1.75, 65.24) facing -Z.");
+                }
+            }
+
+            // 3. Hinged Copper-Leaf Chest (同心规仪_铜叶匣 + 同心规仪_匣盖) + Second Copper Leaf (勾股矩印)
             var leafPos = new Vector3(44.0f, 0.0f, 64.2f);
             MakeBox(zone, "新铜叶_阶座", leafPos + new Vector3(0f, 0.25f, 0f), new Vector3(1.3f, 0.5f, 1.3f), pal.Stone);
             MakeBox(zone, "新铜叶_方矩台", leafPos + new Vector3(0f, 0.75f, 0f), new Vector3(0.75f, 0.5f, 0.75f), pal.Bronze);
-            MakeCylinder(zone, "新铜叶_承托光环", leafPos + new Vector3(0f, 1.02f, 0f), 0.36f, 0.04f, pal.BronzeGlow, false);
-            var leafObj = PlacePrefabGrounded(PrefabCopperLeaf, zone, "新铜叶_勾股矩印", leafPos + new Vector3(0f, 1.15f, 0f), 0f, new Vector3(3.2f, 3.2f, 3.2f), true);
-            if (leafObj == null)
-                MakeBox(zone, "新铜叶_替身方叶", leafPos + new Vector3(0f, 1.32f, 0f), new Vector3(0.36f, 0.44f, 0.08f), pal.BronzeGlow, 0f, false);
 
-            PlacePrefabGrounded(PrefabBronzeLamp, zone, "秘室豆灯_西", new Vector3(41.5f, 0.0f, 60.6f), 0f, Vector3.one, true);
-            PlacePrefabGrounded(PrefabBronzeLamp, zone, "秘室豆灯_东", new Vector3(46.5f, 0.0f, 60.6f), 0f, Vector3.one, true);
-            PlacePrefabGrounded(PrefabBench, zone, "秘室测绘工案", new Vector3(41.5f, 0.0f, 63.0f), 90f, Vector3.one, true);
+            var chestHolder = new GameObject("勾股铜叶匣_台位");
+            chestHolder.transform.SetParent(zone, false);
+            chestHolder.transform.position = leafPos + new Vector3(0f, 1.00f, 0f);
+            chestHolder.transform.rotation = Quaternion.identity;
+
+            var boxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCopperLeafBox);
+            var lidPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCopperLeafLid);
+            if (boxPrefab != null)
+            {
+                var boxGo = PrefabUtility.InstantiatePrefab(boxPrefab, chestHolder.transform) as GameObject;
+                if (boxGo)
+                {
+                    boxGo.name = "铜叶匣_勾股_Box";
+                    boxGo.transform.localPosition = Vector3.zero;
+                    boxGo.transform.localRotation = Quaternion.identity;
+                    boxGo.transform.localScale = Vector3.one;
+                }
+            }
+
+            Transform lidHingePivot = null;
+            if (lidPrefab != null)
+            {
+                var lidGo = PrefabUtility.InstantiatePrefab(lidPrefab, chestHolder.transform) as GameObject;
+                if (lidGo)
+                {
+                    lidGo.name = "匣盖_勾股_Lid";
+                    lidGo.transform.localPosition = new Vector3(0f, 0.11f, 0f);
+                    lidGo.transform.localRotation = Quaternion.identity;
+                    lidGo.transform.localScale = Vector3.one;
+
+                    // Rear-edge (+Z) hinge pivot matching Ch01 ThreeJin so opening rotates +102 deg backward cleanly without clipping
+                    var hingeGo = new GameObject("匣盖_勾股_HingePivot");
+                    lidHingePivot = hingeGo.transform;
+                    lidHingePivot.SetParent(chestHolder.transform, false);
+                    lidHingePivot.localPosition = new Vector3(0f, 0.094f, 0.095f);
+                    lidHingePivot.localRotation = Quaternion.identity;
+                    lidHingePivot.localScale = Vector3.one;
+                    lidGo.transform.SetParent(lidHingePivot, worldPositionStays: true);
+                }
+            }
+
+            if (gouguPuzzle != null && lidHingePivot != null)
+            {
+                gouguPuzzle.rewardLid = lidHingePivot;
+                gouguPuzzle.lidHingeLocalOffset = Vector3.zero;
+                gouguPuzzle.lidOpenLiftLocalOffset = Vector3.zero;
+                gouguPuzzle.lidOpenEuler = new Vector3(102f, 0f, 0f);
+                EditorUtility.SetDirty(gouguPuzzle);
+            }
+
+            var prizeRestGo = new GameObject("CopperLeaf_Gougu_PrizeRest");
+            prizeRestGo.transform.SetParent(chestHolder.transform, false);
+            prizeRestGo.transform.localPosition = new Vector3(0f, 0.075f, 0f);
+            prizeRestGo.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+
+            CopperLeafPickupInteractable gouguLeafPickup = null;
+            var leafPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCopperLeaf);
+            if (leafPrefab != null)
+            {
+                var leafGo = PrefabUtility.InstantiatePrefab(leafPrefab, chestHolder.transform) as GameObject;
+                if (leafGo != null)
+                {
+                    leafGo.name = "勾股矩印_CopperLeaf";
+                    leafGo.transform.localPosition = prizeRestGo.transform.localPosition;
+                    leafGo.transform.localRotation = prizeRestGo.transform.localRotation;
+                    leafGo.transform.localScale = Vector3.one;
+
+                    if (!leafGo.TryGetComponent<BoxCollider>(out var leafCol) || !leafCol)
+                        leafCol = leafGo.AddComponent<BoxCollider>();
+                    leafCol.center = new Vector3(0f, 0.0275f, 0f);
+                    leafCol.size = new Vector3(0.045f, 0.10f, 0.020f);
+                    leafCol.isTrigger = false;
+
+                    if (!leafGo.TryGetComponent<Rigidbody>(out var leafRb) || !leafRb)
+                        leafRb = leafGo.AddComponent<Rigidbody>();
+                    leafRb.isKinematic = true;
+                    leafRb.useGravity = false;
+
+                    gouguLeafPickup = chestHolder.AddComponent<CopperLeafPickupInteractable>();
+                    gouguLeafPickup.rpg = ctx?.Player;
+                    gouguLeafPickup.leaf = leafGo;
+                    gouguLeafPickup.prizeRest = prizeRestGo.transform;
+                    gouguLeafPickup.leafId = "leaf.gougu";
+                    gouguLeafPickup.unlockTriggerSource = gouguPuzzle;
+                    gouguLeafPickup.unlockTriggerVerb = WorldTriggerVerbs.Solved;
+                    gouguLeafPickup.requireManualEnable = false;
+                    gouguLeafPickup.managedByCoordinator = false;
+                    gouguLeafPickup.autoCommitInventoryAndSeat = true;
+                    gouguLeafPickup.collectedFlowNode = assets?.FlowGouguLeafCollected;
+                    gouguLeafPickup.seatedFlowNode = assets?.FlowGouguLeafSeated;
+                    gouguLeafPickup.audioProfile = assets?.WoodAudio;
+
+                    if (assets != null && assets.FlowGouguSolved)
+                    {
+                        gouguLeafPickup.unlockCondition ??= new FlowCondition();
+                        gouguLeafPickup.unlockCondition.requiredFlows = new[] { assets.FlowGouguSolved };
+                        var so = new SerializedObject(gouguLeafPickup);
+                        so.Update();
+                        var reqProp = so.FindProperty("unlockCondition").FindPropertyRelative("requiredFlows");
+                        reqProp.ClearArray();
+                        reqProp.InsertArrayElementAtIndex(0);
+                        reqProp.GetArrayElementAtIndex(0).objectReferenceValue = assets.FlowGouguSolved;
+                        so.ApplyModifiedPropertiesWithoutUndo();
+                    }
+
+                    BindCopperLeafToPlayer(ctx?.Player, gouguLeafPickup, "勾股");
+                    EditorUtility.SetDirty(gouguLeafPickup);
+                    sb.AppendLine($"Wired Hinged Copper-Leaf Chest + 勾股矩印 (leafId=leaf.gougu, slot={(gouguLeafPickup.slot ? gouguLeafPickup.slot.name : "null")}).");
+                }
+            }
+
+            if (ctx != null)
+            {
+                ctx.GouguPuzzle = gouguPuzzle;
+                ctx.GouguLeaf = gouguLeafPickup;
+                ctx.StakePickupArea = CreateNarrationAreaTrigger(zone, "旁白触发区_中层定律铜橛", new Vector3(18.5f, 1.5f, 45.2f), new Vector3(5.0f, 4.0f, 5.0f));
+                ctx.EastPlatformArea = CreateNarrationAreaTrigger(zone, "旁白触发区_中层东扩平台", new Vector3(41.9f, 1.5f, 58.0f), new Vector3(14.6f, 4.0f, 15.4f));
+                ctx.MohistRoomArea = CreateNarrationAreaTrigger(zone, "旁白触发区_中层校矩秘室", new Vector3(44.0f, 1.8f, 62.5f), new Vector3(6.6f, 4.0f, 5.8f));
+            }
+
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "秘室豆灯_西", new Vector3(41.5f, 0.12f, 60.6f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBronzeLamp, zone, "秘室豆灯_东", new Vector3(46.5f, 0.12f, 60.6f), 0f, Vector3.one, true);
+            PlacePrefabGrounded(PrefabBench, zone, "秘室测绘工案", new Vector3(41.5f, 0.12f, 63.0f), 90f, Vector3.one, true);
             AddWarmLight(zone, "校矩秘室主灯", new Vector3(44.0f, 3.2f, 62.5f), new Color(1.0f, 0.80f, 0.52f), 9.5f, 2.8f);
             AddWarmLight(zone, "新铜叶重点光", new Vector3(44.0f, 2.0f, 63.8f), new Color(1.0f, 0.85f, 0.55f), 4.8f, 2.4f);
 
-            sb.AppendLine("Built Zone 2: Sunlit CooldownStake @ (18.5,0,45.2) + 15x16m Open East Platform + Seated Mohist Room @ (44,0,62.5).");
+            sb.AppendLine("Built Zone 2: 15x16m Open East Platform + Seated Mohist Room @ (44,0.12,62.5) w/ 校矩双榫机关台, 墙面勾股图挂画 & Hinged 勾股矩印 Chest.");
+        }
+
+        static BoxCollider CreateNarrationAreaTrigger(Transform parent, string name, Vector3 center, Vector3 size)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = center;
+            go.layer = 2; // Ignore Raycast so VR pointer & ground walkability probes never hit trigger box
+            var col = go.AddComponent<BoxCollider>();
+            col.isTrigger = true;
+            col.center = Vector3.zero;
+            col.size = size;
+            return col;
+        }
+
+        static void BindCopperLeafToPlayer(LinearRpgController player, CopperLeafPickupInteractable leafPickup, string preferredSlotKeyword)
+        {
+            if (!player || !leafPickup) return;
+            leafPickup.rpg = player;
+            leafPickup.inventory = player.GetComponentInChildren<RpgItemInventory>(true);
+            SnapZone leafSlot = null;
+            if (player.wristMenu && player.wristMenu.wornDevice)
+            {
+                SnapZone[] zones = player.wristMenu.wornDevice.GetComponentsInChildren<SnapZone>(true);
+                for (int i = 0; i < zones.Length; i++)
+                {
+                    if (!zones[i]) continue;
+                    if (!leafSlot) leafSlot = zones[i];
+                    if (!string.IsNullOrEmpty(preferredSlotKeyword) && zones[i].name.Contains(preferredSlotKeyword))
+                    {
+                        leafSlot = zones[i];
+                        break;
+                    }
+                }
+            }
+            if (!leafSlot && player.wristMenu && player.wristMenu.wornDevice)
+            {
+                Transform slotAnchor = player.wristMenu.wornDevice.transform.Find("勾股矩印_导槽");
+                if (!slotAnchor)
+                {
+                    var slotGo = new GameObject("勾股矩印_导槽");
+                    slotAnchor = slotGo.transform;
+                    slotAnchor.SetParent(player.wristMenu.wornDevice.transform, false);
+                    slotAnchor.localPosition = new Vector3(0f, 0.015f, 0f);
+                    slotAnchor.localRotation = Quaternion.identity;
+                }
+                if (!slotAnchor.TryGetComponent(out leafSlot) || !leafSlot)
+                    leafSlot = slotAnchor.gameObject.AddComponent<SnapZone>();
+                var snapSo = new SerializedObject(leafSlot);
+                snapSo.FindProperty("_requireNameMatch").boolValue = false;
+                snapSo.FindProperty("_followZoneDuringSnap").boolValue = true;
+                snapSo.FindProperty("_snapDuration").floatValue = 0.22f;
+                snapSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            leafPickup.slot = leafSlot;
+            Transform entry = leafSlot ? leafSlot.transform.Find("导向头对位 · 70毫米行程") : null;
+            leafPickup.slotEntry = entry ? entry : (leafSlot ? leafSlot.transform : null);
+        }
+
+        // ==================================================================
+        // Hero Visual Upgrades (Non-destructive on cloned V3 whitebox scene)
+        // 1. Layer 1 Entrance 墨规画符石案 -> 墨规画符石案.prefab (preserving Chapter02BridgeEquipment)
+        // 2. Layer 2 B · 谷底吊篮 -> 谷底乘员吊篮.prefab (preserving basketB colliders & passengerB trigger)
+        // ==================================================================
+        static void UpgradeHeroSceneVisuals(Scene scene, Palette pal, StringBuilder sb)
+        {
+            // 1. Layer 1 Entrance 墨规画符石案
+            var bridge = scene.GetRootGameObjects()
+                .SelectMany(r => r.GetComponentsInChildren<Chapter02BridgeEquipment>(true))
+                .FirstOrDefault(b => b != null);
+            var deskPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabGlyphStoneDesk);
+            if (bridge && bridge.panel && bridge.panel.transform.parent && bridge.panel.transform.parent.parent && deskPrefab)
+            {
+                Transform desk = bridge.panel.transform.parent.parent;
+                var existing = desk.Find("墨规画符石案_高模视觉");
+                if (existing) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+
+                var oldRenderer = desk.GetComponent<MeshRenderer>();
+                if (oldRenderer) oldRenderer.enabled = false;
+
+                var inst = PrefabUtility.InstantiatePrefab(deskPrefab, desk) as GameObject;
+                if (inst != null)
+                {
+                    inst.name = "墨规画符石案_高模视觉";
+                    inst.transform.localPosition = Vector3.zero;
+                    inst.transform.localRotation = Quaternion.identity;
+                    inst.transform.localScale = Vector3.one;
+                    foreach (var col in inst.GetComponentsInChildren<Collider>(true))
+                        UnityEngine.Object.DestroyImmediate(col);
+                }
+
+                Ch02BronzeMount.Verify(scene);
+                sb.AppendLine($"Upgraded Layer 1 hero desk '{desk.name}' with 墨规画符石案.prefab (Ch02BronzeMount.Verify PASS).");
+            }
+            else
+            {
+                sb.AppendLine("WARN: Could not upgrade 墨规画符石案 (bridge equipment or prefab missing).");
+            }
+
+            // 2. Layer 2 B · 谷底吊篮 (under Chapter02BasketMotion.basketB)
+            var motion = scene.GetRootGameObjects()
+                .SelectMany(r => r.GetComponentsInChildren<Chapter02BasketMotion>(true))
+                .FirstOrDefault(m => m != null);
+            var basketPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabBasketBHero);
+            if (motion && motion.basketB && basketPrefab)
+            {
+                Transform basketB = motion.basketB;
+                var existing = basketB.Find("谷底乘员吊篮_高模视觉");
+                if (existing) UnityEngine.Object.DestroyImmediate(existing.gameObject);
+                var existingSlings = basketB.Find("谷底乘员吊篮_四角吊索");
+                if (existingSlings) UnityEngine.Object.DestroyImmediate(existingSlings.gameObject);
+
+                var oldRenderer = basketB.GetComponent<MeshRenderer>();
+                if (oldRenderer) oldRenderer.enabled = false;
+
+                var inst = PrefabUtility.InstantiatePrefab(basketPrefab, basketB) as GameObject;
+                if (inst != null)
+                {
+                    inst.name = "谷底乘员吊篮_高模视觉";
+                    // basketB center is local (1.6, 0, 0) with open boarding doorway facing -X (west toward B 岸接驳栈道).
+                    // 谷底乘员吊篮.prefab has open doorway on +Z and deck top at Y=0.240m -> rot -90Y aligns +Z to -X;
+                    // localY=-0.17f @ scaleY=1.05f places deck top at +0.082m (cleanly above -79.94m valley floor & flush at 0m).
+                    inst.transform.localPosition = new Vector3(1.60f, -0.17f, 0.0f);
+                    inst.transform.localRotation = Quaternion.Euler(0f, -90f, 0f);
+                    inst.transform.localScale = new Vector3(1.36f, 1.05f, 1.36f);
+                    foreach (var col in inst.GetComponentsInChildren<Collider>(true))
+                        UnityEngine.Object.DestroyImmediate(col);
+                    foreach (var rb in inst.GetComponentsInChildren<Rigidbody>(true))
+                        UnityEngine.Object.DestroyImmediate(rb);
+
+                    // Connect the 4 corner bronze hoisting rings cleanly up to B 篮顶吊耳 (local 1.6, 2.335, 0)
+                    var slingsGo = new GameObject("谷底乘员吊篮_四角吊索");
+                    slingsGo.transform.SetParent(basketB, false);
+                    Vector3 apex = new Vector3(1.60f, 2.30f, 0.0f);
+                    Vector3[] ringAnchors =
+                    {
+                        new Vector3(1.60f - 1.08f, 1.14f, -1.12f),
+                        new Vector3(1.60f - 1.08f, 1.14f,  1.12f),
+                        new Vector3(1.60f + 1.08f, 1.14f, -1.12f),
+                        new Vector3(1.60f + 1.08f, 1.14f,  1.12f),
+                    };
+                    for (int i = 0; i < ringAnchors.Length; i++)
+                    {
+                        Vector3 a = ringAnchors[i];
+                        Vector3 diff = apex - a;
+                        var rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                        rod.name = $"吊索_{i}";
+                        rod.transform.SetParent(slingsGo.transform, false);
+                        rod.transform.localPosition = (a + apex) * 0.5f;
+                        rod.transform.localRotation = Quaternion.FromToRotation(Vector3.up, diff.normalized);
+                        rod.transform.localScale = new Vector3(0.055f, diff.magnitude * 0.5f, 0.055f);
+                        var mr = rod.GetComponent<MeshRenderer>();
+                        if (mr) mr.sharedMaterial = pal.DarkSlate;
+                        var c = rod.GetComponent<Collider>();
+                        if (c) UnityEngine.Object.DestroyImmediate(c);
+                    }
+                }
+
+                sb.AppendLine($"Upgraded Layer 2 hero Basket B '{basketB.name}' with 谷底乘员吊篮.prefab (open +Z -> -X boarding bridge, deck flush Y=0, passengerB preserved).");
+            }
+            else
+            {
+                sb.AppendLine("WARN: Could not upgrade B · 谷底吊篮 (Chapter02BasketMotion.basketB or prefab missing).");
+            }
+        }
+
+        // ==================================================================
+        // Chapter 2 V2 44-Line Narration Wiring (strictly up to BDN04)
+        // ==================================================================
+        static void WireChapter02V2Narration(Scene scene, SceneExplorationContext ctx, StringBuilder sb)
+        {
+            var narration = scene.GetRootGameObjects()
+                .SelectMany(r => r.GetComponentsInChildren<Chapter02Narration>(true))
+                .FirstOrDefault(n => n != null);
+            if (!narration)
+            {
+                sb.AppendLine("WARN: No Chapter02Narration component found in cloned scene.");
+                return;
+            }
+
+            var stakeSupply = ctx?.Player ? ctx.Player.GetComponent<ChapterStakeSupply>() : null;
+            NarrationLine[] lines = Chapter02V2NarrationInstaller.ApplyToNarration(
+                narration,
+                exploreArea: ctx?.Layer1ExploreArea,
+                daisArea: ctx?.Layer1DaisArea,
+                overlookArea: ctx?.Layer1OverlookArea,
+                pinningStone: ctx?.Layer1PinningStone,
+                supplyChest: ctx?.Layer1SupplyChest,
+                stake: stakeSupply,
+                stakeArea: ctx?.StakePickupArea,
+                eastDeckArea: ctx?.EastPlatformArea,
+                roomArea: ctx?.MohistRoomArea,
+                puzzle: ctx?.GouguPuzzle,
+                leaf: ctx?.GouguLeaf,
+                validateAudioFiles: true);
+
+            sb.AppendLine($"Wired Chapter02V2 Narration ({lines.Length} lines, last={lines[lines.Length - 1].lineId}, validateAudioFiles=true) + all V3 zone/puzzle/leaf bindings.");
         }
 
         // ==================================================================
@@ -1316,6 +1776,7 @@ namespace NarutoVR.Editor
 
                     AddWarmLight(zone, "BOSS_胸口浑天仪红光", arenaRoot.TransformPoint(new Vector3(-9.2f, 3.6f, 0f)),
                         new Color(1.0f, 0.34f, 0.12f), 10.5f, 3.2f);
+                    inst.SetActive(false);
                     return;
                 }
             }
@@ -1330,6 +1791,7 @@ namespace NarutoVR.Editor
             Vector3 BPos(float lx, float ly, float lz) => bT.TransformPoint(new Vector3(lx, ly, lz));
             MakeBox(bT, "BOSS_青铜躯干", BPos(0f, 3.6f, 0f), new Vector3(1.8f, 3.2f, 2.6f), pal.BossBronze, arenaYaw, false);
             MakeBox(bT, "BOSS_肩负大衡梁", BPos(0f, 5.2f, 0f), new Vector3(0.55f, 0.45f, 7.6f), pal.Bronze, arenaYaw, false);
+            bossRoot.SetActive(false);
         }
 
         // ==================================================================
@@ -1439,7 +1901,8 @@ namespace NarutoVR.Editor
             PlaceEnemyStandIn(root, pal, "残机偶_漏斗前段近战",   PrefabCanJiOu, neckMeleePos,  towardBasketBYaw);
             PlaceEnemyStandIn(root, pal, "掷火残机_漏斗后段远程", PrefabZhiHuo,  neckRangedPos, towardBasketBYaw);
 
-            sb.AppendLine($"Enemy Formations (V8.2, no red floor discs, roof dedup): Layer1=3, Layer2 Elite={elitePos:F2} (scale=1.38) + Existing Roof1/Roof2, Layer3 Neck Melee={neckMeleePos:F2} + Ranged={neckRangedPos:F2}.");
+            root.gameObject.SetActive(false);
+            sb.AppendLine($"Enemy Formations (deactivated for live testing): Layer1=3, Layer2 Elite={elitePos:F2} (scale=1.38) + Existing Roof1/Roof2, Layer3 Neck Melee={neckMeleePos:F2} + Ranged={neckRangedPos:F2}.");
         }
 
         // ==================================================================
@@ -1909,7 +2372,65 @@ namespace NarutoVR.Editor
             if (dist < 0.5f) return;
             Vector3 mid = (start + end) * 0.5f;
             float yaw = -Mathf.Atan2(delta.z, delta.x) * Mathf.Rad2Deg;
-            MakeBox(parent, prefix + "_石槛", mid + new Vector3(0f, 0.2f, 0f), new Vector3(dist, 0.4f, 0.35f), pal.Stone, yaw, true);
+
+            // Preserve exact continuous curb collider (+ protective invisible waist barrier) along the run
+            var curb = MakeBox(parent, prefix + "_石槛", mid + new Vector3(0f, 0.2f, 0f), new Vector3(dist, 0.4f, 0.35f), pal.Stone, yaw, true);
+
+            var railPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabCarvedStoneRailing);
+            if (railPrefab != null)
+            {
+                var probe = PrefabUtility.InstantiatePrefab(railPrefab, parent) as GameObject;
+                if (probe != null)
+                {
+                    probe.transform.position = Vector3.zero;
+                    probe.transform.rotation = Quaternion.identity;
+                    probe.transform.localScale = Vector3.one;
+                    var rends = probe.GetComponentsInChildren<Renderer>(true);
+                    Bounds b = default;
+                    if (rends.Length > 0)
+                    {
+                        b = rends[0].bounds;
+                        for (int i = 1; i < rends.Length; i++) b.Encapsulate(rends[i].bounds);
+                    }
+                    UnityEngine.Object.DestroyImmediate(probe);
+
+                    float nativeHeight = b.size.y;
+                    bool longAlongZ = b.size.z > b.size.x;
+                    float nativeSpan = longAlongZ ? b.size.z : b.size.x;
+                    if (nativeHeight > 0.1f && nativeSpan > 0.2f)
+                    {
+                        // Hide solid curb cube renderer so carved stone balustrade sits cleanly on the deck edge
+                        var curbMr = curb.GetComponent<MeshRenderer>();
+                        if (curbMr) curbMr.enabled = false;
+
+                        float targetHeight = 1.05f;
+                        float uniformScale = targetHeight / nativeHeight;
+                        float segSpan = nativeSpan * uniformScale;
+                        int count = Mathf.Max(1, Mathf.RoundToInt(dist / segSpan));
+                        float actualSegSpan = dist / count;
+                        float spanScale = actualSegSpan / nativeSpan;
+                        float segYaw = yaw + (longAlongZ ? 90f : 0f);
+                        Vector3 segScale = longAlongZ
+                            ? new Vector3(uniformScale, uniformScale, spanScale)
+                            : new Vector3(spanScale, uniformScale, uniformScale);
+
+                        for (int i = 0; i < count; i++)
+                        {
+                            float t = (i + 0.5f) / count;
+                            Vector3 segPos = Vector3.Lerp(start, end, t);
+                            var seg = PlacePrefabGrounded(PrefabCarvedStoneRailing, parent, $"{prefix}_雕花石栏_{i}", segPos, segYaw, segScale, true);
+                            if (seg != null)
+                            {
+                                foreach (var c in seg.GetComponentsInChildren<Collider>(true))
+                                    UnityEngine.Object.DestroyImmediate(c);
+                            }
+                        }
+                        return;
+                    }
+                }
+            }
+
+            // Fallback to whitebox stone balustrade if prefab is unavailable
             MakeBox(parent, prefix + "_扶手石条", mid + new Vector3(0f, 0.92f, 0f), new Vector3(dist, 0.16f, 0.28f), pal.Stone, yaw, false);
             int posts = Mathf.Max(2, Mathf.RoundToInt(dist / 2.6f) + 1);
             for (int i = 0; i < posts; i++)
@@ -2283,7 +2804,7 @@ namespace NarutoVR.Editor
             Vector3 bossCamLook = new Vector3(FunnelEnd.x, ValleyFloorY, FunnelEnd.y)
                 + new Vector3(axis.x, 0f, axis.y) * 6.0f + Vector3.up * 4.4f;
 
-            var views = new (string file, Vector3 pos, Vector3 look, bool ortho, float orthoOrFov)[]
+            var views = new List<(string file, Vector3 pos, Vector3 look, bool ortho, float orthoOrFov)>
             {
                 ("01_overview_vertical.png",         new Vector3(120f, 105f, 125f),    new Vector3(22f, -15f, 45f),   false, 54f),
                 ("02_upper_left_exploration.png",    new Vector3(25.1f, 82.8f, 30.5f), new Vector3(40.0f, 18.0f, 36.0f),false, 65f),
@@ -2299,7 +2820,26 @@ namespace NarutoVR.Editor
                 ("12_valley_caves_and_puppets.png",  new Vector3(72.0f,-64.0f, 31.0f), new Vector3(46.0f,-79.0f, 37.5f),false, 66f),
                 ("13_upper_explore_expanded_overview.png", new Vector3(29.5f, 97.5f, 20.5f), new Vector3(13.8f, 80.4f, 36.2f), false, 56f),
                 ("14_ch02_layer1_explore_detail_topdown.png", new Vector3(13.88f, 108.0f, 36.0f), new Vector3(13.88f, 80.0f, 36.0f), true, 13.5f),
+                ("17_mohist_room_closeup_table_wall.png", new Vector3(43.2f, 1.85f, 60.5f), new Vector3(44.1f, 1.25f, 64.6f), false, 56f),
             };
+
+            var scene = SceneManager.GetActiveScene();
+            var bridge = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Chapter02BridgeEquipment>(true)).FirstOrDefault();
+            if (bridge && bridge.panel && bridge.panel.transform.parent && bridge.panel.transform.parent.parent)
+            {
+                Transform desk = bridge.panel.transform.parent.parent;
+                views.Add(("15_layer1_hero_glyph_desk.png",
+                    desk.TransformPoint(new Vector3(-1.55f, 1.55f, -1.65f)),
+                    desk.TransformPoint(new Vector3(0.0f, 0.72f, 0.0f)), false, 52f));
+            }
+            var motion = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Chapter02BasketMotion>(true)).FirstOrDefault();
+            if (motion && motion.basketB)
+            {
+                Transform basketB = motion.basketB;
+                views.Add(("16_layer2_hero_basket_b.png",
+                    basketB.TransformPoint(new Vector3(-3.0f, 1.85f, -1.55f)),
+                    basketB.TransformPoint(new Vector3(1.6f, 0.65f, 0.0f)), false, 56f));
+            }
 
             foreach (var v in views)
             {

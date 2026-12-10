@@ -58,7 +58,7 @@ namespace NarutoVR.SealCombat.Rpg
                 audio.spatialBlend = 1f;
                 audio.dopplerLevel = 0f;
                 audio.clip = completionSfx;
-                audio.volume = completionVolume;
+                audio.volume = completionVolume * NarutoVR.SealCombat.UI.GameSettingsService.SfxGain;
                 audio.Play();
                 Destroy(voice, completionSfx.length * Mathf.Max(Time.timeScale, .01f) + .1f);
             }

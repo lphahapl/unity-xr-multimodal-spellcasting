@@ -44,7 +44,7 @@ namespace NarutoVR.SealCombat.Rpg
             source.minDistance = Mathf.Max(0.01f, profile.minDistance);
             source.maxDistance = Mathf.Max(source.minDistance + 0.01f, profile.maxDistance);
             source.pitch = profile.NextPitch(random);
-            source.PlayOneShot(clip, Mathf.Clamp01(volume));
+            source.PlayOneShot(clip, Mathf.Clamp01(volume) * NarutoVR.SealCombat.UI.GameSettingsService.SfxGain);
             LastPlayedClip = clip;
             PlayCount++;
             return true;
@@ -56,7 +56,7 @@ namespace NarutoVR.SealCombat.Rpg
             AudioSource source = EnsureSource(overrideSource, anchor);
             if (!source) return false;
 
-            source.PlayOneShot(clip, Mathf.Clamp01(volume));
+            source.PlayOneShot(clip, Mathf.Clamp01(volume) * NarutoVR.SealCombat.UI.GameSettingsService.SfxGain);
             LastPlayedClip = clip;
             PlayCount++;
             return true;

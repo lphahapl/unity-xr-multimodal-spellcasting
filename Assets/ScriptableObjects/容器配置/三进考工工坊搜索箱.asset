@@ -23,4 +23,10 @@ MonoBehaviour:
   openSound: {fileID: 0}
   blockedSound: {fileID: 0}
   audioProfile: {fileID: 11400000, guid: 2a3ae560908543e68c782986c1f78f82, type: 2}
-  spawnEntries: []
+  spawnEntries:
+  - prefab: {fileID: 1185337343947432602, guid: c544e1e8906ec074ba87e553868785be, type: 3}
+    localPosition: {x: 0, y: 0.03, z: 0}
+    localEulerAngles: {x: 90, y: 8, z: 0}
+    localScale: {x: 1.5, y: 1.5, z: 1.5}
+    count: 1
+    spawnDelaySeconds: 0.05

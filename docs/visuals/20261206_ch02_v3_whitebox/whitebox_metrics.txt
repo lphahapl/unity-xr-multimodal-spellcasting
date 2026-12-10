@@ -1,5 +1,5 @@
-=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report (2026-12-09 11:00:17 +08:00) ===
-Ensured Layer 1 Explore FlowNodeSOs (x3) and ContainerConfigSO (二章校石坪补给箱.asset).
+=== Chapter 2 V8 Elongated Funnel & Concept Boss Arena Build Report (2026-12-09 22:41:01 +08:00) ===
+Ensured Chapter 2 Explore FlowNodeSOs (x6) and ContainerConfigSO (二章校石坪补给箱.asset).
 Cloned Assets/Scene/Chapter02_SuspendedPath.unity -> Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity cleanly.
 Opened passage: deactivated 'UpperLandingRail_LOD0' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
 Opened passage: deactivated 'UpperLandingRail_LOD1' under '02 · 祭坛战场  +80 m/祭坛区石木护栏'
@@ -39,7 +39,12 @@ CLIFF_CHECK [OVERLAP(boss=True,funnel=True)]: 'ApprovedGorge/PineStands' bounds=
 CLIFF_CHECK Summary: bossArenaOverlaps=0, valleyFlowOverlaps=3
 Installed & wired ChapterPineInkSupply on player '二章 · 玩家与工坊校准' (pocket=Receiver).
 Built Zone 1: Formal Layer1 Explore Platform (24x22m @ X=1.88..25.88, Z=25..47, Y=80m) with PBR stone/cliff mats, interactive Stele, and Qianjun Stone->Chest puzzle.
-Built Zone 2: Sunlit CooldownStake @ (18.5,0,45.2) + 15x16m Open East Platform + Seated Mohist Room @ (44,0,62.5).
+Installed & wired 校矩双榫机关台.prefab @ (44.00, 0.12, 62.20) (gou=[0.2865..-0.3019], gu=[-0.2772..0.4053], flow=Flow_Ch02_Layer2_GouguPuzzleSolved).
+Mounted 墙面勾股图挂画.prefab on Mohist Room north wall @ (44.0, 1.75, 65.24) facing -Z.
+Wired Hinged Copper-Leaf Chest + 勾股矩印 (leafId=leaf.gougu, slot=勾股矩印_导槽).
+Built Zone 2: 15x16m Open East Platform + Seated Mohist Room @ (44,0.12,62.5) w/ 校矩双榫机关台, 墙面勾股图挂画 & Hinged 勾股矩印 Chest.
+Upgraded Layer 1 hero desk '墨规画符石案' with 墨规画符石案.prefab (Ch02BronzeMount.Verify PASS).
+Upgraded Layer 2 hero Basket B 'B · 谷底吊篮' with 谷底乘员吊篮.prefab (open +Z -> -X boarding bridge, deck flush Y=0, passengerB preserved).
 Generated & persisted V8 Mesh 'V3_FunnelFloorMesh': 8979 verts, 5152 tris -> Assets/Materials/Chapter02V3Whitebox/V3_FunnelFloorMesh.asset
 Generated & persisted V8 Mesh 'V3_ValleyCanyonMesh': 8979 verts, 9676 tris -> Assets/Materials/Chapter02V3Whitebox/V3_ValleyCanyonMesh.asset
 Built Zone 3 (V8): Elongated 78m Slim Funnel Plaza (13.2-15.2m neck -> 38.4m Boss mouth) with open cave doorways.
@@ -49,9 +54,10 @@ Instantiated real rigged Boss 'TaiyiFuhengOu_Rigged.fbx': nativeH=2.18m -> scale
 Built Zone 4 (V8): Concept-Art Octagonal Boss Exam Arena w/ Patina Bronze Pavilions, 3 Chain Weights, 3 Trapezoidal Pedestals & 6.0m TaiyiFuhengOu Boss.
 Preserved existing grounded rooftop enemy post: F1 · 锻造房/ForgeRoofPost (skipped duplicate stand-in).
 Preserved existing grounded rooftop enemy post: F2 · 炭棚/ShedRoofPost (skipped duplicate stand-in).
-Enemy Formations (V8.2, no red floor discs, roof dedup): Layer1=3, Layer2 Elite=(23.50, 0.00, 52.00) (scale=1.38) + Existing Roof1/Roof2, Layer3 Neck Melee=(59.70, -79.95, 31.12) + Ranged=(40.85, -79.95, 38.66).
-Shader Audit [V3_Whitebox_Only] (PASS): renderers=809, slots=832, null=0, error=0, Standard/Legacy=0
-Shader Audit [Whole_Scene] (PASS): renderers=1090, slots=1389, null=0, error=0, Standard/Legacy=0
+Enemy Formations (deactivated for live testing): Layer1=3, Layer2 Elite=(23.50, 0.00, 52.00) (scale=1.38) + Existing Roof1/Roof2, Layer3 Neck Melee=(59.70, -79.95, 31.12) + Ranged=(40.85, -79.95, 38.66).
+Wired Chapter02V2 Narration (44 lines, last=HT05, validateAudioFiles=true) + all V3 zone/puzzle/leaf bindings.
+Shader Audit [V3_Whitebox_Only] (PASS): renderers=910, slots=934, null=0, error=0, Standard/Legacy=0
+Shader Audit [Whole_Scene] (PASS): renderers=1197, slots=1497, null=0, error=0, Standard/Legacy=0
 Walkability [PASS] 01_Upper_Altar_EastEntry: expectedY=80.00, hit=80.00 (探索平台_主石面)
 Walkability [PASS] 01_Upper_Explore_EntryPath: expectedY=80.00, hit=80.00 (探索平台_主石面)
 Walkability [PASS] 01_Upper_Explore_SouthWalk: expectedY=80.00, hit=80.00 (探索平台_主石面)
@@ -92,3 +98,7 @@ Rendered: docs/visuals/20261206_ch02_v3_whitebox\11_ch02_layer2_topdown.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\12_valley_caves_and_puppets.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\13_upper_explore_expanded_overview.png
 Rendered: docs/visuals/20261206_ch02_v3_whitebox\14_ch02_layer1_explore_detail_topdown.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\17_mohist_room_closeup_table_wall.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\15_layer1_hero_glyph_desk.png
+Rendered: docs/visuals/20261206_ch02_v3_whitebox\16_layer2_hero_basket_b.png
+Synced Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity -> Assets/Scene/Chapter02_SuspendedPath_ArtEdit.unity cleanly.

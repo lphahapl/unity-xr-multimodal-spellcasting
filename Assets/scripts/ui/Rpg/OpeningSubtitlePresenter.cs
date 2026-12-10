@@ -90,7 +90,13 @@ namespace NarutoVR.SealCombat.Rpg
 
         public void Tick(bool paused)
         {
-            if (paused || !voice || !clip || voice.clip != clip || !voice.isPlaying ||
+            bool subtitlesEnabled = NarutoVR.SealCombat.UI.GameSettingsService.Current.subtitlesEnabled;
+            if (label)
+            {
+                int targetSize = NarutoVR.SealCombat.UI.GameSettingsService.Current.subtitleLargeFont ? 34 : 28;
+                if (label.fontSize != targetSize) label.fontSize = targetSize;
+            }
+            if (!subtitlesEnabled || paused || !voice || !clip || voice.clip != clip || !voice.isPlaying ||
                 (AudioListener.pause && !voice.ignoreListenerPause) || pages.Count == 0)
             {
                 Display(-1);

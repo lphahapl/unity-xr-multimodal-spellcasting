@@ -391,7 +391,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (view) view.HideRightHandStatus();
         }
 
-        static bool IsLauncherTarget(string id) => id is "seal" or "glyph" or "voice" or "status" or "exploration" or "aim-assist" or "combat-movement";
+        static bool IsLauncherTarget(string id) => id is "seal" or "glyph" or "voice" or "status" or "settings" or "pause";
 
         bool RayTargetAvailable(string id,PlayerHandObservation f,bool launcherClickable,bool lowered,Vector3 point)
         {
@@ -479,17 +479,13 @@ namespace NarutoVR.SealCombat.Rpg
                     OpenPanel(WristPanelKind.Seal);
                     if (owner && owner.chapter) owner.chapter.ReplayGuidance();
                     break;
-                case "aim-assist":
-                    SkillAimProfile.AssistEnabled = !SkillAimProfile.AssistEnabled;
-                    RefreshLauncherReadout();
+                case "settings":
+                    CloseLauncherForSystemMenu();
+                    NarutoVR.SealCombat.UI.UIManager.Instance?.OpenSettingsFromGameplay();
                     break;
-                case "exploration":
-                    if (owner && owner.locomotion) owner.locomotion.CycleExplorationMode();
-                    RefreshLauncherReadout();
-                    break;
-                case "combat-movement":
-                    if (owner && owner.locomotion) owner.locomotion.CycleCombatMode();
-                    RefreshLauncherReadout();
+                case "pause":
+                    CloseLauncherForSystemMenu();
+                    NarutoVR.SealCombat.UI.UIManager.Instance?.OpenPauseMenu();
                     break;
                 case "glyph": OpenPanel(WristPanelKind.Glyph); break;
                 case "voice": OpenPanel(WristPanelKind.Voice); break;
@@ -638,10 +634,32 @@ namespace NarutoVR.SealCombat.Rpg
             WristPanelKind.Seal => "术式教学", WristPanelKind.Glyph => "画符预览",
             WristPanelKind.SkillStatus => "术法状态", _ => "咒语速查"
         };
+        public void SetRightHandStatusEnabled(bool enabled)
+        {
+            RightHandStatusEnabled = enabled;
+            PlayerPrefs.SetInt(RightHandStatusKey, enabled ? 1 : 0);
+            PlayerPrefs.Save();
+            if (!enabled) HideGlance();
+            if (PanelOpen && PanelKind == WristPanelKind.SkillStatus) RefreshPanel(true);
+        }
+
+        void CloseLauncherForSystemMenu()
+        {
+            State.Reset(false);
+            pointer.Reset();
+            ray.Reset();
+            confirmedRayPress = pinched = shown = false;
+            PointerVisible = false;
+            if (view)
+            {
+                view.HideLauncher();
+                view.SetPointer(default, default, false, false);
+            }
+            HideGlance();
+        }
+
         void RefreshLauncherReadout()
         {
-            view.SetMovementChoices(owner ? owner.locomotion : null);
-            view.SetAimAssist(SkillAimProfile.AssistEnabled);
             if (owner && wornDevice && owner.PlayerView!=null)
                 view.SetLauncherVitals(owner.PlayerView.Health,owner.PlayerView.Mana,owner.PlayerView.MaxHealth,owner.PlayerView.MaxMana);
             if (!owner || owner.PlayerView==null) { view.SetLauncherProgress(null); return; }

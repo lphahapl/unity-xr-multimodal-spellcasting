@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe8796a9d29553b4990da952f0111641, type: 3}
+  m_Name: KaogongUIAudioBank
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.UI.KaogongUIAudioBank
+  confirmClip: {fileID: 8300000, guid: bdceac2d37c183444a1c7c10560dc9dd, type: 3}
+  backClip: {fileID: 8300000, guid: eeab7ab836a10764b84963436c2a65e1, type: 3}
+  openClip: {fileID: 8300000, guid: 54d886fd2e2b0ac4cb2ca1fc831900d3, type: 3}
+  hoverClip: {fileID: 8300000, guid: bf5cc81ea09cc004984a6182bc6b04be, type: 3}

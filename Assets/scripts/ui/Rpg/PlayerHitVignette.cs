@@ -34,7 +34,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         void OnDamage(PlayerDamageResult damage)
         {
-            if (!player.CanAct || Intensity <= 0) { Clear(); return; }
+            if (!NarutoVR.SealCombat.UI.GameSettingsService.Current.hitVignetteEnabled || !player.CanAct || Intensity <= 0) { Clear(); return; }
             if (damage.HealthLost <= 0) return;
             float severity = Mathf.Clamp01(damage.HealthLost / (player.Player.MaxHealth * .25f));
             float strength = Mathf.Lerp(.65f, 1, severity);

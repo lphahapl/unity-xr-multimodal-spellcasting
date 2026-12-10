@@ -33,8 +33,17 @@ namespace NarutoVR.SceneArt
         public static Result TryLoad(string destinationScene, float minimumDelaySeconds)
             => TryLoad(destinationScene, minimumDelaySeconds, null, null, null);
 
+        internal static bool IsSameSceneBlocked(string target, bool allowReloadCurrentScene)
+        {
+            if (allowReloadCurrentScene || string.IsNullOrEmpty(target)) return false;
+            var active = SceneManager.GetActiveScene();
+            return string.Equals(target, active.path, StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(target, active.name, StringComparison.OrdinalIgnoreCase);
+        }
+
         internal static Result TryLoad(string destinationScene, float minimumDelaySeconds,
-            SceneLoadingOverlay overlayPrefab, StoryCameraSequence presentation, Camera view)
+            SceneLoadingOverlay overlayPrefab, StoryCameraSequence presentation, Camera view,
+            bool allowReloadCurrentScene = false)
         {
             if (presentingTransition || (pendingLoad != null && !pendingLoad.isDone)) return Result.Busy;
 
@@ -42,9 +51,7 @@ namespace NarutoVR.SceneArt
             if (string.IsNullOrEmpty(target) || !Application.CanStreamedLevelBeLoaded(target))
                 return Result.InvalidDestination;
 
-            var active = SceneManager.GetActiveScene();
-            if (string.Equals(target, active.path, StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(target, active.name, StringComparison.OrdinalIgnoreCase))
+            if (IsSameSceneBlocked(target, allowReloadCurrentScene))
                 return Result.AlreadyInScene;
 
             try

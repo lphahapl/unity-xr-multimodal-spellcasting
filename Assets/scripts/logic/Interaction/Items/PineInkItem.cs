@@ -26,6 +26,18 @@ namespace NarutoVR.SealCombat.Items
         public float breakAngle = 32f;
         [Min(1), InspectorName("最大墨段数")]
         public int maxSegments = 3;
+        [Min(0.02f), InspectorName("铜鞘/墨身捏取半径（米）")]
+        public float sleeveGrabRadius = 0.075f;
+        [Min(0.02f), InspectorName("墨段捏取半径（米）")]
+        public float tipGrabRadius = 0.075f;
+        [Range(0.02f, 0.06f), InspectorName("捏合闭合阈值（米）")]
+        public float pinchEngageSpan = 0.042f;
+        [Range(0.03f, 0.09f), InspectorName("捏合松手阈值（米）")]
+        public float pinchReleaseSpan = 0.058f;
+        [Range(0.3f, 0.95f), InspectorName("墨鞘开启比例")]
+        public float sleeveOpenRatio = 0.55f;
+        [Min(0.015f), InspectorName("直线拔断距离（米）")]
+        public float pullBreakDistance = 0.042f;
 
         public event Action<int> RemainingChanged;
 
@@ -59,7 +71,7 @@ namespace NarutoVR.SealCombat.Items
         Pose segmentRest;
         Quaternion handRest;
         Transform movingSegment;
-        bool armed, dragging, pullingPiece;
+        bool armed, dragging, pullingPiece, announcedHeld;
 
         protected override void Awake()
         {
@@ -77,9 +89,18 @@ namespace NarutoVR.SealCombat.Items
             base.LateUpdate();
             if (!interaction || !interaction.player || !interaction.OwnsHeldItem(this))
             {
+                announcedHeld = false;
                 ResetGesture();
                 if (SleeveOpen) SetSleeve(false);
                 return;
+            }
+
+            if (!announcedHeld)
+            {
+                announcedHeld = true;
+                PublishFeedback(true, SleeveOpen
+                    ? "墨鞘已开启：另一手捏住顶部墨段掰断一截即可恢复度力"
+                    : "松墨锭：另一手捏住铜鞘推拉打开，再捏顶部墨段掰断或拔出即可恢复度力");
             }
 
             var hand = TravelRationInteraction.ObserveHand(
@@ -109,6 +130,7 @@ namespace NarutoVR.SealCombat.Items
                 recovery.Apply(player);
 
             RemainingChanged?.Invoke(Remaining);
+            PublishFeedback(true, $"已用松墨一截（余 {Remaining} 截），度力恢复");
             return true;
         }
 
@@ -129,7 +151,7 @@ namespace NarutoVR.SealCombat.Items
                 return;
             }
 
-            if (sample.Span >= .045f)
+            if (sample.Span >= pinchReleaseSpan)
             {
                 ResetGesture();
                 armed = true;
@@ -140,16 +162,19 @@ namespace NarutoVR.SealCombat.Items
             var local = transform.InverseTransformPoint(sample.Position);
             if (!dragging)
             {
-                if (!armed || sample.Span > .03f) return;
-                armed = false;
+                if (!armed || sample.Span > pinchEngageSpan) return;
 
                 Transform tipSegment = SleeveOpen && Remaining > 0 && segments != null && Remaining - 1 < segments.Length
                     ? segments[Remaining - 1]
                     : null;
-                pullingPiece = tipSegment && Vector3.Distance(sample.Position, tipSegment.position) <= .016f;
-                if (!pullingPiece && (!sleeve || Vector3.Distance(sample.Position, sleeve.position) > .019f))
+                bool nearTip = tipSegment && Vector3.Distance(sample.Position, tipSegment.position) <= tipGrabRadius;
+                bool nearSleeve = (sleeve && Vector3.Distance(sample.Position, sleeve.position) <= sleeveGrabRadius) ||
+                                  Vector3.Distance(sample.Position, transform.position) <= sleeveGrabRadius;
+                if (!nearTip && !nearSleeve)
                     return;
 
+                armed = false;
+                pullingPiece = nearTip;
                 startPinch = local;
                 startLocal = sleeve ? sleeve.localPosition : Vector3.zero;
                 if (pullingPiece)
@@ -170,7 +195,7 @@ namespace NarutoVR.SealCombat.Items
                     return;
                 }
 
-                // 仅测量相对墨棒轴线的横向弯折；沿轴直拉或绕轴空转不会折断。
+                // 支持相对墨棒轴线的横向弯折或沿轴外拔折断，兼顾 PICO 裸手追踪平滑抖动。
                 var movement = local - startPinch;
                 var axial = segmentRest.rotation * Vector3.up;
                 var side = Vector3.ProjectOnPlane(movement, axial);
@@ -179,6 +204,7 @@ namespace NarutoVR.SealCombat.Items
                 float wristAngle = Vector3.Angle(axial, direction);
                 float lever = Mathf.Max(.01f, Vector3.Distance(startPinch, hinge));
                 float angle = Mathf.Atan2(side.magnitude, lever) * Mathf.Rad2Deg;
+                float effectiveBreakAngle = Mathf.Min(breakAngle, 24f);
                 var axis = Vector3.Cross(axial, side);
                 if (wristAngle > angle)
                 {
@@ -187,12 +213,12 @@ namespace NarutoVR.SealCombat.Items
                 }
                 if (axis.sqrMagnitude > 1e-8f)
                 {
-                    var bend = Quaternion.AngleAxis(Mathf.Min(angle, breakAngle), axis.normalized);
+                    var bend = Quaternion.AngleAxis(Mathf.Min(angle, effectiveBreakAngle), axis.normalized);
                     movingSegment.SetLocalPositionAndRotation(
                         hinge + bend * (segmentRest.position - hinge),
                         bend * segmentRest.rotation);
                 }
-                if (angle >= breakAngle)
+                if (angle >= effectiveBreakAngle || movement.magnitude >= pullBreakDistance)
                 {
                     bool broken = BreakOne(player);
                     if (broken) movingSegment = null;
@@ -202,9 +228,20 @@ namespace NarutoVR.SealCombat.Items
             }
 
             if (!sleeve) return;
-            float distance = Mathf.Clamp(startLocal.y - sleeveClosed.y + local.y - startPinch.y, 0f, slideTravel);
+            bool wasOpen = SleeveOpen;
+            float baseOffset = startLocal.y - sleeveClosed.y;
+            float deltaY = wasOpen ? (local.y - startPinch.y) : Mathf.Abs(local.y - startPinch.y);
+            float distance = Mathf.Clamp(baseOffset + deltaY, 0f, slideTravel);
             sleeve.localPosition = sleeveClosed + Vector3.up * distance;
-            SleeveOpen = distance >= slideTravel * .93f;
+            SleeveOpen = distance >= slideTravel * sleeveOpenRatio;
+            if (!wasOpen && SleeveOpen)
+                PublishFeedback(true, "墨鞘已开启：另一手捏住顶部墨段掰断一截即可恢复度力");
+        }
+
+        void PublishFeedback(bool succeeded, string message)
+        {
+            if (interaction && interaction.player)
+                interaction.player.PublishInteractionFeedback(succeeded, message);
         }
 
         void EnsureSleeveRestCaptured()

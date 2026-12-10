@@ -6,6 +6,7 @@ using System.Threading;
 using NarutoVR.SealLab;
 using NarutoVR.SealCombat.Enemies;
 using NarutoVR.SealCombat.Events;
+using NarutoVR.SealCombat.UI;
 using Oculus.Interaction.Input;
 using UnityEngine;
 
@@ -29,6 +30,11 @@ namespace NarutoVR.SealCombat.Rpg
     [DefaultExecutionOrder(300), RequireComponent(typeof(PlayerObj))]
     public sealed partial class LinearRpgController : MonoBehaviour, ISkillActivationPolicy
     {
+        public static LinearRpgController ActiveInstance { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetActiveInstance() => ActiveInstance = null;
+
         [Header("一、场景与配置")]
         [InspectorName("技能输入控制器")] public SkillInputController skills;
         [InspectorName("异步技能资源清单"), Tooltip("设置时按技能 ID 异步装配；旧场景仍可使用技能控制器的直引目录。")]
@@ -216,9 +222,32 @@ namespace NarutoVR.SealCombat.Rpg
         PlayerInputController input;
         public PlayerInputController Input => input ??= new PlayerInputController(this);
         internal bool InputPaused => paused;
+        internal bool MenuPaused => menuPaused;
         string suspendedStatus;
         SkillCatalog originalCatalog;
-        bool paused, wasNavigation, wasUi;
+        bool osAppPaused, menuPaused, wasNavigation, wasUi;
+        bool paused => osAppPaused || menuPaused;
+
+        internal void SetMenuPaused(bool value)
+        {
+            if (menuPaused == value) return;
+            menuPaused = value;
+            if (value)
+            {
+                confirmedCastCommands.Clear();
+                if (GlyphPen) GlyphPen.CancelIndexControl();
+                if (skills)
+                {
+                    skills.CancelInputOnly();
+                    if (skills.effects) skills.effects.ResetPushInput();
+                }
+                if (locomotion) locomotion.ResetInput();
+            }
+            else
+            {
+                Input.InvalidateRequests();
+            }
+        }
         public bool UiInputOwned => Input.UiOwnsInput;
         internal GlyphPenController GlyphPen { get; set; }
         internal bool GlyphBlocksCombat => GlyphPen && GlyphPen.BlocksCombat;
@@ -401,7 +430,7 @@ namespace NarutoVR.SealCombat.Rpg
         (RpgProgressData progress, string diagnostic) ReadStartupCheckpoint(IEnumerable<string> skillIds, IEnumerable<string> cooldownGroups)
         {
             ValidateSaveFileName();
-            SavePath = Path.Combine(Application.persistentDataPath, saveFileName);
+            SavePath = ActiveSaveSlotContext.ResolveSaveFilePath(saveFileName);
             var store = new RpgSaveStore(UnityRpgSaveJson.Instance, SavePath, "linear-rpg-player", skillIds,
                 playerDefinition ? playerDefinition.maxHealth : 100, playerDefinition ? playerDefinition.maxMana : 100,
                 cooldownGroups, AcceptsLocalSaveLocation);
@@ -484,6 +513,8 @@ namespace NarutoVR.SealCombat.Rpg
             if (Debug.isDebugBuild && File.Exists(Path.Combine(Application.persistentDataPath, "pico-sprint-trace.enable")))
                 sprintProbeRemaining = 320;
             startCalled = true;
+            GameSettingsService.ApplyCurrentToRuntime();
+            GameplayUIBootstrap.EnsureForGameplay(this);
             if (CanEnterInitialStage) EnterInitialStage();
         }
 
@@ -531,6 +562,8 @@ namespace NarutoVR.SealCombat.Rpg
             if (!paused && Time.timeScale > 0) { GameTime += Time.deltaTime; Player.Tick(GameTime); }
             double sampleTime = Time.realtimeSinceStartupAsDouble;
             var frame = Input.SampleHands(sampleTime);
+            if (UIManager.HasInstance && UIManager.Instance.HasBlockingMenuOpen)
+                UIManager.Instance.StepHandInput(Input.LatestHand, sampleTime, locomotion ? locomotion.rigRoot : null);
             if (GlyphPen) GlyphPen.Observe(Input.LatestHand, sampleTime);
             if (wristMenu && wristMenu.isActiveAndEnabled)
                 UpdateWristUi(frame,Input.LatestHand,paused || Time.timeScale <= 0 || Input.PassengerTransitActive || Input.InteractionOwnsHand || skills.effects.HasOccupiedHand || (!Player.Alive && !wristMenu.wornDevice),Time.realtimeSinceStartupAsDouble);
@@ -723,6 +756,9 @@ namespace NarutoVR.SealCombat.Rpg
         }
         public void DebugDamage(float amount) => ReceiveDamage(sessionId + ":debug-hit:" + (++damageSequence), amount);
 
+        /// <summary>安全刷出已排队的待写检查点，不因菜单暂停或玩家倒下而拒刷，也不覆写未提交状态。</summary>
+        public bool FlushPendingCheckpoint() => !CheckpointSavePending || PersistCheckpoint(true);
+
         /// <summary>捕获当前阶段、技能和角色资源；正式写盘成功后才更新最后成功快照。</summary>
         public bool SaveCheckpoint()
         {
@@ -764,6 +800,7 @@ namespace NarutoVR.SealCombat.Rpg
                 return Reject(checkpoints.WritesBlocked ? reason : "进度在本次游戏中已生效，等待存档：" + reason);
             }
             RefreshProgress();
+            WriteActiveSlotMetadata();
             Status = "检查点已保存（固定节点、角色进度、HP/MP和剩余CD）；临时效果与敌人血量不保存";
             RpgFeedbackSignals.Raise(Feedback, RpgActionCue.Progress, this);
             return true;
@@ -1094,13 +1131,14 @@ namespace NarutoVR.SealCombat.Rpg
             confirmedCastCommands.Clear();
             Input.Invalidate();
             if (wristMenu) wristMenu.ResetForWorldChange();
-            paused = value;
+            osAppPaused = value;
             if (!initialized) return;
             if (skills) { skills.CancelInputOnly(); if (skills.effects) skills.effects.ClearAll(); }
             if (locomotion) locomotion.ResetInput();
         }
         void OnDisable()
         {
+            if (ActiveInstance == this) ActiveInstance = null;
             input?.Pickups.Reset();
             if (GlyphPen) { GlyphPen.CancelIndexControl(); GlyphPen.Finish(); }
             ExitSkillStage();
@@ -1130,6 +1168,7 @@ namespace NarutoVR.SealCombat.Rpg
         void OnEnable()
         {
             if (!PrepareSessionEntry()) return;
+            ActiveInstance = this;
             Input.Invalidate();
             if (usesSkillResources) { RetrySkillAssembly(); return; }
             if (!initialized)
