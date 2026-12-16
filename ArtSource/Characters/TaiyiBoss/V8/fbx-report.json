@@ -1,0 +1,144 @@
+{
+  "blender": "5.2.2 LTS",
+  "scene_scale": 2.25,
+  "rig_sha256": "00b664e51aea4d49c66259c464ee4d2b1152619c3adfb6f731b858da2779dbb4",
+  "scope": "Blender FBX reimport. Foot and chain checks on the union of 30, 72 and 90 Hz grids. Full mesh floor at 30 Hz plus event. Sweep origin assumes idle clamps at 1.25 m lateral and 1.45 m forward. XYZ in rig coordinates. No Unity blending, player tracking or obstacle simulation.",
+  "V6": {
+    "02_SlamAttack": {
+      "sha256": "6679821dd608da4f8ee00f45008692a5d84b32a311e7cc84b7afd09b1f98a711",
+      "duration": 2.566666666666667,
+      "sampled": 371,
+      "bones": 76,
+      "bind_link_length_delta_m": 1.2635397480809107e-06,
+      "max_feet_displacement_m": 0.005561307203419349,
+      "max_chain_gap_m": 0.004776489238097976,
+      "peak_head_abs_yaw_until_release_deg": 12.657117833509979,
+      "integer_and_release_floor_min_m": 0.0018921606242656708,
+      "integer_and_release_floor_max_m": 0.0020682706963270903,
+      "first_contact_at_30hz": 37,
+      "event": {
+        "frame": 36.9,
+        "seconds": 1.23,
+        "right_bowl_xyz_m": [
+          0.9943487644195557,
+          2.1918745040893555,
+          -0.00891379825770855
+        ],
+        "left_bowl_floor_m": 0.029395412653684616
+      },
+      "nearest_frame": {
+        "frame": 37.0,
+        "right_bowl_xyz_m": [
+          0.9806391000747681,
+          2.194669008255005,
+          0.00037140841595828533
+        ],
+        "left_bowl_floor_m": 0.004498611204326153
+      },
+      "loop_positional_error_m": 0.00023288218952848366
+    },
+    "03_SweepAttack": {
+      "sha256": "1bb0fb46652b90cfa42a72942a996f8c0ea5be285d3eb5dfd75ca996d4b4454c",
+      "duration": 2.6666666666666665,
+      "sampled": 386,
+      "bones": 76,
+      "bind_link_length_delta_m": 1.2635397480809107e-06,
+      "max_feet_displacement_m": 0.0006094689420681064,
+      "max_chain_gap_m": 0.004138998746808698,
+      "peak_head_abs_yaw_until_release_deg": 18.951749561490683,
+      "integer_and_release_floor_min_m": 0.0018305510748177767,
+      "integer_and_release_floor_max_m": 0.002074885182082653,
+      "first_contact_at_30hz": null,
+      "event": {
+        "frame": 34.199999999999996,
+        "seconds": 1.14,
+        "right_bowl_xyz_m": [
+          1.5237271785736084,
+          3.1762821674346924,
+          1.5682034492492676
+        ],
+        "left_bowl_floor_m": 1.471287488937378,
+        "distance_to_standard_wave_origin_m": 2.295726453277366
+      },
+      "nearest_frame": {
+        "frame": 34.0,
+        "right_bowl_xyz_m": [
+          1.5375491380691528,
+          3.1778452396392822,
+          1.5472183227539062
+        ],
+        "left_bowl_floor_m": 1.4646353721618652
+      },
+      "loop_positional_error_m": 0.00023290500037667652
+    }
+  },
+  "V8": {
+    "02_SlamAttack": {
+      "sha256": "113c61e6fdf8ca10753165b050c41119c4a927c9224492a8f8a983a2103b3fcc",
+      "duration": 2.566666666666667,
+      "sampled": 371,
+      "bones": 76,
+      "bind_link_length_delta_m": 1.2635397480809107e-06,
+      "max_feet_displacement_m": 0.003965835483917706,
+      "max_chain_gap_m": 0.03315079062603219,
+      "peak_head_abs_yaw_until_release_deg": 1.3999958047191434,
+      "integer_and_release_floor_min_m": 0.0019428662490099669,
+      "integer_and_release_floor_max_m": 0.0021525344345718622,
+      "first_contact_at_30hz": 37,
+      "event": {
+        "frame": 36.9,
+        "seconds": 1.23,
+        "right_bowl_xyz_m": [
+          1.6876133680343628,
+          2.558069944381714,
+          -0.02142890729010105
+        ],
+        "left_bowl_floor_m": 0.035247452557086945
+      },
+      "nearest_frame": {
+        "frame": 37.0,
+        "right_bowl_xyz_m": [
+          1.6755785942077637,
+          2.5598981380462646,
+          -0.015077038668096066
+        ],
+        "left_bowl_floor_m": 0.005444895476102829
+      },
+      "loop_positional_error_m": 0.00023288218952848366
+    },
+    "03_SweepAttack": {
+      "sha256": "70596d07c720bc09439dcffb3c269d7d1b321a375fddebcba6bf6a3fd788b75c",
+      "duration": 2.6666666666666665,
+      "sampled": 386,
+      "bones": 76,
+      "bind_link_length_delta_m": 1.2635397480809107e-06,
+      "max_feet_displacement_m": 0.0009686168341163508,
+      "max_chain_gap_m": 0.0102367355707396,
+      "peak_head_abs_yaw_until_release_deg": 1.3999958047191434,
+      "integer_and_release_floor_min_m": 0.001978459767997265,
+      "integer_and_release_floor_max_m": 0.0020598964765667915,
+      "first_contact_at_30hz": null,
+      "event": {
+        "frame": 34.199999999999996,
+        "seconds": 1.14,
+        "right_bowl_xyz_m": [
+          1.2777912616729736,
+          0.9156938791275024,
+          1.4396878480911255
+        ],
+        "left_bowl_floor_m": 2.579463005065918,
+        "distance_to_standard_wave_origin_m": 0.03354093466426003
+      },
+      "nearest_frame": {
+        "frame": 34.0,
+        "right_bowl_xyz_m": [
+          1.281148910522461,
+          0.9140324592590332,
+          1.433609962463379
+        ],
+        "left_bowl_floor_m": 2.6023402214050293
+      },
+      "loop_positional_error_m": 0.00023288218952848366
+    }
+  }
+}

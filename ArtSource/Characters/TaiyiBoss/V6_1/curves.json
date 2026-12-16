@@ -1,0 +1,168 @@
+{
+  "source_sha256": "ef569f13db623ce5e315e682bc81f7e1ef3e6646c50d40e429304344b3f6c89c",
+  "bones": 76,
+  "clips": {
+    "02_SlamAttack": {
+      "frames": 78,
+      "source": "TaiyiV6_02_SlamAttack",
+      "modified": [
+        "pose.bones[\"mixamorig:Neck\"].rotation_quaternion",
+        "pose.bones[\"mixamorig:Spine\"].rotation_quaternion",
+        "pose.bones[\"mixamorig:Spine1\"].rotation_quaternion",
+        "pose.bones[\"mixamorig:Spine2\"].rotation_quaternion"
+      ],
+      "untouched": 297,
+      "channels": 313,
+      "sha256": "8d6d548b68264a0aed5aff18f11bc4d3cee07d8d563f29c87bc2641f720428e6",
+      "envelope": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          10,
+          8,
+          -4,
+          -1
+        ],
+        [
+          23,
+          -8,
+          -4,
+          -6
+        ],
+        [
+          29,
+          -11,
+          -5,
+          -8
+        ],
+        [
+          31,
+          -9,
+          -4,
+          -7
+        ],
+        [
+          36,
+          0,
+          0,
+          0
+        ],
+        [
+          52,
+          0,
+          0,
+          0
+        ],
+        [
+          62,
+          4,
+          2,
+          2
+        ],
+        [
+          71,
+          0,
+          0,
+          0
+        ],
+        [
+          77,
+          0,
+          0,
+          0
+        ]
+      ]
+    },
+    "03_SweepAttack": {
+      "frames": 81,
+      "source": "TaiyiV6_03_SweepAttack",
+      "modified": [
+        "pose.bones[\"mixamorig:Neck\"].rotation_quaternion",
+        "pose.bones[\"mixamorig:Spine\"].rotation_quaternion",
+        "pose.bones[\"mixamorig:Spine1\"].rotation_quaternion",
+        "pose.bones[\"mixamorig:Spine2\"].rotation_quaternion"
+      ],
+      "untouched": 297,
+      "channels": 313,
+      "sha256": "104507fff49a0a62931e4d61805537242313ba906b787c0fc0b5ea902cd02414",
+      "envelope": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          12,
+          0,
+          7,
+          0
+        ],
+        [
+          22,
+          0,
+          18,
+          0
+        ],
+        [
+          26,
+          0,
+          15,
+          0
+        ],
+        [
+          34,
+          0,
+          0,
+          0
+        ],
+        [
+          35,
+          0,
+          0,
+          0
+        ],
+        [
+          40,
+          0,
+          -16,
+          0
+        ],
+        [
+          46,
+          0,
+          -18,
+          0
+        ],
+        [
+          58,
+          0,
+          -9,
+          0
+        ],
+        [
+          73,
+          0,
+          0,
+          0
+        ],
+        [
+          80,
+          0,
+          0,
+          0
+        ]
+      ]
+    }
+  }
+}
