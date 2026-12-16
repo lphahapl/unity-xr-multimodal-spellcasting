@@ -1,0 +1,141 @@
+{
+ "task": "PICO-TAIYI-MOTION-1216-V61",
+ "files": {
+  "SharedWorkSpace/assets/b11e5a40566c9fd231693754ac22c59fec50e234cab7a4c42acadd5082582d82/A01-V61.mp4": {
+   "role": "TY03 同机位原速",
+   "sha256": "b11e5a40566c9fd231693754ac22c59fec50e234cab7a4c42acadd5082582d82"
+  },
+  "SharedWorkSpace/assets/01b57919275ed5838ec194431e23944af152cd05e433cae028463fadbb1cc494/A01-V61-slow.mp4": {
+   "role": "TY03 半速",
+   "sha256": "01b57919275ed5838ec194431e23944af152cd05e433cae028463fadbb1cc494"
+  },
+  "SharedWorkSpace/assets/8ee8b61f94c2d3fa7e97f782481740908ce67ec976e35f24484305cfbb236df3/A01-V61-windup.png": {
+   "role": "TY03 蓄势",
+   "sha256": "8ee8b61f94c2d3fa7e97f782481740908ce67ec976e35f24484305cfbb236df3"
+  },
+  "SharedWorkSpace/assets/bf135e4b8c1d11e46ad99626a3ed586f02e9c9f4a631847d7ed29f72387b5d03/A01-V61-finish.png": {
+   "role": "TY03 收势",
+   "sha256": "bf135e4b8c1d11e46ad99626a3ed586f02e9c9f4a631847d7ed29f72387b5d03"
+  },
+  "SharedWorkSpace/assets/f9ca5e9d98b9d42c256ac5b4da9435ea762d021d19a89f5cdf1eb9ebb3686553/A01-V61-release.png": {
+   "role": "TY03 出手",
+   "sha256": "f9ca5e9d98b9d42c256ac5b4da9435ea762d021d19a89f5cdf1eb9ebb3686553"
+  },
+  "SharedWorkSpace/assets/be88dd376999d88fb3494d471b69e0a5523a6959eda2f0340e244d99ad489615/A02-V61.mp4": {
+   "role": "TY04 同机位原速",
+   "sha256": "be88dd376999d88fb3494d471b69e0a5523a6959eda2f0340e244d99ad489615"
+  },
+  "SharedWorkSpace/assets/0e0b3429a3cda1607a4105cf58ca8be1e3afea87348ce23ddb389b30ac33a09c/A02-V61-slow.mp4": {
+   "role": "TY04 半速",
+   "sha256": "0e0b3429a3cda1607a4105cf58ca8be1e3afea87348ce23ddb389b30ac33a09c"
+  },
+  "SharedWorkSpace/assets/273a2e96c71a065026d7a96505d3450bfda603a1a20aaa330ea296e8f0e057a0/A02-V61-windup.png": {
+   "role": "TY04 蓄势",
+   "sha256": "273a2e96c71a065026d7a96505d3450bfda603a1a20aaa330ea296e8f0e057a0"
+  },
+  "SharedWorkSpace/assets/37b3fcb9ba763eaffbfb38bd76e9ff81f394c5d55510c2f09d1e7236396aa4ad/A02-V61-finish.png": {
+   "role": "TY04 收势",
+   "sha256": "37b3fcb9ba763eaffbfb38bd76e9ff81f394c5d55510c2f09d1e7236396aa4ad"
+  },
+  "SharedWorkSpace/assets/7e3d05b8d4f3b75d54867e35ad676114035f44b7fb997f6fcfadf23e4c2bfd9b/A02-V61-release.png": {
+   "role": "TY04 出手",
+   "sha256": "7e3d05b8d4f3b75d54867e35ad676114035f44b7fb997f6fcfadf23e4c2bfd9b"
+  },
+  "SharedWorkSpace/assets/8d6d548b68264a0aed5aff18f11bc4d3cee07d8d563f29c87bc2641f720428e6/02_SlamAttack.fbx": {
+   "role": "左盘定向重砸 · 1.23 秒落盘，V6.1 工作台动画",
+   "sha256": "8d6d548b68264a0aed5aff18f11bc4d3cee07d8d563f29c87bc2641f720428e6"
+  },
+  "SharedWorkSpace/assets/104507fff49a0a62931e4d61805537242313ba906b787c0fc0b5ea902cd02414/03_SweepAttack.fbx": {
+   "role": "右盘横扫 · 1.14 秒发波，V6.1 工作台动画",
+   "sha256": "104507fff49a0a62931e4d61805537242313ba906b787c0fc0b5ea902cd02414"
+  },
+  "ArtSource/Characters/TaiyiBoss/V6_1/build.py": {
+   "role": "从原 V6 动作复制并加大转幅，核对逐条曲线",
+   "sha256": "ceaabb86bc30019727dd481dc496373493fb6ea0a88ccd7c78041bb87d11c1a0"
+  },
+  "ArtSource/Characters/TaiyiBoss/V6_1/verify.py": {
+   "role": "按正式绑定回导两版 FBX，核对足部、链端、头向、出手和首尾",
+   "sha256": "b871c11fb2401c2a877c82d25e2ddc798dd87bc255520a5b002805783047135c"
+  },
+  "ArtSource/Characters/TaiyiBoss/V6_1/Taiyi_V6_1.blend": {
+   "role": "原 V6 及两个放大幅度的动作副本",
+   "sha256": "286b6f31a08cb9697025cd4698e08bc1a64b91f889c8cc2a03dd972fa0c92434"
+  },
+  "ArtSource/Characters/TaiyiBoss/V6_1/bake/02_SlamAttack.fbx": {
+   "role": "重砸动画候选",
+   "sha256": "8d6d548b68264a0aed5aff18f11bc4d3cee07d8d563f29c87bc2641f720428e6"
+  },
+  "ArtSource/Characters/TaiyiBoss/V6_1/bake/03_SweepAttack.fbx": {
+   "role": "横扫动画候选",
+   "sha256": "104507fff49a0a62931e4d61805537242313ba906b787c0fc0b5ea902cd02414"
+  },
+  "ArtSource/Characters/TaiyiBoss/V6_1/curves.json": {
+   "role": "修改通道、原文件哈希、角度和帧号",
+   "sha256": "4b24e22806bcdd380eff2caf644ff9fe6872f31c874fceefeef6fc6569415b42"
+  },
+  "ArtSource/Characters/TaiyiBoss/V6_1/fbx-report.json": {
+   "role": "两版回导测量",
+   "sha256": "1bc71102e11e6fac3a6427e45c6ab065d0b69a89040a4c70602ad4200d009982"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/TYReview.cs.txt": {
+   "role": "隔离 Unity 采样器，增加左盘三轴和头胸方向",
+   "sha256": "5e97f21e1e9189bc20cbc94936041823cdcfc25e89c63bd6f188224e18f294d6"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/measure61.py": {
+   "role": "按六组样本对照两版时机与幅度",
+   "sha256": "9bf7fa519b82fe4233de6a844388a619972d9c0d779d7f5974feeabdefefbea6"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/samples.zip": {
+   "role": "两版三频率控制器采样 CSV",
+   "sha256": "51728c3cb1a21a0ff15feb0c072caaddd1c8df61a57fe3d5eb4ccbb5df7515e4"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/inputs61.json": {
+   "role": "正式输入文件哈希",
+   "sha256": "aa2ef21a233f29acc2efc7aaaa31266725491fe716e20cfa985ebdbf2f54cc29"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/metrics61.json": {
+   "role": "最大偏差、发生帧和逐项对照",
+   "sha256": "4d2aadc3fad7c1cdcb8f74781b7845814653521e811d30d845189dc639636305"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/unity.txt": {
+   "role": "批处理检查和事件日志节选",
+   "sha256": "0cfeb4f479c4e817d11a4b6f50e6ab31265a51c17662dd3523e3cf0038ee5467"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/qa61.json": {
+   "role": "页面和隔离批注回读",
+   "sha256": "f8615c4e3ffa42037d6e0e434b5255b1798c1638f29a86992d7b1cdb2c7c92b4"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/rig61.json": {
+   "role": "两版动画时间轴加载结果",
+   "sha256": "e2e7ea2379944f73c0667cbbbcc2ea6d5442c2b85134ae250089f72d6d5bef3a"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/TaiyiV61/README.md": {
+   "role": "本次测试范围、对照结果和复核方法",
+   "sha256": "b4eb4985e62187b30b5ac4e9e5811c2943b644c64e480c1518dfbe1be7f55292"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/v61.json": {
+   "role": "双招视频、蓄势和收势对照、关键帧与旋转预览入口",
+   "sha256": "ca43e05004ed076cdce49a68be69f11031bbb7813deaee05cd11b566bcaa8e8d"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/index.html": {
+   "role": "历史列表和小屏布局",
+   "sha256": "0701ffa57f7ba01b88661c946a62e1b67b2ba748733caf66e4d6b75b8fc311b7"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/review.js": {
+   "role": "当前版本优先，历史只读、按版本批注、跳到关键时刻",
+   "sha256": "fc1466beced25613bd361c659d2c93c7d66cdee28d37efe7384a0c319ff147c6"
+  },
+  "SharedWorkSpace/config/rig/taiyi-1216.json": {
+   "role": "经工作台接口撤回 V8，V7 存档，保留 V6，新增 V6.1 为默认",
+   "sha256": "c3b1a9d219490e4db6df5bfa030f13c2840a1d360563464765d368cd25b3fdd1"
+  },
+  "docs/visuals/20261216_combat_motion_vfx/太仪动画审阅.md": {
+   "role": "双招 V6.1 入口、幅度、时序及首轮归档",
+   "sha256": "7bdac9c390eb58874420043fcb974d2d1bd03d784f8cc5baa403907a9563f10f"
+  },
+  "docs/visuals/20261216_combat_motion_vfx/README.md": {
+   "role": "太仪独立组改链至 V6.1，注明撤回与存档",
+   "sha256": "575ce2650fe14a7d833fb612b25d701dc282daedaeaca55d42d8376a76995da7"
+  }
+ }
+}

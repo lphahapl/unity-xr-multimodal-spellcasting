@@ -1,0 +1,57 @@
+[TY] Film XR running=0 Unity 6000.3.10f1
+[TaiyiBossChecks] V4 sampled=1238 height=5.169m leftSlam=0.010m damageLeftPan=0.010m rightSweep=3.828m rightShoot=2.657m beam=48.5° tilt=24.4° chainGap=0.032m floor=-0.002..+0.005m muzzleError=0.0000m
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/01_太一_待机.fbx 4.76667s 30Hz loop=True curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/02_太一_重砸攻击.fbx 2.56667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/03_太一_横扫攻击.fbx 2.66667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/04_太一_蓄力充能.fbx 3.00000s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/05_太一_机巧发射.fbx 2.46667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/06_太一_受击硬直.fbx 0.86667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/07_太一_失衡眩晕.fbx 1.06667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/07b_太一_失衡维持.fbx 1.96667s 30Hz loop=True curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/07c_太一_失衡起身.fbx 1.16667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/08_太一_瘫痪跪地.fbx 1.73333s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/08b_太一_瘫痪维持.fbx 2.36667s 30Hz loop=True curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/09_太一_倒地破坏.fbx 2.56667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/09b_太一_封印瘫倒.fbx 2.36667s 30Hz loop=False curves=760 root=False
+[TY] 30 slam pf=37 gap=-1.00000 left=0.00450 right=(-0.9806, 2.1947, 0.0004) muzzle=(-0.9621, 2.6368, -0.0027)
+[TY] 30 sweep pf=35 gap=2.28846 left=1.50005 right=(-1.4661, 3.1694, 1.6510) muzzle=(-1.4645, 3.6034, 1.5648)
+[TY] 30 orb pf=23 gap=-1.00000 left=1.73824 right=(-1.2947, 3.0551, 1.9633) muzzle=(-1.3066, 3.4896, 1.8802)
+[TY] 30 states=Idle,HitReact,SlamAttack,SweepAttack,Charge,Shoot,StunEnter,StunHold,StunRecover,ParalyzeEnter,ParalyzeHold,DeathFromParalyzed,Death pause resume sidestep interrupt timeout OK
+[TY] 72 slam pf=89 gap=-1.00000 left=-0.00269 right=(-0.9775, 2.1954, 0.0028) muzzle=(-0.9589, 2.6375, -0.0002)
+[TY] 72 sweep pf=83 gap=2.29596 left=1.48373 right=(-1.5049, 3.1771, 1.5953) muzzle=(-1.5017, 3.6111, 1.5090)
+[TY] 72 orb pf=54 gap=-1.00000 left=1.78288 right=(-1.2982, 3.0112, 2.0437) muzzle=(-1.3101, 3.4457, 1.9607)
+[TY] 72 states=Idle,HitReact,SlamAttack,SweepAttack,Charge,Shoot,StunEnter,StunHold,StunRecover,ParalyzeEnter,ParalyzeHold,DeathFromParalyzed,Death pause resume sidestep interrupt timeout OK
+[TY] 90 slam pf=111 gap=-1.00000 left=0.00450 right=(-0.9806, 2.1947, 0.0004) muzzle=(-0.9621, 2.6368, -0.0027)
+[TY] 90 sweep pf=103 gap=2.30013 left=1.47419 right=(-1.5170, 3.1811, 1.5759) muzzle=(-1.5133, 3.6151, 1.4895)
+[TY] 90 orb pf=67 gap=-1.00000 left=1.79196 right=(-1.2983, 2.9998, 2.0649) muzzle=(-1.3102, 3.4343, 1.9820)
+[TY] 90 states=Idle,HitReact,SlamAttack,SweepAttack,Charge,Shoot,StunEnter,StunHold,StunRecover,ParalyzeEnter,ParalyzeHold,DeathFromParalyzed,Death pause resume sidestep interrupt timeout OK
+[TY] Film V61 complete
+[TaiyiBossChecks] V4 sampled=1238 height=5.169m leftSlam=0.010m damageLeftPan=0.010m rightSweep=3.446m rightShoot=2.657m beam=48.5° tilt=11.5° chainGap=0.032m floor=-0.002..+0.005m muzzleError=0.0000m
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/01_太一_待机.fbx 4.76667s 30Hz loop=True curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/02_太一_重砸攻击.fbx 2.56667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/03_太一_横扫攻击.fbx 2.66667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/04_太一_蓄力充能.fbx 3.00000s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/05_太一_机巧发射.fbx 2.46667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/06_太一_受击硬直.fbx 0.86667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/07_太一_失衡眩晕.fbx 1.06667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/07b_太一_失衡维持.fbx 1.96667s 30Hz loop=True curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/07c_太一_失衡起身.fbx 1.16667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/08_太一_瘫痪跪地.fbx 1.73333s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/08b_太一_瘫痪维持.fbx 2.36667s 30Hz loop=True curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/09_太一_倒地破坏.fbx 2.56667s 30Hz loop=False curves=760 root=False
+[TY] clip Assets/Art/Models/怪物/太一负衡偶/Animations/09b_太一_封印瘫倒.fbx 2.36667s 30Hz loop=False curves=760 root=False
+[TY] 30 slam pf=37 gap=-1.00000 left=0.00450 right=(-0.9806, 2.1947, 0.0004) muzzle=(-0.9621, 2.6368, -0.0027)
+[TY] 30 sweep pf=35 gap=2.28846 left=1.50005 right=(-1.4661, 3.1694, 1.6510) muzzle=(-1.4645, 3.6034, 1.5648)
+[TY] 30 orb pf=23 gap=-1.00000 left=1.73824 right=(-1.2947, 3.0551, 1.9633) muzzle=(-1.3066, 3.4896, 1.8802)
+[TY] 30 states=Idle,HitReact,SlamAttack,SweepAttack,Charge,Shoot,StunEnter,StunHold,StunRecover,ParalyzeEnter,ParalyzeHold,DeathFromParalyzed,Death pause resume sidestep interrupt timeout OK
+[TY] 72 slam pf=89 gap=-1.00000 left=-0.00269 right=(-0.9775, 2.1954, 0.0028) muzzle=(-0.9589, 2.6375, -0.0002)
+[TY] 72 sweep pf=83 gap=2.29591 left=1.48370 right=(-1.5025, 3.1772, 1.5977) muzzle=(-1.4994, 3.6112, 1.5114)
+[TY] 72 orb pf=54 gap=-1.00000 left=1.78288 right=(-1.2982, 3.0112, 2.0437) muzzle=(-1.3101, 3.4457, 1.9607)
+[TY] 72 states=Idle,HitReact,SlamAttack,SweepAttack,Charge,Shoot,StunEnter,StunHold,StunRecover,ParalyzeEnter,ParalyzeHold,DeathFromParalyzed,Death pause resume sidestep interrupt timeout OK
+[TY] 90 slam pf=111 gap=-1.00000 left=0.00450 right=(-0.9806, 2.1947, 0.0004) muzzle=(-0.9621, 2.6368, -0.0027)
+[TY] 90 sweep pf=103 gap=2.30014 left=1.47417 right=(-1.5166, 3.1811, 1.5763) muzzle=(-1.5129, 3.6151, 1.4899)
+[TY] 90 orb pf=67 gap=-1.00000 left=1.79196 right=(-1.2983, 2.9998, 2.0649) muzzle=(-1.3102, 3.4343, 1.9820)
+[TY] 90 states=Idle,HitReact,SlamAttack,SweepAttack,Charge,Shoot,StunEnter,StunHold,StunRecover,ParalyzeEnter,ParalyzeHold,DeathFromParalyzed,Death pause resume sidestep interrupt timeout OK
+[TY] Film V60 complete
