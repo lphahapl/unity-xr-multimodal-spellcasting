@@ -87,15 +87,36 @@ namespace NarutoVR.SealCombat.Editor
                 Check(!main.IsOpen && !settings.IsOpen && !dialog.IsOpen, "未构建的 UIBase 初始 IsOpen 必须为 false");
 
                 mgr.BindForEditModeTest();
+                Check(!mgr.UsesMainMenuCues, "未打开主菜单时沿用游戏内声音");
                 Check(mgr.Get<MainMenuPanel>() == main && mgr.Get<SettingsPanel>() == settings &&
                       mgr.Get<SaveSlotPanel>() == slotPanel && mgr.Get<ConfirmDialogPanel>() == dialog,
                     "UIManager CollectAll 应注册全部 UIBase 子类");
 
                 mgr.Open(main);
+                Check(mgr.UsesMainMenuCues, "主菜单悬停静音");
                 Check(main.IsOpen && main.HasFocus && !main.IsStackHidden && mgr.TopPanel == main && mgr.HasBlockingMenuOpen,
                     "打开主菜单后应位于栈顶并拥有焦点且未被隐藏");
 
+                // 回归：MainMenuPanel 直接展示 3 个可点击档案槽位（空槽与已存槽均可点击）
+                main.SetSlotsForTest(new List<SaveSlotSummary>
+                {
+                    new() { slotIndex = 1, isEmpty = true },
+                    new() { slotIndex = 2, isEmpty = true },
+                    new() { slotIndex = 3, isEmpty = true }
+                });
+                Check(main.IsTargetInteractable("main-slot-1") && main.IsTargetInteractable("main-slot-2") && main.IsTargetInteractable("main-slot-3"),
+                    "三槽全空时 MainMenuPanel 右侧仍应直接展示并允许点击 3 个档案槽");
+                main.SetSlotsForTest(new List<SaveSlotSummary>
+                {
+                    new() { slotIndex = 1, isEmpty = false, meta = new SaveSlotMetaData { slotIndex = 1, chapterDisplayName = "第一章 · 山间校院", checkpointDisplayName = "二进仪庭", health = 82f, maxHealth = 100f, mana = 65f, maxMana = 100f, collectedLeafCount = 2, savedUtcTicks = DateTime.UtcNow.Ticks } },
+                    new() { slotIndex = 2, isEmpty = true },
+                    new() { slotIndex = 3, isEmpty = false, meta = new SaveSlotMetaData { slotIndex = 3, chapterDisplayName = "第二章 · 断衡悬道", checkpointDisplayName = "中枢换篮台", health = 95f, maxHealth = 100f, mana = 90f, maxMana = 100f, collectedLeafCount = 4, savedUtcTicks = DateTime.UtcNow.AddMinutes(-15).Ticks } }
+                });
+                Check(main.IsTargetInteractable("continue") && main.IsTargetInteractable("main-slot-1") && main.IsTargetInteractable("main-slot-2") && main.IsTargetInteractable("main-slot-3"),
+                    "有存档时 MainMenuPanel 应激活继续游戏并同时保留 3 处档案槽可直达");
+
                 mgr.Open(settings);
+                Check(mgr.UsesMainMenuCues, "设置覆盖主菜单时保持主菜单反馈");
                 Check(settings.IsOpen && settings.HasFocus && !settings.IsStackHidden && !main.HasFocus && main.IsStackHidden && mgr.TopPanel == settings,
                     "打开同层 BlocksLowerLayers 设置面板后应压栈、使下层失焦并隐藏下层 SystemMenu 防重叠");
                 Check(settings.CurrentSortingOrder > main.CurrentSortingOrder,
@@ -125,11 +146,50 @@ namespace NarutoVR.SealCombat.Editor
                 };
                 var fakeLegacy = new SaveSlotSummary { slotIndex = 0, isLegacy = true, meta = new SaveSlotMetaData { chapterDisplayName = "历史旧档" } };
                 mgr.Open(slotPanel);
+                Check(mgr.UsesMainMenuCues, "主菜单档案页不叠加翻页声");
                 slotPanel.SetSummariesForTest(fullSlots, fakeLegacy);
                 slotPanel.NotifyActivate("import-legacy");
                 Check(dialog.IsOpen && mgr.TopPanel == dialog, "三槽均满时点击导入旧档必须弹出 ConfirmDialogPanel 二次确认");
                 dialog.NotifyActivate("cancel");
+
+                // 回归：SaveSlotPanel 保存页签、NewGame 隐藏页签与空槽居中对称布局
+                var mixedSlots = new List<SaveSlotSummary>
+                {
+                    new() { slotIndex = 1, isEmpty = false, meta = new SaveSlotMetaData { slotIndex = 1, chapterDisplayName = "第一章", checkpointDisplayName = "一进序庭" } },
+                    new() { slotIndex = 2, isEmpty = true },
+                    new() { slotIndex = 3, isEmpty = true }
+                };
+                slotPanel.SetSummariesForTest(mixedSlots, null, SaveSlotPanel.Mode.NewGame, false);
+                Check(!slotPanel.IsTargetInteractable("tab-save") && !slotPanel.IsTargetInteractable("tab-slots") && !slotPanel.IsTargetInteractable("tab-chapters"),
+                    "NewGame 模式下 SaveSlotPanel 应隐藏所有顶栏页签");
+                var slot1Target = slotPanel.Targets.First(t => t.id == "slot-1");
+                var slot2Target = slotPanel.Targets.First(t => t.id == "slot-2");
+                Check(Mathf.Approximately(slot1Target.rect.anchoredPosition.x, 460f) && Mathf.Approximately(slot2Target.rect.anchoredPosition.x, 560f),
+                    "有删档按钮的槽位左移留位(x=460)，空槽位应居中对称(x=560)");
+
+                slotPanel.SetSummariesForTest(mixedSlots, null, SaveSlotPanel.Mode.Save, true);
+                Check(slotPanel.IsTargetInteractable("tab-save") && slotPanel.IsTargetInteractable("slot-2") && slotPanel.IsTargetInteractable("slot-3"),
+                    "局内 Save 模式应启用保存页签并使全部三个存档槽可点击保存");
                 mgr.Close(slotPanel);
+
+                // 回归：PauseMenuPanel 含 quick-save 按钮
+                var pauseGoPanel = new GameObject("Pause_Panel_Check");
+                pauseGoPanel.transform.SetParent(host.transform, false);
+                var pausePanel = pauseGoPanel.AddComponent<PauseMenuPanel>();
+                pausePanel.EnsureBuilt();
+                Check(pausePanel.Targets.Any(t => t.id == "quick-save") && pausePanel.Targets.Any(t => t.id == "load"),
+                    "PauseMenuPanel 应包含 quick-save 与 load 按钮");
+
+                // 回归：ActiveSaveSlotContext 章节直达标记与槽位切换
+                ActiveSaveSlotContext.BeginChapterJump(2, CampaignSceneCatalog.Chapter02ScenePath);
+                Check(ActiveSaveSlotContext.SlotIndex == 2 &&
+                      ActiveSaveSlotContext.TryConsumeLaunchOverride(CampaignSceneCatalog.Chapter02ScenePath, out var jMode, out _) &&
+                      jMode == SlotLaunchMode.ChapterJump &&
+                      !ActiveSaveSlotContext.TryConsumeLaunchOverride(CampaignSceneCatalog.Chapter02ScenePath, out _, out _),
+                    "ActiveSaveSlotContext.BeginChapterJump 应准确返回并单次消费 ChapterJump");
+                ActiveSaveSlotContext.SetActiveSlot(3);
+                Check(ActiveSaveSlotContext.SlotIndex == 3, "SetActiveSlot 应准确更新当前槽位号");
+                ActiveSaveSlotContext.SetDefaultCompatibleMode();
 
                 // 回归：StepHandInput 捏合态不被 StepDesktopMouseOnly 清零，且射线起点严格取自手腕
                 double fakeNow = 100.0;
@@ -427,6 +487,117 @@ namespace NarutoVR.SealCombat.Editor
             }
 
             return checks;
+        }
+        public static void CaptureUiPreviewSheet()
+        {
+            string outDir = Path.GetFullPath("docs/visuals/20261210_ui_preview");
+            Directory.CreateDirectory(outDir);
+
+            var camGo = new GameObject("UI_Preview_Camera");
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.055f, 0.068f, 0.066f, 1f);
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 20f;
+            cam.fieldOfView = 46f;
+
+            var host = new GameObject("UI_Preview_Host");
+            UIManager mgr = host.AddComponent<UIManager>();
+            try
+            {
+                var mainGo = new GameObject("Main"); mainGo.transform.SetParent(host.transform);
+                var main = mainGo.AddComponent<MainMenuPanel>();
+                var slotGo = new GameObject("Slots"); slotGo.transform.SetParent(host.transform);
+                var slotPanel = slotGo.AddComponent<SaveSlotPanel>();
+                var pauseGo = new GameObject("Pause"); pauseGo.transform.SetParent(host.transform);
+                var pause = pauseGo.AddComponent<PauseMenuPanel>();
+                var setGo = new GameObject("Settings"); setGo.transform.SetParent(host.transform);
+                var settings = setGo.AddComponent<SettingsPanel>();
+                var dlgGo = new GameObject("Confirm"); dlgGo.transform.SetParent(host.transform);
+                var dialog = dlgGo.AddComponent<ConfirmDialogPanel>();
+
+                mgr.BindForEditModeTest();
+
+                void RenderPanel(UIBase panel, string fileName, float dist)
+                {
+                    panel.TickUI(1.0f);
+                    Canvas.ForceUpdateCanvases();
+                    panel.SetPanelPose(new Pose(Vector3.zero, Quaternion.identity));
+                    cam.transform.SetPositionAndRotation(new Vector3(0f, 0f, -dist), Quaternion.identity);
+                    var rt = RenderTexture.GetTemporary(1280, 900, 24, RenderTextureFormat.ARGB32);
+                    var prev = cam.targetTexture;
+                    cam.targetTexture = rt;
+                    cam.Render();
+                    RenderTexture.active = rt;
+                    var tex = new Texture2D(1280, 900, TextureFormat.RGBA32, false);
+                    tex.ReadPixels(new Rect(0, 0, 1280, 900), 0, 0);
+                    tex.Apply();
+                    File.WriteAllBytes(Path.Combine(outDir, fileName), tex.EncodeToPNG());
+                    UnityEngine.Object.DestroyImmediate(tex);
+                    RenderTexture.active = null;
+                    cam.targetTexture = prev;
+                    RenderTexture.ReleaseTemporary(rt);
+                }
+
+                // 1. MainMenuPanel 全空三槽态
+                mgr.Open(main);
+                main.SetSlotsForTest(new List<SaveSlotSummary>
+                {
+                    new() { slotIndex = 1, isEmpty = true },
+                    new() { slotIndex = 2, isEmpty = true },
+                    new() { slotIndex = 3, isEmpty = true }
+                });
+                RenderPanel(main, "main_empty.png", 1.15f);
+
+                // 2. MainMenuPanel 混合双档一空态
+                main.SetSlotsForTest(new List<SaveSlotSummary>
+                {
+                    new() { slotIndex = 1, isEmpty = false, meta = new SaveSlotMetaData { slotIndex = 1, chapterDisplayName = "第一章 · 山间校院", checkpointDisplayName = "二进仪庭", health = 82f, maxHealth = 100f, mana = 64f, maxMana = 100f, collectedLeafCount = 2, savedUtcTicks = DateTime.UtcNow.Ticks } },
+                    new() { slotIndex = 2, isEmpty = true },
+                    new() { slotIndex = 3, isEmpty = false, meta = new SaveSlotMetaData { slotIndex = 3, chapterDisplayName = "第二章 · 断衡悬道", checkpointDisplayName = "中枢换篮台", health = 95f, maxHealth = 100f, mana = 90f, maxMana = 100f, collectedLeafCount = 4, savedUtcTicks = DateTime.UtcNow.AddMinutes(-20).Ticks } }
+                });
+                RenderPanel(main, "main_filled.png", 1.15f);
+                mgr.Close(main);
+
+                // 3. SaveSlotPanel 局内保存态（带对称空槽 + 3页签）
+                mgr.Open(slotPanel);
+                slotPanel.SetSummariesForTest(new List<SaveSlotSummary>
+                {
+                    new() { slotIndex = 1, isEmpty = false, meta = new SaveSlotMetaData { slotIndex = 1, chapterDisplayName = "第一章 · 山间校院", checkpointDisplayName = "一进序庭", health = 100f, maxHealth = 100f, mana = 100f, maxMana = 100f, collectedLeafCount = 1, savedUtcTicks = DateTime.UtcNow.Ticks } },
+                    new() { slotIndex = 2, isEmpty = true },
+                    new() { slotIndex = 3, isEmpty = true }
+                }, null, SaveSlotPanel.Mode.Save, true);
+                RenderPanel(slotPanel, "save_panel.png", 1.08f);
+                mgr.Close(slotPanel);
+
+                // 4. PauseMenuPanel
+                mgr.Open(pause);
+                RenderPanel(pause, "pause_panel.png", 1.02f);
+                mgr.Close(pause);
+
+                // 5. SettingsPanel
+                mgr.Open(settings);
+                RenderPanel(settings, "settings_panel.png", 1.15f);
+                mgr.Close(settings);
+
+                // 6. ConfirmDialogPanel
+                dialog.OpenModal(new ConfirmDialogArgs { title = "覆盖档案槽 2", message = "档案槽 2 已有进度，是否覆盖？", confirmLabel = "覆盖", cancelLabel = "取消", isDanger = true }, _ => { });
+                RenderPanel(dialog, "confirm_panel.png", 0.90f);
+
+                Debug.Log("[KaogongUISystemChecks] UI preview rendered -> " + outDir);
+                if (Application.isBatchMode) EditorApplication.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                Debug.LogException(ex);
+                if (Application.isBatchMode) EditorApplication.Exit(1);
+            }
+            finally
+            {
+                if (mgr) mgr.ReleaseForEditModeTest();
+                UnityEngine.Object.DestroyImmediate(host);
+                UnityEngine.Object.DestroyImmediate(camGo);
+            }
         }
     }
 }

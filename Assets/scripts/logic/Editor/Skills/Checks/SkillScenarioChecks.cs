@@ -15,6 +15,10 @@ namespace NarutoVR.SealCombat.Editor
             if(active!=null)throw new InvalidOperationException("护盾试炼检查已经在运行。");
             var source=Object.FindFirstObjectByType<SkillScenario>();
             if(!source || source.kind!=SkillScenarioKind.ShieldTrial)throw new InvalidOperationException("请先打开护盾试炼场景。");
+            if(string.IsNullOrEmpty(source.instructions) || !source.instructions.Contains("左手结衡印") ||
+                source.instructions.Contains("规印") || source.instructions.Contains("护体咒") || source.instructions.Contains("念“衡印”"))
+                throw new InvalidOperationException("护盾试炼说明应只引导左手结衡印。");
+            BreathSkillChecks.VerifyLeftShield();
             active=new Runner(source,completed);
         }
         private sealed class Runner
@@ -39,7 +43,7 @@ namespace NarutoVR.SealCombat.Editor
                 trial.showDesktopControls=false;trial.autoRunOnFirstShield=true;
                 trial.firstPulseDelay=source.firstPulseDelay;trial.pulseInterval=source.pulseInterval;
                 trial.pulsesPerTrial=source.pulsesPerTrial;trial.testDamage=source.testDamage;
-                skill=ScriptableObject.CreateInstance<SkillDefinition>(); skill.skillId = "fixture.skillscenariochecks.skill"; skill.cooldownSeconds = 0;skill.effectDefinition=SkillConfigurationSetup.LoadTrainingCatalog().skills.Find(s => s.skillId == "buff.zi").effectDefinition;skill.durationSeconds=10;
+                skill=Object.Instantiate(SkillConfigurationSetup.LoadTrainingCatalog().skills.Find(s => s.skillId == "buff.zi"));
                 effects.TryCast(skill);
                 deadline=EditorApplication.timeSinceStartup+14;
                 EditorApplication.update+=Poll;AssemblyReloadEvents.beforeAssemblyReload+=Abort;

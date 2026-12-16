@@ -1,0 +1,46 @@
+{
+  "state": "H05 R02 submitted, seven C01 boards submitted; formal Assets unchanged",
+  "baseline": {
+    "Assets/scripts/logic/Enemies/CombatDamageReceiver.cs": "7f73afdfd8138d8c5a2dfb7eb751af826fb5a9083dd4ded264bfa45a30d7f2c0",
+    "Assets/scripts/logic/Enemies/EnemyFireCore.cs": "5742b356e26654377d220823cc85e43266965cf6d3a4573b2ae07f2dd4e805d9",
+    "Assets/scripts/logic/Rpg/LinearRpgController.cs": "6fd09b1a92cc201ddc9ca5fc07a57e3ae367b9260f4a69b8738ef692e441b41c",
+    "Assets/scripts/logic/Skills/Effects/SkillController.cs": "b88b94f85a8a7f53d8f295115cde0f2eaeea33dffbb525098a68bca2d90b4f29",
+    "Assets/scripts/logic/Skills/Effects/ShieldCast.cs": "7308e614510d3148a1e2991baa9ac8803b92d9e8deafa1cc4ba6cbeb82378357",
+    "Assets/Art/VFX/Shaders/无纹护盾壳.shader": "28ff50ec1507a8776981c2134b4b5e49e0eb3af125cf5ed9aabe8cf567e128ca"
+  },
+  "candidate": {
+    "Assets/scripts/logic/Enemies/CombatDamageReceiver.cs": "e79d602251bd8fd5eafc60a680ef4ede465a601de46c19ca94e0d95791f21eda",
+    "Assets/scripts/logic/Enemies/EnemyFireCore.cs": "7f6931e7e9a2b0974b85143583264f9eaa0d227a8f1719932dd36f31eb6f9b88",
+    "Assets/scripts/logic/Rpg/LinearRpgController.cs": "e0903a47c49f57529399eed34914cd6145bc8155d9ea962425600d47cb56e0da",
+    "Assets/scripts/logic/Skills/Effects/SkillController.cs": "faf54ddc0337b715036ae2317b395cb0d5cf570cf631a3f6afba70247d9a690e",
+    "Assets/scripts/logic/Skills/Effects/ShieldCast.cs": "2ef806575d86ede26108fbb5aaceb87aece408e749b0cfa7218441fa7e8fd909",
+    "Assets/Art/VFX/Shaders/无纹护盾壳.shader": "4e6edc21d2c1c338ebcdce454d20b61659f5411ee78931ba526e934b865d089d"
+  },
+  "qa": {
+    "Assets/scripts/logic/Editor/WardFilm1216.cs": "c70d2089d0fcb632991cbd9ce24006210a73dfcc3aa777115011875750c14972",
+    "Assets/scripts/logic/Editor/WardLive1216.cs": "43bf832284e7af74d65adafbc572e6326768b5a7e8d198b273d40f9b8bba3e6d",
+    "Assets/scripts/logic/Editor/VfxRun1216.cs": "34adb9d1801cfbf772c0f57703705498f6572058692687a167726b5dea9906d3",
+    "Assets/scripts/logic/Editor/JetRun1216.cs": "88c4dd0b0c37bbae47fa5a7c8858d7cbd8c541a8650a242168d686d813e99ab7",
+    "Assets/scripts/logic/Editor/PlayerVfxChecks.cs": "0dac2366badd29bc46b9c242416d84149b978814cc6d6571f841f0bb8ba5b8de",
+    "Assets/scripts/logic/Editor/EnemyAttackChecks.cs": "1fd34d30195e41c668903c144c914717fdd12cfdb7bf74d3771c49f1067da5d3",
+    "Assets/scripts/logic/Editor/EnemyFireCoreParryChecks.cs": "c186a15e328be1adb148290c7cce067a82b00b59068009c806dc50d8572e1330",
+    "Assets/scripts/logic/Editor/JetProof1216.cs": "0333ba877302dd80f647f53f3a4e60338aae711aa17683a51d7536444e8b9a48",
+    "Assets/scripts/logic/Editor/EnemyMotionChecks.cs": "4985a841d0a2e8306cbc3264b1430f363bde22d349a86ddeb92965005a9eb0eb"
+  },
+  "archiveAtReview": {
+    "A06-review.jpg": "8933e441c1c9524b8407439ba3f079a3fb8d7a5d8bbc7238bf31a2d09deefd41",
+    "A11-review.jpg": "f2fc47a01df84a6dcc094488a8379c77dff19de2aaee65c624cad729fff18f15",
+    "board-release.json": "4d9cecfe9f9e0729a50320f833ea7f123fdfed9813a251fe95cfc29741eb39ed",
+    "cards.json": "7a0a25c24ad9f77f74b81165065ef1a6473d5aa9c2ed18a7dc6065023a9cadd5",
+    "checks.txt": "36a24e8241d6d20ec240ff55a3608b3103799cf2d3e18cb01fdb6075efe69f95",
+    "H05-R02.zip": "13e6e8502ca0aed007555b26a9a14237f936208ae7ef2fefb35c6c31358813fa",
+    "H05-rays.csv": "b9c5b82911abb10ca4da0b59c3f2521db4622191d40097d4d8f84b05366e7d90",
+    "H05-review.jpg": "0309f598bd150d5a9095e72f48440794b64fe088a584c90968f8aaf8ad31f974",
+    "live-qa.json": "7c7bd33b3ba0052fe4708a18ae0617a7c485759f171d5c6291d093ea44313057",
+    "media.json": "2216ec89a93e5efac7e3d69d6a791ddb5552a3e88ac26bd15bc4863333e80079",
+    "note-test.json": "5884e994911c6ab01809b7c1f8e9619abed4e149d7c44c96fd5665733e25cf11",
+    "PoseStudies.zip": "f2d072a10e3c8f278e58a62e9cb40f9e39f1fe49c7ed753c211508577cfc47ba",
+    "published.json": "40e08707cc0a965e64f351e18b669d3730e69bda9ff839d17ccf4cad27210491",
+    "time.csv": "654c08927af529ca43587b479f601cdd049adf119ab97aa6144618d733364e82"
+  }
+}

@@ -1,5 +1,6 @@
 using System;
 using NarutoVR.SealCombat.Items;
+using NarutoVR.SealCombat.Enemies;
 using NarutoVR.SealCombat.TimeScale;
 using UnityEngine;
 
@@ -11,11 +12,124 @@ namespace NarutoVR.SealCombat.Rpg
     {
         [SerializeField, InspectorName("千钧食指控制试用")] bool qianjunIndexTest;
         [InspectorName("主动面板模板")] public GlyphTemplate[] activeTemplates = Array.Empty<GlyphTemplate>();
+        [InspectorName("封印符 · 本章首领")] public TaiyiBossController sealBoss;
+        [InspectorName("封印符 · 习得石碑")] public SealGlyphSteleInteractable sealStele;
+        [InspectorName("千钧符 · 祭坛摹本流程节点（可选）")] public FlowNodeSO qianjunRubbingFlowNode;
+        bool drawingSeal;
+        GlyphTemplate firstDrawGuideTemplate;
+
+        public readonly struct GlyphTeachingEntry
+        {
+            public readonly GlyphTemplate Template;
+            public readonly bool Unlocked;
+            public readonly string StatusText;
+            public readonly string SourceText;
+            public readonly string UsageText;
+
+            public GlyphTeachingEntry(GlyphTemplate template, bool unlocked, string statusText, string sourceText, string usageText)
+            {
+                Template = template;
+                Unlocked = unlocked;
+                StatusText = statusText;
+                SourceText = sourceText;
+                UsageText = usageText;
+            }
+        }
+
+        public GlyphTemplate GuidedTemplate => firstDrawGuideTemplate;
+
+        /// <summary>在获得摹本后，为指定符形开启一次主动符板逐笔示范，首次画成后自动收起。</summary>
+        public void ArmFirstDrawGuide(GlyphTemplate template)
+        {
+            if (template) firstDrawGuideTemplate = template;
+        }
+
+        public bool IsTemplateUnlocked(GlyphTemplate template, LinearRpgController explicitPlayer = null)
+        {
+            if (!template) return false;
+            var owner = explicitPlayer ? explicitPlayer : player;
+            if (template.effect is SealBossGlyphEffectDefinition)
+            {
+                if (!sealStele) return false;
+                if (sealStele.IsLearned) return true;
+                return owner && owner.IsReady && sealStele.completionFlowNode && owner.IsFlowDone(sealStele.completionFlowNode);
+            }
+            return true;
+        }
+
+        public GlyphTeachingEntry BuildTeachingEntry(GlyphTemplate template, LinearRpgController explicitPlayer = null)
+        {
+            var owner = explicitPlayer ? explicitPlayer : player;
+            bool unlocked = IsTemplateUnlocked(template, owner);
+            string status;
+            string source = template ? template.teachingSource : null;
+            string usage = template ? template.teachingUsageHint : null;
+
+            if (template && template.effect is SealBossGlyphEffectDefinition)
+            {
+                status = unlocked ? "已习得" : "尚未寻得";
+                if (string.IsNullOrWhiteSpace(source)) source = "谷底北洞石碑习得";
+                if (string.IsNullOrWhiteSpace(usage))
+                    usage = "须按「方框→中竖→上横→下横」四笔顺序画成；待太仪瘫痪 20 秒窗内成符，一击封印。";
+            }
+            else if (template && template.effect is QianjunEffectDefinition)
+            {
+                bool reviewed = qianjunRubbingFlowNode && owner && owner.IsReady && owner.IsFlowDone(qianjunRubbingFlowNode);
+                status = reviewed ? "已掌握\n已温习" : "开局掌握";
+                if (string.IsNullOrWhiteSpace(source)) source = "开局掌握 · 祭坛摹本温习";
+                if (string.IsNullOrWhiteSpace(usage))
+                    usage = "腰右取墨规笔凌空画出千钧符，停笔约一秒成符；持笔将笔尖对准压舱石或压匣镇石牵拉推移。";
+            }
+            else if (template && template.effect is PassageGlyphEffect)
+            {
+                status = "已掌握";
+                if (string.IsNullOrWhiteSpace(source)) source = "断桥画符石案习得";
+                if (string.IsNullOrWhiteSpace(usage))
+                    usage = "先画门框、抬离两厘米补内横成符；松笔后右食指点选两岸铜榫，握拳架桥。";
+            }
+            else
+            {
+                status = unlocked ? "已掌握" : "尚未习得";
+                if (string.IsNullOrWhiteSpace(source)) source = "墨规笔凌空成符";
+                if (string.IsNullOrWhiteSpace(usage)) usage = "腰右取墨规笔，凌空写出符形，停笔约一秒自动成符。";
+            }
+
+            return new GlyphTeachingEntry(template, unlocked, status, source, usage);
+        }
+
+        public void CollectGlyphTeachingEntries(LinearRpgController explicitPlayer, bool includeUndiscovered, System.Collections.Generic.List<GlyphTeachingEntry> results)
+        {
+            if (results == null) return;
+            results.Clear();
+            if (activeTemplates == null || activeTemplates.Length == 0) return;
+
+            var seen = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < activeTemplates.Length; i++)
+            {
+                var template = activeTemplates[i];
+                if (!template || !seen.Add(template.SymbolKey)) continue;
+                var entry = BuildTeachingEntry(template, explicitPlayer);
+                if (!entry.Unlocked && !includeUndiscovered) continue;
+                results.Add(entry);
+            }
+        }
+
+        internal GlyphTemplate AvailableSeal()
+        {
+            if (!sealBoss || !sealBoss.isActiveAndEnabled || sealBoss.IsConcluded ||
+                sealBoss.Phase == TaiyiBossPhase.Dormant || !sealStele || !player ||
+                !player.IsFlowDone(sealStele.completionFlowNode) || activeTemplates == null)
+                return null;
+            foreach (var t in activeTemplates)
+                if (t && t.effect is SealBossGlyphEffectDefinition) return t;
+            return null;
+        }
+
         [InspectorName("主动面板，可留空使用灰盒")] public GlyphBoard activeBoard;
         [InspectorName("笔杆根节点")] public Transform penRoot;
         [InspectorName("笔尖采样点，本地 +Z 朝前")] public Transform nib;
         [InspectorName("上腹笔套抓取点，可绑定角色骨骼")] public Transform holster;
-        [InspectorName("笔套相对眼位（右、上、前）")] public Vector3 beltOffset = new(.13f, -.39f, .16f);
+        [InspectorName("笔套相对眼位（右、上、前）")] public Vector3 beltOffset = new(.13f, -.39f, .10f);
         [InspectorName("取笔距离（米）"), Min(.01f)] public float pickupRadius = .15f;
         [InspectorName("放下持笔手：低于头部（米）"), Min(.15f)] public float lowerBelowHead = .68f;
         [InspectorName("失追退出间隔（秒）"), Min(.15f)] public float trackingTimeout = 1.8f;
@@ -116,7 +230,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         bool CanTakeStandalone => isActiveAndEnabled && !carriedBelt && !IsHeld && player && player.CanAct &&
             penRoot && penRoot.gameObject.activeInHierarchy && !player.skills.effects.HasOccupiedHand &&
-            !player.locomotion.EncounterCombat && !player.locomotion.NavigationActive && !player.locomotion.EncounterSlideActive;
+            (!player.locomotion.EncounterCombat || AvailableSeal()) && !player.locomotion.NavigationActive && !player.locomotion.EncounterSlideActive;
 
         public void CollectPickups(HandPickupQuery query)
         {
@@ -202,6 +316,10 @@ namespace NarutoVR.SealCombat.Rpg
                 heldInLeftHand = carriedBelt.HeldInLeftHand;
             if (heldInLeftHand) hand = player.Input.LeftPickupHand;
             bool inCombat = player.locomotion.EncounterCombat;
+            var seal = AvailableSeal();
+            if (drawingSeal && !seal) { Finish(); return; }
+            // An exploration stroke already in progress must still yield to the first combat dodge.
+            if (seal && (!drawing || drawingSeal) && effect == null) inCombat = false;
             if (!isActiveAndEnabled || !player.CanAct || inCombat && !CanYieldDrawingToDodge)
             {
                 Finish();
@@ -320,7 +438,7 @@ namespace NarutoVR.SealCombat.Rpg
                 touchingSurface = false;
                 return;
             }
-            SelectBoard(hand, startedPickup || pressed || startedBeltHold);
+            SelectBoard(hand, startedPickup || pressed || startedBeltHold, seal);
             if (drawing)
             {
                 ConstrainToBoard(nib.position);
@@ -343,7 +461,7 @@ namespace NarutoVR.SealCombat.Rpg
             return observed - lowSince >= tetherReleaseHold;
         }
 
-        void SelectBoard(PlayerHandObservation hand, bool pressed)
+        void SelectBoard(PlayerHandObservation hand, bool pressed, GlyphTemplate seal)
         {
             if ((story && !story.IsWaiting) || (drawing && !drawing.IsOpen))
             {
@@ -352,7 +470,7 @@ namespace NarutoVR.SealCombat.Rpg
                 matchedTemplate = null;
             }
             if (drawing && (drawing != activeBoard || drawing.PointCount > 0)) return;
-            var nearby = GlyphStoryPanel.FindNear(nib.position, 1.1f);
+            var nearby = seal ? null : GlyphStoryPanel.FindNear(nib.position, 1.1f);
             // After pressing a story board's button, the held nib starts back at the belt.
             if (!nearby) nearby = GlyphStoryPanel.FindNear(hand.headPosition, 1.5f);
             if (drawing && !nearby) return;
@@ -374,9 +492,29 @@ namespace NarutoVR.SealCombat.Rpg
                 }
                 activeBoard.transform.SetPositionAndRotation(hand.headPosition + bodyYaw * boardOffset,bodyYaw);
                 activeBoard.idleSeconds = idleSeconds;
-                activeBoard.Open(activeTemplates,false);
+                drawingSeal = seal != null;
+                var allowed = drawingSeal ? new[] { seal } :
+                    Array.FindAll(activeTemplates, t => t && !(t.effect is SealBossGlyphEffectDefinition));
+                if (allowed.Length == 0) { drawingSeal = false; return; }
+                bool showGuide = drawingSeal;
+                if (!drawingSeal && firstDrawGuideTemplate)
+                {
+                    int guideIdx = Array.FindIndex(allowed, t => t == firstDrawGuideTemplate ||
+                        (t && string.Equals(t.SymbolKey, firstDrawGuideTemplate.SymbolKey, StringComparison.Ordinal)));
+                    if (guideIdx >= 0)
+                    {
+                        if (guideIdx > 0)
+                        {
+                            var reordered = (GlyphTemplate[])allowed.Clone();
+                            (reordered[0], reordered[guideIdx]) = (reordered[guideIdx], reordered[0]);
+                            allowed = reordered;
+                        }
+                        showGuide = true;
+                    }
+                }
+                activeBoard.Open(allowed, false, showGuide);
                 drawing = activeBoard;
-                Status = "笔尖接触板面绘制，停笔后匹配";
+                Status = showGuide && !drawingSeal ? "已展开初次示范，照亮线画符，停笔后匹配" : "笔尖接触板面绘制，停笔后匹配";
             }
         }
 
@@ -445,7 +583,8 @@ namespace NarutoVR.SealCombat.Rpg
                 return;
             }
             if (!drawing) return;
-            if (player.locomotion.EncounterCombat && drawing.HasUnsubmittedInk)
+            if (drawingSeal && !AvailableSeal()) { Finish(); return; }
+            if (!drawingSeal && player.locomotion.EncounterCombat && drawing.HasUnsubmittedInk)
             {
                 // Suspend both ink and the idle-submit clock until exploration resumes.
                 drawing.Sample(default, false, now);
@@ -467,7 +606,15 @@ namespace NarutoVR.SealCombat.Rpg
             if (!context.tracked || !drawing.TrySubmit(now,out var match)) return;
             if (!match) { Status = drawing.Status; return; }
 
+            if (match.effect is SealBossGlyphEffectDefinition && (!drawingSeal || match != AvailableSeal()))
+            {
+                Finish();
+                return;
+            }
             matchedTemplate = match;
+            if (firstDrawGuideTemplate && (match == firstDrawGuideTemplate ||
+                string.Equals(match.SymbolKey, firstDrawGuideTemplate.SymbolKey, StringComparison.Ordinal)))
+                firstDrawGuideTemplate = null;
             Status = "已识别：" + match.Title;
             if (story)
             {
@@ -491,7 +638,9 @@ namespace NarutoVR.SealCombat.Rpg
                 player.skills.TraceCast("qianjun_begin", Status, "glyph.qianjun", now);
                 return;
             }
-            if (definition) effect = definition.Begin(context);
+            if (definition is SealBossGlyphEffectDefinition seal)
+                effect = seal.BeginForBoss(context, sealBoss);
+            else if (definition) effect = definition.Begin(context);
         }
 
         void AdvanceIndexControl(double now)
@@ -535,7 +684,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
             if (!nibDrag) return;
             bool writing = touchingSurface && drawing && drawing.IsOpen && !drawing.IsShowingSuccess &&
-                effect == null && !player.locomotion.EncounterCombat;
+                effect == null && (drawingSeal || !player.locomotion.EncounterCombat);
             nibDrag.Observe(drawing ? drawing.transform : null, context.tip, context.tracked, writing, now);
         }
 
@@ -554,6 +703,7 @@ namespace NarutoVR.SealCombat.Rpg
             var held = claim;
             claim = 0;
             beltSession = false;
+            drawingSeal = false;
             heldInLeftHand = pendingPickup = waitingForLift = false;
             releasedFrame = Time.frameCount;
             pinchArmed = false;

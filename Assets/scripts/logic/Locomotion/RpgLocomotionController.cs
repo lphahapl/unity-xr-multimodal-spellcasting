@@ -714,14 +714,19 @@ namespace NarutoVR.SealCombat.Rpg
         bool Ignored(Collider collider) => collider == null || collider.isTrigger ||
             collider.transform == rigRoot || collider.transform.IsChildOf(rigRoot) || IsOwnAttachedItem(collider);
 
-        // The belt and pen can be siblings of the tracking rig. Worn or held items move
-        // with this player; a dropped item in the very same hierarchy is a world obstacle.
+        // The belt, pen, and held key items (including world-space tenon) move with this player;
+        // dropped items stay world obstacles so chest-hugging/wall-clipping still respects geometry.
         bool IsOwnAttachedItem(Collider collider)
         {
-            if (!collider.transform.IsChildOf(transform)) return false;
             var item = collider.GetComponentInParent<GameItemBase>();
-            return item && (item.IsHeld || (item.Dock && item.Dock.SnappedObject == item.gameObject &&
-                item.Dock.transform.IsChildOf(transform)));
+            if (item)
+            {
+                if (item.IsHeld && (item.HeldOwner == transform || collider.transform.IsChildOf(transform)))
+                    return true;
+                if (item.Dock && item.Dock.SnappedObject == item.gameObject && item.Dock.transform.IsChildOf(transform))
+                    return true;
+            }
+            return false;
         }
 
         void Translate(Vector3 delta, PlayerMovementKind kind)

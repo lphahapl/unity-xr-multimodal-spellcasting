@@ -24,8 +24,28 @@ namespace NarutoVR.SealCombat.UI
             EnsurePanel<SaveSlotPanel>(manager, "读档与章节");
             EnsurePanel<SettingsPanel>(manager, "系统设置");
             EnsurePanel<ConfirmDialogPanel>(manager, "二次确认弹窗");
+            EnsurePanel<TrainingTutorialPanel>(manager, "训练房操作教学");
+            EnsureTutorialPrompt(manager, owner);
             manager.CollectAll();
             return manager;
+        }
+
+        static TrainingTutorialPrompt EnsureTutorialPrompt(UIManager manager, LinearRpgController owner)
+        {
+            var existing = Object.FindFirstObjectByType<TrainingTutorialPrompt>(FindObjectsInactive.Include);
+            if (existing)
+            {
+                if (!existing.rpg && owner) existing.rpg = owner;
+                existing.EnsureDefaultTopics();
+                return existing;
+            }
+
+            var go = new GameObject("训练房操作教学提示组件");
+            go.transform.SetParent(manager.transform, false);
+            var prompt = go.AddComponent<TrainingTutorialPrompt>();
+            prompt.rpg = owner;
+            prompt.EnsureDefaultTopics();
+            return prompt;
         }
 
         static T EnsurePanel<T>(UIManager manager, string childName) where T : UIBase

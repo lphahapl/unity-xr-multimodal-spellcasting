@@ -220,8 +220,10 @@ namespace NarutoVR.SealCombat.Editor
             }); passed++;
             Check("环形缓存容量与时间清理", SkillTriggerMode.VoiceAndGesture, f =>
             {
-                for (int i = 0; i < 700; i++) f.Emit(i * .01, .1f);
-                Equal(640, f.Engine.BufferCount); True(f.Engine.BufferSeconds <= 10, "缓存覆盖上限10秒");
+                const int limit = 1000;
+                Equal(limit, new SkillMatchSettings().capacity);
+                for (int i = 0; i < limit + 60; i++) f.Emit(i * .008, .1f);
+                Equal(limit, f.Engine.BufferCount); True(f.Engine.BufferSeconds <= 10, "缓存覆盖上限10秒");
                 f.Engine.Tick(20); Equal(0, f.Engine.BufferCount);
             }); passed++;
             Check("无效模板规则不能形成证据", SkillTriggerMode.VoiceAndGesture, f =>
@@ -776,7 +778,7 @@ namespace NarutoVR.SealCombat.Editor
         private static void CheckConfigurationAndReplacement()
         {
             using var f = new Fixture(SkillTriggerMode.VoiceAndGesture);
-            var pure = f.MakeSkill("pure", "规印加持", SkillTriggerMode.GestureOnly, "", "律印");
+            var pure = f.MakeSkill("pure", "测试用同印配方", SkillTriggerMode.GestureOnly, "", "律印");
             var conflict = new SkillMatchEngine(new[] { f.Skill, pure });
             conflict.Tick(0); int count = 0; conflict.TryActivate = _ => { count++; return true; };
             conflict.Voice("火球术", 0, 0); True(conflict.Status.Contains("冲突"), "同印纯手配方必须显式报错");

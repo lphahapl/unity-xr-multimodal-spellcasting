@@ -350,6 +350,27 @@ namespace NarutoVR.SealCombat.Editor
                        Mathf.Approximately(shaftRotator.rpm, 9f) &&
                        Mathf.Approximately(shaftRotator.gearRatio, 1f),
                     "GB08 传动轴参数（driveGear=null, axis=right, rpm=9, gearRatio=1）异常");
+
+                GameObject armillaryGo = InstantiateFbxTemp(
+                    Chapter01ThreeJinWhiteboxBuilder.BrokenArmillaryAnimatedFbxPath,
+                    "Temp_BrokenArmillary",
+                    cleanup);
+                Chapter01ThreeJinWhiteboxBuilder.WireBrokenArmillaryRotator(armillaryGo);
+                var armRotator = armillaryGo.GetComponent<BrokenArmillaryRotator>();
+                Assert(armRotator != null, "断轴天仪核心必须挂载 BrokenArmillaryRotator");
+                Assert(armRotator.ringA != null && armRotator.ringA.name == "Armillary_RingA",
+                    "断轴天仪 ringA 必须绑定 Armillary_RingA");
+                Assert(armRotator.ringB != null && armRotator.ringB.name == "Armillary_RingB",
+                    "断轴天仪 ringB 必须绑定 Armillary_RingB");
+                Quaternion rotABefore = armRotator.ringA.localRotation;
+                Quaternion rotBBefore = armRotator.ringB.localRotation;
+                armRotator.TickRotation(1f);
+                Assert(Quaternion.Angle(rotABefore, armRotator.ringA.localRotation) > 1f &&
+                       Quaternion.Angle(rotBBefore, armRotator.ringB.localRotation) > 1f,
+                    "断轴天仪 TickRotation(1f) 应推动 A/B 双环同步悬空离轴旋转");
+                armRotator.ApplyTimeScale(new NarutoVR.SealCombat.TimeScale.TimeScaleSnapshot(0f, NarutoVR.SealCombat.TimeScale.TimeScaleCategory.SystemPause, null));
+                Assert(Mathf.Approximately(armRotator.TimeFix, 0f),
+                    "断轴天仪必须响应 TimeManager Paused 缩放为零");
             }
             finally
             {

@@ -42,7 +42,7 @@ namespace NarutoVR.SealCombat
                     if(a.skillId==b.skillId)conflict="技能标识重复";
                     if (phrases[i].Any(ap => ap.Length > 0 && phrases[j].Any(bp => bp.Length > 0 && Conflicts(ap, bp))))
                         conflict = "完整口令重复或包含冲突";
-                    if (Interferes(a, b) || Interferes(b, a))
+                    if (a.castEnabled && b.castEnabled && (Interferes(a, b) || Interferes(b, a)))
                         conflict = "纯结印配方会在另一印序内提前或同时触发";
                     if(conflict!=null){errors[i]=conflict;errors[j]=conflict;}
                 }

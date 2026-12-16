@@ -1,5 +1,4 @@
 using System;
-using NarutoVR.SealCombat.Events;
 using NarutoVR.SealCombat.UI;
 using UnityEngine;
 using UnityEngine.UI;
@@ -508,15 +507,9 @@ namespace NarutoVR.SealCombat.Rpg
 
             var player = activePlayer;
             activePlayer = null;
-            if (player)
-            {
-                player.Input.EndPassengerTransit(this);
-                if (config && config.completionFlowNode)
-                    player.MarkFlowCompleted(config.completionFlowNode);
-            }
-
-            string flowId = config && config.completionFlowNode ? config.completionFlowNode.EffectiveId : null;
-            WorldTriggerEvents.Publish(this, "VistaCompleted", flowId);
+            if (player) player.Input.EndPassengerTransit(this);
+            CommitFlowNotification(player, config ? config.completionFlowNode : null,
+                "VistaCompleted", publishEvenWithoutNode: true);
             VistaStateChanged?.Invoke(false);
         }
 

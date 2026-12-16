@@ -347,9 +347,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (playEffects)
             {
                 if (audioProfile) PlayClipFromProfile(audioProfile, true);
-                if (completionFlowNode && ownerPlayer)
-                    ownerPlayer.MarkFlowCompleted(completionFlowNode);
-                WorldTriggerEvents.Publish(this, InteractionVerb, completionFlowNode ? completionFlowNode.EffectiveId : null);
+                CommitFlowNotification(ownerPlayer, completionFlowNode, InteractionVerb, publishEvenWithoutNode: true);
             }
 
             return attachedCarrier;

@@ -64,7 +64,7 @@ namespace NarutoVR.SealCombat.Editor
                 view.shortcuts.Add(new SkillTestView.Shortcut{SkillId=fourth.skillId,key=UnityEngine.InputSystem.Key.Escape});
                 Require(view.ConfigurationErrors(catalog.skills).Any(x=>x.Contains("取消保留键")),"Esc必须保留给取消");
                 view.shortcuts[0].key=UnityEngine.InputSystem.Key.F6;
-                view.shortcuts.Add(new SkillTestView.Shortcut{SkillId=catalog.skills.First(s=>s.triggerMode==SkillTriggerMode.VoiceOnly).skillId,key=UnityEngine.InputSystem.Key.F6});
+                view.shortcuts.Add(new SkillTestView.Shortcut{SkillId=source.skills.First(s=>s.castEnabled&&s.triggerMode!=SkillTriggerMode.GestureOnly).skillId,key=UnityEngine.InputSystem.Key.F6});
                 Require(view.ConfigurationErrors(catalog.skills).Any(x=>x.Contains("重复")),"重复快捷键必须拒绝");
                 view.shortcuts[1].key=UnityEngine.InputSystem.Key.F7;
                 Require(view.ConfigurationErrors(catalog.skills).Count==0,"不同有效快捷键不应被拒绝");passed++;
@@ -76,7 +76,7 @@ namespace NarutoVR.SealCombat.Editor
         public static void CheckPlayerShortcuts()
         {
             var source = AssetDatabase.LoadAssetAtPath<SkillCatalog>(SkillConfigurationSetup.CatalogPath);
-            var authored = source.skills.First(skill => skill.triggerMode != SkillTriggerMode.GestureOnly);
+            var authored = source.skills.First(skill => skill.castEnabled && skill.triggerMode != SkillTriggerMode.GestureOnly);
             var playerSkill = Object.Instantiate(authored);
             var sceneObject = new GameObject("玩家技能快捷键验收");
             try
@@ -85,6 +85,14 @@ namespace NarutoVR.SealCombat.Editor
                 view.shortcuts.Add(new SkillTestView.Shortcut { SkillId = authored.skillId, key = UnityEngine.InputSystem.Key.F7 });
                 var playerSkills = new[] { playerSkill };
                 Require(view.ConfigurationErrors(playerSkills).Count == 0, "玩家技能使用副本后，场景配置的快捷键仍应按技能 ID 生效");
+                playerSkill.castEnabled = false;
+                Require(view.ConfigurationErrors(playerSkills).Count == 1, "禁用配方不能绑定口令快捷键");
+                view.shortcuts.Clear();
+                view.AssignDefaultShortcuts(playerSkills);
+                Require(view.shortcuts.Count == 0, "默认快捷键不得分给禁用配方");
+                playerSkill.castEnabled = true;
+                view.AssignDefaultShortcuts(playerSkills);
+                Require(view.shortcuts.Count == 1 && view.shortcuts[0].SkillId == authored.skillId, "恢复可用配方后能分配默认快捷键");
                 playerSkill.triggerMode = SkillTriggerMode.GestureOnly;
                 Require(view.ConfigurationErrors(playerSkills).Any(x => x.Contains("包含咒语")), "快捷键必须使用玩家目录中实际生效的触发方式");
                 playerSkill.skillId = "test.unlisted";
@@ -118,7 +126,7 @@ namespace NarutoVR.SealCombat.Editor
                 extra.phrase="雷电";extra.triggerMode=SkillTriggerMode.VoiceOnly;extra.effectDefinition=effect;
                 catalog.skills.Add(extra);controller.catalog=catalog;
                 root.SetActive(true);controller.SendMessage("Start"); // Synchronous fixture is destroyed before Unity calls automatic Start.
-                Require(controller.Engine!=null&&controller.Recipes.Count==catalog.skills.Count,"控制器仍限制三个配方");
+                Require(controller.Engine!=null&&controller.Recipes.Count==catalog.skills.Count(s=>s&&s.castEnabled),"控制器必须且仅应载入已启用的配方");
                 Require(voice.AcceptsPhrase("雷电")&&voice.AcceptsPhrase("终止，术式")&&!voice.AcceptsPhrase("其他口令"),"接收器白名单未从目录复制");
                 Require(view.BuildHUD(Time.realtimeSinceStartupAsDouble).Contains("目录新增技能"),"新增技能未自动出现在HUD");
                 int passed=1;

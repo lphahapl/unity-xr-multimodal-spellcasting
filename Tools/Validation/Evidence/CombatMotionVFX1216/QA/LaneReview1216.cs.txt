@@ -1,0 +1,78 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.SealCombat.Enemies;
+using Obj = UnityEngine.Object;
+public static class LaneReview1216
+{
+    public static void Record()
+    {
+        var scene=EditorSceneManager.OpenScene("Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity");
+        var arena=Obj.FindFirstObjectByType<TaiyiBossArenaController>();
+        arena.BindReferences(); arena.ResetArena();
+        var boss=arena.boss;
+        foreach(var c in Obj.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.enabled=false;
+        var a=boss.animator;
+        var skin=boss.GetComponentInChildren<SkinnedMeshRenderer>();
+        skin.updateWhenOffscreen=true; skin.forceMatrixRecalculationPerRender=true;
+        a.enabled=true; a.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+        var t=boss.transform; var orig=t.position; var f=t.forward; var r=t.right;
+        var target=new GameObject("CameraTarget");
+        var cam=new GameObject("CombatReviewCamera").AddComponent<Camera>();
+        cam.enabled=false; cam.fieldOfView=46; cam.nearClipPlane=0.12f;cam.farClipPlane=450;
+        var rt=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
+        var tex=new Texture2D(1280,720,TextureFormat.RGB24,false);cam.targetTexture=rt;
+        var v=boss.vfxController; v.hudView=null;
+        var hud=t.Find("Taiyi_BossHudCanvas");if(hud)hud.gameObject.SetActive(false);
+        var path=Path.GetFullPath("Library/Taiyi1216/Boss"); Directory.CreateDirectory(path);
+        var old=RenderTexture.active;
+        var rows=new List<string>{"clip,frame,phase,progress,impact,front,panY,waveDistance,panOffset"};
+        var block=new MaterialPropertyBlock();
+        boss.profile=Obj.Instantiate(boss.profile);
+        const float dt=1f/30;
+        foreach(var clip in new[]{"a","b","s"}){
+            bool sweep=clip=="s";
+            boss.ResetEncounter();
+            t.forward=f;
+            boss.profile.slamPropagationSeconds=clip=="b"?.70f:0;
+            target.transform.position=orig+f*(sweep?17:9);
+            a.Rebind();a.Update(0);
+            boss.StartEncounter(target.transform);
+            var phase=sweep?TaiyiBossPhase.NormalSweep:TaiyiBossPhase.NormalSlam;
+            for(int k=0;k<250 && boss.Phase!=phase;k++){
+                TaiyiBossChecks.StepAnimatedBoss(boss,dt); v.TickVfx(dt,cam);
+            }
+            if(boss.Phase!=phase)throw new Exception("Cannot reach "+phase);
+            cam.transform.position=sweep?orig+f*15.4f+r*3.4f+Vector3.up*3.4f:orig+f*12.4f+r*10.3f+Vector3.up*6.45f;
+            cam.transform.LookAt(orig+f*(sweep?4.7f:4.15f)+Vector3.up*(sweep?1.55f:1.35f));
+            float gap=-1f;
+            for(int i=0;i<(sweep?111:78);i++){
+                if(i>0) TaiyiBossChecks.StepAnimatedBoss(boss,dt);
+                v.TickVfx(dt,cam);
+                var wave=Obj.FindObjectsByType<TaiyiBossProjectile>(FindObjectsSortMode.None).FirstOrDefault(x=>x.Owner==boss&&!x.IsFinished);
+                float dist=-1f;
+                if(wave){
+                    if(gap<0f){
+                        gap=Vector3.Distance(wave.transform.position,boss.mechanismRig.scalePanRight.position);
+                        Debug.Log($"[Review] emit t={i*dt:F3} pan={boss.mechanismRig.scalePanRight.position:F3} wave={wave.transform.position:F3} gap={gap:F3}m");
+                    }else wave.Advance(dt);
+                    if(wave)dist=Vector3.Distance(wave.transform.position,orig);
+                }
+                v.slamTelegraphRenderer.GetPropertyBlock(block);
+                rows.Add(FormattableString.Invariant($"{clip},{i},{boss.Phase},{boss.SlamWindupProgress:F4},{block.GetFloat("_Impact"):F4},{block.GetFloat("_SlamFront"):F4},{boss.mechanismRig.scalePanLeft.position.y-orig.y:F4},{dist:F4},{gap:F4}"));
+                cam.Render();RenderTexture.active=rt;
+                tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+                File.WriteAllBytes(Path.Combine(path,$"{clip}{i:D3}.jpg"),tex.EncodeToJPG(95));RenderTexture.active=old;
+            }
+            File.WriteAllLines(Path.Combine(path,"timing.csv"),rows);
+            Debug.Log("[Review] rendered "+clip);
+        }
+        cam.targetTexture=null;rt.Release();Obj.DestroyImmediate(rt);Obj.DestroyImmediate(tex);
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+    }
+}

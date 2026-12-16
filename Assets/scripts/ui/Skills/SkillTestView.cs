@@ -56,8 +56,8 @@ namespace NarutoVR.SealCombat
                 if(shortcut.key==Key.Escape)errors.Add("Esc 是取消保留键，不能分配给技能");
                 if(!keys.Add(shortcut.key))errors.Add($"模拟快捷键 {shortcut.key} 重复，请给不同技能分配不同按键");
                 var definition = definitions?.FirstOrDefault(candidate => candidate && shortcut.Matches(candidate.skillId));
-                if(!definition||definition.triggerMode==SkillTriggerMode.GestureOnly)
-                    errors.Add($"快捷键 {shortcut.key} 需要绑定当前目录中包含咒语的技能");
+                if(!definition||!definition.castEnabled||definition.triggerMode==SkillTriggerMode.GestureOnly)
+                    errors.Add($"快捷键 {shortcut.key} 需要绑定当前目录中已启用且包含咒语的技能");
             }
             return errors;
         }
@@ -65,9 +65,9 @@ namespace NarutoVR.SealCombat
         public void AssignDefaultShortcuts(IReadOnlyList<SkillDefinition> definitions)
         {
             if(shortcuts.Count!=0||definitions==null)return;
-            int index=0;var keys=new[]{Key.F6,Key.F7,Key.F9,Key.F10,Key.F11,Key.F12};
+            int index=0;var keys=new[]{Key.F7,Key.F9,Key.F10,Key.F11,Key.F12,Key.F6}; // 保留火球术 F7，旧开盾键最后才分配。
             foreach(var definition in definitions)
-                if(definition&&definition.triggerMode!=SkillTriggerMode.GestureOnly&&index<keys.Length)
+                if(definition&&definition.castEnabled&&definition.triggerMode!=SkillTriggerMode.GestureOnly&&index<keys.Length)
                     shortcuts.Add(new Shortcut{SkillId=definition.skillId,key=keys[index++]});
         }
         private void Update()

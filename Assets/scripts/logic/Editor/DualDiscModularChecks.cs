@@ -392,7 +392,10 @@ namespace NarutoVR.SealCombat.Editor
 
         static void VerifyOpeningTrialChapterEventWiring()
         {
-            string chapterPath = Path.Combine(Path.GetDirectoryName(Application.dataPath) ?? "", "Assets/scripts/logic/Rpg/OpeningTrialChapter.cs");
+            string rootDir = Path.GetDirectoryName(Application.dataPath) ?? "";
+            string chapterPath = Path.Combine(rootDir, "Assets/scripts/logic/Rpg/OpeningTrialChapter.cs");
+            if (!File.Exists(chapterPath))
+                chapterPath = Path.Combine(rootDir, "Assets/scripts/logic/Rpg/Deprecated/OpeningTrialChapter.cs");
             string src = File.ReadAllText(chapterPath);
             int updateStart = src.IndexOf("void Update()", StringComparison.Ordinal);
             int tickHintsStart = src.IndexOf("void TickHints()", StringComparison.Ordinal);

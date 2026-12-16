@@ -20,21 +20,34 @@ namespace NarutoVR.SealCombat.Enemies
         Material sharedLineMaterial;
         EnemyLease commander;
         IReadOnlyList<EnemyLease> members;
-        int visibleLinks;
+        int visibleLinks, waveCount;
+        float waveRadius, arrivalStart;
+        const float ArrivalSeconds = .46f;
+        EnemyLease arrivalOwner, releaseOwner;
+        float releaseProgress, releaseStart;
+        EliteCommandPose pose;
+        EliteCommandEtching etching;
 
         /// <summary>控制表现开关。打开时重新核验当前指挥官及其成员的出生身份。</summary>
         public bool ShowFormation
         {
             get => showFormation;
-            set { showFormation = value; Refresh(); }
+            set { showFormation = value; if (value) Refresh(); else HideRenderers(); }
         }
 
         /// <summary>进入指挥态。传入该精英当前会话独占的成员名单，成员增减在下一帧生效。</summary>
-        public void Present(EnemyLease leader, IReadOnlyList<EnemyLease> roster, Material lineMaterial)
+        public void Present(EnemyLease leader, IReadOnlyList<EnemyLease> roster, Material lineMaterial) =>
+            Present(leader, roster, lineMaterial, 0, 0f);
+
+        internal void Present(EnemyLease leader, IReadOnlyList<EnemyLease> roster, Material lineMaterial, int count, float radius)
         {
             // 已退池的旧会话即使稍晚抵达，也不能在同一物体的新生命上开启算阵。
             if (!IsLiving(leader) || leader.Controller.gameObject != gameObject) return;
+            arrivalOwner = releaseOwner = null;
+            waveCount = count;
+            waveRadius = radius;
             commander = leader;
+            pose ??= new EliteCommandPose(leader.Controller.animator, transform);
             members = roster;
             sharedLineMaterial = lineMaterial;
             if (pivot && circle.sharedMaterial != lineMaterial)
@@ -48,6 +61,7 @@ namespace NarutoVR.SealCombat.Enemies
         /// <summary>退出指挥态，解除对该次租约与名单的引用。重新进入由会话再次调用 Present。</summary>
         public void Hide()
         {
+            arrivalOwner = releaseOwner = null;
             commander = null;
             members = null;
             sharedLineMaterial = null;
@@ -55,7 +69,54 @@ namespace NarutoVR.SealCombat.Enemies
         }
 
         void OnEnable() => Refresh();
-        void LateUpdate() => Refresh();
+        void Update() => pose?.Restore();
+        void LateUpdate()
+        {
+            if (releaseOwner != null)
+            {
+                if (!IsLiving(releaseOwner) || !showFormation ||
+                    releaseOwner.Controller.CurrentBehaviour != EnemyController.Behaviour.Idle)
+                {
+                    Hide();
+                    return;
+                }
+                float age = (releaseOwner.Controller.CommandClock - releaseStart) / .24f;
+                if (age >= 1f) Hide();
+                else pose?.Apply(releaseProgress, 1f - Mathf.SmoothStep(0, 1, age));
+                return;
+            }
+            if (arrivalOwner != null)
+            {
+                if (!showFormation || !IsLiving(arrivalOwner)) { Hide(); return; }
+                float t = (arrivalOwner.Controller.CommandClock - arrivalStart) / ArrivalSeconds;
+                if (t >= 1f) Hide();
+                else etching.Arrival(Mathf.Clamp01(t));
+                return;
+            }
+            Refresh();
+        }
+
+        // 普通打断立即断线，抬臂用很短的卸力过渡。受击、破韧、追击或新动作直接接管。
+        internal void ReleasePose(EnemyLease leader, float progress)
+        {
+            if (!isActiveAndEnabled || !showFormation || pose == null || !IsLiving(leader) ||
+                leader.Controller.gameObject != gameObject) return;
+            releaseOwner = leader;
+            releaseStart = leader.Controller.CommandClock;
+            releaseProgress = progress;
+        }
+
+        // 只在整波提交后绘制短促的落地光刻，取消或回收不播。
+        internal void ShowArrival(EnemyLease leader, EnemyLease[] born)
+        {
+            if (!isActiveAndEnabled || !showFormation || etching == null || !IsLiving(leader) ||
+                leader.Controller.gameObject != gameObject || born.Length == 0) return;
+            arrivalOwner = leader;
+            arrivalStart = leader.Controller.CommandClock;
+            etching.RecordArrivals(born);
+        }
+
+        void OnDestroy() => etching?.Dispose();
         void OnDisable()
         {
             if (gameObject.activeInHierarchy) HideRenderers();
@@ -71,6 +132,15 @@ namespace NarutoVR.SealCombat.Enemies
             if (!IsLiving(commander)) { Hide(); return; }
             if (!isActiveAndEnabled || !showFormation || !sharedLineMaterial) { HideRenderers(); return; }
             if (!pivot) BuildGeometry();
+            float t = commander.Controller.CommandProgress;
+            pose?.Apply(t);
+            float radius = Radius * Mathf.SmoothStep(.16f, 1f, Mathf.Clamp01(t / .30f));
+            float pulse = Mathf.Sin(t * 3f * Mathf.PI);
+            pivot.localScale = Vector3.one * (radius / Radius);
+            circle.startWidth = circle.endWidth = .036f + .009f * pulse;
+            triangle.startWidth = triangle.endWidth = .023f + .005f * pulse;
+            triangle.startColor = triangle.endColor = Color.Lerp(new Color(1f,.72f,.18f), new Color(1f,.24f,.045f), Mathf.InverseLerp(.56f,.82f,t));
+            etching.Command(sharedLineMaterial, t, radius, waveCount, waveRadius, pose);
             var origin = pivot.position;
             int count = 0;
             for (int i = 0; members != null && i < members.Count; i++)
@@ -84,6 +154,7 @@ namespace NarutoVR.SealCombat.Enemies
                     links.Add(extra);
                 }
                 var link = links[count++];
+                link.startWidth = link.endWidth = .034f + pulse * .009f;
                 link.SetPosition(0, origin);
                 link.SetPosition(1, child.Controller.transform.position + Vector3.up * MemberHeight);
                 if (!link.enabled) link.enabled = true;
@@ -94,6 +165,8 @@ namespace NarutoVR.SealCombat.Enemies
 
         void HideRenderers()
         {
+            pose?.Restore();
+            etching?.Hide();
             SetVisibleLinkCount(0);
             if (pivot && pivot.gameObject.activeSelf) pivot.gameObject.SetActive(false);
         }
@@ -106,6 +179,7 @@ namespace NarutoVR.SealCombat.Enemies
 
         void BuildGeometry()
         {
+            etching = new EliteCommandEtching(transform);
             pivot = new GameObject("EliteCommandFormationVisual").transform;
             pivot.SetParent(transform, false);
             pivot.localPosition = Vector3.up * GroundOffset;

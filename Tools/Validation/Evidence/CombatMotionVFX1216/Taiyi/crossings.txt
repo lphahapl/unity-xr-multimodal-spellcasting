@@ -1,0 +1,17 @@
+TaiyiV6_02_SlamAttack [(40.1, 'mixamorig:RightForeArm', 34), (31.9, 'mixamorig:RightForeArm', 35), (31.2, 'mixamorig:RightForeArm', 18), (27.0, 'mixamorig:RightForeArm', 33)] [(40.1, 'mixamorig:RightForeArm', 34), (31.9, 'mixamorig:RightForeArm', 35), (31.2, 'mixamorig:RightForeArm', 18), (27.0, 'mixamorig:RightForeArm', 33)]
+TaiyiV6_03_SweepAttack [(30.9, 'mixamorig:LeftForeArm', 30), (27.7, 'mixamorig:LeftForeArm', 31), (25.6, 'mixamorig:LeftForeArm', 29), (19.2, 'mixamorig:LeftForeArm', 32)] [(30.9, 'mixamorig:LeftForeArm', 30), (27.7, 'mixamorig:LeftForeArm', 31), (25.6, 'mixamorig:LeftForeArm', 29), (19.2, 'mixamorig:LeftForeArm', 32)]
+TaiyiV8_02_SlamAttack [(49.3, 'mixamorig:RightHand', 34), (46.2, 'mixamorig:RightHand', 33), (46.1, 'mixamorig:RightArm', 33), (44.1, 'mixamorig:RightArm', 21)] [(49.3, 'mixamorig:RightHand', 34), (46.2, 'mixamorig:RightHand', 33), (46.1, 'mixamorig:RightArm', 33), (44.1, 'mixamorig:RightArm', 21)]
+TaiyiV8_03_SweepAttack [(27.6, 'mixamorig:LeftHand', 48), (24.6, 'mixamorig:LeftHand', 47), (24.6, 'mixamorig:LeftForeArm', 30), (23.6, 'mixamorig:LeftForeArm', 48)] [(27.6, 'mixamorig:LeftHand', 48), (24.6, 'mixamorig:LeftHand', 47), (24.6, 'mixamorig:LeftForeArm', 30), (23.6, 'mixamorig:LeftForeArm', 48)]
+TEST 02_SlamAttack 33
+L1.1_RightForeArm 8 38,39,40,41,42,43,44,45
+L1.2_RightArm 5 0,1,75,76,77
+L1.2_RightForeArm 6 2,3,4,72,73,74
+L1.3_RightForeArm 11 0,1,2,3,4,72,73,74,75,76,77
+R2.2_LeftForeArm 3 0,1,77
+TEST 03_SweepAttack 22
+L1.2_RightArm 9 0,1,2,3,76,77,78,79,80
+L1.3_RightForeArm 9 0,1,2,3,76,77,78,79,80
+R2.2_LeftForeArm 4 0,1,79,80
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
 {
-    public abstract class QuestGestureCondition : MonoBehaviour
+    public abstract class QuestGestureCondition : ChapterFlowObject
     {
         public abstract bool CanDemonstrate(Transform target);
     }

@@ -114,15 +114,33 @@ namespace NarutoVR.SealCombat.Rpg
             if (!isOuter && phase < ThreeJinZone0Phase.Fight)
             {
                 if (defenseDrill) defenseDrill.StopDrill();
-                if (rpg) rpg.RequestEncounterCombat(this, false);
+                if (rpg)
+                {
+                    rpg.RequestEncounterCombat(this, false);
+                    MarkTargetFlowIfConfigured(primaryTarget);
+                    MarkTargetFlowIfConfigured(secondaryTarget);
+                }
                 EnterPhase(ThreeJinZone0Phase.Fight);
             }
             else if (isOuter && phase < ThreeJinZone0Phase.Exit)
             {
                 if (defenseDrill) defenseDrill.StopDrill();
-                if (rpg) rpg.RequestEncounterCombat(this, false);
+                if (rpg)
+                {
+                    rpg.RequestEncounterCombat(this, false);
+                    MarkTargetFlowIfConfigured(primaryTarget);
+                    MarkTargetFlowIfConfigured(secondaryTarget);
+                    if (room2Encounter && room2Encounter.clearedFlowNode)
+                        rpg.MarkFlowCompleted(room2Encounter.clearedFlowNode);
+                }
                 EnterPhase(ThreeJinZone0Phase.Exit);
             }
+        }
+
+        void MarkTargetFlowIfConfigured(SkillTrainingTarget target)
+        {
+            if (rpg && target && target.completionFlowNode)
+                rpg.MarkFlowCompleted(target.completionFlowNode);
         }
 
         void InitializeTargets()
@@ -147,6 +165,7 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 onProjectileHit = OnProjectileHitTarget;
                 rpg.skills.effects.ProjectileHitTarget += onProjectileHit;
+                rpg.skills.effects.FireballTrainingHit += OnFireballTrainingHit;
                 projectileSubscribed = true;
             }
 
@@ -167,7 +186,10 @@ namespace NarutoVR.SealCombat.Rpg
         void UnsubscribeRuntimeHooks()
         {
             if (projectileSubscribed && rpg && rpg.skills && rpg.skills.effects && onProjectileHit != null)
+            {
                 rpg.skills.effects.ProjectileHitTarget -= onProjectileHit;
+                rpg.skills.effects.FireballTrainingHit -= OnFireballTrainingHit;
+            }
             projectileSubscribed = false;
 
             if (wristSubscribed && rpg && rpg.wristMenu && onWristTap != null)
@@ -405,6 +427,19 @@ namespace NarutoVR.SealCombat.Rpg
             EnterPhase(ThreeJinZone0Phase.Move);
         }
 
+        void OnFireballTrainingHit(SkillTrainingTarget target)
+        {
+            if (!target || !rpg) return;
+            if ((phase == ThreeJinZone0Phase.Fire1 && target == primaryTarget) ||
+                (phase == ThreeJinZone0Phase.Fire2 && target == secondaryTarget))
+            {
+                // Manual gate bypasses complete the same flow IDs. Never infer learning from those IDs.
+                if (!rpg.IsSkillAvailable("fireball") || rpg.IsSkillUnlocked("fireball")) return;
+                if (rpg.Growth.GrantSkill("fireball") == ProgressCommitResult.Rejected)
+                    Debug.LogWarning("火球术教学命中，但未能保存学习进度。", this);
+            }
+        }
+
         void OnProjectileHitTarget(SkillTrainingTarget hitTarget)
         {
             if (!hitTarget) return;
@@ -473,6 +508,10 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 rpg.RequestEncounterCombat(this, false);
                 if (rpg.skills) rpg.skills.ClearTeachingHintSkill();
+                MarkTargetFlowIfConfigured(primaryTarget);
+                MarkTargetFlowIfConfigured(secondaryTarget);
+                if (room2Encounter && room2Encounter.clearedFlowNode)
+                    rpg.MarkFlowCompleted(room2Encounter.clearedFlowNode);
             }
             OpenGate(isOuter: false, manual: false);
             OpenGate(isOuter: true, manual: false);

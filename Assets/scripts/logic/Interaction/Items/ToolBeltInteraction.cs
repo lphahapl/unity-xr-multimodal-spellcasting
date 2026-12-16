@@ -13,7 +13,7 @@ namespace NarutoVR.SealCombat.Items
         public MouthConsumeZone mouth;
         public SnapZone[] slots = Array.Empty<SnapZone>();
         public GameItemBase[] items = Array.Empty<GameItemBase>();
-        public Vector3 beltOffset = new(0, -.39f, .16f);
+        public Vector3 beltOffset = new(0, -.39f, .10f);
         public Vector3 mouthOffset = new(0, -.085f, .055f);
         [Min(.01f)] public float reach = .14f;
         [Min(.005f), Tooltip("明确放入开口的距离（米）。")] public float placementReach = .085f;

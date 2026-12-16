@@ -1,0 +1,77 @@
+{
+  "dragon": {
+    "frames": 90,
+    "sha256": "419f8e317b71b2ad3711e7ab9d9d9813c59bdd1170bce10ddb05567049018dd9",
+    "seconds": 3.0,
+    "source": "JetProof/jet%03d.png",
+    "sampleHz": 30,
+    "fps": 30,
+    "stills": [
+      "jet009.png",
+      "jet012.png",
+      "jet020.png",
+      "jet034.png",
+      "jet057.png",
+      "jet060.png",
+      "jet063.png",
+      "jet066.png"
+    ]
+  },
+  "miss": {
+    "frames": 54,
+    "sha256": "67e1eb5d41333d9b859d3c05d9f375067a2d502ccdaed4dc940b21ecf96296ae",
+    "seconds": 1.8,
+    "source": "FeiyanProof/miss%03d.jpg",
+    "sampleHz": 60,
+    "fps": 30,
+    "stills": [
+      "miss020.jpg",
+      "miss025.jpg",
+      "miss029.jpg",
+      "miss033.jpg",
+      "miss035.jpg",
+      "miss037.jpg"
+    ]
+  },
+  "fixed": {
+    "frames": 54,
+    "sha256": "e1cdd689d80968d2dee2656f81855e0cf6e71fee4ef19242c2326455e8afe482",
+    "seconds": 1.8,
+    "source": "FeiyanProof/fixed%03d.jpg",
+    "sampleHz": 60,
+    "fps": 30,
+    "stills": [
+      "fixed020.jpg",
+      "fixed025.jpg",
+      "fixed029.jpg",
+      "fixed033.jpg",
+      "fixed035.jpg",
+      "fixed037.jpg"
+    ]
+  },
+  "eye": {
+    "frames": 90,
+    "sha256": "9a48d516311842ef1ee98482d856e9501c58597ddb07379440bc85a9fad4b571",
+    "seconds": 3.0,
+    "source": "JetEye/jet%03d.png",
+    "sampleHz": 30,
+    "fps": 30,
+    "stills": [
+      "eye-jet012.png",
+      "eye-jet034.png",
+      "eye-jet063.png"
+    ]
+  },
+  "comparison": {
+    "frames": 756,
+    "sha256": "b0cf95a67b4f636dd88df0c4a2a66e24c9d7f7c1bf3ee7cc3b22e247b1d0aa94",
+    "seconds": 12.6,
+    "fps": 60
+  },
+  "miss-review": {
+    "frames": 108,
+    "sha256": "83116f145f50dfdd08a91a5cf51eb1aa1870721355d8dfabdaddb367a5ffc963",
+    "seconds": 3.6,
+    "fps": 30
+  }
+}

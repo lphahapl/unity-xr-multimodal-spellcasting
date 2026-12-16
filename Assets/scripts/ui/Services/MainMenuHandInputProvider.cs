@@ -17,7 +17,7 @@ namespace NarutoVR.SealCombat.UI
     {
         [SerializeField] Transform trackingOrigin;
         [SerializeField] Transform headCamera;
-        [SerializeField] bool showHandVisuals = true;
+        [SerializeField] bool showHandVisuals = false;
 
         readonly List<XRHandSubsystem> _subsystems = new();
         XRHandSubsystem _subsystem;

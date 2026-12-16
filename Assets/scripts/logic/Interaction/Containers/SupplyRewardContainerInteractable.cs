@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using NarutoVR.SealCombat.Items;
 using UnityEngine;
 
@@ -24,7 +25,20 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("松墨补给管理器")]
         public ChapterPineInkSupply pineInkSupply;
 
+        readonly List<GameItemBase> registeredBeltItems = new();
         bool supplyGrantAttempted;
+
+        protected override void OnDisable()
+        {
+            UnregisterSpawnedBeltItems();
+            base.OnDisable();
+        }
+
+        protected override void OnDestroy()
+        {
+            UnregisterSpawnedBeltItems();
+            base.OnDestroy();
+        }
 
         public override bool TryInteract(in InteractionContext context)
         {
@@ -55,7 +69,11 @@ namespace NarutoVR.SealCombat.Rpg
                     GrantRationAtAnchor();
 
                 if (entry != null && entry.prefab)
-                    return base.SpawnEntryInstance(entry, copyIndex, context);
+                {
+                    GameObject spawned = base.SpawnEntryInstance(entry, copyIndex, context);
+                    RegisterRationContainerEntry(spawned);
+                    return spawned;
+                }
 
                 return rationSupply.interaction && rationSupply.interaction.pouch
                     ? rationSupply.interaction.pouch.gameObject
@@ -63,6 +81,34 @@ namespace NarutoVR.SealCombat.Rpg
             }
 
             return base.SpawnEntryInstance(entry, copyIndex, context);
+        }
+
+        void RegisterRationContainerEntry(GameObject spawned)
+        {
+            if (!spawned || !rationSupply || !rationSupply.interaction || !rationSupply.interaction.sharedBelt)
+                return;
+
+            if (spawned.TryGetComponent<GameItemBase>(out var item) && item)
+            {
+                rationSupply.interaction.sharedBelt.RegisterItem(item);
+                if (!registeredBeltItems.Contains(item))
+                    registeredBeltItems.Add(item);
+            }
+        }
+
+        void UnregisterSpawnedBeltItems()
+        {
+            var belt = rationSupply && rationSupply.interaction ? rationSupply.interaction.sharedBelt : null;
+            if (belt)
+            {
+                for (int i = 0; i < registeredBeltItems.Count; i++)
+                {
+                    var item = registeredBeltItems[i];
+                    if (item)
+                        belt.UnregisterItem(item);
+                }
+            }
+            registeredBeltItems.Clear();
         }
 
         GameObject GrantSupplyAtAnchor()
@@ -102,7 +148,12 @@ namespace NarutoVR.SealCombat.Rpg
 
             Transform anchor = spawnAnchor ? spawnAnchor : transform;
             if (rationSupply.TryGrantInContainer(anchor) && rationSupply.interaction && rationSupply.interaction.pouch)
-                return rationSupply.interaction.pouch.gameObject;
+            {
+                var pouch = rationSupply.interaction.pouch;
+                pouch.transform.position = anchor.position + Vector3.up * 0.06f;
+                pouch.SetUseSize(displayMultiplier: 1.45f);
+                return pouch.gameObject;
+            }
             return null;
         }
     }

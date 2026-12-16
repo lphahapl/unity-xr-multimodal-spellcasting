@@ -1,0 +1,231 @@
+// Edit-mode visual evidence only. No hand input, damage, physics, or XR session.
+// The spell prefab, particle systems, material, geometry and release code are the runtime versions.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using NarutoVR.SealCombat;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.XR;
+using Obj = UnityEngine.Object;
+
+public static class JetProof1216
+{
+    const int Frames = 90, Fps = 30, Begin = 6, First = 12, Release = 60;
+    const float Dt = 1f / Fps, Reach = 1.50f, Height = 1.30f, FaceX = .67f;
+    const string Definition = "Assets/ScriptableObjects/吐火效果配置/龙火之术效果.asset";
+    static void Require(bool ok, string reason)
+    {
+        if (!ok) throw new InvalidOperationException("JET_PROOF_FAIL " + reason);
+    }
+
+    public static void Run()
+    {
+        Require(!Application.isPlaying, "Editor sampling only");
+        var displays = new List<XRDisplaySubsystem>();
+        SubsystemManager.GetSubsystems(displays);
+        Require(!displays.Exists(x=>x.running), "XR active");
+        Require(SystemInfo.graphicsDeviceType != GraphicsDeviceType.Null, "D3D11 or another graphics device is needed");
+        string dir = Path.GetFullPath("Library/Taiyi1216/JetProof");
+        Directory.CreateDirectory(dir);
+        var jet = AssetDatabase.LoadAssetAtPath<BreathEffectDefinition>(Definition);
+        Require(jet && jet.visualPrefab && jet.mode == BreathCastMode.Sustained, "Dragon stream asset");
+        Require(jet.range >= Reach && Mathf.Abs(jet.damageInterval - 6f/Fps) < .0001f, "Unexpected range or confirmation interval");
+        var oldRT = RenderTexture.active;
+        var rt = new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
+        var tex = new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        var stage = new GameObject("H03 H04 | 静机位 · 量衡铜靶");
+        var mats = new List<Material>();
+        var origin = new Vector3(73,500,93);
+        stage.transform.position = origin;
+        SealFlameFlow tail = null;
+        try
+        {
+            var rig = new GameObject("固定机位");
+            rig.transform.SetParent(stage.transform,false);
+            var cam = rig.AddComponent<Camera>();
+            cam.enabled = false;
+            cam.transform.localPosition = new Vector3(-1.68f,1.53f,-2.48f);
+            cam.transform.LookAt(origin+new Vector3(-.10f,1.285f,0), Vector3.up);
+            cam.fieldOfView = 25.8f;
+            cam.nearClipPlane = .025f;
+            cam.farClipPlane = 19;
+            cam.allowHDR = false;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(.055f,.084f,.116f);
+            cam.stereoTargetEye = StereoTargetEyeMask.None;
+            cam.targetTexture = rt;
+            BuildStage(stage.transform,mats);
+
+            var muzzle = origin + new Vector3(FaceX-Reach,Height,0);
+            var stream = Obj.Instantiate(jet.visualPrefab,muzzle,Quaternion.LookRotation(Vector3.right,Vector3.up),stage.transform);
+            stream.SetActive(false);
+            jet.ConfigureVisual(stream);
+            var flow = SealFlameFlow.Attach(stream,true,jet.range);
+            Require(flow && flow.GetComponent<MeshRenderer>(), "Missing runtime mesh renderer");
+            var shader = flow.GetComponent<MeshRenderer>().sharedMaterial.shader;
+            Require(shader && shader.isSupported && !ShaderUtil.ShaderHasError(shader), "Unsupported flame shader");
+            var root = stream.GetComponent<ParticleSystem>();
+            var layers = stream.GetComponentsInChildren<ParticleSystem>(true);
+            Require(root && layers.Length>0,"Missing particles");
+            for (int i=0; i<layers.Length; ++i)
+            {
+                layers[i].Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+                layers[i].useAutoRandomSeed = false;
+                layers[i].randomSeed = (uint)(i+179);
+                Require(layers[i].main.simulationSpace == ParticleSystemSimulationSpace.World, "Particle simulation space");
+            }
+
+            var csv = new StringBuilder("frame,time_s,phase,confirmed,activeSpray,visibleParticles,activeTail,flowX,flowY,flowZ,flowW\n");
+            var props = new MaterialPropertyBlock();
+            int confirms=0, tailFrames=0, totalParticles=0, lastTail=-1;
+            for(int i=0;i<Frames;++i)
+            {
+                bool confirmed=i>=First && i<Release && (i-First)%6==0;
+                string phase=i<Begin ? "clear" : i<First ? "approach" : i==First ? "contact" : i<Release ? "steady" : "release";
+                if(i==Begin)stream.SetActive(true);
+                if(i>=Begin && i<Release)
+                {
+                    if(confirmed)++confirms;
+                    root.Simulate(Dt,true,i==Begin,false);
+                    flow.SetSurface(Reach,confirmed);
+                    flow.StepJet(Dt);
+                }
+                else if(i>=Release)
+                {
+                    if(i==Release)
+                    {
+                        tail=flow.ReleaseJet();
+                        stream.SetActive(false);
+                        Require(tail && tail.gameObject.activeInHierarchy && !tail.transform.IsChildOf(stream.transform),
+                            "Release must detach from the disabled muzzle");
+                    }
+                    if(tail)tail.StepJet(Dt);
+                    if(!tail)phase="clear";
+                }
+                int count=0;
+                if(stream.activeInHierarchy) foreach(var p in layers)count+=p.particleCount;
+                totalParticles+=count;
+                if(tail && tail.gameObject.activeInHierarchy){++tailFrames;lastTail=i;}
+                var active = i<Release ? flow : tail;
+                Vector4 fv=Vector4.zero;
+                if(active && active.gameObject.activeInHierarchy)
+                {
+                    var mr=active.GetComponent<MeshRenderer>();
+                    mr.GetPropertyBlock(props);
+                    fv=props.GetVector("_Flow");
+                }
+                csv.AppendFormat(CultureInfo.InvariantCulture,"{0},{1:F6},{2},{3},{4},{5},{6},{7:F5},{8:F5},{9:F5},{10:F5}\n",
+                    i,i*Dt,phase,confirmed?1:0,stream.activeInHierarchy?1:0,count,tail && tail.gameObject.activeInHierarchy?1:0,fv.x,fv.y,fv.z,fv.w);
+                cam.Render();
+                RenderTexture.active = rt;
+                tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+                tex.Apply(false);
+                RenderTexture.active=oldRT;
+                File.WriteAllBytes(Path.Combine(dir,$"jet{i:D3}.png"),tex.EncodeToPNG());
+            }
+            File.WriteAllText(Path.Combine(dir,"frames.csv"),csv.ToString(),new UTF8Encoding(false));
+            Require(confirms==8 && totalParticles>0,"Need eight simulated contacts and visible particle systems");
+            Require(tailFrames>0 && lastTail<Frames-4 && !tail, "Expected a finite detached tail and a clear final image");
+            Require(!ShaderUtil.ShaderHasError(shader),"Flame shader error");
+            Debug.Log($"JET_PROOF_PASS EditMode {Frames}x{Fps}fps 1.5m contact=12 confirmations={confirms} release=60 tailFrames={tailFrames} lastTail={lastTail} layers={layers.Length} XR=0 path={dir}");
+        }
+        finally
+        {
+            RenderTexture.active=oldRT;
+            if(tail)Obj.DestroyImmediate(tail.gameObject);
+            Obj.DestroyImmediate(stage);
+            Obj.DestroyImmediate(tex);
+            rt.Release();
+            Obj.DestroyImmediate(rt);
+            foreach(var mat in mats)Obj.DestroyImmediate(mat);
+        }
+    }
+
+    static void BuildStage(Transform stage,List<Material> mats)
+    {
+        var lit=Shader.Find("Universal Render Pipeline/Lit");
+        Require(lit && lit.isSupported,"URP/Lit");
+        Material Finish(string hex,float metal=.12f,float gloss=.28f)
+        {
+            ColorUtility.TryParseHtmlString(hex,out var tint);
+            var m=new Material(lit);
+            m.SetColor("_BaseColor",tint);
+            m.SetFloat("_Metallic",metal);
+            m.SetFloat("_Smoothness",gloss);
+            m.EnableKeyword("_EMISSION");
+            m.SetColor("_EmissionColor",tint.linear*.22f);
+            mats.Add(m);
+            return m;
+        }
+        void Piece(PrimitiveType shape,Vector3 p,Vector3 size,Material m,float zRotation=0,float xRotation=0)
+        {
+            var part=GameObject.CreatePrimitive(shape);
+            part.transform.SetParent(stage,false);
+            part.transform.localPosition=p;
+            part.transform.localScale=size;
+            part.transform.localRotation=Quaternion.Euler(xRotation,0,zRotation);
+            Obj.DestroyImmediate(part.GetComponent<Collider>());
+            var r=part.GetComponent<MeshRenderer>();
+            r.sharedMaterial=m;
+            r.shadowCastingMode=ShadowCastingMode.Off;
+        }
+        void Box(float x,float y,float z,float w,float h,float d,Material m) =>
+            Piece(PrimitiveType.Cube,new Vector3(x,y,z),new Vector3(w,h,d),m);
+        // The face lies at exactly FaceX. The shallow stepped outer rims leave the silhouette readable.
+        void Disc(float front,float radius,float depth,Material m) =>
+            Piece(PrimitiveType.Cylinder,new Vector3(front+depth*.5f,Height,0),new Vector3(radius*2,depth*.5f,radius*2),m,90);
+        var slate=Finish("#253543");
+        var inset=Finish("#18242f");
+        var wood=Finish("#332623");
+        var verdigris=Finish("#34615c",.32f);
+        var dark=Finish("#59422e",.36f,.42f);
+        var alloy=Finish("#aa7545",.52f,.46f);
+        var trim=Finish("#e2b772",.55f,.54f);
+        var key=new GameObject("固定侧上光");
+        key.transform.SetParent(stage,false);
+        var light=key.AddComponent<Light>();
+        light.type=LightType.Directional;
+        light.color=new Color(1,.88f,.75f);
+        light.intensity=1.75f;
+        light.shadows=LightShadows.None;
+        light.transform.rotation=Quaternion.LookRotation(new Vector3(.62f,-.66f,.4f));
+        Box(0,-.03f,0,18,.06f,18,slate);
+        Box(0,2,3.55f,20,6,.1f,inset);
+        for(int i=-2;i<=5;i++)
+        {
+            float x=i*1.15f;
+            Box(x,1.55f,3.38f,1.11f,3.1f,.1f,slate);
+            Box(x+.575f,1.55f,3.26f,.12f,3.1f,.18f,wood);
+            Box(x+.575f,1.55f,3.165f,.012f,3.1f,.012f,dark);
+            Box(x+.575f,.52f,3.26f,.16f,.26f,.22f,dark);
+        }
+        Box(0,.4f,3.15f,16,.12f,.2f,wood);
+        Box(0,.49f,3.15f,16,.012f,.21f,alloy);
+        Box(0,2.34f,3.15f,16,.24f,.2f,wood);
+        Box(0,2.2f,3.15f,16,.014f,.21f,dark);
+        Box(FaceX+.23f,.71f,0,.17f,1.4f,.17f,wood);
+        Box(FaceX+.23f,.74f,0,.19f,.085f,.19f,alloy);
+        Box(FaceX+.23f,.67f,0,.195f,.028f,.195f,dark);
+        Disc(FaceX+.065f,.49f,.122f,dark);
+        Disc(FaceX+.042f,.478f,.03f,trim);
+        Disc(FaceX+.026f,.466f,.02f,dark);
+        Disc(FaceX+.012f,.401f,.017f,trim);
+        Disc(FaceX+.007f,.386f,.009f,verdigris);
+        Disc(FaceX+.005f,.300f,.005f,alloy);
+        Disc(FaceX+.003f,.292f,.006f,dark);
+        Disc(FaceX+.001f,.166f,.008f,trim);
+        Disc(FaceX,.15f,.004f,alloy);
+        for(int i=0;i<32;i++)
+        {
+            float a=i*Mathf.PI/16f;
+            var radial=new Vector3(0,Mathf.Cos(a),Mathf.Sin(a));
+            var p=new Vector3(FaceX+.019f,Height,0)+.434f*radial;
+            if(i%4==0)Piece(PrimitiveType.Sphere,p,Vector3.one*.039f,trim);
+            else Piece(PrimitiveType.Cube,p,new Vector3(.016f,.026f,.009f),alloy,0,a*Mathf.Rad2Deg);
+        }
+    }
+}

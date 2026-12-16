@@ -1,0 +1,100 @@
+async function localGet(url){return new Promise((resolve,reject)=>http.get(url,res=>{let parts=[];res.on('data',c=>parts.push(c));res.on('end',()=>resolve(new Response(Buffer.concat(parts),{status:res.statusCode,headers:res.headers})));}).on('error',reject));}
+import {recordStore} from '../../../SharedWorkSpace/records.mjs'
+import http from 'node:http';
+import {setTimeout as wait} from 'node:timers/promises';
+import fs from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+const id='skill-vfx-1216', host='http://127.0.0.1:4190', api='/api/plans/'+id;
+const a=await (await localGet(host+api)).json();
+const folder=await fs.mkdtemp(path.resolve('Library/Taiyi1216/Main/qa-'));
+await fs.mkdir(folder+'/config/plans',{recursive:true});
+await fs.writeFile(folder+'/config/plans/'+id+'.json',JSON.stringify({...a.doc,reviews:[]}));
+const store=recordStore(folder);
+const all=(await(await localGet(host+'/api/vfx')).json()).entries.filter(e=>e.doc.collection==='combat-1216');
+await fs.mkdir(folder+'/config/vfx',{recursive:true});
+for (const {doc} of all) {
+ const tmp=structuredClone(doc);
+ tmp.versions.forEach(v=>{v.finalized=false;v.notes=[]});
+ await fs.writeFile(folder+'/config/vfx/'+doc.id+'.json',JSON.stringify(tmp));
+}
+const proxy=http.createServer(async(req,res)=>{
+  try{
+    if(req.url==='/api/vfx')return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(await store.list('vfx')));
+    if(req.url.startsWith('/api/vfx/combat-')){
+      const tag=req.url.split('/').at(-1);
+      if(req.method==='PUT'){
+        let text='';for await(const c of req)text+=c;
+        await store.change('vfx',tag,JSON.parse(text),req.headers['if-match'],false);
+      }
+      return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(await store.get('vfx',tag)));
+    }
+    if(req.url===api){
+      if(req.method==='PUT'){
+        let text='';for await(const c of req)text+=c;
+        await store.change('plans',id,JSON.parse(text),req.headers['if-match'],false);
+      }
+      return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(await store.get('plans',id)));
+    }
+    if(req.method!=='GET'||!/^\/(assets\/combat-1216\/|rig\/combat-1216\/|ui\/data.js)/.test(req.url))return res.writeHead(404).end();
+    const r=await localGet(host+req.url);
+    res.writeHead(r.status,{'Content-Type':r.headers.get('Content-Type')});res.end(Buffer.from(await r.arrayBuffer()));
+  }catch(err){res.writeHead(err.status||500).end(JSON.stringify({error:String(err)}))}
+});
+await new Promise(r=>proxy.listen(0,'127.0.0.1',r));
+const base='http://127.0.0.1:'+proxy.address().port+'/rig/combat-1216/';
+const cdp='http://127.0.0.1:9222/json/';
+const tab=await (await fetch(cdp+'new?about:blank',{method:'PUT'})).json();
+const ws=new WebSocket(tab.webSocketDebuggerUrl);
+const errors=[];
+try{
+  await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject});
+  let seq=0;const box=new Map();
+  ws.onmessage=e=>{let p=JSON.parse(e.data);if(p.id)box.get(p.id)?.(p);if(p.method==='Runtime.exceptionThrown')errors.push(p.params.exceptionDetails.text);};
+  const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;box.set(id,p=>{box.delete(id);if(p.error)reject(Error(p.error.message));else resolve(p.result)});ws.send(JSON.stringify({id,method,params}))});
+  async function js(expression){let r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
+  async function until(expression){for(let i=0;i<120;i++){if(await js(expression))return;await wait(60)}throw Error(expression)}
+  await send('Runtime.enable');await send('Page.enable');
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:940,deviceScaleFactor:1,mobile:false});
+  await send('Page.navigate',{url:base+'#H01'});
+  await until("document.querySelector('#progress')?.innerText==='已通过 0 / 21'");
+  const report={input:'local review server, temporary recordStore only',items:[],errors};
+  const items=await (await localGet(host+'/rig/combat-1216/items.json')).json();
+  for (const [id,name,art] of items){
+    await js("location.hash='"+id+"'");
+    await until("document.querySelector('#title').textContent==='"+name+"'");
+    const info=await js(`(async()=>{const pic=new Image();pic.src=document.querySelector('#full').href;await pic.decode();return [pic.naturalWidth,pic.naturalHeight,document.querySelector('#frame image').getAttribute('href'),document.documentElement.scrollWidth]})()`);
+    assert.equal(info[2],'/assets/'+(all.find(e=>e.doc.item===id)?.doc.versions[0].images[0].file || 'combat-1216/concept-'+art+'.png')); assert(info[0]>1000&&info[1]>700);assert(info[3]<=1440);
+    report.items.push([id,name,...info.slice(0,3)]);
+    if(id==='H01'){await wait(180);await fs.writeFile('Library/Taiyi1216/Main/board.png',Buffer.from((await send('Page.captureScreenshot')).data,'base64'))}
+  }
+  for(const [button,decision] of [['comment','待审'],['revise','退修'],['approve','通过']]){
+    await js("document.querySelector('#note').value='QA';document.querySelector('#"+button+"').click()");
+    await until("document.querySelector('#msg').innerText.startsWith('已记录')");
+    assert.equal(await js("document.querySelector('#status').innerText"),decision);
+  }
+  await send('Page.reload');
+  await wait(220);await until("document.querySelector('#history')?.querySelectorAll('article').length===3");
+  assert.equal(await js("document.querySelector('#progress').innerText"),'已通过 1 / 21');
+  await js("document.querySelector('#next').click()");
+  await until("document.querySelector('#status').innerText==='待审' && !document.querySelector('#history article')");
+  await js("location.hash='V02'");
+  await until("document.querySelector('#title').textContent==='龙火之术'");
+  await js("document.querySelector('#note').value='temporary';document.querySelector('#approve').click()");
+  await until("document.querySelector('#msg').innerText.startsWith('已记录 V02')");
+  const newer=(await store.get('vfx','combat-v02')).doc.versions;
+  assert.equal(newer[0].notes.length,1);assert.equal(newer[1].notes.length,0);assert.equal(newer[0].finalized,false);
+  report.isolatedVfx=true;
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await wait(50);report.mobileWidth=await js('document.documentElement.scrollWidth');assert(report.mobileWidth<=390);
+  report.status='PASS';report.actions='isolated comment/revise/approve, reload, next item unaffected';
+  report.liveRevisionUnchanged=a.revision===(await (await localGet(host+api)).json()).revision;
+  assert.equal(errors.length,0);
+  await fs.writeFile('Library/Taiyi1216/Main/approval-check.json',JSON.stringify(report,null,2));
+  await send('Page.navigate',{url:host+'/rig/combat-1216/#H01'});
+  await wait(1000);
+  console.log(await js("JSON.stringify([location.href,document.title,document.querySelector('#progress')?.innerText,document.querySelector('#title')?.innerText])"));
+  console.log('PASS',report.items.length,report.actions,report.mobileWidth,report.liveRevisionUnchanged);
+}finally{ws.close();await fetch(cdp+'close/'+tab.id);proxy.close();proxy.closeAllConnections()}
+
+

@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-16T17:20:32+08:00",
+  "reviews": {
+    "v02": {
+      "version": "r03",
+      "note": {
+        "id": "1f405308-4187-458d-9379-57aa4bf6ae4f",
+        "text": "通过本版 Unity 实录。",
+        "decision": "通过",
+        "created": 1797410813656,
+        "videoTime": 1.2942,
+        "frame": 38
+      },
+      "fileSha": "26a61a034bc411e8715f29f725f450f6b42c0c982444ea42fefc8ea83e5abc0b"
+    },
+    "h03": {
+      "version": "r02",
+      "note": {
+        "id": "b048a70b-bb8b-4329-943b-0acc05f88c7b",
+        "text": "通过本版 Unity 实录。",
+        "decision": "通过",
+        "created": 1797409571289,
+        "videoTime": 0.8894,
+        "frame": 26
+      },
+      "fileSha": "e16aa2c425fe6d2f1a3833513db467d43c6a848f6f357a6062d1607a4f9e8119"
+    },
+    "h04": {
+      "version": "r02",
+      "note": {
+        "id": "3c98e608-dfcb-420f-8c28-b4166d2bb02d",
+        "text": "通过本版 Unity 实录。",
+        "decision": "通过",
+        "created": 1797409576229,
+        "videoTime": 0.2985,
+        "frame": 8
+      },
+      "fileSha": "14a4d769cea2d32d5361cc33b9fb142646e177b98ccb34eafdcb0d0941f1667c"
+    },
+    "h01": {
+      "version": "r01",
+      "note": {
+        "id": "b4a6dd12-8d63-41c8-8d6c-0a3eca19dfa8",
+        "text": "通过本版 Unity 实录。",
+        "decision": "通过",
+        "created": 1797409534467,
+        "videoTime": 0.6411,
+        "frame": 19
+      },
+      "fileSha": "b4ce4f4200082a41ea5e0c41938426a0f9e5059b7efab8d874a21a063a262d84"
+    },
+    "h02": {
+      "version": "r03",
+      "note": {
+        "id": "935adcda-163e-48ed-8120-ab1ad2a7a868",
+        "text": "通过本版 Unity 实录。",
+        "decision": "通过",
+        "created": 1797410835523,
+        "videoTime": 1.0667,
+        "frame": 32
+      },
+      "fileSha": "57dec828c109156ee391cbd805b0481f73d318d5989fe15d7c2271ff278cea74"
+    },
+    "v01": {
+      "version": "c01",
+      "note": {
+        "id": "4d9c2abf-4d60-440c-bd4e-05b667b92caa",
+        "text": "同意按此图制作本项。",
+        "decision": "通过",
+        "created": 1797411366570
+      },
+      "fileSha": "c265339e88b226c65ab193b9a6f8d4b9a0be4a5705c6d98174491f926359e4a6"
+    }
+  },
+  "results": {
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": {
+      "installed": true,
+      "previous": "30684e9dbb89947434c52458c9a4cc783740981031c2e8d164ec4a0899aa82ed",
+      "current": "6dde5855627ca9d6582dbf95aba58dedcc89d11edfe6f729101fdbb34e137e20"
+    },
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": {
+      "installed": true,
+      "previous": "09b2f057f23bbc47a67c0ab0227b3450e403e6be2b6ccc58fea5335825358b1f",
+      "current": "328ef7a74237ca95597563dbbd8c5d3cafcd68e3c399c9a2da27549f6960887f"
+    },
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl": {
+      "installed": true,
+      "previous": null,
+      "current": "6f4191a0a554088c2d9db5b4e8d9487a93ee31ba3a06a260cb334385a071bca9"
+    },
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl.meta": {
+      "installed": true,
+      "previous": null,
+      "current": "d86dd7e03c1dc0a0b6fd4cc72018c50e6d635e040425317fb57abbfb67d702dc"
+    },
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": {
+      "installed": true,
+      "previous": "0791f189945de72a40a8bc61714ad2e97c35b25599013870ef48d10c180338d6",
+      "current": "5aefea4c17f3a1e84e8e7dde5b9abb5ac02942da15099634851a0b68068b7a52"
+    },
+    "Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs": {
+      "installed": true,
+      "previous": "0d77d650ae2a8de303b6624d5826c710c5ae23f6c2dd4e2a4eb94ca0a2830f1b",
+      "current": "cf4ff5ce38843e496c9d50ef1a5f085cbf51b0b90aed0cdd2564437783eba1c5"
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs": {
+      "installed": false,
+      "previous": null,
+      "current": null
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta": {
+      "installed": false,
+      "previous": null,
+      "current": null
+    },
+    "Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs": {
+      "installed": false,
+      "previous": "39853172f6da743a16034ddcdd06f245130e135742fbe0cedea17dc7caab5282",
+      "current": "39853172f6da743a16034ddcdd06f245130e135742fbe0cedea17dc7caab5282"
+    },
+    "Assets/Shaders/FeiyanCrown.shader": {
+      "installed": false,
+      "previous": null,
+      "current": null
+    },
+    "Assets/Shaders/FeiyanCrown.shader.meta": {
+      "installed": false,
+      "previous": null,
+      "current": null
+    },
+    "Assets/Shaders/FlyingFlame.shader": {
+      "installed": false,
+      "previous": "57f97b4f1f9b0fa34d2f9104eed509826f54bf9a11537b2bab828ad76aa2fa6b",
+      "current": "57f97b4f1f9b0fa34d2f9104eed509826f54bf9a11537b2bab828ad76aa2fa6b"
+    },
+    "Assets/Resources/FeiyanCrown.mat": {
+      "installed": false,
+      "previous": null,
+      "current": null
+    },
+    "Assets/Resources/FeiyanCrown.mat.meta": {
+      "installed": false,
+      "previous": null,
+      "current": null
+    }
+  },
+  "log": "4015809d46f96c53b83d41379d4d67710c5afd8f5a983a813dba852f3f067e62",
+  "unchangedSideFrames": 8,
+  "backup": "774a676be9c8382c293b30190a1d52c10ccd3346b5c765458531dd25f28b2991"
+}

@@ -1,0 +1,44 @@
+{
+  "V02": {
+    "id": "combat-v02",
+    "priorRevision": "635b038a18235466a8e6406bd0fdfaee78db5c3ba5d885c7032363cc5850426a",
+    "r03Revision": "53fa91e184c124b88d19bb030b3cbe18438da699fd817c087ed90f42e8690387",
+    "oldReviews": [
+      {
+        "id": "b281157c-1f4a-4f5e-9cf8-1431fcca269a",
+        "text": "可以",
+        "decision": "通过",
+        "created": 1797409664865,
+        "videoTime": 1.8701,
+        "frame": 56
+      }
+    ],
+    "originalNotes": 1,
+    "file": "combat-r03/dragon.mp4"
+  },
+  "H02": {
+    "id": "combat-h02",
+    "priorRevision": "707e078985a1ad0e8ce56d254d226a9ddeb6df6486a5fcb4c1740cf1bf6a34c8",
+    "r03Revision": "54cfeb05d5408168e8b442f524aee62a1a58101301851d5ba003712e8621bb57",
+    "oldReviews": [
+      {
+        "id": "e8d65908-8644-441b-8aba-d592efc967c8",
+        "text": "通过本版 Unity 实录。",
+        "decision": "通过",
+        "created": 1797409584646,
+        "videoTime": 0.2718,
+        "frame": 8
+      },
+      {
+        "id": "be508fc5-c98e-42f9-8268-563ec4ff0c29",
+        "text": "打空应该是往前运动趋势慢慢消散你这变成了往中间收缩一边消散",
+        "decision": "退修",
+        "created": 1797409644137,
+        "videoTime": 0.8621,
+        "frame": 25
+      }
+    ],
+    "originalNotes": 6,
+    "file": "combat-r03/miss-review.mp4"
+  }
+}

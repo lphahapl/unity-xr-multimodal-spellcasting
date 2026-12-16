@@ -105,7 +105,7 @@ namespace NarutoVR.SealCombat.Rpg
                         stroke[i] = (stroke[i] - (Vector2)bounds.center) * scale;
             }
             steps = story && target && lines.Count > 0 && target.storyStrokeHints?.Length == lines.Count
-                ? new GlyphStoryStrokeGuide(target.storyStrokeHints, lines) : null;
+                ? new GlyphStoryStrokeGuide(target.storyStrokeHints, lines, target.orderedStrokes) : null;
             markedStroke = -1;
             if (steps != null && !brightLine)
             {
@@ -142,7 +142,7 @@ namespace NarutoVR.SealCombat.Rpg
             instruction.text = steps.Instruction;
             var line = steps.CurrentLine;
             startLabel.gameObject.SetActive(line != null);
-            endLabel.gameObject.SetActive(line != null);
+            endLabel.gameObject.SetActive(line != null && (line[0] - line[line.Count - 1]).sqrMagnitude > .0004f);
             brightLine.gameObject.SetActive(line != null);
             if (line == null) return;
             var marks = new List<List<Vector2>> { line };

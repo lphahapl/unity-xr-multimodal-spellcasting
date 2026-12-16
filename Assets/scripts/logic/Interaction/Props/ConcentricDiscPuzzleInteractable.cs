@@ -118,6 +118,9 @@ namespace NarutoVR.SealCombat.Rpg
             get
             {
                 if (requireManualEnable && !manualEnabled) return false;
+                if (flowCondition != null && flowCondition.HasRules &&
+                    !flowCondition.IsSatisfied(rpg, out _))
+                    return false;
                 if (prerequisiteCondition != null && prerequisiteCondition.HasRules &&
                     !prerequisiteCondition.IsSatisfied(rpg, out _))
                     return false;
@@ -512,8 +515,6 @@ namespace NarutoVR.SealCombat.Rpg
             SetDiscs();
             EnsureLidPoseCaptured();
             TickLidAnimation(deltaTime);
-            if (solvedFlowNode && rpg)
-                rpg.MarkFlowCompleted(solvedFlowNode);
 
             bool audioHandled = audioProfile &&
                 audioCuePlayer.PlayFromProfile(audioProfile, true, feedbackAudioSource, transform);
@@ -522,8 +523,7 @@ namespace NarutoVR.SealCombat.Rpg
 
             Solved?.Invoke();
             onSolved?.Invoke();
-            WorldTriggerEvents.Publish(this, WorldTriggerVerbs.Solved,
-                solvedFlowNode ? solvedFlowNode.EffectiveId : null);
+            CommitFlowNotification(rpg, solvedFlowNode, WorldTriggerVerbs.Solved, publishEvenWithoutNode: true);
         }
 
         void EnsureLidPoseCaptured()

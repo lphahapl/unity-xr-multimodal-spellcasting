@@ -635,7 +635,9 @@ namespace NarutoVR.SealCombat
         public void Cancel(double time)
         {
             if (!Finite(time)) return;
-            ClearContext(time, false); SetStatus("已取消施法；旧输入已清除。可退出重结，组合技也可持续保持同印并重新念咒");
+            bool pendingCast = HasPendingCast;
+            ClearContext(time, false);
+            if (pendingCast) SetStatus("已取消施法；旧输入已清除。可退出重结，组合技也可持续保持同印并重新念咒");
         }
 
         /// <summary>清除上下文并允许时钟重新起算，供启停、暂停恢复及时间回退使用。</summary>
@@ -1043,6 +1045,7 @@ namespace NarutoVR.SealCombat
             {
                 Definition = definition;
                 if (!definition) { Id = Phrase = Seal = ""; return; }
+                Enabled = definition.castEnabled;
                 Id = definition.skillId; Phrase = SkillPhrase.Normalize(definition.phrase);
                 Order = definition.GetSealSequence();
                 Path = new SealNode[Order.Length];

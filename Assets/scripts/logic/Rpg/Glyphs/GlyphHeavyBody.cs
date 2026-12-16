@@ -1,11 +1,12 @@
 using System;
 using NarutoVR.Audio;
+using NarutoVR.SealCombat.Events;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
 {
     [DisallowMultipleComponent, RequireComponent(typeof(Rigidbody))]
-    public sealed class GlyphHeavyBody : MonoBehaviour
+    public sealed class GlyphHeavyBody : ChapterFlowObject
     {
         [InspectorName("允许施力的局部轴"), Tooltip("零向量允许自由推拉；非零向量限制符力方向，保留刚体的重力和碰撞。")]
         public Vector3 localAxis;
@@ -33,8 +34,10 @@ namespace NarutoVR.SealCombat.Rpg
         bool restPoseCaptured;
         bool movedByGlyph;
 
+        // 旧场景保留 player / clearedFlowNode，新场景可直接用基类字段。
+        FlowNodeSO DisplacementNode => clearedFlowNode ? clearedFlowNode : completionFlowNode;
         public Rigidbody Body => body ? body : body = GetComponent<Rigidbody>();
-        public bool CanManipulate => isActiveAndEnabled && Body && !Body.isKinematic;
+        public bool CanManipulate => Body && !Body.isKinematic && CanTriggerFlow(player, out _);
         public bool IsDisplacementUnlocked { get; private set; }
         public bool MovedByGlyph => movedByGlyph;
         public float HorizontalDisplacement => restPoseCaptured
@@ -47,14 +50,14 @@ namespace NarutoVR.SealCombat.Rpg
 
         void Awake()
         {
-            if (!clearedFlowNode) return;
+            if (!DisplacementNode) return;
             CaptureRestPose();
             ApplyRingMaterial();
         }
 
         void OnEnable()
         {
-            if (!clearedFlowNode) return;
+            if (!DisplacementNode) return;
             CaptureRestPose();
             SubscribeCheckpoint();
             SyncDisplacementFromFlow();
@@ -73,7 +76,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         void FixedUpdate()
         {
-            if (!clearedFlowNode || IsDisplacementUnlocked)
+            if (!DisplacementNode || IsDisplacementUnlocked)
                 return;
             EvaluateDisplacementTrigger();
         }
@@ -89,10 +92,10 @@ namespace NarutoVR.SealCombat.Rpg
             GlyphImpulseApplied?.Invoke(impulse);
         }
 
-        /// <summary>校验重物是否已被千钧符移开至解锁阈值；未配置 clearedFlowNode 时直接返回 false。</summary>
+        /// <summary>校验重物是否已被千钧符移开至解锁阈值；未配置流程节点时直接返回 false。</summary>
         public bool EvaluateDisplacementTrigger()
         {
-            if (!clearedFlowNode)
+            if (!DisplacementNode)
                 return false;
             if (IsDisplacementUnlocked)
                 return true;
@@ -103,6 +106,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (HorizontalDisplacement < unlockDistance)
                 return false;
 
+            if (!CanTriggerFlow(player, out _)) return false;
             UnlockDisplacement(notifyPlayer: true);
             return true;
         }
@@ -110,7 +114,8 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>根据存档或运行期流程节点恢复重物已移开状态。</summary>
         public void SyncDisplacementFromFlow()
         {
-            if (!player || !clearedFlowNode || !player.IsFlowDone(clearedFlowNode))
+            var owner = ResolveFlowPlayer(player);
+            if (!owner || !DisplacementNode || !owner.IsFlowDone(DisplacementNode))
                 return;
 
             CaptureRestPose();
@@ -134,9 +139,10 @@ namespace NarutoVR.SealCombat.Rpg
 
         void SubscribeCheckpoint()
         {
-            if (!player || subscribedPlayer == player) return;
+            var owner = ResolveFlowPlayer(player);
+            if (!owner || subscribedPlayer == owner) return;
             UnsubscribeCheckpoint();
-            subscribedPlayer = player;
+            subscribedPlayer = owner;
             subscribedPlayer.CheckpointRestored += SyncDisplacementFromFlow;
         }
 
@@ -157,10 +163,10 @@ namespace NarutoVR.SealCombat.Rpg
             {
                 bool audioHandled = audioProfile && audioCuePlayer.PlayFromProfile(
                     audioProfile, true, feedbackAudioSource, transform);
-                if (player && clearedFlowNode)
-                    player.MarkFlowCompleted(clearedFlowNode);
-                if (player && !string.IsNullOrWhiteSpace(unlockFeedbackMessage))
-                    player.PublishInteractionFeedback(true, unlockFeedbackMessage, audioHandled);
+                var owner = ResolveFlowPlayer(player);
+                CommitFlowNotification(owner, DisplacementNode, WorldTriggerVerbs.Cleared);
+                if (owner && !string.IsNullOrWhiteSpace(unlockFeedbackMessage))
+                    owner.PublishInteractionFeedback(true, unlockFeedbackMessage, audioHandled);
             }
 
             DisplacementUnlocked?.Invoke();

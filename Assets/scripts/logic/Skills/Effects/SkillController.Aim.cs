@@ -44,7 +44,7 @@ namespace NarutoVR.SealCombat
             {
                 skill = chargeSkill;
                 return skill.aimProfile && skill.aimProfile.showReticle && chargeFlame && chargeFlame.activeSelf &&
-                    SealProjectileAim(skill, (BreathEffectDefinition)skill.effectDefinition, out aim);
+                    SealProjectileAim(skill, (BreathEffectDefinition)skill.effectDefinition, out aim, out _, preview: true);
             }
             if (aimedChannel != null)
             {

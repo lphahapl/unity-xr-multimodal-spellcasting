@@ -142,7 +142,10 @@ namespace NarutoVR.SealCombat
             if (root) return;
             root = new GameObject("技能空间声源");
             // One-shot impacts stay at the contact point when the caster moves.
-            SceneManager.MoveGameObjectToScene(root, gameObject.scene);
+            // Hidden fixtures and persistent owners may have no loaded scene to move into.
+            var scene = gameObject.scene;
+            if (scene.IsValid() && scene.isLoaded && root.scene != scene)
+                SceneManager.MoveGameObjectToScene(root, scene);
             for (int i = 0; i < voices.Length; i++) voices[i] = NewSource("技能声道 " + (i + 1));
         }
         AudioSource NewSource(string label)

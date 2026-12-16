@@ -4,7 +4,7 @@ using Object = UnityEngine.Object;
 
 namespace NarutoVR.SealCombat.Rpg
 {
-    [CreateAssetMenu(menuName = "考工律度/画符/通路符效果")]
+    [CreateAssetMenu(menuName = "考工律度/画符/通渡符效果")]
     public sealed class PassageGlyphEffect : GlyphEffectDefinition
     {
         [InspectorName("最大连接距离（米，试验值）"), Min(.1f)] public float maxSpan = 7f;
@@ -40,7 +40,7 @@ namespace NarutoVR.SealCombat.Rpg
             const double AimRayGraceSeconds = .30;
 
             public override bool IsComplete => complete;
-            public override string Status => !first ? "通路符：右食指指向第一岸标记" :
+            public override string Status => !first ? "通渡符：右食指指向第一岸标记" :
                 candidate ? "两岸已选，握拳架桥；空手低位张掌保持取消" : "已选第一岸，指向另一岸；空手低位张掌保持取消";
 
             internal Placement(PassageGlyphEffect settings, GlyphEffectContext context)

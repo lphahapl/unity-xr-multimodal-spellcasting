@@ -255,17 +255,18 @@ namespace NarutoVR.SealCombat.Editor
                 Training.TargetGroup.DebugDefeatAll();
                 Require(controller.TryAdvanceStage(), "作弊击破后应允许推进：" + controller.Status);
                 Require(controller.StageIndex == 1 && controller.Model.UnlockedSkills.Contains(shield.skillId) && controller.Model.UnlockedSkills.Contains(voiceShield.skillId),
-                    "第一阶段完成后应解锁两个护盾。");
-                Record("作弊击靶推进至第二阶段，首次固定解锁两个护盾");
+                    "第一阶段完成后应保留衡印与旧档兼容标识。");
+                Require(!voiceShield.castEnabled && !controller.IsSkillAvailable(voiceShield.skillId), "旧口令权限不得开启语音盾。");
+                Record("击靶推进至第二阶段，仅左手衡印可开盾");
 
                 controller.Player.RestoreMana(controller.Player.MaxMana);
                 Require(controller.DebugCast(shield.skillId), "解锁后的护盾应可施放。");
                 float shieldPoints = effects.ShieldPoints;
                 mana = controller.Player.Mana;
-                Require(!controller.DebugCast(voiceShield.skillId), "交替护盾不能绕过共享CD。");
-                Equal(mana, controller.Player.Mana, "共享CD拒绝不扣费");
+                Require(!controller.DebugCast(voiceShield.skillId), "禁用的语音盾不得施放。");
+                Equal(mana, controller.Player.Mana, "拒绝旧口令时不扣费");
                 controller.CancelCasting(); Equal(shieldPoints, effects.ShieldPoints, "取消保留护盾");
-                Record("共享CD阻止交替刷新；取消保留已生效护盾");
+                Record("旧口令不刷新护盾，取消保留已生效护盾");
                 int uiCues = controller.wristMenu.view.AudioCueCount;
                 WristMenuPlayChecks.Run(controller,Record);
                 if(p1)

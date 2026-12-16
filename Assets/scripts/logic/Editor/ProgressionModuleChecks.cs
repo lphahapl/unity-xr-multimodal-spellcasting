@@ -23,7 +23,7 @@ namespace NarutoVR.SealCombat.Editor
             var known = authored.Catalog.skills.Select(skill => skill.skillId).ToArray();
             teaching.Validate(known); items.Validate(known);
             var shieldLesson = teaching.entries.Single(entry => entry.entryId == "shield");
-            Check(shieldLesson.displayName == "衡印" && shieldLesson.skillIds.SequenceEqual(new[] { "shield.left", "buff.voice" }), "teaching groups alternative recipes without granting progress");
+            Check(shieldLesson.displayName == "衡印护盾" && shieldLesson.skillIds.SequenceEqual(new[] { "buff.zi" }), "teaching presents only the active left-hand seal");
             var model = new PlayerModel(new RpgPlayerState());
             RpgProgressData Snapshot() => model.Export(model.Vitals.CaptureCheckpoint(0), null);
             bool Accepts(RpgProgressData saved)

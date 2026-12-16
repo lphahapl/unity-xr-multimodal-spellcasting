@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbc20b50587750d0ba0354811255dc3d, type: 3}
+  m_Name: 衡印起盾音频
+  m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.SkillAudioProfile
+  activated:
+    clips:
+    - {fileID: 8300000, guid: c6b0cdb22586404586825267a4411025, type: 3}
+    volume: 1
+    pitchVariation: 0
+  released:
+    clips: []
+    volume: 1
+    pitchVariation: 0
+  swing:
+    clips: []
+    volume: 1
+    pitchVariation: 0
+  impact:
+    clips: []
+    volume: 1
+    pitchVariation: 0
+  lightning:
+    clips: []
+    volume: 1
+    pitchVariation: 0
+  ended:
+    clips: []
+    volume: 1
+    pitchVariation: 0
+  heldLoop: {fileID: 0}
+  heldLoopVolume: 0.12
+  minDistance: 0.7
+  maxDistance: 18

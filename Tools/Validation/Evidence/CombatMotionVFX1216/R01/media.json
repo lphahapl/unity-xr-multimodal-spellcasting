@@ -1,0 +1,85 @@
+{
+  "dragon": {
+    "source": "JetProof/jet%03d.png",
+    "frames": 90,
+    "sha256": "cb8842e75aa3bf08d42c93f3f17fb29fad2181806683f0fd1a57abf6ae31900d",
+    "sampleHz": 30,
+    "fps": 30,
+    "stills": [
+      "jet013.png",
+      "jet034.png",
+      "jet064.png"
+    ]
+  },
+  "hit": {
+    "source": "FeiyanProof/hit%03d.jpg",
+    "frames": 90,
+    "sha256": "a3dc286a7c77b2190655bf4bab625bb4128192c8b0ed8f36fa358883cdca0cbb",
+    "sampleHz": 60,
+    "fps": 30,
+    "stills": [
+      "hit038.jpg",
+      "hit046.jpg",
+      "hit062.jpg"
+    ]
+  },
+  "miss": {
+    "source": "FeiyanProof/miss%03d.jpg",
+    "frames": 54,
+    "sha256": "3d9ef6909300482cf2c16e324ec7ea1a297cfd8899e47c7aadefccdd9b45e219",
+    "sampleHz": 60,
+    "fps": 30,
+    "stills": [
+      "miss018.jpg",
+      "miss032.jpg",
+      "miss039.jpg"
+    ]
+  },
+  "ward": {
+    "source": "WardProof/ward%03d.jpg",
+    "frames": 108,
+    "sha256": "7328ddb0ba175a98e0e54d8ab859ff858156a594812d3b729f6c1eac13c371ec",
+    "sampleHz": 30,
+    "fps": 30,
+    "stills": [
+      "ward017.jpg",
+      "ward071.jpg"
+    ]
+  },
+  "elite": {
+    "source": "EliteProof/elite%03d.jpg",
+    "frames": 111,
+    "sha256": "bfdc1ab825bd2516a424b83431b2eba8d116079c04d69be9640d45df76c44aba",
+    "sampleHz": 30,
+    "fps": 30,
+    "stills": [
+      "elite033.jpg",
+      "elite091.jpg",
+      "elite101.jpg"
+    ]
+  },
+  "slam": {
+    "source": "Boss/a%03d.jpg",
+    "frames": 78,
+    "sha256": "004a70317e4379ca7bd607385c18f0cf369d7b42f93eaf8a859e462ea171b82d",
+    "sampleHz": 30,
+    "fps": 30,
+    "stills": [
+      "a030.jpg",
+      "a041.jpg",
+      "a048.jpg"
+    ]
+  },
+  "sweep": {
+    "source": "Boss/s%03d.jpg",
+    "frames": 111,
+    "sha256": "ede58a306b7ce210de5e46cc60ee9015bf254c0fcc7c117e1216e4ae7688a85c",
+    "sampleHz": 30,
+    "fps": 30,
+    "stills": [
+      "s020.jpg",
+      "s072.jpg",
+      "s089.jpg"
+    ]
+  }
+}

@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
 {
-    /// <summary>世界交互对象基类：以非虚模板方法 OnInteract 统一门控校验、执行、流程写入与反馈。</summary>
-    public abstract class InteractableBase : MonoBehaviour, IInteractable, IHandPickupSource
+    /// <summary>世界交互对象基类：继承 ChapterFlowObject 统一门控校验与流程通知骨架，并扩展手部拾取与音频反馈。</summary>
+    public abstract class InteractableBase : ChapterFlowObject, IInteractable, IHandPickupSource
     {
         [Header("一、交互基础配置")]
         [InspectorName("交互目标锚点")] public Transform interactionAnchor;
@@ -15,11 +15,6 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("默认悬停提示")] public string hoverPrompt = "交互";
         [InspectorName("交互成功提示")] public string successFeedback = "交互完成";
         [InspectorName("交互失败提示")] public string failureFeedback = "当前无法完成交互";
-
-        [Header("二、流程门控与完成记录")]
-        [InspectorName("关联玩家控制器（可选）")] public LinearRpgController defaultPlayer;
-        [InspectorName("触发前置与阻断条件")] public FlowCondition flowCondition = new();
-        [InspectorName("成功后记录流程节点（可选）")] public FlowNodeSO completionFlowNode;
 
         [Header("三、交互音效（由被交互物体 SO 负责）")]
         [InspectorName("交互音效配置（可选）")] public InteractableAudioProfile audioProfile;
@@ -37,14 +32,18 @@ namespace NarutoVR.SealCombat.Rpg
         protected Transform InteractionAnchor => interactionAnchor ? interactionAnchor : transform;
         protected virtual bool IsBusy => false;
         protected virtual string InteractionVerb => WorldTriggerVerbs.Interacted;
+        protected override string FlowTriggerVerb => InteractionVerb;
         protected virtual string DefaultSuccessMessage => successFeedback;
         protected virtual string DefaultFailureMessage => failureFeedback;
 
+        protected override LinearRpgController ResolveFlowPlayer(LinearRpgController explicitPlayer = null) =>
+            base.ResolveFlowPlayer(explicitPlayer ? explicitPlayer : lastQueryPlayer);
+
         protected LinearRpgController ResolvePlayer(in InteractionContext context) =>
-            context.Player ? context.Player : defaultPlayer ? defaultPlayer : lastQueryPlayer;
+            ResolveFlowPlayer(context.Player);
 
         protected LinearRpgController ResolvePlayer(LinearRpgController explicitPlayer) =>
-            explicitPlayer ? explicitPlayer : defaultPlayer ? defaultPlayer : lastQueryPlayer;
+            ResolveFlowPlayer(explicitPlayer);
 
         protected virtual void OnEnable()
         {
@@ -59,7 +58,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         protected virtual void OnDestroy() => audioCuePlayer.Dispose();
 
-        /// <summary>非虚交互模板入口：依次校验 CanInteract、执行 TryInteract、记录流程节点并派发统一反馈。</summary>
+        /// <summary>非虚交互模板入口：通过基类 ChapterFlowObject 统一门控校验、执行、流程写入与事件通知。</summary>
         public bool OnInteract(in InteractionContext context)
         {
             if (!CanInteract(context, out string blockReason))
@@ -68,12 +67,10 @@ namespace NarutoVR.SealCombat.Rpg
                 return false;
             }
 
+            var player = ResolvePlayer(context);
             if (TryInteract(context))
             {
-                var player = ResolvePlayer(context);
-                if (completionFlowNode && player)
-                    player.MarkFlowCompleted(completionFlowNode);
-                WorldTriggerEvents.Publish(this, InteractionVerb, completionFlowNode ? completionFlowNode.EffectiveId : null);
+                CommitFlowNotification(player, completionFlowNode, InteractionVerb, publishEvenWithoutNode: true);
                 OnInteractionFeedback(context, true, DefaultSuccessMessage);
                 return true;
             }
@@ -84,22 +81,13 @@ namespace NarutoVR.SealCombat.Rpg
 
         public virtual bool CanInteract(in InteractionContext context, out string reason)
         {
-            if (!isActiveAndEnabled)
-            {
-                reason = "交互对象当前未启用";
-                return false;
-            }
             if (IsBusy)
             {
                 reason = "交互正在进行中";
                 return false;
             }
-            if (flowCondition != null && flowCondition.HasRules)
-            {
-                var player = ResolvePlayer(context);
-                if (!flowCondition.IsSatisfied(player, out reason))
-                    return false;
-            }
+            if (!CanTriggerFlow(context.Player, out reason))
+                return false;
             return CanInteractCore(context, out reason);
         }
 

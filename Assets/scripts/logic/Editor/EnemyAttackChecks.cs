@@ -239,6 +239,9 @@ namespace NarutoVR.SealCombat.Editor
             public SkillDefinition Buff { get; }
 
             public RpgFixture(Vector3 position, params string[] trialSkills)
+                : this(position, null, trialSkills) { }
+
+            internal RpgFixture(Vector3 position, RpgPlayerDefinition definition, params string[] trialSkills)
             {
                 root = new GameObject("敌人攻击检查_真实RPG") { hideFlags = HideFlags.HideAndDontSave };
                 root.SetActive(false); root.transform.position = position;
@@ -263,7 +266,7 @@ namespace NarutoVR.SealCombat.Editor
                     Controller = root.AddComponent<LinearRpgController>();
                 Controller.chapter = root.AddComponent<TrainingChapterFlow>();
                 ((TrainingChapterFlow)Controller.chapter).rpg = Controller;
-                Controller.playerDefinition = UnityEditor.AssetDatabase.LoadAssetAtPath<RpgPlayerDefinition>(LinearRpgSceneSetup.TrainingPlayerPath);
+                Controller.playerDefinition = definition ? definition : UnityEditor.AssetDatabase.LoadAssetAtPath<RpgPlayerDefinition>(LinearRpgSceneSetup.TrainingPlayerPath);
                 ((TrainingChapterFlow)Controller.chapter).trialSkills = trialSkills.Length == 0 ? new[] { "buff.zi" } : trialSkills;
                 Controller.skills = skills; Controller.locomotion = locomotion;
                     Controller.handPoseSettings = AssetDatabase.LoadAssetAtPath<BasicHandPoseSettings>("Assets/ScriptableObjects/基础手形配置/官方基础手形.asset");

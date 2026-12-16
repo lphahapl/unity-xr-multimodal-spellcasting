@@ -61,7 +61,9 @@ namespace NarutoVR.SealCombat.Rpg
         public float LastScore { get; private set; }
         internal bool ContainsSurface(Vector3 localTip) => view != null && view.ContainsBoardPoint(localTip);
 
-        public void Open(GlyphTemplate[] candidates, bool story)
+        public void Open(GlyphTemplate[] candidates, bool story) => Open(candidates, story, false);
+
+        internal void Open(GlyphTemplate[] candidates, bool story, bool showGuide)
         {
             this.candidates = candidates ?? Array.Empty<GlyphTemplate>();
             this.story = story;
@@ -71,7 +73,7 @@ namespace NarutoVR.SealCombat.Rpg
             tracking = false;
             lostAt = double.NaN;
             if (view == null) view = new GlyphBoardView(transform, ink, samples);
-            view.Open(story && this.candidates.Length > 0 ? this.candidates[0] : null, story);
+            view.Open((story || showGuide) && this.candidates.Length > 0 ? this.candidates[0] : null, story || showGuide);
             ClearInk();
             SetStatus(view.StepFeedback ?? (story ? "照范本画符，停笔后辨符" : "笔尖触板书写，停笔后辨符"));
         }

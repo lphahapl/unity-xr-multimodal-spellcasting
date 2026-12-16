@@ -15,7 +15,10 @@ from pathlib import Path
 from configuration import load_configuration, materialize_keywords, normalize_phrase, read_keyword_file
 
 ROOT = Path(__file__).resolve().parent
-MODEL = ROOT / "models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20"
+ASR_MODEL = ROOT / "models/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23"
+STREAMING_ASSETS_MODEL = ROOT.parent.parent / "Assets/StreamingAssets/SkillVoice"
+LEGACY_KWS_MODEL = ROOT / "models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20"
+MODEL = ASR_MODEL if ASR_MODEL.is_dir() else (STREAMING_ASSETS_MODEL if (STREAMING_ASSETS_MODEL / "char_pinyin.txt").is_file() else LEGACY_KWS_MODEL)
 # Historical fixtures may import this constant; live vocabulary comes from configuration.
 PHRASES = ("护体咒", "火球术", "取消施法")
 
@@ -165,8 +168,236 @@ class Bridge:
         self.socket.close()
 
 
+_SIMILAR_FINALS = {
+    ("ou", "o"), ("uo", "o"), ("uo", "ou"),
+    ("ei", "ui"), ("ei", "ie"), ("ie", "ei"),
+    ("ian", "an"), ("uan", "an"), ("an", "en"),
+    ("in", "un"), ("vn", "un"), ("iu", "ou"),
+    ("i", "u"), ("hu", "h"),
+}
+
+
+def normalize_syllable(raw: str) -> str:
+    if not raw:
+        return ""
+    chars = []
+    for c in raw.lower():
+        if c in ("ü", "v"):
+            chars.append("u")
+        elif "a" <= c <= "z":
+            chars.append(c)
+    s = "".join(chars)
+    if not s:
+        return ""
+    if s.startswith("zh"):
+        s = "z" + s[2:]
+    elif s.startswith("ch"):
+        s = "c" + s[2:]
+    elif s.startswith("sh"):
+        s = "s" + s[2:]
+    elif s[0] == "f":
+        s = "h" + s[1:]
+    elif s[0] == "n":
+        s = "l" + s[1:]
+    elif s[0] == "r" and len(s) > 1:
+        s = "l" + s[1:]
+    if s == "ho":
+        s = "huo"
+    if s.endswith(("iang", "uang", "iong", "ang", "eng", "ing")):
+        s = s[:-1]
+    return s
+
+
+def _levenshtein(a: str, b: str) -> int:
+    n, m = len(a), len(b)
+    if n == 0:
+        return m
+    if m == 0:
+        return n
+    prev = list(range(m + 1))
+    for i in range(1, n + 1):
+        curr = [i] + [0] * m
+        ai = a[i - 1]
+        for j in range(1, m + 1):
+            cost = 0 if ai == b[j - 1] else 1
+            curr[j] = min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost)
+        prev = curr
+    return prev[m]
+
+
+def syllable_similarity(a: str, b: str) -> float:
+    if not a or not b:
+        return 0.0
+    if a == b:
+        return 1.0
+    base = 1.0 - _levenshtein(a, b) / max(len(a), len(b))
+    ia = 0 if a[0] in "aeoiu" else 1
+    ib = 0 if b[0] in "aeoiu" else 1
+    if a[:ia] == b[:ib]:
+        fa, fb = a[ia:], b[ib:]
+        if (fa, fb) in _SIMILAR_FINALS or (fb, fa) in _SIMILAR_FINALS:
+            return max(base, 0.80)
+    return base
+
+
+class FuzzyPinyinMatcher:
+    def __init__(self, char_pinyin_path: Path, phrases):
+        self.char_pinyins = {}
+        for line in Path(char_pinyin_path).read_text(encoding="utf-8").splitlines():
+            parts = line.replace(",", " ").replace(";", " ").split()
+            if len(parts) < 2 or len(parts[0]) != 1:
+                continue
+            vals = []
+            for p in parts[1:]:
+                norm = normalize_syllable(p)
+                if norm and norm not in vals:
+                    vals.append(norm)
+            if vals:
+                self.char_pinyins[parts[0]] = tuple(vals)
+        self.targets = []
+        seen = set()
+        for raw in phrases:
+            p = normalize_phrase(raw)
+            if p and p not in seen:
+                seen.add(p)
+                self.targets.append((p, tuple(self.lookup(ch) for ch in p)))
+        self.priority_phrases = set()
+        self.last_heard_text = ""
+        self.last_match_score = 0.0
+
+    def lookup(self, ch: str):
+        return self.char_pinyins.get(ch, (ch.lower(),))
+
+    @staticmethod
+    def _base_threshold(length: int) -> float:
+        if length <= 2:
+            return 0.85
+        if length == 3:
+            return 0.70
+        return 0.65
+
+    def _score_window(self, heard_syl, start: int, target_syl, count: int) -> float:
+        total = 0.0
+        for i in range(count):
+            best = 0.0
+            for hs in heard_syl[start + i]:
+                for ts in target_syl[i]:
+                    sim = syllable_similarity(hs, ts)
+                    if sim > best:
+                        best = sim
+                    if best >= 0.999:
+                        break
+                if best >= 0.999:
+                    break
+            total += best
+        return total / count
+
+    def try_match(self, raw_text: str, is_endpoint: bool):
+        heard = normalize_phrase(raw_text or "")
+        self.last_heard_text = heard
+        if not heard:
+            self.last_match_score = 0.0
+            return "", 0.0, 0
+        heard_syl = [self.lookup(c) for c in heard]
+        win = None  # (score, is_priority, matched_len, end_pos, phrase)
+
+        def consider(phrase, score, is_prio, mlen, end_pos):
+            nonlocal win
+            if win is None:
+                win = (score, is_prio, mlen, end_pos, phrase)
+                return
+            w_score, w_prio, w_len, w_end, _ = win
+            better = False
+            if abs(score - w_score) > 0.03:
+                better = score > w_score
+            elif is_prio != w_prio:
+                better = is_prio
+            elif mlen != w_len:
+                better = mlen > w_len
+            elif abs(score - w_score) > 0.001:
+                better = score > w_score
+            else:
+                better = end_pos > w_end
+            if better:
+                win = (score, is_prio, mlen, end_pos, phrase)
+
+        for phrase, target_syl in self.targets:
+            length = len(target_syl)
+            is_prio = phrase in self.priority_phrases
+            base_th = self._base_threshold(length)
+            full_th = max(0.55, base_th - 0.12) if is_prio else base_th
+            idx = heard.rfind(phrase)
+            if idx >= 0:
+                consider(phrase, 1.0, is_prio, length, idx + length)
+                continue
+            if len(heard) >= length:
+                for start in range(len(heard) - length + 1):
+                    score = self._score_window(heard_syl, start, target_syl, length)
+                    if score >= full_th:
+                        consider(phrase, score, is_prio, length, start + length)
+            if is_endpoint and length >= 3:
+                prefix_len = length - 1
+                prefix_th = max(0.78, base_th) if is_prio else max(0.84, base_th + 0.10)
+                if (length >= 4 or is_prio) and len(heard) >= prefix_len:
+                    for start in range(len(heard) - prefix_len + 1):
+                        score = self._score_window(heard_syl, start, target_syl, prefix_len)
+                        if score >= prefix_th:
+                            consider(phrase, score * 0.96, is_prio, prefix_len, start + prefix_len)
+
+        if win is not None:
+            self.last_match_score = win[0]
+            return win[4], win[0], win[3]
+        self.last_match_score = 0.0
+        return "", 0.0, 0
+
+
+def _is_streaming_asr_dir(model_dir: Path) -> bool:
+    return (model_dir / "encoder-epoch-99-avg-1.int8.onnx").is_file() and (model_dir / "char_pinyin.txt").is_file()
+
+
 def make_spotter(args):
     import sherpa_onnx
+    import tempfile
+    if _is_streaming_asr_dir(args.model):
+        encoder = args.model / "encoder-epoch-99-avg-1.int8.onnx"
+        decoder = args.model / "decoder-epoch-99-avg-1.onnx"
+        joiner = args.model / "joiner-epoch-99-avg-1.int8.onnx"
+        tokens_file = args.model / "tokens.txt"
+        char_pinyin = args.model / "char_pinyin.txt"
+        for path in (encoder, decoder, joiner, tokens_file, char_pinyin):
+            if not path.is_file():
+                raise FileNotFoundError(f"缺少流式 ASR 模型文件 {path}")
+        vocab = {line.split()[0] for line in tokens_file.read_text(encoding="utf-8").splitlines() if line.strip()}
+        hotword_lines = []
+        for phrase in args.phrases:
+            norm = normalize_phrase(phrase)
+            for ch in norm:
+                if ch not in vocab:
+                    raise ValueError(f"流式 ASR 模型不支持口令字符 '{ch}' ({phrase})")
+            hotword_lines.append(" ".join(norm))
+        hw_dir = Path(tempfile.mkdtemp(prefix="naruto-hotwords-"))
+        hw_path = hw_dir / "hotwords.txt"
+        hw_path.write_text("\n".join(hotword_lines) + "\n", encoding="utf-8")
+        recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
+            tokens=str(tokens_file),
+            encoder=str(encoder),
+            decoder=str(decoder),
+            joiner=str(joiner),
+            num_threads=2,
+            provider="cpu",
+            modeling_unit="cjkchar",
+            decoding_method="modified_beam_search",
+            max_active_paths=6,
+            enable_endpoint_detection=True,
+            rule1_min_trailing_silence=1.2,
+            rule2_min_trailing_silence=0.45,
+            rule3_min_utterance_length=12.0,
+            hotwords_file=str(hw_path),
+            hotwords_score=1.5,
+        )
+        matcher = FuzzyPinyinMatcher(char_pinyin, args.phrases)
+        return ("asr", recognizer, matcher, hw_dir)
+
     stem = "epoch-13-avg-2-chunk-8-left-64"
     files = {
         "encoder": args.model / f"encoder-{stem}.int8.onnx",
@@ -183,20 +414,31 @@ def make_spotter(args):
         for token in keyword.tokens.split():
             if token not in tokens:
                 raise ValueError(f"词表中有模型不支持的拼音 token: {token}")
-    return sherpa_onnx.KeywordSpotter(**{k: str(v) for k, v in files.items()}, num_threads=2,
-                                    keywords_threshold=args.threshold, keywords_score=args.score,
-                                    num_trailing_blanks=1, provider="cpu")
+    return ("kws", sherpa_onnx.KeywordSpotter(**{k: str(v) for k, v in files.items()}, num_threads=2,
+                                             keywords_threshold=args.threshold, keywords_score=args.score,
+                                             num_trailing_blanks=1, provider="cpu"))
 
 
 class Decoder:
-    def __init__(self, spotter, args, bridge=None):
-        self.kws, self.args, self.bridge = spotter, args, bridge
-        self.stream = spotter.create_stream()
+    def __init__(self, engine, args, bridge=None):
+        self.mode = engine[0]
+        if self.mode == "asr":
+            import numpy as np
+            self.recognizer, self.matcher = engine[1], engine[2]
+            self.stream = self.recognizer.create_stream()
+            self.stream.accept_waveform(16000, np.zeros(4800, dtype="float32"))
+            self.kws = None
+        else:
+            self.kws = engine[1]
+            self.stream = self.kws.create_stream()
+            self.recognizer = self.matcher = None
+        self.args, self.bridge = args, bridge
         self.origin = None
         self.last_voiced_end = None
         self.pending = None
         self.hits = []
         self.last_emitted = {}
+        self.consumed_len = 0
 
     def emit(self, frame_end, basis, force=False):
         if self.pending is None:
@@ -227,19 +469,40 @@ class Decoder:
         if rms >= self.args.energy_threshold:
             self.last_voiced_end = frame_end
         self.stream.accept_waveform(sample_rate, samples)
-        while self.kws.is_ready(self.stream):
-            self.kws.decode_stream(self.stream)
-            # Fetch once: the native result is consumed, so a second timestamps()
-            # call after get_result() can return an empty result in sherpa 2.x.
-            result = self.kws.keyword_spotter.get_result(self.stream)
-            phrase = normalize_phrase(result.keyword)
-            if phrase:
-                timestamps = result.timestamps
-                token_time = timestamps[-1] if timestamps else -1
-                self.emit(frame_end, basis, force=True)
-                self.pending = (phrase, time.perf_counter(), frame_end, token_time)
-                # Preserve acoustic context and buffered audio as the official example does.
-                self.kws.reset_stream(self.stream)
+        if self.mode == "asr":
+            while self.recognizer.is_ready(self.stream):
+                self.recognizer.decode_stream(self.stream)
+                raw = self.recognizer.get_result(self.stream)
+                is_ep = self.recognizer.is_endpoint(self.stream)
+                full_cjk = normalize_phrase(raw)
+                if len(full_cjk) < self.consumed_len:
+                    self.consumed_len = 0
+                unconsumed = full_cjk[self.consumed_len:]
+                phrase, score, end_pos = self.matcher.try_match(unconsumed, is_ep)
+                if phrase:
+                    self.emit(frame_end, basis, force=True)
+                    self.pending = (phrase, time.perf_counter(), frame_end, -1)
+                    self.consumed_len = min(self.consumed_len + end_pos, len(full_cjk))
+                    if is_ep and self.consumed_len >= len(full_cjk):
+                        self.recognizer.reset(self.stream)
+                        self.consumed_len = 0
+                elif is_ep:
+                    self.recognizer.reset(self.stream)
+                    self.consumed_len = 0
+        else:
+            while self.kws.is_ready(self.stream):
+                self.kws.decode_stream(self.stream)
+                # Fetch once: the native result is consumed, so a second timestamps()
+                # call after get_result() can return an empty result in sherpa 2.x.
+                result = self.kws.keyword_spotter.get_result(self.stream)
+                phrase = normalize_phrase(result.keyword)
+                if phrase:
+                    timestamps = result.timestamps
+                    token_time = timestamps[-1] if timestamps else -1
+                    self.emit(frame_end, basis, force=True)
+                    self.pending = (phrase, time.perf_counter(), frame_end, token_time)
+                    # Preserve acoustic context and buffered audio as the official example does.
+                    self.kws.reset_stream(self.stream)
         self.emit(frame_end, basis)
 
 

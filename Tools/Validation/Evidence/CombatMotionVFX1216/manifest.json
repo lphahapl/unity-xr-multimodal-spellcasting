@@ -1,0 +1,540 @@
+{
+  "date": "2026-12-16T04:37:58+08:00",
+  "candidateDelta": {
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": {
+      "baseline": "09b2f057f23bbc47a67c0ab0227b3450e403e6be2b6ccc58fea5335825358b1f",
+      "candidate": "a36997445e43f35af1697d95a3cbc8bd320217f4b8a819690146f7b34d883c45"
+    },
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": {
+      "baseline": "30684e9dbb89947434c52458c9a4cc783740981031c2e8d164ec4a0899aa82ed",
+      "candidate": "65db52f313b87f48f34d6c338fbc37d6e87ee33a7f6e542d6b75cb74197c60e0"
+    },
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": {
+      "baseline": "0791f189945de72a40a8bc61714ad2e97c35b25599013870ef48d10c180338d6",
+      "candidate": "5aefea4c17f3a1e84e8e7dde5b9abb5ac02942da15099634851a0b68068b7a52"
+    },
+    "Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs": {
+      "baseline": "0d77d650ae2a8de303b6624d5826c710c5ae23f6c2dd4e2a4eb94ca0a2830f1b",
+      "candidate": "cf4ff5ce38843e496c9d50ef1a5f085cbf51b0b90aed0cdd2564437783eba1c5"
+    }
+  },
+  "scope": "PICO local review snapshot. Notes and other working files can change after review.",
+  "files": {
+    "ArtSource/Characters/TaiyiBoss/V7/Taiyi_V7.blend": {
+      "sha256": "115f5fd7858c9791d9b030bebccd4c887d81d167013bb359c74009f90d7d844d",
+      "purpose": "工作母版"
+    },
+    "ArtSource/Characters/TaiyiBoss/V7/bake/02_SlamAttack.fbx": {
+      "sha256": "61ce85ad7b148e5bbd36aed87ea8b6f16c284d54355e65fdffe8292937616ff6",
+      "purpose": "V7 动作候选，未替换正式 V6"
+    },
+    "ArtSource/Characters/TaiyiBoss/V7/bake/03_SweepAttack.fbx": {
+      "sha256": "4d6e170c3aaf2fee9289988b30959cfebbd1504339daaf2f3b01a443e0095c48",
+      "purpose": "V7 动作候选，未替换正式 V6"
+    },
+    "ArtSource/Characters/TaiyiBoss/V7/build.py": {
+      "sha256": "f91d6c0ff21b8c18325105ddacd8b23f16f36cf76adab7787e41d0ede3ea628f",
+      "purpose": "生成定向双招候选"
+    },
+    "ArtSource/Characters/TaiyiBoss/V7/fbx-report.json": {
+      "sha256": "1f49a557d97a91bc89d3b41a1785c9602371a93f419223328ef073e8ab0063a1",
+      "purpose": "V6 与 V7 回导对照"
+    },
+    "ArtSource/Characters/TaiyiBoss/V7/metrics.json": {
+      "sha256": "c00c1a14efb17fd7e2fd86c45dffcdba57ab32061cf8c7b3ec53c4fcc581c021",
+      "purpose": "姿态采样"
+    },
+    "ArtSource/Characters/TaiyiBoss/V7/verify.py": {
+      "sha256": "abe89f5a88ec09fe22caf76cdd9fc190c286b1bb9c08df2c101877c430737630",
+      "purpose": "FBX 回导采样"
+    },
+    "Assets/Art/Models/怪物/太一负衡偶/太一负衡偶_首领预制体.prefab": {
+      "sha256": "df9df2724bb5cf2c18128e04f0a3efe79bbf88e0c4535b28720036f692fa043f",
+      "purpose": "关闭旧圆形与高柱提示，联动指向性试作"
+    },
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": {
+      "sha256": "09b2f057f23bbc47a67c0ab0227b3450e403e6be2b6ccc58fea5335825358b1f",
+      "purpose": "回旋火焰着色试作"
+    },
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader.meta": {
+      "sha256": "2d621d3ee519160d5347c9e8bb8e4648edc0ce04ef4c63e71b3d5edbdbe6c2d2",
+      "purpose": "保留新增 Unity 资产的 GUID"
+    },
+    "Assets/Art/VFX/Shaders/无纹护盾壳.shader": {
+      "sha256": "28ff50ec1507a8776981c2134b4b5e49e0eb3af125cf5ed9aabe8cf567e128ca",
+      "purpose": "盾壳透明度与边缘试作"
+    },
+    "Assets/Art/VFX/TaiyiBoss/Shaders/TaiyiTelegraphStrip.shader": {
+      "sha256": "0156014e38e6f5ac8c19f3805a4897cbd2a25251ad9d09c12ae7e473274adb8e",
+      "purpose": "指向条带及裂波的技术验证材质表现"
+    },
+    "Assets/Art/VFX/技能/Materials/护体咒_无纹蓝盾.mat": {
+      "sha256": "66a1a29a3495be406f7467955e8d4b56be4a59550e36645b672dc4567f727580",
+      "purpose": "蓝盾材质参数"
+    },
+    "Assets/Art/VFX/技能/Prefabs/龙火定向喷流.prefab": {
+      "sha256": "262271fe49c552fa388f63ed7bca3456e775e52a55ba970b0bd844897ce1e0ca",
+      "purpose": "龙火定向喷流试作挂接"
+    },
+    "Assets/Resources/SealFlameFlow.mat": {
+      "sha256": "79a2eccb0f4a511a7d899c9b75cf68cd3a9afa6141412a00bfa242f77ff3e7cc",
+      "purpose": "喷流共享材质"
+    },
+    "Assets/Resources/SealFlameFlow.mat.meta": {
+      "sha256": "56935b0f79e25abc5c8f686780df47684ecf26a821e7b8ceebb081b058ed7f54",
+      "purpose": "保留新增 Unity 资产的 GUID"
+    },
+    "Assets/scripts/logic/Editor/TaiyiBossChecks.cs": {
+      "sha256": "8beb1dab871e6ffc71d788ddb1b90deaaf001be13c8f326edf1869e9c4e984f6",
+      "purpose": "两招锁定、范围、回收和备选推进回归"
+    },
+    "Assets/scripts/logic/Editor/TaiyiBossSetupBuilder.cs": {
+      "sha256": "1c02e58377f0b70b158e8f0382b51df9d2326127fce9e6e07d99b31fbd6b2139",
+      "purpose": "首领预制体构建时同步预警设置"
+    },
+    "Assets/scripts/logic/Enemies/Boss/TaiyiBossController.cs": {
+      "sha256": "f2bac27a9dd256e601818b3756433569a8e55351d67e078bfb70c124ecaada24",
+      "purpose": "锁向、整带和备选推进单次判伤"
+    },
+    "Assets/scripts/logic/Enemies/Boss/TaiyiBossProfile.cs": {
+      "sha256": "a827700d3640d20c61a7660bcd29dea245dac2cb924d919d7c77a9902f3c4527",
+      "purpose": "重砸推进时长参数，默认关闭"
+    },
+    "Assets/scripts/logic/Enemies/Boss/TaiyiBossVfxController.cs": {
+      "sha256": "f7a204d73c1c24608995409ba4538cd30f21d2353eff8fc2fc471fd4ffd3bebf",
+      "purpose": "预警条带、地裂前沿及扫波的时序试作"
+    },
+    "Assets/scripts/logic/Enemies/EnemyRangedAttack.cs": {
+      "sha256": "b65fc6509553d32efbad439dbb7bcd973fbe80dd3ce2351bf0b98f6b95e94ac3",
+      "purpose": "掷火残机预备、瞄准修正与后坐试作"
+    },
+    "Assets/scripts/logic/Enemies/Spawning/EliteCommandPose.cs": {
+      "sha256": "e270c583997b5d46b19de34b3f4d4276eb3115963e733dc1c5645df58dbcca7d",
+      "purpose": "精英指挥错峰动作和卸力试作"
+    },
+    "Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs": {
+      "sha256": "39853172f6da743a16034ddcdd06f245130e135742fbe0cedea17dc7caab5282",
+      "purpose": "飞炎在途与消散试作"
+    },
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": {
+      "sha256": "30684e9dbb89947434c52458c9a4cc783740981031c2e8d164ec4a0899aa82ed",
+      "purpose": "火焰网格驱动试作"
+    },
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs.meta": {
+      "sha256": "5992cf42e8bf3888dd65849cdd604a0aa43e2d62561b1cb1f0c7c382b8158751",
+      "purpose": "保留新增 Unity 资产的 GUID"
+    },
+    "Assets/scripts/logic/Skills/Effects/ShieldCast.cs": {
+      "sha256": "7308e614510d3148a1e2991baa9ac8803b92d9e8deafa1cc4ba6cbeb82378357",
+      "purpose": "护盾施放和回响试作"
+    },
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": {
+      "sha256": "0791f189945de72a40a8bc61714ad2e97c35b25599013870ef48d10c180338d6",
+      "purpose": "已有喷流表现入口，隔离命中增量未合"
+    },
+    "SharedWorkSpace/assets/combat-1216/02_SlamAttack.fbx": {
+      "sha256": "61ce85ad7b148e5bbd36aed87ea8b6f16c284d54355e65fdffe8292937616ff6",
+      "purpose": "骨骼工作台候选预览"
+    },
+    "SharedWorkSpace/assets/combat-1216/03_SweepAttack.fbx": {
+      "sha256": "4d6e170c3aaf2fee9289988b30959cfebbd1504339daaf2f3b01a443e0095c48",
+      "purpose": "骨骼工作台候选预览"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-01.png": {
+      "sha256": "df1fc302adf04b27a866755031962b583dafaa1f44e38560d8507f1e9365adcd",
+      "purpose": "工坊原图 01_太仪_定向重砸与横扫"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-02.png": {
+      "sha256": "1cb5cdc01fc334de2a47dccddd48488e03306e765216aa741782301cd7e2dd31",
+      "purpose": "工坊原图 02_掷火残机_动作节奏"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-03.png": {
+      "sha256": "4db54257802f696d7d5507c8240d1712d6d0604302f1c7b997b6744ccfe18564",
+      "purpose": "工坊原图 03_精英残机_指挥与打断"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-04.png": {
+      "sha256": "90677a06cc5b8b6e5e6f4574f9003fa6adf65d484d871e3575142fa0b16d6526",
+      "purpose": "工坊原图 04_衡印_透盾与弹反"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-06.png": {
+      "sha256": "9711ee5ecf2b41417b7bb0f39ade2bf4b53dda9bddca584ffba0d2d60ca23647",
+      "purpose": "工坊原图 06_飞炎术_旋焰火核"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-07.png": {
+      "sha256": "d8ed7bf0c5db3487a088c705acf6d7f91c450c5fdfc3de736c567794116efc41",
+      "purpose": "工坊原图 07_龙火之术_回旋焰流"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-08.png": {
+      "sha256": "c3871d1df903d291915ce7bf9e6a3b51e8582647fb529e2df7208032d227c799",
+      "purpose": "工坊原图 08_太仪_裂波推进"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-09.png": {
+      "sha256": "38bdfd63721cd5cea1dd56aff8cdcdd27dd5f37df984ed70e675342cd3fdd3ef",
+      "purpose": "工坊原图 09_太仪_双招动作分镜"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-10.png": {
+      "sha256": "df98faebbf054c4a5184205fe4a3de95b17b04f37caf24568fb80f772627624a",
+      "purpose": "工坊原图 10_飞炎术_命中与打空"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-11.png": {
+      "sha256": "e32dc3b48778639d190b7ad805ca4cb19b24b56816e15d2af3a807bb43785e6b",
+      "purpose": "工坊原图 11_龙火之术_命中与收焰"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-12.png": {
+      "sha256": "55b2e5025d62611b4c8056701d595e23b3e16d819b26cff985a1c1fb19b2be92",
+      "purpose": "工坊原图 12_护盾_接击破碎与淡出"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-13.png": {
+      "sha256": "92fa810c164cd06e5628bab4ba05fbba6ddf2d7f7dfb5f3eb7648503816ccecc",
+      "purpose": "工坊原图 13_玩家_受击与恢复"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-14.png": {
+      "sha256": "a1abe9d54bda38e49288080bc0adfb281d5ec5808209ce2149455eff0bfacf99",
+      "purpose": "工坊原图 14_飞炎术_放大火核与撞击"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-15.png": {
+      "sha256": "bb3aaa0cb8131d969404b347092730a64896f2087c6ebd5e2541a168a8d1657e",
+      "purpose": "工坊原图 15_飞炎术_逐级缩小消散"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-16.png": {
+      "sha256": "1e57329e7c29a84ac62d876e51de028a67a89ae492fd6862f990c2493474708e",
+      "purpose": "工坊原图 16_护盾_环身球壳与承击"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-17.png": {
+      "sha256": "f233d2ccbabf9c24fca849c3cc1c4c5bb12127876f390ecf0926a69ee450e5de",
+      "purpose": "工坊原图 17_龙火之术_翻卷焰团"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-18.png": {
+      "sha256": "c46047a03f2404b965721f6448995855d37aa1290e090c260c4b1229c6f62cf0",
+      "purpose": "工坊原图 18_太仪横扫_风压与金砂"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-19.png": {
+      "sha256": "28039449e66f0dffdebcf8d0bd83d96aae321919159b80ca39536309ae20533e",
+      "purpose": "工坊原图 19_太仪重砸_朱砂裂隙"
+    },
+    "SharedWorkSpace/assets/combat-1216/concept-20.png": {
+      "sha256": "9d90f96c602908eec6bdb75ef9a366e93729fcf6bc0090d9b87c2f1f9b2e9e0c",
+      "purpose": "工坊原图 20_精英指挥_旋转铜规"
+    },
+    "SharedWorkSpace/assets/combat-1216/dragon-contact-test-01.mp4": {
+      "sha256": "62d40e4f05eb3a0153b468548294d5328c47147978804952a0859ef2ac6b65ce",
+      "purpose": "常驻白盒水印时序片"
+    },
+    "SharedWorkSpace/assets/combat-1216/elite.glb": {
+      "sha256": "9a577d8f75fb986cd2c9b210efc5ec33bd75751101cd74ecbf58339f17f4a97f",
+      "purpose": "骨骼工作台候选预览"
+    },
+    "SharedWorkSpace/assets/combat-1216/propagation-test-01.mp4": {
+      "sha256": "6d4a455488c81400f9ad629c3f7c3efa32f0713db06437f54ee08b1b812fe04b",
+      "purpose": "常驻白盒水印时序片"
+    },
+    "SharedWorkSpace/assets/combat-1216/slam-test-01.mp4": {
+      "sha256": "55174c3dc0af03acdd7d8de0b05b4694170eb8adb69c47dbfcef40ac87844fb1",
+      "purpose": "常驻白盒水印时序片"
+    },
+    "SharedWorkSpace/assets/combat-1216/sweep-test-01.mp4": {
+      "sha256": "26114539b573c4a2d431ce9beff04a0cf1c740db5cd45d925e5fd8ca541233f6",
+      "purpose": "常驻白盒水印时序片"
+    },
+    "SharedWorkSpace/assets/combat-1216/zhihuo.glb": {
+      "sha256": "06b4ae9101b0563af4e0e48d11c3caf0b4c399470e6d7f1258cf13ef4e0c84bb",
+      "purpose": "骨骼工作台候选预览"
+    },
+    "SharedWorkSpace/config/plans/skill-vfx-1216.json": {
+      "sha256": "ddb63aa2fb7c3195136c9da837d5229b4cebb4de393a553fc5b95e27eb58c638",
+      "purpose": "保存首批用户原始批注和动画审批记录"
+    },
+    "SharedWorkSpace/config/rig/combat-1216.json": {
+      "sha256": "ae25b50eafb0dad41d742a56b58e0791e66752a8e0e9d762795c5015ccadaa46",
+      "purpose": "太仪 V7 与两类残机动作入口"
+    },
+    "SharedWorkSpace/config/vfx/combat-b01.json": {
+      "sha256": "9a9d37a00098007aeafaccfa4c7618c11f69e34a49e0bf3cbeb056180e6392e8",
+      "purpose": "B01 · 重砸 · 整带 的图版与审批，版本 c02, c01, t01"
+    },
+    "SharedWorkSpace/config/vfx/combat-b02.json": {
+      "sha256": "41feed05756db8ff8978867bcbcadc5d4ceff732d749c9a7e32932cb8b05020c",
+      "purpose": "B02 · 重砸 · 裂波 的图版与审批，版本 c01, t01"
+    },
+    "SharedWorkSpace/config/vfx/combat-b03.json": {
+      "sha256": "b64cfe8bb8c4e575b4a289566e72eb51ab4f92990bb7adef818a466f0c4d3c03",
+      "purpose": "B03 · 横扫 · 金波 的图版与审批，版本 c02, c01, t01"
+    },
+    "SharedWorkSpace/config/vfx/combat-e01.json": {
+      "sha256": "e054a4d4f9b9e3457d8c18f880c73119a56c63a70f3fde415494378c4d27821c",
+      "purpose": "E01 · 精英指挥 · 旋转铜规 的图版与审批，版本 c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h01.json": {
+      "sha256": "556a2f29e889ca6898b2f9714a096629f6560c106e3b5c0e9a9ba19df03f9306",
+      "purpose": "H01 · 飞炎命中 的图版与审批，版本 c02, c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h02.json": {
+      "sha256": "4f293dfbefb7abd3aa79d07e3de6a320048ea655f33e6ead6ade55378dcc4d50",
+      "purpose": "H02 · 飞炎打空 的图版与审批，版本 c02, c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h03.json": {
+      "sha256": "d44f4796cfd6727bd9f5c52b9372ad276b2f8db5457b5f116847ce511e99e668",
+      "purpose": "H03 · 龙火命中 的图版与审批，版本 c01, t01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h04.json": {
+      "sha256": "ab4cfa1b6fb6645de452f6112526b06b783706380cfc304669716667f1ff9092",
+      "purpose": "H04 · 龙火收焰 的图版与审批，版本 c01, t01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h05.json": {
+      "sha256": "5eaa39f284aeb0faf31c464e8906fb95a69aaf5abca20c6adf9579f04cf65994",
+      "purpose": "H05 · 护盾吸收 的图版与审批，版本 c02, c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h06.json": {
+      "sha256": "364e0a2d1aa9d925d46999bd2ba201088bba488b6918df7c6fc552fe7ab1a12e",
+      "purpose": "H06 · 护盾击破 的图版与审批，版本 c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h07.json": {
+      "sha256": "68aa448ae7301a32de7658840664cfc1e80de5dcac0e3d4d201cb54fdebd40e2",
+      "purpose": "H07 · 护盾到期 的图版与审批，版本 c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-h08.json": {
+      "sha256": "da4bc9d563711345e4940442041f867262eab999b9d3ebd92cfc6d44c8bc75e4",
+      "purpose": "H08 · 玩家受击 的图版与审批，版本 c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-v01.json": {
+      "sha256": "ebb5a6fdcb732edb9dfa6638f88d2a72ac587eb2cbf8e93ec391dd2852c77b18",
+      "purpose": "V01 · 飞炎术 的图版与审批，版本 c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-v02.json": {
+      "sha256": "53c5870c84e0ccfd7ec3b55cbcb3aa58af3548db6445c38aca00bbb90f889755",
+      "purpose": "V02 · 龙火之术 的图版与审批，版本 c02, c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-v03.json": {
+      "sha256": "302fc57168687d29a95e121afad2c6b5542cfd6d506c46bf28d3aee56b97974e",
+      "purpose": "V03 · 护盾展开 的图版与审批，版本 c01"
+    },
+    "SharedWorkSpace/config/vfx/combat-v04.json": {
+      "sha256": "45c33958e2a5e62f497a384d2bc3aa4b9295e86e8cc09fafcca94c59303e8800",
+      "purpose": "V04 · 机制弹反 的图版与审批，版本 c01"
+    },
+    "SharedWorkSpace/index.html": {
+      "sha256": "2eecffb37d80674a3c780641c7c997ff44997d8b03cb1b5a6df8a7ffeac6bb59",
+      "purpose": "战斗图稿审阅入口"
+    },
+    "SharedWorkSpace/plans/index.html": {
+      "sha256": "2185e6bc3ebb9a2fa5e63375c8e97d2c1f3163e49048254faa1da974d8a0558a",
+      "purpose": "战斗图稿审阅入口"
+    },
+    "SharedWorkSpace/reader/index.html": {
+      "sha256": "efec27a23278803f2a0828f9627e59a3d244fc74aeed7c3661ea45ae520489cf",
+      "purpose": "战斗图稿审阅入口"
+    },
+    "SharedWorkSpace/rig/combat-1216/index.html": {
+      "sha256": "9373b3e2c9870650658518036bd4e7d4d9dc8ef6b2b8eb9d070a9456782ff586",
+      "purpose": "逐项审批页"
+    },
+    "SharedWorkSpace/rig/combat-1216/items.json": {
+      "sha256": "520b73067443cbb2cb0b0bb6ce298430a50015715fdcb623dfd9ba32d96ef843",
+      "purpose": "21 项图稿说明、A03 瞄准答复及独立 E01"
+    },
+    "SharedWorkSpace/rig/combat-1216/review.js": {
+      "sha256": "1a48bb5f04395da6316c6ba6142d8833a12f6b8ccd1f0c1bac9ed1819a636cfb",
+      "purpose": "读写版本批注与历史、动画审批分流"
+    },
+    "SharedWorkSpace/rig/index.html": {
+      "sha256": "83c7124f481a7287c9c987f830ec51cb552dff37bacae8f96a899174d5cf18d6",
+      "purpose": "战斗图稿审阅入口"
+    },
+    "SharedWorkSpace/scenes/index.html": {
+      "sha256": "722fe5b4b761cee11eb873ec0e5222c5ebe3719d7b914f0e8f1261c83db74252",
+      "purpose": "战斗图稿审阅入口"
+    },
+    "SharedWorkSpace/vfx/app.js": {
+      "sha256": "eb68eda4c73659d2df549a9193fc962d86f3493eb2982c99ceb6e0a4648cabaa",
+      "purpose": "在现有工坊补概念与白盒版本切换、测试保护及布局，原生画廊归维护方"
+    },
+    "SharedWorkSpace/vfx/style.css": {
+      "sha256": "065c3abef436855fde6c7cfd77d21bd43141240b8a321b36bc22fbe135f6d77e",
+      "purpose": "在现有工坊补概念与白盒版本切换、测试保护及布局，原生画廊归维护方"
+    },
+    "SharedWorkSpace/workspace.json": {
+      "sha256": "252dc6bb88f37d73defa4f8eec580dc4f5ea427e3e6b99938da02474c9ab425a",
+      "purpose": "战斗图稿审阅入口"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/Candidate/Assets/Art/VFX/Shaders/SealFlameFlow.shader.txt": {
+      "sha256": "a36997445e43f35af1697d95a3cbc8bd320217f4b8a819690146f7b34d883c45",
+      "purpose": "隔离命中与尾焰源文件快照"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/Candidate/Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs.txt": {
+      "sha256": "cf4ff5ce38843e496c9d50ef1a5f085cbf51b0b90aed0cdd2564437783eba1c5",
+      "purpose": "隔离命中与尾焰源文件快照"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/Candidate/Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs.txt": {
+      "sha256": "65db52f313b87f48f34d6c338fbc37d6e87ee33a7f6e542d6b75cb74197c60e0",
+      "purpose": "隔离命中与尾焰源文件快照"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/Candidate/Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs.txt": {
+      "sha256": "5aefea4c17f3a1e84e8e7dde5b9abb5ac02942da15099634851a0b68068b7a52",
+      "purpose": "隔离命中与尾焰源文件快照"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/CombatReview1216.cs.txt": {
+      "sha256": "d3b6f07f6eca155c8e9822773aa2c4979146681c6b4003094d6f6a1dc3a6a90a",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/EnemyMotionChecks.cs.txt": {
+      "sha256": "4985a841d0a2e8306cbc3264b1430f363bde22d349a86ddeb92965005a9eb0eb",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/JetProof1216.cs.txt": {
+      "sha256": "8b66d498de6b1983f15e475ad8fe8468c133165cb8367272743a84e7030907e1",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/JetRun1216.cs.txt": {
+      "sha256": "d156f6b45e00e55439e42a6caeafde709611bf032e7bb476445b82b34c9dee82",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/LaneReview1216.cs.txt": {
+      "sha256": "e90ccb24d71e9ca120665060d569924ba8265571894f4475c9e63cc92777a7fa",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/PlayerVfxChecks.cs.txt": {
+      "sha256": "0dac2366badd29bc46b9c242416d84149b978814cc6d6571f841f0bb8ba5b8de",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/PlayerVfxPreview.cs.txt": {
+      "sha256": "ca5a7e6a362e9fb944bdd1d2f03a3c4ce0de0864d00e2fba0110f58b32fe5ceb",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/encode.py.txt": {
+      "sha256": "fd6fd5eb04bcbd952a1ba274aceeb5cc2536eb7df5cd769d1f2bd18e82b58542",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/verify-concepts.mjs.txt": {
+      "sha256": "ab55027fa51dcdbc3cd6f622eef2aac2e7e0406ae1ab034f7f227be79c864ae2",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/QA/verify-native.mjs.txt": {
+      "sha256": "7e2f675e9c6d2935849bf2fe54c2a423966166bbf3e87bca6442e8dae231871c",
+      "purpose": "测试脚本留档"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/README.md": {
+      "sha256": "d6245e65fbeaf616cdbde8f3fb8d5fad2833a9d4f2952f867faed95b192bdea5",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/approval-check.json": {
+      "sha256": "d688e62addb69864ddc4aff7638e0d8b43ce42adb78ff4f5b7785fb12c4bca22",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/checks.txt": {
+      "sha256": "d0f6981de62c96d75cb7ca728d7819e069ac4daf586a835fe9f52c341fce8165",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/frames.csv": {
+      "sha256": "a05d41dbcca2359b14f2641c8b2105199904958ac637bd97f019020da264a2e1",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/jet-test.png": {
+      "sha256": "8b4c4e278b689c06248aa81f6961a5ae53b597a9996aa995f2a17bfc49588cb5",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/native-check.json": {
+      "sha256": "5beacab8df388f83a19ab768cdf76d13b12876883a282468f72d78f4c296cf7d",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/timing.csv": {
+      "sha256": "5f1ef03c858ff6730b81abfb0429dbbe357552cbaf9563ebbb5f7bb28438cd79",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/vfx-entry.png": {
+      "sha256": "7474065f8b362ef75c113edc5ca395571f57b5ecc94b3bdd29dae9e230200171",
+      "purpose": "验证说明、运行读数或工坊回读"
+    },
+    "docs/README.md": {
+      "sha256": "4947aa66234a47190a856debb9bcf3d7d1bee807ed770203770bee6c9eb11453",
+      "purpose": "第二章入口增加图稿与工坊，区分实装与提案"
+    },
+    "docs/architecture/第二章_断衡悬道/06_首领_太仪负衡偶机制设计.md": {
+      "sha256": "53966dc3a0bb9fee011df74e7bdbb8e652dfcabafa6d43e5978675511a1d38c6",
+      "purpose": "常态双招时序、定向范围、备选裂波与视觉待审说明"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/01_太仪_定向重砸与横扫.png": {
+      "sha256": "df1fc302adf04b27a866755031962b583dafaa1f44e38560d8507f1e9365adcd",
+      "purpose": "渲染概念图 01_太仪_定向重砸与横扫"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/02_掷火残机_动作节奏.png": {
+      "sha256": "1cb5cdc01fc334de2a47dccddd48488e03306e765216aa741782301cd7e2dd31",
+      "purpose": "渲染概念图 02_掷火残机_动作节奏"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/03_精英残机_指挥与打断.png": {
+      "sha256": "4db54257802f696d7d5507c8240d1712d6d0604302f1c7b997b6744ccfe18564",
+      "purpose": "渲染概念图 03_精英残机_指挥与打断"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/04_衡印_透盾与弹反.png": {
+      "sha256": "90677a06cc5b8b6e5e6f4574f9003fa6adf65d484d871e3575142fa0b16d6526",
+      "purpose": "渲染概念图 04_衡印_透盾与弹反"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/05_飞炎与龙火_形态.png": {
+      "sha256": "286d1a1648cd0af37b0f9955acb44991cc84aec2d40319fdd7491c7f1e45711b",
+      "purpose": "渲染概念图 05_飞炎与龙火_形态"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/06_飞炎术_旋焰火核.png": {
+      "sha256": "9711ee5ecf2b41417b7bb0f39ade2bf4b53dda9bddca584ffba0d2d60ca23647",
+      "purpose": "渲染概念图 06_飞炎术_旋焰火核"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/07_龙火之术_回旋焰流.png": {
+      "sha256": "d8ed7bf0c5db3487a088c705acf6d7f91c450c5fdfc3de736c567794116efc41",
+      "purpose": "渲染概念图 07_龙火之术_回旋焰流"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/08_太仪_裂波推进.png": {
+      "sha256": "c3871d1df903d291915ce7bf9e6a3b51e8582647fb529e2df7208032d227c799",
+      "purpose": "渲染概念图 08_太仪_裂波推进"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/09_太仪_双招动作分镜.png": {
+      "sha256": "38bdfd63721cd5cea1dd56aff8cdcdd27dd5f37df984ed70e675342cd3fdd3ef",
+      "purpose": "渲染概念图 09_太仪_双招动作分镜"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/10_飞炎术_命中与打空.png": {
+      "sha256": "df98faebbf054c4a5184205fe4a3de95b17b04f37caf24568fb80f772627624a",
+      "purpose": "渲染概念图 10_飞炎术_命中与打空"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/11_龙火之术_命中与收焰.png": {
+      "sha256": "e32dc3b48778639d190b7ad805ca4cb19b24b56816e15d2af3a807bb43785e6b",
+      "purpose": "渲染概念图 11_龙火之术_命中与收焰"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/12_护盾_接击破碎与淡出.png": {
+      "sha256": "55b2e5025d62611b4c8056701d595e23b3e16d819b26cff985a1c1fb19b2be92",
+      "purpose": "渲染概念图 12_护盾_接击破碎与淡出"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/13_玩家_受击与恢复.png": {
+      "sha256": "92fa810c164cd06e5628bab4ba05fbba6ddf2d7f7dfb5f3eb7648503816ccecc",
+      "purpose": "渲染概念图 13_玩家_受击与恢复"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/14_飞炎术_放大火核与撞击.png": {
+      "sha256": "a1abe9d54bda38e49288080bc0adfb281d5ec5808209ce2149455eff0bfacf99",
+      "purpose": "渲染概念图 14_飞炎术_放大火核与撞击"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/15_飞炎术_逐级缩小消散.png": {
+      "sha256": "bb3aaa0cb8131d969404b347092730a64896f2087c6ebd5e2541a168a8d1657e",
+      "purpose": "渲染概念图 15_飞炎术_逐级缩小消散"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/16_护盾_环身球壳与承击.png": {
+      "sha256": "1e57329e7c29a84ac62d876e51de028a67a89ae492fd6862f990c2493474708e",
+      "purpose": "渲染概念图 16_护盾_环身球壳与承击"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/17_龙火之术_翻卷焰团.png": {
+      "sha256": "f233d2ccbabf9c24fca849c3cc1c4c5bb12127876f390ecf0926a69ee450e5de",
+      "purpose": "渲染概念图 17_龙火之术_翻卷焰团"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/18_太仪横扫_风压与金砂.png": {
+      "sha256": "c46047a03f2404b965721f6448995855d37aa1290e090c260c4b1229c6f62cf0",
+      "purpose": "渲染概念图 18_太仪横扫_风压与金砂"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/19_太仪重砸_朱砂裂隙.png": {
+      "sha256": "28039449e66f0dffdebcf8d0bd83d96aae321919159b80ca39536309ae20533e",
+      "purpose": "渲染概念图 19_太仪重砸_朱砂裂隙"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/20_精英指挥_旋转铜规.png": {
+      "sha256": "9d90f96c602908eec6bdb75ef9a366e93729fcf6bc0090d9b87c2f1f9b2e9e0c",
+      "purpose": "渲染概念图 20_精英指挥_旋转铜规"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/README.md": {
+      "sha256": "6b7edcef115618e0aa143313ff9faaac1b3b3752f1e3c1128ead4f4f549b20ab",
+      "purpose": "各版入口、逐项审稿规则、A03 答复、白盒片和验证边界"
+    }
+  }
+}

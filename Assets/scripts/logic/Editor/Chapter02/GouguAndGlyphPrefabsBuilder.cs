@@ -218,6 +218,12 @@ namespace NarutoVR.SealCombat.Editor
                 puzzle.guRestLocalZ = guHolder.localPosition.z;
                 puzzle.guTargetLocalZ = guHolder.localPosition.z - zSign * 0.6825f;
 
+                var ruler = root.AddComponent<GouguScaleRulerView>();
+                ruler.puzzle = puzzle;
+                puzzle.scaleRulerView = ruler;
+                ruler.EnsureBuilt();
+                ruler.SyncFromPuzzle(puzzle);
+
                 var saved = PrefabUtility.SaveAsPrefabAsset(root, GouguPrefabPath, out bool ok);
                 if (!ok || !saved)
                     throw new InvalidOperationException("保存校矩双榫机关台预制体失败：" + GouguPrefabPath);

@@ -26,7 +26,7 @@ namespace NarutoVR.SealCombat.Rpg
         }
         void PlayDamageSound(PlayerDamageNotice notice)
         {
-            if (notice.Player != this) return;
+            if (notice.Player != this || notice.HealthHitSoundHandled) return;
             var def = Definition ? Definition : (session ? session.playerDefinition : null);
             if (!def) return;
             var damage = notice.Result;
@@ -75,9 +75,15 @@ namespace NarutoVR.SealCombat.Rpg
             footstepGain = gain;
             if (footsteps) footsteps.SetGain(gain);
         }
-        void PresentDamage(string hitId, PlayerDamageResult damage)
+        void PresentDamage(string hitId, PlayerDamageResult damage, Func<bool> tryPlayHealthHit)
         {
-            EventCenter.Publish(PlayerEvents.DamageSettled, new PlayerDamageNotice(this, hitId, damage));
+            bool handled = false;
+            if (damage.HealthLost > 0 && tryPlayHealthHit != null)
+            {
+                try { handled = tryPlayHealthHit(); }
+                catch (Exception error) { Debug.LogException(error, this); }
+            }
+            EventCenter.Publish(PlayerEvents.DamageSettled, new PlayerDamageNotice(this, hitId, damage, handled));
             if (DamageSettled == null) return;
             foreach (Action<PlayerDamageResult> listener in DamageSettled.GetInvocationList())
                 try { listener(damage); } catch (Exception error) { Debug.LogException(error, this); }

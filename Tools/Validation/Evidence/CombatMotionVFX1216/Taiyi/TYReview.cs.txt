@@ -1,0 +1,222 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.SealCombat.Enemies;
+using NarutoVR.SealCombat.TimeScale;
+using P=NarutoVR.SealCombat.Enemies.TaiyiBossPhase;
+using O=UnityEngine.Object;
+
+public static class TYReview {
+ static string root;
+ static readonly string[] states="Idle HitReact SlamAttack SweepAttack Charge Shoot StunEnter StunHold StunRecover ParalyzeEnter ParalyzeHold Death DeathFromParalyzed".Split(' ');
+ static string State(AnimatorStateInfo s)=>states.FirstOrDefault(x=>s.shortNameHash==Animator.StringToHash(x))??"-";
+ static void Check(bool b,string desc){if(!b)throw new Exception(desc);}
+ public static void Run(){
+  int failed=0;
+  try{
+   var xr=new List<XRDisplaySubsystem>();SubsystemManager.GetSubsystems(xr);Check(!xr.Any(x=>x.running),"XR active");
+   Debug.Log("[TY] XR running=0 Unity "+Application.unityVersion);
+   root=Path.GetFullPath("../"+File.ReadAllText("../version.txt").Trim());Directory.CreateDirectory(root);
+   try{Debug.Log(TaiyiBossChecks.ExecuteAll());}catch(Exception ex){Debug.LogError("[TY] checks "+ex);failed++;}
+   foreach(int hz in new[]{30,72,90}) Sample(hz);
+   Debug.Log("[TY] complete "+root);
+  }catch(Exception ex){Debug.LogError("[TY] "+ex);failed++;}
+  EditorApplication.Exit(failed);
+ }
+ public static void Evidence(){
+  var xr=new List<XRDisplaySubsystem>();SubsystemManager.GetSubsystems(xr);Check(!xr.Any(x=>x.running),"XR active");
+  Debug.Log("[TY] Evidence XR running=0");
+  root=Path.GetFullPath("../V6");
+  filming=true;
+  try{Sample(30);EditorApplication.Exit(0);}catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}
+ }
+ public static void Film(){
+  try{
+   var xr=new List<XRDisplaySubsystem>();SubsystemManager.GetSubsystems(xr);Check(!xr.Any(x=>x.running),"XR active");
+   Debug.Log("[TY] Film XR running=0 Unity "+Application.unityVersion);
+   foreach(var ver in new[]{"V8","V7","V6"}){
+    var area=Path.GetFullPath("..");
+    Check(new DirectoryInfo(".").Name=="Stage" && new DirectoryInfo(area).Name=="TYReview1216","isolated stage only");
+    EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+    root=Path.Combine(area,ver);
+    foreach(string f in new[]{"02_SlamAttack","03_SweepAttack"}){
+     var filename=Directory.GetFiles(TaiyiBossSetupBuilder.BossModelDir+"/Animations",f.Substring(0,2)+"_*.fbx").Single().Replace(Path.DirectorySeparatorChar,'/');
+     var src=Path.Combine(area,ver=="V8"?"V8/bake":ver=="V7"?"bake":"ref",f+".fbx");
+     File.Copy(src,filename,true);AssetDatabase.ImportAsset(filename,ImportAssetOptions.ForceUpdate|ImportAssetOptions.ForceSynchronousImport);
+     Check(File.ReadAllBytes(src).SequenceEqual(File.ReadAllBytes(filename)),"clip copy failed");
+    }
+    filming=true;Debug.Log(TaiyiBossChecks.ExecuteAll());Sample(30);if(ver=="V8"){Sample(72);Sample(90);}Debug.Log("[TY] Film "+ver+" complete");
+   }
+   EditorApplication.Exit(0);
+  }catch(Exception e){Debug.LogError("[TY] "+e);EditorApplication.Exit(1);}
+ }
+ static bool filming;
+ static void Sample(int hz){
+  var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+  var actor=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(TaiyiBossSetupBuilder.BossPrefabPath));
+  var boss=actor.GetComponent<TaiyiBossController>();
+  actor.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+  var target=new GameObject("Observer").transform;
+  target.position=Vector3.forward*8;
+  var anim=boss.animator;
+  var skin=actor.GetComponentInChildren<SkinnedMeshRenderer>();
+  skin.updateWhenOffscreen=true;skin.forceMatrixRecalculationPerRender=true;
+  var bones=skin.bones;
+  Transform B(string name)=>bones.Single(x=>x.name==name);
+  Transform J(string suffix)=>B("mixamorig:"+suffix);
+  var hip=J("Hips");var head=J("Head");var chest=J("Spine2");
+  var left=B("Taiyi_ScalePan_L");var right=B("Taiyi_ScalePan_R");
+  var feet=new[]{J("RightFoot"),J("LeftFoot"),J("RightToeBase"),J("LeftToeBase")};
+  var ends=new List<(Transform start,Transform mid,Transform end,Vector3 tip,Transform pan,Vector3 rim,float length)>();
+  foreach(var side in new[]{"L","R"}) for(int j=1;j<=5;j++){
+   var pan=side=="L"?left:right;var end=B($"Chain_{side}_{j}_3");
+   Vector3 tip=2*end.position-end.parent.position;
+   ends.Add((end.parent.parent,end.parent,end,end.InverseTransformPoint(tip),pan,pan.InverseTransformPoint(tip),Vector3.Distance(end.position,tip)*3));
+  }
+  var mesh=skin.sharedMesh;var weights=mesh.boneWeights;
+  var kinds=weights.Select(w=>bones[w.boneIndex0].name).ToArray();
+  int[] Select(Func<string,bool> test)=>Enumerable.Range(0,kinds.Length).Where(i=>test(kinds[i])).ToArray();
+  var pl=Select(x=>x==left.name);var pr=Select(x=>x==right.name);
+
+  var bind=mesh.bindposes;var vertices=mesh.vertices;var skinMatrices=new Matrix4x4[bones.Length];
+  Vector3 Skin(int i){
+   var w=weights[i];var v=vertices[i];
+   var p=skinMatrices[w.boneIndex0].MultiplyPoint3x4(v)*w.weight0;
+   if(w.weight1>0)p+=skinMatrices[w.boneIndex1].MultiplyPoint3x4(v)*w.weight1;
+   if(w.weight2>0)p+=skinMatrices[w.boneIndex2].MultiplyPoint3x4(v)*w.weight2;
+   if(w.weight3>0)p+=skinMatrices[w.boneIndex3].MultiplyPoint3x4(v)*w.weight3;
+   return p;
+  }
+  var tri=mesh.triangles;
+  var torso=Enumerable.Range(0,tri.Length/3).Where(t=>kinds[tri[t*3]].Contains("Spine")||kinds[tri[t*3]].Contains("Hips")||kinds[tri[t*3]].Contains("UpLeg")||kinds[tri[t*3]].EndsWith("Arm")).Select(t=>t*3).ToArray();
+  var pts=new Vector3[mesh.vertexCount];
+  var groups=torso.GroupBy(t=>kinds[tri[t]]).Select(g=>g.ToArray()).ToArray();
+  var ids=groups.Select(g=>g.SelectMany(t=>new[]{tri[t],tri[t+1],tri[t+2]}).Distinct().ToArray()).ToArray();
+  var boxes=new Bounds[groups.Length];
+  void BoundsUpdate(){
+   for(int j=0;j<groups.Length;j++){
+    var box=new Bounds(pts[ids[j][0]],Vector3.zero);
+    foreach(var i in ids[j])box.Encapsulate(pts[i]);
+    boxes[j]=box;
+   }
+  }
+  // Narrow phase on the actual skinned triangles. Chain centreline against trunk and limb shells.
+  bool Cross(Vector3 a, Vector3 b){
+   var d=b-a;var lo=Vector3.Min(a,b);var hi=Vector3.Max(a,b);
+   var line=new Bounds((a+b)*.5f,hi-lo); for(int group=0;group<groups.Length;group++)if(boxes[group].Intersects(line))foreach(int t in groups[group]){
+    var u=pts[tri[t]];var v=pts[tri[t+1]];var w=pts[tri[t+2]];
+    if(u.x<lo.x&&v.x<lo.x&&w.x<lo.x || u.x>hi.x&&v.x>hi.x&&w.x>hi.x ||
+       u.y<lo.y&&v.y<lo.y&&w.y<lo.y || u.y>hi.y&&v.y>hi.y&&w.y>hi.y ||
+       u.z<lo.z&&v.z<lo.z&&w.z<lo.z || u.z>hi.z&&v.z>hi.z&&w.z>hi.z)continue;
+    var e=v-u;var f=w-u;var p=Vector3.Cross(d,f);float det=Vector3.Dot(e,p);if(Mathf.Abs(det)<1e-9f)continue;
+    var s=a-u;float i=Vector3.Dot(s,p)/det;if(i<0||i>1)continue;var q=Vector3.Cross(s,e);float j=Vector3.Dot(d,q)/det;
+    if(j<0||i+j>1)continue;float r=Vector3.Dot(f,q)/det;if(r>=0&&r<=1)return true;
+   }return false;
+  }
+  float Grip(int id,string side){
+   var hand=(J(side+"HandIndex2").position+J(side+"HandThumb2").position)*.5f;
+   var p=ends[id];float Dist(Vector3 a,Vector3 b){var d=b-a;return Vector3.Distance(hand,a+Mathf.Clamp01(Vector3.Dot(hand-a,d)/d.sqrMagnitude)*d);}
+   return Mathf.Min(Dist(p.start.position,p.mid.position),Mathf.Min(Dist(p.mid.position,p.end.position),Dist(p.end.position,p.end.TransformPoint(p.tip))));
+  }
+  boss.EnsureInitialized();boss.RegisterToTimeManager();
+  anim.enabled=true;anim.cullingMode=AnimatorCullingMode.AlwaysAnimate;anim.speed=1;
+  var camera=new GameObject("Fixed eye").AddComponent<Camera>();camera.enabled=false;camera.transform.position=new Vector3(0,1.6f,8.5f);
+  camera.transform.LookAt(Vector3.up*2.35f);camera.fieldOfView=42;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.12f,.16f,.18f);
+  var rt=new RenderTexture(880,736,24,RenderTextureFormat.ARGB32);camera.targetTexture=rt;
+  var tex=new Texture2D(880,736,TextureFormat.RGB24,false);
+  var sun=new GameObject("Key").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=2;sun.transform.rotation=Quaternion.Euler(32,146,0);
+  RenderSettings.sun=sun;RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=new Color(.63f,.67f,.72f);
+  var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.transform.localScale=new Vector3(6,1,6);
+  var mat=new Material(Shader.Find("Universal Render Pipeline/Lit"));mat.color=new Color(.22f,.26f,.28f);ground.GetComponent<Renderer>().sharedMaterial=mat;
+  var hud=actor.transform.Find("Taiyi_BossHudCanvas");if(hud)hud.gameObject.SetActive(false);
+  if(filming){
+   const int layer=28;
+   camera.cullingMask=1<<layer;
+   skin.gameObject.layer=ground.layer=boss.chestCoreRenderer.gameObject.layer=layer;
+   foreach(var light in actor.GetComponentsInChildren<Light>(true))light.enabled=false;
+  }
+  var film=root+(filming?"/clean":"/capture");Directory.CreateDirectory(film);
+  void Shot(string id){
+   var path=film+"/"+id+".jpg";if(File.Exists(path))return;
+   if(filming)foreach(var l in O.FindObjectsByType<Light>(FindObjectsSortMode.None))if(l!=sun)l.enabled=false;var prev=RenderTexture.active;camera.Render();RenderTexture.active=rt;
+   tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply();RenderTexture.active=prev;File.WriteAllBytes(path,tex.EncodeToJPG(96));
+  }
+  if(hz==30)foreach(var clip in anim.runtimeAnimatorController.animationClips)Debug.Log($"[TY] clip {AssetDatabase.GetAssetPath(clip)} {clip.length:F5}s {clip.frameRate}Hz loop={clip.isLooping} curves={AnimationUtility.GetCurveBindings(clip).Length} root={clip.hasRootCurves}");
+  using var csv=new StreamWriter(root+(filming?"/film-":"/")+hz+".csv");
+  csv.WriteLine("path,f,phase,pf,state,next,norm,hip,head,chest,footL,footR,floor,left,right,chain,length,gripL,gripR,cross,panX,panY,panZ,release,waveGap,yaw,leftHand,rightHand");
+  float dt=1f/hz;int f=0,pf=0;P phase;string route="";
+  var initial=new Vector3[4];var seen=new HashSet<string>();
+  var flags=System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance;
+  bool Flag(string key)=>(bool)typeof(TaiyiBossController).GetField(key,flags).GetValue(boss);
+  void Reset(string path){
+   route=path;f=pf=0;target.position=Vector3.forward*8;
+   boss.ResetEncounter();actor.transform.rotation=Quaternion.identity;
+   foreach(var o in O.FindObjectsByType<TaiyiBossProjectile>(FindObjectsSortMode.None))O.DestroyImmediate(o.gameObject);
+   anim.Rebind();anim.Update(0);boss.StartEncounter(target);phase=boss.Phase;
+   for(int j=0;j<4;j++)initial[j]=feet[j].position;
+  }
+  phase=P.Dormant;
+  void Step(bool measure=true){
+   var old=phase;
+   if(phase==P.NormalSweep||phase==P.MechanicProjectile)foreach(var flying in O.FindObjectsByType<TaiyiBossProjectile>(FindObjectsSortMode.None))if(!flying.IsFinished&&flying.Owner==boss)flying.Advance(dt);
+   bool slam=Flag("slamImpactDelivered"),wave=Flag("sweepWaveLaunched"),shot=boss.ActiveMechanismProjectile;
+   TaiyiBossChecks.StepAnimatedBoss(boss,dt);phase=boss.Phase;pf=phase==old?pf+1:0;f++;
+   if(!measure)return;
+   string release=!slam&&Flag("slamImpactDelivered")?"slam":!wave&&Flag("sweepWaveLaunched")?"sweep":!shot&&boss.ActiveMechanismProjectile?"orb":"-";
+   var state=anim.GetCurrentAnimatorStateInfo(0);string cur=State(state),next=State(anim.GetNextAnimatorStateInfo(0));
+   seen.Add(cur);
+   for(int k=0;k<bones.Length;k++)skinMatrices[k]=bones[k].localToWorldMatrix*bind[k];
+   float floor=100;for(int i=0;i<pts.Length;i++){pts[i]=Skin(i);floor=Mathf.Min(floor,pts[i].y);}
+   float Low(int[] indices){float v=100;foreach(int i in indices)v=Mathf.Min(v,pts[i].y);return v;}
+   BoundsUpdate();float gap=0,len=0;int count=0;
+   foreach(var p in ends){
+    var tip=p.end.TransformPoint(p.tip);var a=p.start.position;var b=p.mid.position;var c=p.end.position;
+    gap=Mathf.Max(gap,Vector3.Distance(tip,p.pan.TransformPoint(p.rim)));
+    len=Mathf.Max(len,Mathf.Abs((a-b).magnitude+(b-c).magnitude+(c-tip).magnitude-p.length));
+    if(Cross(a,b)||Cross(b,c)||Cross(c,tip))count++;
+   }
+   float Drift(int j)=>Mathf.Max((feet[j].position-initial[j]).magnitude,(feet[j+2].position-initial[j+2]).magnitude);
+   var rp=right.position;float waveGap=-1;
+   if(release=="sweep"){
+    var w=O.FindObjectsByType<TaiyiBossProjectile>(FindObjectsSortMode.None).First(x=>x.Owner==boss&&x.Kind==TaiyiProjectileKind.SweepWave);
+    waveGap=Vector3.Distance(w.transform.position,rp);
+   }
+   if(release!="-")Debug.Log($"[TY] {hz} {release} pf={pf} gap={waveGap:F5} left={Low(pl):F5} right={rp:F4} muzzle={boss.projectileMuzzle.position:F4}");
+   csv.WriteLine(FormattableString.Invariant($"{route},{f},{phase},{pf},{cur},{next},{state.normalizedTime:F6},{hip.position.y:F6},{head.position.y:F6},{chest.position.y:F6},{Drift(0):F6},{Drift(1):F6},{floor:F6},{Low(pl):F6},{Low(pr):F6},{gap:F7},{len:F7},{Grip(0,"Right"):F6},{Grip(6,"Left"):F6},{count},{rp.x:F6},{rp.y:F6},{rp.z:F6},{release},{waveGap:F6},{actor.transform.eulerAngles.y:F5},{J("RightHand").position.y:F5},{J("LeftHand").position.y:F5}"));
+   if(hz==30){
+    if(route=="main"&&(phase==P.NormalSlam||phase==P.NormalSweep))Shot((phase==P.NormalSlam?"A01":"A02")+"-"+pf.ToString("D3"));
+    else if(((f%6==0||release!="-")&&pf<110&&route!="timeout")||(filming&&route=="timeout"&&f>=597&&f<=613))Shot(route+"-"+f.ToString("D4")+"-"+cur);
+   }
+  }
+  void Wait(P p,bool record){for(int i=0;i<hz*20&&boss.Phase!=p;i++)Step(record);Check(boss.Phase==p,"cannot reach "+p);}
+  void For(float t,bool record=true){for(int i=0;i<Mathf.RoundToInt(t*hz);i++)Step(record);}
+  void Hit(string id,float dmg){Check(boss.Entity.ReceiveHit(id,dmg,0,boss.chestWeakPointZone),"hit "+id);}
+  Reset("main");Hit("hit-a",1);For(.12f);Hit("hit-b",1);Wait(P.NormalSlam,true);For(.28f);Hit("in-windup",1);
+  var timer=boss.PhaseRemainingSeconds;var pos=left.position;object pause=new object();var tm=TimeManager.Instance;
+  tm.PushRequest(scene,pause,TimeScaleTargetMask.AllExceptPlayer,TimeScaleCategory.SystemPause,0f);
+  for(int j=0;j<20;j++)TaiyiBossChecks.StepAnimatedBoss(boss,dt);
+  Check(boss.PhaseRemainingSeconds==timer&&Vector3.Distance(pos,left.position)<.001f,"pause drift");tm.CancelRequest(pause);
+  Wait(P.MechanicProjectile,true);For(2.75f);
+  Reset("break");Wait(P.MechanicCharge,false);For(.55f,false);Hit("break",30);For(7.1f);
+  Reset("low");Wait(P.MechanicProjectile,false);For(.36f,false);Hit("interrupt",30);For(1.6f);
+  Check(!boss.ActiveMechanismProjectile&&boss.Phase==P.BreakStunned,"interrupt");
+  boss.TriggerGreatBalanceSuppression();For(3);Check(boss.ExecuteSealFinisher(target),"seal");For(3.3f);
+    if(filming&&hz==30){
+   Reset("kneel");Wait(P.MechanicCharge,false);Hit("interrupt-kneel",30);For(1.55f,false);Hit("fatal-kneel",10000);
+   For(3.2f);Check(State(anim.GetCurrentAnimatorStateInfo(0))=="DeathFromParalyzed","kneeling death");
+  }
+  Reset("stand");For(.25f);Hit("fatal",10000);For(3.3f);
+  Reset("timeout");boss.TriggerGreatBalanceSuppression();For(20.7f);Check(boss.Phase==P.NormalBreathe,"timeout");
+  Reset("sidestep");Wait(P.NormalSlam,false);target.position+=Vector3.right*4;var aim=actor.transform.rotation;For(2.45f,false);Check(Quaternion.Angle(aim,actor.transform.rotation)<.01f,"slam tracking");
+  Wait(P.NormalSweep,false);aim=actor.transform.rotation;target.position-=Vector3.right*8;For(2.45f,false);Check(Quaternion.Angle(aim,actor.transform.rotation)<.01f,"sweep tracking");
+  Debug.Log($"[TY] {hz} states={string.Join(",",seen)} pause resume sidestep interrupt timeout OK");
+  Check(states.All(seen.Contains),"state missing");
+  camera.targetTexture=null;rt.Release();O.DestroyImmediate(rt);O.DestroyImmediate(tex);O.DestroyImmediate(mat);boss.UnregisterFromTimeManager();
+ }
+}

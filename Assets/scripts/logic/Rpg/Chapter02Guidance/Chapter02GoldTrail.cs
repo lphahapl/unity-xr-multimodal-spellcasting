@@ -6,7 +6,7 @@ namespace NarutoVR.SealCombat.Rpg
     public sealed class Chapter02GoldTrail : MonoBehaviour, IQuestTrailSource
     {
         public enum Leg { Hidden, BridgeApproach, BridgeToAltar, AltarToA, AExitWest, AExitEast, AToHub,
-            HubToWorkshop, PickupTenon, DroppedTenon, ReturnTenon, HubToLeverB, BoardB }
+            HubToWorkshop, PickupTenon, DroppedTenon, ReturnTenon, HubToLeverB, BoardB, AltarToRubbing }
 
         public LinearRpgController player;
         public Chapter02BridgeEquipment bridge;
@@ -14,6 +14,7 @@ namespace NarutoVR.SealCombat.Rpg
         public Chapter02BasketBControl lever;
         public CombatRoomEncounter altar;
         public WorkshopTenonObjective workshop;
+        [InspectorName("上层祭坛主线摹本（可选）")] public GlyphRubbingInteractable altarRubbing;
         public QuestVisualHints[] legs;
         public Transform droppedFloor, droppedJoin;
         readonly RaycastHit[] hits = new RaycastHit[16];
@@ -53,6 +54,9 @@ namespace NarutoVR.SealCombat.Rpg
                         Leg.AExitWest : Leg.AExitEast;
                 }
                 if (!altar.IsComplete) return Leg.BridgeToAltar;
+                if (altarRubbing && !altarRubbing.IsTaken && legs != null && (int)Leg.AltarToRubbing < legs.Length &&
+                    legs[(int)Leg.AltarToRubbing] != null && legs[(int)Leg.AltarToRubbing].route)
+                    return Leg.AltarToRubbing;
                 return baskets.PlayerInA ? Leg.Hidden : Leg.AltarToA;
             }
             if (stage == workshop.stage)

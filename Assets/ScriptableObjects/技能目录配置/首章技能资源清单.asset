@@ -31,9 +31,6 @@ MonoBehaviour:
   - id: breath.stream
     cooldownGroup: breath.stream
     address: skills/breath.stream
-  - id: shield.left
-    cooldownGroup: shield
-    address: skills/shield.left
   matching:
     historySeconds: 10
     capacity: 1000

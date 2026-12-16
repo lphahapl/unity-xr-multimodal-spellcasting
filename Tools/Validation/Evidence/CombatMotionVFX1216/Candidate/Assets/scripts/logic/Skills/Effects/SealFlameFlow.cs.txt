@@ -1,0 +1,174 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace NarutoVR.SealCombat
+{
+    // 以 +Z 为喷流方向。外焰沿真实三维曲面缠绕，双眼共用一张网格，不使用面向相机的贴片。
+    internal sealed class SealFlameFlow : MonoBehaviour
+    {
+        static readonly int Flow = Shader.PropertyToID("_Flow");
+        static readonly int Release = Shader.PropertyToID("_Release");
+        const float AfterglowSeconds = .34f;
+        static Mesh ribbons;
+        static Material material;
+        MeshRenderer surface;
+        MaterialPropertyBlock block;
+        float age, reach, contact, pulse, releaseAge;
+        bool jet, confirmed, detached;
+        ParticleSystem[] layers;
+        // 粒子修剪只在主线程串行执行，按活跃粒子峰值复用一份缓冲区。
+        static ParticleSystem.Particle[] scratch;
+        int targetId;
+
+        internal static SealFlameFlow Attach(GameObject owner, bool sustained, float range)
+        {
+            if (!material) material = Resources.Load<Material>("SealFlameFlow");
+            if (!material) return null;
+            if (!ribbons) ribbons = BuildRibbons();
+            var child = new GameObject(sustained ? "龙火·回旋焰脊" : "飞炎·流火外壳");
+            child.layer = owner.layer;
+            child.transform.SetParent(owner.transform, false);
+            // 两个原特效的缩放不同，新增焰层统一按米计算。
+            child.transform.localScale = Vector3.one / Mathf.Max(0.001f, Mathf.Abs(owner.transform.localScale.x));
+            child.AddComponent<MeshFilter>().sharedMesh = ribbons;
+            var mesh = child.AddComponent<MeshRenderer>();
+            mesh.sharedMaterial = material;
+            mesh.shadowCastingMode = ShadowCastingMode.Off;
+            mesh.receiveShadows = false;
+            mesh.lightProbeUsage = LightProbeUsage.Off;
+            mesh.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            mesh.localBounds = sustained ? new Bounds(Vector3.forward * (range * .5f), new Vector3(1, 1, range + .4f))
+                                         : new Bounds(Vector3.back * .26f, new Vector3(1.2f, 1.2f, 1.6f));
+            var effect = child.AddComponent<SealFlameFlow>();
+            effect.surface = mesh;
+            effect.block = new MaterialPropertyBlock();
+            effect.jet = sustained;
+            effect.reach = range;
+            effect.contact = range;
+            if (sustained) effect.layers = owner.GetComponentsInChildren<ParticleSystem>(true);
+            effect.Sample(0f);
+            return effect;
+        }
+
+        void OnEnable()
+        {
+            pulse = age = releaseAge = 0f;
+            confirmed = false;
+            targetId = 0;
+            contact = reach;
+            if (surface) Sample(0f);
+        }
+
+        // 最近表面每帧更新。只在这个目标第一次实际接受伤害时点亮焰冠。
+        internal void SetSurface(float distance, bool confirmedHit, int id = 1)
+        {
+            contact = Mathf.Clamp(distance, 0f, reach);
+            if (id != targetId || id == 0)
+            {
+                targetId = id;
+                confirmed = false;
+                pulse = 0f;
+            }
+            if (confirmed || !confirmedHit || id == 0 || contact < .28f) return;
+            confirmed = true;
+            pulse = 1f;
+        }
+
+        void LateUpdate()
+        {
+            if (jet) StepJet(Time.deltaTime);
+        }
+
+        // 只留下独立的曲面，没有发射器、触发器或技能脚本。原喷口可在移近后继续喷射。
+        internal SealFlameFlow ReleaseJet()
+        {
+            if (!jet || detached || !confirmed || !isActiveAndEnabled) return null;
+            var tail = Instantiate(this, transform.position, transform.rotation);
+            tail.name = "龙火·落点余焰";
+            tail.transform.localScale = transform.lossyScale;
+            tail.surface = tail.GetComponent<MeshRenderer>();
+            tail.block = new MaterialPropertyBlock();
+            tail.jet = tail.detached = tail.confirmed = true;
+            tail.reach = reach;
+            tail.contact = contact;
+            tail.pulse = Mathf.Min(pulse, .48f);
+            tail.Sample(age);
+            confirmed = false;
+            pulse = 0f;
+            return tail;
+        }
+
+        internal void StepJet(float dt)
+        {
+            if (detached)
+            {
+                releaseAge += dt;
+                if (releaseAge >= AfterglowSeconds)
+                {
+                    SkillController.FreePrepared(gameObject);
+                    return;
+                }
+            }
+            else if (contact < reach)
+            {
+                // 龙火四层使用世界空间模拟。删除已经穿过最近表面的粒子中心。
+                Vector3 forward = transform.forward;
+                Vector3 end = transform.position + contact * forward;
+                foreach (var layer in layers)
+                {
+                    if (!layer || layer.main.simulationSpace != ParticleSystemSimulationSpace.World) continue;
+                    int live = layer.particleCount;
+                    if (live == 0) continue;
+                    if (scratch == null || scratch.Length < live)
+                        scratch = new ParticleSystem.Particle[Mathf.NextPowerOfTwo(Mathf.Max(64, live))];
+                    int count = layer.GetParticles(scratch);
+                    bool changed = false;
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (Vector3.Dot(scratch[i].position - end, forward) <= 0f) continue;
+                        scratch[i].remainingLifetime = -1f;
+                        changed = true;
+                    }
+                    if (changed) layer.SetParticles(scratch, count);
+                }
+            }
+            pulse = Mathf.MoveTowards(pulse, confirmed ? .48f : 0f, dt * 3.6f);
+            Sample(age + dt);
+        }
+
+        internal void Sample(float seconds)
+        {
+            age = seconds;
+            block.SetVector(Flow, new Vector4(age, jet ? reach : 0f, contact, pulse));
+            if (jet) block.SetFloat(Release, detached ? Mathf.Max(.001f,releaseAge / AfterglowSeconds) : 0f);
+            surface.SetPropertyBlock(block);
+        }
+
+        static Mesh BuildRibbons()
+        {
+            // 5 条旋焰、3 股细丝、12 道飞星。每次施术只增加一个渲染器。
+            const int count = 20, segments = 8 * 36 + 12 * 2;
+            var points = new Vector3[(segments + count) * 2];
+            var indices = new int[segments * 6];
+            int v = 0, k = 0;
+            for (int strip = 0; strip < count; ++strip)
+            {
+                int steps = strip < 8 ? 36 : 2;
+                for (int t = 0; t <= steps; ++t)
+                {
+                    points[v++] = new Vector3((float)t / steps, -1, strip);
+                    points[v++] = new Vector3((float)t / steps,  1, strip);
+                    if (t == 0) continue;
+                    indices[k++] = v-4; indices[k++] = v-3; indices[k++] = v-2;
+                    indices[k++] = v-2; indices[k++] = v-3; indices[k++] = v-1;
+                }
+            }
+            var mesh = new Mesh { name = "术火·共享曲面", hideFlags = HideFlags.HideAndDontSave };
+            mesh.vertices = points;
+            mesh.triangles = indices;
+            mesh.bounds = new Bounds(Vector3.forward * .5f, Vector3.one * 4f);
+            mesh.UploadMeshData(true);
+            return mesh;
+        }
+    }
+}

@@ -8,7 +8,7 @@ namespace NarutoVR.SealCombat.Rpg
 {
     /// <summary>场景局部遭遇。区域只读取玩家地面代表点；敌人退出暂停，检查点恢复才重新生成。</summary>
     [DefaultExecutionOrder(-100), DisallowMultipleComponent]
-    public sealed partial class CombatRoomEncounter : MonoBehaviour
+    public sealed partial class CombatRoomEncounter : ChapterFlowObject
     {
         [Header("一、房间接线")]
         [InspectorName("玩家流程控制器")] public LinearRpgController rpg;
@@ -42,7 +42,8 @@ namespace NarutoVR.SealCombat.Rpg
         bool captured, started, complete, inside, pausedEnemies = true, resetting, ticking;
         int revision;
         bool completedInRestoredCheckpoint;
-        bool HasSavedClear => clearedFlowNode && rpg && rpg.IsFlowDone(clearedFlowNode);
+        FlowNodeSO ClearNode => clearedFlowNode ? clearedFlowNode : completionFlowNode;
+        bool HasSavedClear => ClearNode && rpg && rpg.IsFlowDone(ClearNode);
 
         void Awake() => EnsureSetup();
         void OnEnable()
@@ -118,6 +119,7 @@ namespace NarutoVR.SealCombat.Rpg
 
         bool EnsureSetup()
         {
+            if (!rpg && defaultPlayer) rpg = ResolveFlowPlayer();
             if (subscribed && (subscribed != rpg || !area || !subscribed.roomControlsEncounter))
             {
                 CancelPendingSpawns();
@@ -219,15 +221,14 @@ namespace NarutoVR.SealCombat.Rpg
             complete = true; inside = false; pausedEnemies = true;
             rpg.RequestEncounterCombat(this, false);
             status = "房间敌人已全部击败";
-            if (clearedFlowNode && rpg)
-                rpg.MarkFlowCompleted(clearedFlowNode);
-            WorldTriggerEvents.Publish(this, WorldTriggerVerbs.Cleared, clearedFlowNode ? clearedFlowNode.EffectiveId : null);
+            CommitFlowNotification(rpg, ClearNode, WorldTriggerVerbs.Cleared, publishEvenWithoutNode: true);
             Cleared?.Invoke();
             if (complete) CompletionChanged?.Invoke();
         }
 
         bool ContainsFloor(Vector3 world, bool wasInside)
         {
+            if (!CanTriggerFlow(rpg, out _)) return false;
             if (entryPrerequisite && rpg.Model?.Chapter.IsComplete(entryPrerequisite.stageId) != true) return false;
             if (!float.IsFinite(world.x) || !float.IsFinite(world.y) || !float.IsFinite(world.z)) return false;
             Vector3 local = area.transform.InverseTransformPoint(world) - area.center;
@@ -267,8 +268,8 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>将单次遭遇标记为已收口并回收/停用房间敌人，防止后续重入再次刷怪或唤醒。</summary>
         public void CloseAsOneShotCleared()
         {
-            if (clearedFlowNode && rpg)
-                rpg.MarkFlowCompleted(clearedFlowNode);
+            // 外部强制收口只补写进度，不能重复触发清场奖励。
+            CommitFlowNotification(rpg, ClearNode, publishEvent: false);
             ResetEncounter(cleared: true);
             if (!complete)
             {

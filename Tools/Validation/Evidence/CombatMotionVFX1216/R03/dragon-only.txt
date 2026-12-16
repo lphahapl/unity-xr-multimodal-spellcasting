@@ -1,0 +1,18 @@
+Unity 6000.3.10f1 / dragononly.log / SHA256 e7c471aca73ff6883e24b62233572b7ed1951e09f0a379d5ad06e868f6c24180
+R1_XR=0
+R1_START tests
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+ENEMY_MOTION_PASS checks=23
+PLAYER_VFX_PASS 20
+R1_PASS tests
+R1_START play
+JET_XR_RUNNING=0 playing=False
+ROLL_LIGHT_PASS eye=False flash=1.318135 calibratedRise=true contactOnly=true tailLightOff=true
+JET_PROOF_PASS EditMode 90x30fps 1.5m contact=12 confirmations=8 release=60 tailFrames=10 lastTail=69 layers=4 XR=0 path=D:\UnityProjects\NarutoVR-PICO\Library\PicoRelease1213\Snapshot\Library\Taiyi1216\JetProof
+PLAYER_VFX_PASS 20
+JET_XR_RUNNING=0 playing=True
+JET_ROUTE_PASS release=seal first=(0.02, 2.10, 1.14, 0.96) steady=(0.23, 2.10, 1.14, 0.48) blocked=(0.24, 2.10, 0.38, 0.00)
+JET_ROUTE_PASS release=distance first=(0.02, 2.10, 1.14, 0.96) steady=(0.23, 2.10, 1.14, 0.48) blocked=(0.24, 2.10, 0.38, 0.00)
+JET_END_PASS depleted=tail, cleared=none
+FEIYAN_IMPACT_PASS angled-wall+decal, pooled training damage x1 + lease returned, enemy trigger overlap x1, timeout/cancel x0
+BREATH_PLAY_PASS 认印后变形、迟到口令、分手作废、SO 起手和停喷边界、口令等手、曲指关节与掌心印顶、单手换点滞回与重选、近等高印顶混合、指尖遮挡、仅腕暂停与恢复、嘴后拒发、移动与转头、阻挡、松印、距离、耗尽、持续冷却、检查点、独立飞行

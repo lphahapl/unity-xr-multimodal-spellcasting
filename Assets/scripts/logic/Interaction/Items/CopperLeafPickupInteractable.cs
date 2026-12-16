@@ -266,15 +266,12 @@ namespace NarutoVR.SealCombat.Rpg
                     if (inventory && !string.IsNullOrWhiteSpace(leafId) &&
                         inventory.GetState(leafId) == ProgressionItemState.Missing)
                         inventory.Collect(leafId);
-                    if (collectedFlowNode && rpg)
-                        rpg.MarkFlowCompleted(collectedFlowNode);
                 }
 
                 PlayCue(true);
                 Collected?.Invoke();
                 onCollected?.Invoke();
-                WorldTriggerEvents.Publish(this, WorldTriggerVerbs.Collected,
-                    collectedFlowNode ? collectedFlowNode.EffectiveId : null);
+                CommitFlowNotification(rpg, autoCommitInventoryAndSeat ? collectedFlowNode : null, WorldTriggerVerbs.Collected, publishEvenWithoutNode: true);
             }
             return true;
         }
@@ -286,14 +283,11 @@ namespace NarutoVR.SealCombat.Rpg
             IsSeated = true;
             DropTracking();
             PoseLeaf(slot.transform);
-            if (seatedFlowNode && rpg)
-                rpg.MarkFlowCompleted(seatedFlowNode);
 
             PlayCue(true);
             Seated?.Invoke(item);
             onSeated?.Invoke(item);
-            WorldTriggerEvents.Publish(this, WorldTriggerVerbs.Seated,
-                seatedFlowNode ? seatedFlowNode.EffectiveId : null);
+            CommitFlowNotification(rpg, seatedFlowNode, WorldTriggerVerbs.Seated, publishEvenWithoutNode: true);
         }
 
         /// <summary>推进持叶拖拽、转身丢追停靠、槽口接触探测与松手入匣。</summary>

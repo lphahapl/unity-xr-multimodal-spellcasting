@@ -5,7 +5,8 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
         [NoScaleOffset] _FireAtlas ("Dragon breath flame atlas (2x2)", 2D) = "white" {}
         [NoScaleOffset] _HeatRamp ("Dragon breath temperature ramp", 2D) = "white" {}
         [NoScaleOffset] _FlowNoise ("Turbulence", 2D) = "gray" {}
-        [HideInInspector] _FlameShape ("Age, radius, tail length", Vector) = (.62,.45,.92,0)
+        [HideInInspector] _FlameShape ("Age, radius, tail length, cooling", Vector) = (.62,.45,.92,0)
+        [HideInInspector] _Coast ("Phase brake (s), remaining flight (m)", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -28,6 +29,7 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
             TEXTURE2D(_FlowNoise); SAMPLER(sampler_FlowNoise);
             CBUFFER_START(UnityPerMaterial)
                 float4 _FlameShape;
+                float4 _Coast;
             CBUFFER_END
             struct Attributes
             {
@@ -39,7 +41,7 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
             {
                 float4 positionCS : SV_POSITION;
                 float4 uvCell : TEXCOORD0;
-                float2 rollingField : TEXCOORD2;
+                float3 rollingField : TEXCOORD2; // xy: 卷动，z: 沿飞行方向离终点的距离
                 half4 flame : TEXCOORD1; // layer, fuel, density, variation
                 UNITY_VERTEX_OUTPUT_STEREO
             };
@@ -52,7 +54,7 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
                 float layer = v.patch.x, phase = v.patch.y, bearing = v.patch.z, variation = v.patch.w;
                 float age = _FlameShape.x, r = _FlameShape.y, tail = _FlameShape.z;
                 float speed = layer > 1.5 ? 1.35 + .52 * variation : .92 + .39 * variation;
-                float u = frac(phase + age * speed);
+                float u = frac(phase + (age - _Coast.x) * speed);
                 float angle = 6.28318*bearing + u*(.68+.43*variation);
                 float2 side = float2(cos(angle),sin(angle));
                 float3 center;
@@ -107,10 +109,46 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
                     density = .87 * life * trailOn;
                 }
 
-                float3 centerWS = TransformObjectToWorld(center);
                 float3 right = UNITY_MATRIX_I_V._m00_m10_m20;
                 float3 up = UNITY_MATRIX_I_V._m01_m11_m21;
                 float3 forward = TransformObjectToWorldDir(float3(0,0,1));
+                // 只收紧玩家在途的热核。抵达耗散段前过渡回原有的焰团分布。
+                float arc=_Coast.w;
+                float unfold=smoothstep(0.,1.40,_Coast.z);
+                if (arc>0.)
+                {
+                    float launch=lerp(.165,1.,unfold);
+                    center*=lerp(1.,launch,arc);
+                    size*=lerp(1.,launch,arc);
+                    lengthening*=lerp(1.,launch,arc);
+                    if (layer>.5 && layer<1.5)
+                    {
+                        center.xy*=1.-.19*arc;
+                        center.z*=1.-.27*arc;
+                        size*=1.-.21*arc;
+                        lengthening*=1.-.56*arc;
+                    }
+                }
+                float3 centerWS = TransformObjectToWorld(center);
+                UNITY_BRANCH if(_FlameShape.w>0.)
+                {
+                    // 每片从原来的位置向前分流，保留原幅宽。后沿先失温，前沿的热片晚熄。
+                    float c=_FlameShape.w;
+                    float advance=c*(1.46-.46*c);
+                    float hot=(layer>.5 && layer<1.5) ? 1. : 0.;
+                    float ember=layer>3.5 ? 1. : 0.;
+                    float wave,turn; sincos(angle+3.6*c,wave,turn);
+                    float3 radial=TransformObjectToWorldDir(float3(side,0));
+                    centerWS+=radial*(advance*(.050+.13*variation+.042*wave));
+                    centerWS+=forward*(advance*(.09+.20*variation+.15*hot+.045*turn));
+                    centerWS.y+=c*c*(.073+.15*variation)+advance*(.034+.049*wave);
+                    float end=lerp(.54+.23*variation-.17*u,.90+.10*variation-.13*u,hot);
+                    end=lerp(end,.73+.26*variation,ember);
+                    float spent=smoothstep(max(.01,end-.55),end,c);
+                    density*=(1.-spent)*(1.-(.49+.18*hot)*smoothstep(.03,.82,c));
+                    fuel*=1.-.67*c;
+                    lengthening+=size*advance*(.17+.40*variation);
+                }
                 float2 axis = float2(dot(forward,right),dot(forward,up));
                 float projected = length(axis);
                 float2 tangent = projected > .001 ? axis/projected : float2(1,0);
@@ -119,10 +157,17 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
                 float2 card = tangent * (v.corner.x*(size + lengthening*projected))
                             + crossAxis * (v.corner.y*size);
                 float3 world = centerWS + (card.x*right + card.y*up)*scale;
+                if(arc>0.)
+                {
+                    float behind=dot(world-TransformObjectToWorld(float3(0,0,0)),forward)+_Coast.z;
+                    density*=lerp(1.,smoothstep(-.077,.025,behind)*smoothstep(.14,.48,distance(world,GetCameraPositionWS())),arc);
+                }
                 o.positionCS = TransformWorldToHClip(world);
                 // A broad convection roll spans adjoining wisps rather than flashing independently on every card.
-                float3 gas = TransformWorldToObject(world) / max(r,.032);
-                o.rollingField = float2(dot(gas,float3(.55,.28,.48)), dot(gas,float3(-.24,.64,.31)));
+                float3 local = TransformWorldToObject(world);
+                float3 gas = local / max(r,.032);
+                o.rollingField.xy = float2(dot(gas,float3(.55,.28,.48)), dot(gas,float3(-.24,.64,.31)));
+                o.rollingField.z = _Coast.y - local.z*scale;
 
                 float spin = 0;
                 if (layer < 1.5) spin = bearing * 6.28318 + (variation - .44) * u * 1.9;
@@ -141,6 +186,8 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 uv = i.uvCell.xy;
                 half layer = i.flame.x, fuel = i.flame.y, density = i.flame.z;
+                // 先烧掉将越过射程的部分。软过渡不在终点切出一道截面。
+                if(_FlameShape.w>0.) density*=smoothstep(-.16,.32,i.rollingField.z);
                 if (layer > 3.5h)
                 {
                     half glow = saturate(1 - length(2*uv-1));
@@ -158,9 +205,14 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
                 float2 edge = saturate(min(uv,1-uv)*12);
                 half feather = 1-smoothstep(.72,1,length(uv-.5)*2);
                 half mask = flame * edge.x*edge.y * feather;
+                UNITY_BRANCH if(_FlameShape.w>0.)
+                {
+                    half holes=smoothstep(.12,.84,_FlameShape.w);
+                    mask*=smoothstep(holes*.40h,holes*.40h+.17h,large+.56h*fine+.16h*mask+.17h*(1.-holes));
+                }
                 half filaments = saturate(.46 + 1.8*large + .95*fine);
                 half a = saturate(mask * filaments * density * 1.45);
-                half convection = SAMPLE_TEXTURE2D(_FlowNoise,sampler_FlowNoise, i.rollingField*.64+float2(-.24,.31)*time).r;
+                half convection = SAMPLE_TEXTURE2D(_FlowNoise,sampler_FlowNoise, i.rollingField.xy*.64+float2(-.24,.31)*time).r;
                 half roll = .5h+.5h*sin(i.rollingField.y*6.8 + i.rollingField.x*2.2 + convection*8.3 - 5.1*time);
                 half heat = saturate(.19 + .40*fuel + .27*mask + .24*convection + .16*roll);
                 half3 color = SAMPLE_TEXTURE2D(_HeatRamp,sampler_HeatRamp,float2(lerp(.85,.055,heat),.5)).rgb;
@@ -171,6 +223,14 @@ Shader "NarutoVR/Feiyan/Rolling Fireball"
                     color *= half3(1.12,.72,.40) * (.82 + .77*heat*heat);
                     half headLight = layer < 1.5h ? smoothstep(.74h, .98h, heat) * mask : 0;
                     color = lerp(color, half3(1.52, 1.13, .62), headLight * .68h);
+                    if(layer<1.5h && _Coast.w>0)
+                    {
+                        half lava=saturate(heat*.89h+roll*.31h+large*.27h-.22h);
+                        half3 c=lerp(half3(.34,.008,.001),half3(2.06,.17,.009),smoothstep(.28h,.72h,lava));
+                        c=lerp(c,half3(2.75,1.68,.65),smoothstep(.74h,.99h,lava));
+                        color=lerp(color,c,_Coast.w);
+                    }
+                    color.gb *= 1.-half2(.65,.84)*smoothstep(.29,.91,_FlameShape.w);
                 }
                 return half4(color*a, a);
             }

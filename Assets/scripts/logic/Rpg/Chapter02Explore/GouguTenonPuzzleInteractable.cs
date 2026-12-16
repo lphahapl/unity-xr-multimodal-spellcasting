@@ -3,6 +3,7 @@ using NarutoVR.Audio;
 using NarutoVR.SealCombat.Events;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Rendering;
 
 namespace NarutoVR.SealCombat.Rpg
 {
@@ -73,6 +74,7 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("状态指示渲染器（可选）")] public Renderer statusRenderer;
         [InspectorName("未解锁指示材质（可选）")] public Material lockedIndicatorMat;
         [InspectorName("对位解锁指示材质（可选）")] public Material alignedIndicatorMat;
+        [InspectorName("台面刻度读数视图（可选）")] public GouguScaleRulerView scaleRulerView;
         [InspectorName("解谜音效配置（可选）")] public InteractableAudioProfile audioProfile;
         [InspectorName("滑榫对位解锁提示音（可选）")] public AudioClip tenonUnlockClip;
         [InspectorName("反馈声源（可选）")] public AudioSource feedbackAudioSource;
@@ -127,6 +129,8 @@ namespace NarutoVR.SealCombat.Rpg
         public float KnobDegrees => knobDegrees;
         public int AudioPlayCount => audioCuePlayer.PlayCount;
         public AudioClip LastPlayedClip => audioCuePlayer.LastPlayedClip;
+        public bool RayVisible => rayLine && rayLine.enabled;
+        public string HoveredTargetName => hoveredTarget == PuzzleGrip.None ? null : hoveredTarget.ToString();
 
         readonly InteractionAudioCuePlayer audioCuePlayer = new();
 
@@ -164,6 +168,12 @@ namespace NarutoVR.SealCombat.Rpg
         Vector3 lidRestLocalPos;
         Quaternion lidRestLocalRot = Quaternion.identity;
         float lidOpenProgress;
+
+        LineRenderer rayLine;
+        Material rayMaterial;
+        PuzzleGrip hoveredTarget;
+        Renderer highlightedRenderer;
+        MaterialPropertyBlock highlightBlock;
 
         int SafeMaxTick => Mathf.Max(1, maxTick);
         float GouCurrentLocalX => Mathf.Lerp(gouRestLocalX, gouTargetLocalX, gouNorm);
@@ -231,6 +241,13 @@ namespace NarutoVR.SealCombat.Rpg
         protected virtual void OnDestroy()
         {
             UnsubscribeRpgEvents();
+            HideVisualRayAndHighlight();
+            if (rayMaterial)
+            {
+                if (Application.isPlaying) Destroy(rayMaterial);
+                else DestroyImmediate(rayMaterial);
+                rayMaterial = null;
+            }
             audioCuePlayer.Dispose();
         }
 
@@ -301,6 +318,7 @@ namespace NarutoVR.SealCombat.Rpg
             ApplyKnobPose();
             ApplyLidPose();
             UpdateStatusIndicator();
+            scaleRulerView?.SyncFromPuzzle(this);
             lastUnlockedCueState = IsKnobUnlocked;
 
             StateRestored?.Invoke(IsSolved);
@@ -432,6 +450,9 @@ namespace NarutoVR.SealCombat.Rpg
                 bool rightStarted = TryConsumeIdleGrab(rightHand, rightValid, rightTip, isLeft: false, ref rightChannel);
                 if (!rightStarted)
                     TryConsumeIdleGrab(leftHand, leftValid, leftTip, isLeft: true, ref leftChannel);
+
+                if (grip == PuzzleGrip.None)
+                    UpdateIdleVisualRay(rightHand, rightValid, rightTip, leftHand, leftValid, leftTip);
             }
             else
             {
@@ -448,6 +469,7 @@ namespace NarutoVR.SealCombat.Rpg
             }
 
             CheckAlignment(deltaTime);
+            scaleRulerView?.SyncFromPuzzle(this);
         }
 
         void ResetHandChannels()
@@ -612,6 +634,10 @@ namespace NarutoVR.SealCombat.Rpg
             }
 
             Vector3 controlPoint = heldByRay && TryIntersectActivePlane(hand, grip, out Vector3 rayPt) ? rayPt : tip;
+            if (heldByRay)
+                ShowVisualRay(ResolveRayOrigin(hand), controlPoint, grip, holding: true);
+            else
+                UpdateTargetHighlight(grip, holding: true, lockedKnob: false);
 
             if (reconfirmGrip)
             {
@@ -835,9 +861,6 @@ namespace NarutoVR.SealCombat.Rpg
             UpdateStatusIndicator();
             EnsureLidPoseCaptured();
 
-            if (solvedFlowNode && rpg)
-                rpg.MarkFlowCompleted(solvedFlowNode);
-
             bool audioHandled = audioProfile &&
                 audioCuePlayer.PlayFromProfile(audioProfile, true, feedbackAudioSource, transform);
             if (publishInteractionFeedback && rpg)
@@ -845,16 +868,18 @@ namespace NarutoVR.SealCombat.Rpg
 
             Solved?.Invoke();
             onSolved?.Invoke();
-            WorldTriggerEvents.Publish(this, WorldTriggerVerbs.Solved,
-                solvedFlowNode ? solvedFlowNode.EffectiveId : null);
+            CommitFlowNotification(rpg, solvedFlowNode, WorldTriggerVerbs.Solved, publishEvenWithoutNode: true);
         }
 
         void UpdateStatusIndicator()
         {
-            if (!statusRenderer) return;
-            Material targetMat = (IsKnobUnlocked || IsSolved) ? alignedIndicatorMat : lockedIndicatorMat;
-            if (targetMat && statusRenderer.sharedMaterial != targetMat)
-                statusRenderer.sharedMaterial = targetMat;
+            if (statusRenderer)
+            {
+                Material targetMat = (IsKnobUnlocked || IsSolved) ? alignedIndicatorMat : lockedIndicatorMat;
+                if (targetMat && statusRenderer.sharedMaterial != targetMat)
+                    statusRenderer.sharedMaterial = targetMat;
+            }
+            scaleRulerView?.SyncFromPuzzle(this);
         }
 
         void NotifyUnlockStateTransition()
@@ -1271,6 +1296,7 @@ namespace NarutoVR.SealCombat.Rpg
             heldByRay = false;
             hasLastGripYaw = false;
             reconfirmGrip = false;
+            HideVisualRayAndHighlight();
         }
 
         void DropTracking()
@@ -1278,6 +1304,115 @@ namespace NarutoVR.SealCombat.Rpg
             ReleaseGrip();
             ResetHandChannels();
             trackingLostAt = double.NaN;
+            HideVisualRayAndHighlight();
+        }
+
+        static readonly Color RayHoverColor = new Color(1.0f, 0.81f, 0.43f, 1f);
+        static readonly Color RayActiveColor = new Color(0.49f, 0.93f, 1.0f, 1f);
+        static readonly Color RayLockedColor = new Color(0.88f, 0.44f, 0.35f, 1f);
+
+        static Vector3 ResolveRayOrigin(in PlayerHandObservation hand)
+        {
+            if (hand.rayValid && PlayerHandObservation.Finite(hand.rayOrigin)) return hand.rayOrigin;
+            if (PlayerHandObservation.Finite(hand.rightWrist)) return hand.rightWrist;
+            return hand.rightTip;
+        }
+
+        void UpdateIdleVisualRay(
+            in PlayerHandObservation rightHand, bool rightValid, Vector3 rightTip,
+            in PlayerHandObservation leftHand, bool leftValid, Vector3 leftTip)
+        {
+            if (IsSolved || !IsUnlockActive || !enableRayTurn)
+            {
+                HideVisualRayAndHighlight();
+                return;
+            }
+
+            if (rightValid && !TryResolveGrabTarget(rightTip, out _) &&
+                TryResolveRayTarget(rightHand, out PuzzleGrip rHit, out Vector3 rPt))
+            {
+                ShowVisualRay(ResolveRayOrigin(rightHand), rPt, rHit, holding: false);
+                return;
+            }
+            if (leftValid && !TryResolveGrabTarget(leftTip, out _) &&
+                TryResolveRayTarget(leftHand, out PuzzleGrip lHit, out Vector3 lPt))
+            {
+                ShowVisualRay(ResolveRayOrigin(leftHand), lPt, lHit, holding: false);
+                return;
+            }
+            HideVisualRayAndHighlight();
+        }
+
+        void ShowVisualRay(Vector3 origin, Vector3 endPoint, PuzzleGrip target, bool holding)
+        {
+            bool lockedKnob = target == PuzzleGrip.Knob && !IsKnobUnlocked;
+            if (!rayLine)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+                if (shader)
+                {
+                    rayMaterial = new Material(shader) { name = "GouguWristRayMat" };
+                    var go = new GameObject("勾股机关 · 手腕交互射线");
+                    go.transform.SetParent(transform, false);
+                    rayLine = go.AddComponent<LineRenderer>();
+                    rayLine.useWorldSpace = true;
+                    rayLine.positionCount = 2;
+                    rayLine.shadowCastingMode = ShadowCastingMode.Off;
+                    rayLine.receiveShadows = false;
+                    rayLine.sharedMaterial = rayMaterial;
+                }
+            }
+            if (rayLine && rayMaterial)
+            {
+                Color rayColor = lockedKnob ? RayLockedColor : holding ? RayActiveColor : RayHoverColor;
+                rayMaterial.color = rayColor;
+                rayLine.startColor = rayColor;
+                rayLine.endColor = rayColor;
+                rayLine.widthMultiplier = holding ? 0.011f : 0.007f;
+                rayLine.SetPosition(0, origin);
+                rayLine.SetPosition(1, endPoint);
+                rayLine.enabled = true;
+            }
+            UpdateTargetHighlight(target, holding, lockedKnob);
+        }
+
+        void UpdateTargetHighlight(PuzzleGrip target, bool holding, bool lockedKnob)
+        {
+            hoveredTarget = target;
+            Transform root = target == PuzzleGrip.Gou ? gouTenon
+                : target == PuzzleGrip.Gu ? guTenon
+                : target == PuzzleGrip.Knob ? centerKnob
+                : null;
+            Renderer nextRenderer = root ? root.GetComponentInChildren<Renderer>(false) : null;
+            if (highlightedRenderer && highlightedRenderer != nextRenderer)
+            {
+                highlightedRenderer.SetPropertyBlock(null);
+                highlightedRenderer = null;
+            }
+            if (!nextRenderer) return;
+            highlightedRenderer = nextRenderer;
+            highlightBlock ??= new MaterialPropertyBlock();
+            highlightedRenderer.GetPropertyBlock(highlightBlock);
+            Material mat = highlightedRenderer.sharedMaterial;
+            Color baseCol = mat && mat.HasProperty("_BaseColor") ? mat.GetColor("_BaseColor")
+                : mat && mat.HasProperty("_Color") ? mat.GetColor("_Color") : Color.white;
+            Color tint = lockedKnob ? RayLockedColor : holding ? RayActiveColor : RayHoverColor;
+            Color mixed = Color.Lerp(baseCol, tint, holding ? 0.45f : 0.30f);
+            if (mat && mat.HasProperty("_BaseColor")) highlightBlock.SetColor("_BaseColor", mixed);
+            if (mat && mat.HasProperty("_Color")) highlightBlock.SetColor("_Color", mixed);
+            highlightBlock.SetColor("_EmissionColor", tint * (holding ? 0.45f : 0.25f));
+            highlightedRenderer.SetPropertyBlock(highlightBlock);
+        }
+
+        void HideVisualRayAndHighlight()
+        {
+            hoveredTarget = PuzzleGrip.None;
+            if (rayLine) rayLine.enabled = false;
+            if (highlightedRenderer)
+            {
+                highlightedRenderer.SetPropertyBlock(null);
+                highlightedRenderer = null;
+            }
         }
 
         void SubscribeRpgEvents()

@@ -5,7 +5,7 @@ namespace NarutoVR.SealCombat.Rpg
 {
     /// <summary>基于玩家脚底盒体区域检测的通用触发事件发射器，不直接依赖旁白系统。</summary>
     [RequireComponent(typeof(BoxCollider))]
-    public sealed class WorldAreaTriggerEmitter : MonoBehaviour
+    public sealed class WorldAreaTriggerEmitter : ChapterFlowObject
     {
         [Header("一、核心引用与区域")]
         [InspectorName("RPG 总控")] public LinearRpgController rpg;
@@ -59,11 +59,8 @@ namespace NarutoVR.SealCombat.Rpg
 
             nextAllowedTime = currentTime + Mathf.Max(0f, cooldownSeconds);
 
-            if (completedFlowNode && rpg)
-                rpg.MarkFlowCompleted(completedFlowNode);
-
             string resolvedVerb = string.IsNullOrWhiteSpace(verb) ? WorldTriggerVerbs.Entered : verb.Trim();
-            WorldTriggerEvents.Publish(this, resolvedVerb, completedFlowNode ? completedFlowNode.EffectiveId : null);
+            CommitFlowNotification(rpg, completedFlowNode, resolvedVerb, publishEvenWithoutNode: true);
             return true;
         }
     }

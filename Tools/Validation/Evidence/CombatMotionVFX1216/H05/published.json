@@ -1,0 +1,75 @@
+{
+  "id": "combat-h05",
+  "priorRevision": "ba0ee83a8aa168f6bfc176ee0036672d7a26d18d9acfaf16561f7d9d0baccb0a",
+  "revision": "39b8caf22987dbd5a257df816970af3734a976badc1cd76cdc0deb4d00f89ea2",
+  "approval": [
+    {
+      "id": "ef5bc8b1-f58c-47b3-a6b9-bef469e74966",
+      "created": 1797367406132,
+      "item": "H05",
+      "conceptVersion": "C02",
+      "art": "combat-1216/concept-16.png",
+      "part": "full",
+      "title": "护盾吸收",
+      "decision": "通过",
+      "text": "同意按此图制作本项。"
+    }
+  ],
+  "ver": {
+    "id": "r02",
+    "label": "R02 · 按来向承击",
+    "unityReview": true,
+    "created": 1797417489072,
+    "finalized": false,
+    "images": [
+      {
+        "id": "frame-0",
+        "caption": "外侧 · 弧纹沿球壳展开 · 第 23 帧",
+        "created": 1797417489072,
+        "file": "combat-h05-r02/ward023.jpg"
+      },
+      {
+        "id": "frame-1",
+        "caption": "左侧火核 · 盾内承击 · 第 95 帧",
+        "created": 1797417489072,
+        "file": "combat-h05-r02/ward095.jpg"
+      },
+      {
+        "id": "frame-2",
+        "caption": "左侧 · 波前退光 · 第 104 帧",
+        "created": 1797417489072,
+        "file": "combat-h05-r02/ward104.jpg"
+      },
+      {
+        "id": "frame-3",
+        "caption": "右侧火核 · 盾内承击 · 第 159 帧",
+        "created": 1797417489072,
+        "file": "combat-h05-r02/ward159.jpg"
+      },
+      {
+        "id": "frame-4",
+        "caption": "余光结束 · 第 188 帧",
+        "created": 1797417489072,
+        "file": "combat-h05-r02/ward188.jpg"
+      },
+      {
+        "id": "concept-source",
+        "file": "combat-1216/concept-16.png",
+        "created": 1797362493570,
+        "caption": "C02 · 已批的包身与承击方向"
+      }
+    ],
+    "notes": [],
+    "part": "full",
+    "look": "0.60 秒看外侧球面，3.00 秒看盾内左侧承击，5.13 秒看盾内右侧承击。注意波纹沿壳面外移，玩家转头不会把光带回正中。",
+    "limit": "隔离 Unity 半速。用两枚实际火核在 Play 里的入射方向重放，左侧事件换机位再看一次。场内太仪仅供观察视野，片中没有来弹实体。来向投到盾面，未改碰撞与弹反。",
+    "desc": "0.60 秒看外侧球面，3.00 秒看盾内左侧承击，5.13 秒看盾内右侧承击。注意波纹沿壳面外移，玩家转头不会把光带回正中。 隔离 Unity 半速。用两枚实际火核在 Play 里的入射方向重放，左侧事件换机位再看一次。场内太仪仅供观察视野，片中没有来弹实体。来向投到盾面，未改碰撞与弹反。",
+    "media": {
+      "kind": "video",
+      "file": "combat-h05-r02/ward.mp4"
+    },
+    "sourceConcept": "c02",
+    "fps": 30,
+    "frameCount": 204
+  }
+}

@@ -93,11 +93,16 @@ namespace NarutoVR.SealCombat
         public string BuildDebugDetails()
         {
             if (UsesNativeBackend)
-                return $"启动管理：{LauncherStatus}\n语音：{Status}\n运行模式：设备内离线KWS\n" +
+            {
+                string heard = nativeSource ? nativeSource.LastHeardText : "";
+                float score = nativeSource ? nativeSource.LastMatchScore : 0f;
+                return $"启动管理：{LauncherStatus}\n语音：{Status}\n运行模式：设备内流式ASR+模糊拼音\n" +
                     $"选中输入：{nativeDevice} | {nativeSampleRate} Hz\n音频流：{(HasServiceHeartbeat ? "采样持续更新" : "尚无样本或输入已过期")}\n" +
                     $"输入能量：RMS {nativeRms:F4} / Peak {nativePeak:F4} | 门槛0.012\n有声帧/总帧：{nativeVoicedFrames}/{nativeFrames}\n" +
+                    $"最近听写：{(string.IsNullOrEmpty(heard) ? "无" : heard)} | 模糊匹配分：{score:F2}\n" +
                     $"游戏已接收：{(string.IsNullOrEmpty(LastPhrase) ? "无" : LastPhrase)}\n词尾估计至接收：{LastLatencyMilliseconds:F1}ms\n" +
-                    "短语匹配度：KWS API不提供概率；能量不是匹配分数；采集时间为Unity环形缓冲估计";
+                    "采集时间为Unity环形缓冲估计";
+            }
             var p = audioTelemetry;
             string prefix = $"启动管理：{LauncherStatus}\n语音：{Status}\n运行模式：{mode ?? "尚未连接"}\n";
             if (p == null) return prefix + "输入遥测：尚未收到（旧服务需重启）\n短语匹配度：当前 KWS API 不提供概率";
@@ -175,6 +180,13 @@ namespace NarutoVR.SealCombat
             }
         }
         public bool AcceptsPhrase(string phrase)=>allowedPhrases.Contains(SkillPhrase.Normalize(phrase));
+
+        /// <summary>同步手印结印上下文先验词表，提升当前候选技能模糊拼音容错。</summary>
+        public void SetPriorityPhrases(IEnumerable<string> phrases)
+        {
+            if (UsesNativeBackend && nativeSource)
+                nativeSource.SetPriorityPhrases(phrases);
+        }
 
         /// <summary>与白名单同时提供当前目录的声学拼音；不会使用电脑上的旧JSON配置。</summary>
         public void ConfigureNativeCatalog(SkillCatalog catalog)

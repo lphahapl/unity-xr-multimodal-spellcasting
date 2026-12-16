@@ -6,6 +6,8 @@ Shader "NarutoVR/PlainWardShell"
         _BodyColor ("盾身", Color) = (.045,.42,.56,1)
         _EdgeColor ("边光", Color) = (.12,.87,.95,1)
         _Pulse ("施法与受击反馈", Range(0,1)) = 0
+        [ToggleUI] _LocalHit ("受击只亮局部", Float) = 0
+        [HideInInspector] _HitFocus ("响应法线与余量", Vector) = (0,0,0,0)
     }
     SubShader
     {
@@ -25,7 +27,8 @@ Shader "NarutoVR/PlainWardShell"
             TEXTURE2D(_RimTex); SAMPLER(sampler_RimTex);
             CBUFFER_START(UnityPerMaterial)
                 half4 _BodyColor, _EdgeColor;
-                half _Pulse;
+                half4 _HitFocus;
+                half _Pulse, _LocalHit;
             CBUFFER_END
             struct Attributes
             {
@@ -60,6 +63,16 @@ Shader "NarutoVR/PlainWardShell"
                 half facing = dot(n,GetWorldSpaceNormalizeViewDir(i.positionWS));
                 if ((facing > 0) == inside) discard;
                 half drift = .5h + .5h * sin(_Time.y * 2.1 + n.y * 3.2 + n.x * 1.7);
+                // A single small, expanding crest on the shell, with no extra draw or texture.
+                half crest = 0;
+                if (_HitFocus.w > 0)
+                {
+                    half t = 1 - _HitFocus.w;
+                    half r = .055h + t * (.26h - .095h * t);
+                    half chord2 = 2 * saturate(1 - dot(n, _HitFocus.xyz));
+                    half band = 1 - smoothstep(.001h, .002h + .083h * r, abs(chord2 - r * r));
+                    crest = band * _HitFocus.w;
+                }
                 if (inside)
                 {
                     // Keep the player's forward view clear. Motion reads mostly below eye level.
@@ -70,7 +83,7 @@ Shader "NarutoVR/PlainWardShell"
                     half sweep = (1 - smoothstep(.025h,.15h,abs(-ray.y - edgeHeight))) * _Pulse;
                     half sheen = .22h + .18h * low + .60h * sweep;
                     half alpha = .016h + low * (.09h + drift * .03h) + sweep * .34h;
-                    return half4(lerp(_BodyColor.rgb,_EdgeColor.rgb,sheen),alpha);
+                    return half4(lerp(_BodyColor.rgb,_EdgeColor.rgb,saturate(sheen + crest)),alpha + .52h * crest);
                 }
                 half nv = saturate(facing);
                 half2 xy = TransformWorldToViewDir(n).xy;
@@ -80,7 +93,7 @@ Shader "NarutoVR/PlainWardShell"
                 half feather = smoothstep(0,.32h,nv);
                 half sheen = saturate(rim * (.84h + .16h * drift) + _Pulse * .20h);
                 half alpha = (.048h + .035h * drift + rim * .86h + _Pulse * .11h) * feather;
-                return half4(lerp(_BodyColor.rgb,_EdgeColor.rgb,sheen),saturate(alpha));
+                return half4(lerp(_BodyColor.rgb,_EdgeColor.rgb,saturate(sheen + crest)),saturate(alpha + .65h * crest));
             }
             ENDHLSL
         }

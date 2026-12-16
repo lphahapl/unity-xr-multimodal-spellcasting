@@ -191,14 +191,16 @@ namespace NarutoVR.Editor
                 GameObject root = roots[i];
                 if (!root) continue;
 
-                foreach (var interactable in root.GetComponentsInChildren<InteractableBase>(true))
+                foreach (var flowObj in root.GetComponentsInChildren<ChapterFlowObject>(true))
                 {
-                    if (!interactable) continue;
-                    interactable.defaultPlayer = installed.Player;
-                    if (!interactable.registerWithHandPickup) continue;
-                    interactable.nearReach = Mathf.Max(interactable.nearReach,
-                        interactable is PlumbPendulumInteractable ? 0.40f : 0.32f);
-                    EnsureClearPickupAnchor(interactable);
+                    if (!flowObj) continue;
+                    flowObj.defaultPlayer = installed.Player;
+                    if (flowObj is InteractableBase interactable && interactable.registerWithHandPickup)
+                    {
+                        interactable.nearReach = Mathf.Max(interactable.nearReach,
+                            interactable is PlumbPendulumInteractable ? 0.40f : 0.32f);
+                        EnsureClearPickupAnchor(interactable);
+                    }
                 }
 
                 foreach (var scale in root.GetComponentsInChildren<LeverScaleBalanceController>(true))

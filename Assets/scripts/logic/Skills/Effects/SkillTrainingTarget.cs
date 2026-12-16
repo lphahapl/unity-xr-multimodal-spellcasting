@@ -1,9 +1,10 @@
+using NarutoVR.SealCombat.Rpg;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat
 {
-    /// <summary>可重置的有限生命靶子；每发只命中一次由投射物负责保证。</summary>
-    public sealed class SkillTrainingTarget : MonoBehaviour
+    /// <summary>可重置的有限生命靶子；继承 ChapterFlowObject 以支持按 FlowCondition 门控并写入 FlowNodeSO 推进章节流程。</summary>
+    public sealed class SkillTrainingTarget : ChapterFlowObject
     {
         [Header("一、训练靶生命与恢复")]
         [InspectorName("满额生命值"), Min(1)] public float health = 100;
@@ -13,6 +14,10 @@ namespace NarutoVR.SealCombat
         [InspectorName("命中颜色")] public Color hitColor = new(1f, 0.35f, 0.06f);
         [InspectorName("击破颜色")] public Color defeatedColor = new(0.18f, 0.18f, 0.18f);
         [InspectorName("命中闪烁时间（秒）"), Min(0)] public float flashSeconds = 0.18f;
+        [Header("三、流程触发时机")]
+        [InspectorName("仅击破时记录流程节点（默认命中即记录）")] public bool completeFlowOnDefeatOnly;
+
+        protected override string FlowTriggerVerb => "TargetHit";
 
         public float CurrentHealth { get; private set; }
         public int HitCount { get; private set; }
@@ -48,6 +53,8 @@ namespace NarutoVR.SealCombat
             flashUntil = now + Mathf.Max(0, flashSeconds);
             if (IsDefeated) restoreAt = resetAfterSeconds > 0 ? now + resetAfterSeconds : double.PositiveInfinity;
             ShowColor(IsDefeated ? defeatedColor : hitColor);
+            if (completionFlowNode && (!completeFlowOnDefeatOnly || IsDefeated))
+                ExecuteFlowTemplate(defaultPlayer, () => true, out _);
             return true;
         }
 

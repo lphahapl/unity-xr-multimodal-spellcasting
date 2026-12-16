@@ -147,6 +147,8 @@ namespace NarutoVR.SealCombat.Editor
                 "Chapter01_ThreeJinWhitebox.unity 必须装配并启用 ChapterToolBelt 与 ToolBeltInteraction");
             Assert(belt.interaction.reach >= 0.14f && belt.interaction.placementReach >= 0.075f,
                 $"ChapterToolBelt.interaction 抓放半径过小：reach={belt.interaction.reach:F3}, placementReach={belt.interaction.placementReach:F3}");
+            Assert(belt.interaction.beltOffset.z >= 0.02f && belt.interaction.beltOffset.z <= 0.08f,
+                $"ChapterToolBelt.interaction.beltOffset.z 应贴近腰部且不过度靠前（0.02..0.08m），当前={belt.interaction.beltOffset.z:F3}");
             foreach (string slotName in new[] { "PenSleeve", "SoftPouch", "FlatSleeve", "TallSleeve" })
             {
                 var slot = belt.interaction.slots != null
@@ -517,6 +519,80 @@ namespace NarutoVR.SealCombat.Editor
                 "PicoNewInteractionsTest.unity 缺少旁白调度器或字幕板");
             Assert(router && router.defaultScript && router.rules != null && router.rules.Count >= 4,
                 "PicoNewInteractionsTest.unity 缺少旁白路由器或规则");
+        }
+
+        [MenuItem("NarutoVR/检查/三进火球术永久学习（Play）")]
+        public static void VerifyFireballLearning()
+        {
+            if (!Application.isPlaying) throw new InvalidOperationException("请在 Play 模式下运行");
+            const BindingFlags hidden = BindingFlags.NonPublic | BindingFlags.Instance;
+            var origin = new Vector3(147, 70, 381);
+            var catalog = AssetDatabase.LoadAssetAtPath<SkillCatalog>(SkillConfigurationSetup.CatalogPath);
+            var shield = (ShieldEffectDefinition)catalog.skills.Single(s => s.skillId == "buff.zi").effectDefinition;
+            float capacity = shield.capacity;
+            var group = new GameObject("三进火球教学回归");
+            group.SetActive(false);
+            try
+            {
+                var playerAsset = AssetDatabase.LoadAssetAtPath<RpgPlayerDefinition>("Assets/ScriptableObjects/玩家定义配置/默认玩家.asset");
+                Assert(playerAsset, "缺少三进与二章的实际玩家定义");
+                using var f = new EnemyAttackChecks.RpgFixture(origin, playerAsset, "fireball");
+                var player = f.Controller;
+                var trial = group.AddComponent<ThreeJinZone0TrialController>();
+                trial.rpg = player;
+                SkillTrainingTarget Target(string name)
+                {
+                    var go = new GameObject(name);
+                    go.transform.SetParent(group.transform);
+                    go.transform.position = origin + Vector3.up * 3f;
+                    go.AddComponent<BoxCollider>().size = Vector3.one * .12f;
+                    return go.AddComponent<SkillTrainingTarget>();
+                }
+                trial.primaryTarget = Target("正靶");
+                trial.secondaryTarget = Target("侧靶");
+                group.SetActive(true);
+                var phase = typeof(ThreeJinZone0TrialController).GetField("phase", hidden);
+                var capture = typeof(LinearRpgController).GetMethod("CaptureSaveCandidate", hidden);
+                var entry = typeof(LinearRpgController).GetField("gateEntry", hidden);
+                var build = typeof(LinearRpgController).GetMethod("BuildGateCheckpoint", hidden);
+                var fresh = (RpgProgressData)capture.Invoke(player, null);
+                RpgProgressData Transfer()
+                {
+                    var current = (RpgProgressData)capture.Invoke(player, null);
+                    var ticket = Activator.CreateInstance(entry.FieldType, hidden, null,
+                        new object[] { "Chapter02_SuspendedPath_V3Whitebox", current, new List<Type>() }, null);
+                    entry.SetValue(player, ticket);
+                    try { return (RpgProgressData)build.Invoke(player, new object[] { fresh }); }
+                    finally { entry.SetValue(player, null); }
+                }
+                bool Learned() => player.IsSkillUnlocked("fireball");
+                Assert(player.IsSkillAvailable("fireball") && !Learned(), "初始试用不能视为永久解锁");
+                player.MarkFlowCompleted("threejin.zone0.primary_target_hit");
+                player.MarkFlowCompleted("threejin.zone0.secondary_target_hit");
+                Assert(player.RestoreCheckpoint() && !Learned() && !Transfer().unlockedSkillIds.Contains("fireball"),
+                    "仅有旧靶记录或跳过教学时不补发火球术");
+                phase.SetValue(trial, ThreeJinZone0Phase.Fire1);
+                typeof(SkillController).GetMethod("OnTargetHit", hidden).Invoke(f.Effects, new object[] { trial.primaryTarget });
+                Assert(!Learned(), "其他投射物命中不授予火球术");
+                phase.SetValue(trial, ThreeJinZone0Phase.Fire1);
+                typeof(SkillController).GetMethod("OnFireballTrainingHit", hidden).Invoke(f.Effects, new object[] { trial.secondaryTarget });
+                Assert(!Learned(), "错误靶位不能授予火球术");
+                f.Effects.WristPoseOverride = _ => new Pose(origin + Vector3.up * 1.4f + Vector3.forward * .5f, Quaternion.identity);
+                f.Effects.ThrowGripProvider = (_, _) => default;
+                Assert(player.DebugCast("fireball") && !Learned(), "只生成未命中不能授予火球术 " + player.Status);
+                trial.primaryTarget.transform.position = f.Effects.HeldThrowPosition;
+                Physics.SyncTransforms();
+                typeof(SkillController).GetMethod("Launch", hidden).Invoke(f.Effects, new object[] { Vector3.forward });
+                Assert(trial.primaryTarget.HitCount == 1 && Learned(), "真实火球命中教学靶应永久解锁 " + player.Status);
+                Assert(player.FlushPendingCheckpoint() && player.RestoreCheckpoint() && Learned(), "读回检查点应保留火球术");
+                int grants = player.Model.UnlockedSkillCount;
+                typeof(SkillController).GetMethod("OnFireballTrainingHit", hidden).Invoke(f.Effects, new object[] { trial.secondaryTarget });
+                Assert(player.Model.UnlockedSkillCount == grants, "命中第二靶不能重复发放");
+                var arriving = Transfer();
+                Assert(arriving.unlockedSkillIds.Count(id => id == "fireball") == 1, "传送不丢失或重复解锁火球术");
+                Debug.Log("[三进火球] 试用、旧档、其他投射物、错靶、成球、实靶、恢复和跨章合并通过");
+            }
+            finally { shield.capacity = capacity; Obj.DestroyImmediate(group); }
         }
 
         static List<(string lineId, string audioFile)> ReadCsvAudioEntries(string text)

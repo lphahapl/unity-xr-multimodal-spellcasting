@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Passage
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.GlyphTemplate
   symbolId: glyph.passage
-  displayName: "\u901A\u8DEF\u7B26"
+  displayName: "\u901A\u6E21\u7B26"
   effect: {fileID: 11400000, guid: 3dd454d7ed08c254eae98e7c8a405557, type: 2}
   threshold: 0.72
   examples:
@@ -31,6 +31,8 @@ MonoBehaviour:
     direction: "左下起，向上、向右、向下"
   - name: "内横"
     direction: "从左向右横画"
+  teachingSource: "断桥画符石案习得"
+  teachingUsageHint: "腰右取墨规笔，先画门框、抬离约两厘米再补内横，停稳成符。\n松笔回套后，以右食指依次点选此岸与对岸铜榫，握紧右拳即可架桥。"
   completionVfx: {fileID: 4524324242839856303, guid: 28e383ddf9dc3144db04ba0356168700, type: 3}
   completionSfx: {fileID: 8300000, guid: 1e37d24c40321c64ca16f71a579b7aff, type: 3}
   completionVolume: 0.6

@@ -1,12 +1,12 @@
 # 考工律度 · PICO 独立版（KaoGongLvDu_PICO）
 
-**Unity XR 多模态施法与沉浸交互原型：裸手骨骼识别 × 离线中文口令 × 先秦考工三进关卡（PICO OpenXR 独立一体机版）。**
+**先秦考工题材纯手势 VR 动作 RPG：全程零手柄 60 Hz 裸手骨骼追踪 × 端侧离线中文口令 × 东方机械机关解谜与巨型首领战（PICO OpenXR 独立一体机版）。**
 
-当前 PICO 主交付场景围绕先秦“山间校院”三进官署重制关卡展开：玩家从木构试炼室（Zone 0）苏醒，在申屠师傅的引导下学习准望匣腕饰、腕部射线移动与火球/飞炎/护盾/闪避，随后踏入一进、二进、三进庭院，体验悬锤、杠杆天平、同心合矩双盘解谜、流水齿轮、高台观景及东侧巡逻机偶战斗；第二章《断衡悬道》同步推进 V8.1 白盒拓展场景与【太仪·负衡偶】首领资产集成。[打开首章三进重制场景](Assets/Scene/Chapter01_ThreeJinWhitebox.unity) · [打开第二章 V8.1 白盒拓展](Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity) · [PICO 三进构建与验收指南](docs/guides/PICO_THREEJIN_BUILD_AND_TEST_ZH.md) · [三进白盒视觉说明](docs/visuals/20261202_ch01_threejin_whitebox/README.md) · [文档总索引](docs/README.md)
+当前 PICO 主交付覆盖全闭环三场景链路：**独立 VR 主菜单**（[MainMenu.unity](Assets/Scene/MainMenu.unity)）→ **首章《山间校院》三进重制**（[Chapter01_ThreeJinWhitebox.unity](Assets/Scene/Chapter01_ThreeJinWhitebox.unity)）→ **第二章《断衡悬道》V3 拓展与【太仪·负衡偶】首领考场**（[Chapter02_SuspendedPath_V3Whitebox.unity](Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity)）。玩家在木构试炼室（Zone 0）苏醒，跟随申屠师傅掌握左腕「准望匣」、纯手势移动闪避与「双手结印 + 凌空画符 + 离线口令」脱柄施法，依次完成悬锤、杠杆天平、同心合矩双盘、流水齿轮、墨家 3-4-5 勾股室、朱砂祭坛画符与悬吊吊篮机关，最终在八角天平考场迎战 6 米巨型青铜首领【太仪·负衡偶】。[PICO 三进构建与验收指南](docs/guides/PICO_THREEJIN_BUILD_AND_TEST_ZH.md) · [三进白盒视觉说明](docs/visuals/20261202_ch01_threejin_whitebox/README.md) · [共享资产审稿工作台](SharedWorkSpace/README.md) · [文档总索引](docs/README.md)
 
-> **当前状态（2026-12-07）**：本地分支 `codex/pico-port`（`origin` 最新同步提交 `88a78b5e`）已完整纳管 `Assets/`（含全部 `Assets/Art/` 美术与首领资产）、`Packages/`、`ProjectSettings/`、`Tools/`、`docs/` 与 `SharedWorkSpace/Models/`，编译产物与运行日志（`Builds/`、`Logs/`、`Library/`、`Temp/`）保留本地忽略。
-> PICO OpenXR（`com.unity.xr.openxr.picoxr`）独立 Android 一体机打包链路（包名 `com.narutovr.pico.threejin`，V3 最新导出包 `Builds/Pico/NarutoVR-PICO-ThreeJin.apk`、`404,752,260` 字节）已打通 60 Hz 裸手追踪、Android ARM64 端侧 `sherpa-onnx` 离线中文口令与三进重制完整流程。编辑模式自动化回归不等同于全流程头显真人舒适度、识别准确率与长期性能验收（V3 包待重新连接 PICO 头显通过 ADB 安装复测）。
-> 六工矩印中，规印、矩印、律印已有标定规则，准印、绳印、衡印为空模板；衡印只采左手，标定后用于左手护盾。
+> **当前状态（2026-12-16）**：本地分支 `codex/pico-port` 完整纳管 `Assets/`（约 `600` 个 C# 脚本、`114` 份 SO 资产、全套 `Assets/Art/` 与 `Assets/PicoDressing1216/` 美术/首领/音频资产）、`Packages/`、`ProjectSettings/`、`Tools/`、`docs/`、`SharedWorkSpace/` 与 `ArtSource/`；编译产物与运行日志（`Builds/`、`Logs/`、`Library/`、`Temp/`）保持本地忽略。
+> PICO OpenXR（`com.unity.xr.openxr.picoxr`）全闭环独立一体机构建链路（包名 `com.narutovr.pico.kaogong`，输出 `Builds/Pico/NarutoVR-PICO-FullCampaign.apk`，`541.9 MB`）已贯通 60 Hz 纯手势裸手追踪、Android ARM64 端侧 `sherpa-onnx 2.0.1` 离线中文口令、首章三进重制与第二章太仪首领战。
+> 六工矩印中，PICO 已标定规、矩、律、准、衡，绳印仍为空模板。左手结衡印直接开盾；飞炎术由律印蓄火、规印发射（已接入 R01 正式飞炎特效）；首章试用火球术击中教学靶后永久解锁并随 v2 存档带入第二章。编辑模式自动化校验不等同于全流程头显真人实测。
 
 ---
 
@@ -20,9 +20,9 @@
 | 多模态配方与技能 | 纯手势、纯口令及双手势+口令时空窗口组合；ScriptableObject 技能目录（`火球术`、`飞炎术`、`护盾`、`雷光剑`、`吐纳` 等）与运行态 `RuntimeSkillCatalog` 隔离；`飞炎术`（`breath.burst`，`[律印, 规印]`）支持先结印再念咒、单印 `buff.zi` 不误消多印语音证据及 PICO 换印 `0.15s` 容错，并配备腕饰/浮空 `律印`/`规印` 教学图解 |
 | 三进庭院交互 | `PlumbPendulumInteractable` + `PlumbRopeChainDriver`（矮于杠杆空白区置放悬锤与 7 骨骼柔体绳链）；`LeverScaleBalanceController` / `LeverScaleWeightInteractable`（`1:2:3` 等比例砝码、等臂连续质量调平与防堆叠圆柱落盘吸附）；`ConcentricDiscPuzzleInteractable`（`65°/20°` 错位初角、中心手腕旋拧 + 腕部射线旋转与后缘平齐铰链 `匣盖_A1_Lid_HingePivot` 掀开）；`OpticalVistaController`（抬升至 `2.43m` 铜鉴望远镜、世界空间目镜交互提示与观景头显操作指引 HUD）；`GB11_TianyiDoubleTierDais`（`0.55x` 降阶与 `13.9°–16.4°` 平滑坡道含东侧通桥石阶）、`WaterwheelRotator`、`MouthConsumeZone` / `ChapterPineInkSupply` |
 | 移动、腕匣与战斗 | 全部 VR 世界抓取、UI、书卷、吊篮、画符及选点传送射线统一锚定 **`HandWristRoot` 手腕根节点**（掌心核心轴向 + 捏合瞬时锁向防抖）；选点传送支持跨高差台阶落地（`teleportMaxVerticalDelta = 2.6f`）并点亮青色落点环与金色蓄力环；Zone 0 `OpeningDefenseDrill` 支持单次闪避通过，新增继承 `InteractableBase` 的 `TrialRoomEncounterTrigger` 严格单次 `CanInteract` 门控防止试炼屋重入刷怪；东台 A/B 独立烘焙 `NavMeshSurface` 巡逻战斗（`CombatRoomEncounter`） |
-| 第二章白盒与首领资产 | 保持正式场景 `Chapter02_SuspendedPath.unity` 零改动，由 `Chapter02V3WhiteboxBuilder.BuildAndCapture` 生成 V8.1 白盒拓展场景 `Chapter02_SuspendedPath_V3Whitebox.unity`：含加长瘦颈 25% 的 `78m` 漏斗广场（`13.2–15.2m` 颈宽）、2 处天然崖岩包裹探索岩洞（含北侧【封印符】摹本石龛）、1:1 对齐概念图的八角冰蓝刻度【太仪考场大坪】、2K PBR 绑定 `6.0m` 首领 `TaiyiFuhengOu_Rigged.fbx`（含 9 组动作）、中层 `1` 精英指挥召唤者 + `2` 屋顶（`F1 · 锻造房` / `F2 · 炭棚`）远程掷火残机、下层瘦颈 `1` 近战 + `1` 远程编队，以及 [第二章_白盒场景与三层动线图.docx](docs/architecture/第二章_断衡悬道/第二章_白盒场景与三层动线图.docx) |
-| 旁白动态调度 | `NarrationScheduler` + `ChapterNarrationRouter` + 17 处 `OptionalNarrationTrigger`（共享复用底层 `旁白播放器` / `NarrationController`，支持优先级队列、同级抢占 `>=`、超时清理及解谜门禁） |
-| 数据、画符与日志 | 采样录制与回放（`SealLab`）、墨规笔试验场（`GlyphLab.unity`）、v2 检查点存档（`RpgSaveStore`）与 PICO 实验本地日志采集（[操作与验证边界](docs/guides/PICO_EXPERIMENT_LOGGING_ZH.md)） |
+| 第二章与【太仪】首领战 | 保留原始场景 `Chapter02_SuspendedPath.unity`，在拓展场景 `Chapter02_SuspendedPath_V3Whitebox.unity` 落地完整上/中/下三层闭环：墨家 3-4-5 勾股解谜室、朱砂祭坛摹本与准望匣画符教学（56 句申屠配音全导入）、悬吊吊篮与 `78m` 漏斗双岩洞、混元 3D/Blender 精修环境构件（`Assets/PicoDressing1216/`），以及 `6.0m` 首领【太仪·负衡偶】运行时 AI 状态机（`TaiyiBossController`）、正式 URP 重砸/平扫射弹与举盾格挡/弹反/受击独立音效管线（`TaiyiSweepAudio`） |
+| 独立 VR UI 与旁白调度 | 基于 `UIBase` / `UIModalBase<TResult>` / `UIManager` 落地独立 VR 主菜单（`MainMenu.unity`）、v2 多档案槽与章节直达、`TimeManager` 局部时间缩放；`NarrationScheduler` + `ChapterNarrationRouter` + 17 处空间触发盒支持优先级队列、同级抢占 `>=`、超时清理及解谜门禁 |
+| 资产工作台与数据工具 | `SharedWorkSpace/` 本地跨模态审稿工作台（`127.0.0.1:4190`）：含 `/rig/` 骨骼权重/动作切片工作台、`/vfx/` 纯真实资产特效工坊（支持 MP4/WebM 视频 Range 预览、3D 网格与 15 项正式战斗概念多图三态审批）；采样回放（`SealLab`）、墨规笔试验场（`GlyphLab.unity`）、v2 检查点存档（`RpgSaveStore`）与 PICO 原生实验日志采集 |
 
 手势采用**特征与规则评分**；语音采用**关键词检测（KWS）**。本仓库不训练通用手势分类模型，也不把关键词命中当作整句语义理解。
 
@@ -93,28 +93,26 @@ git clone https://github.com/lphahapl/KaoGongLvDu_PICO.git
 
 详细步骤与真机验收清单见 [PICO 三进构建与验收指南](docs/guides/PICO_THREEJIN_BUILD_AND_TEST_ZH.md)。
 
-- **Unity 编辑器菜单构建**：确认 Build Target 已切到 Android 且启用了 PICO OpenXR Feature 后，执行 **Tools → NarutoVR → PICO → Build Three-Jin Scene APK**。
+- **Unity 编辑器菜单构建**：确认 Build Target 已切到 Android 且启用了 PICO OpenXR Feature 后，执行 **Tools → NarutoVR → PICO → Build Full Campaign APK**（全流程三场景：`MainMenu` → `Chapter01_ThreeJinWhitebox` → `Chapter02_SuspendedPath_V3Whitebox`，包名 `com.narutovr.pico.kaogong`）；如需仅构建首章三进，执行 **Tools → NarutoVR → PICO → Build Three-Jin Scene APK**。
 - **命令行重建场景并导出 APK**（需先关闭同一工程的 Unity Editor 窗口，并使用 ASCII `-logFile` 路径）：
 
 ```powershell
-# 1) 重建首章三进重制场景并烘焙东台 A/B NavMesh
+# 1) 构建 PICO 全闭环三场景 APK（Builds/Pico/NarutoVR-PICO-FullCampaign.apk）
+Start-Process -Wait -PassThru -FilePath "D:\unity_hub\6000.3.10f1\Editor\Unity.exe" -ArgumentList @(
+  "-batchmode", "-quit", "-projectPath", "D:\UnityProjects\NarutoVR-PICO",
+  "-executeMethod", "NarutoVR.Editor.PicoFullCampaignBuild.BuildFromCommandLine",
+  "-logFile", "D:\UnityProjects\NarutoVR-PICO\Logs\unity_build_fullcampaign.log"
+)
+
+# 2) 通过 ADB 安装到已连接的 PICO 头显
+adb install -r "D:\UnityProjects\NarutoVR-PICO\Builds\Pico\NarutoVR-PICO-FullCampaign.apk"
+
+# 3) 如需重建首章三进或第二章 V3 拓展场景
 Start-Process -Wait -PassThru -FilePath "D:\unity_hub\6000.3.10f1\Editor\Unity.exe" -ArgumentList @(
   "-batchmode", "-quit", "-projectPath", "D:\UnityProjects\NarutoVR-PICO",
   "-executeMethod", "NarutoVR.Editor.Chapter01ThreeJinWhiteboxBuilder.BuildAndCapture",
   "-logFile", "D:\UnityProjects\NarutoVR-PICO\Logs\unity_build_scene.log"
 )
-
-# 2) 构建 PICO Three-Jin 体验包（Builds/Pico/NarutoVR-PICO-ThreeJin.apk）
-Start-Process -Wait -PassThru -FilePath "D:\unity_hub\6000.3.10f1\Editor\Unity.exe" -ArgumentList @(
-  "-batchmode", "-quit", "-projectPath", "D:\UnityProjects\NarutoVR-PICO",
-  "-executeMethod", "NarutoVR.Editor.PicoThreeJinBuild.BuildFromCommandLine",
-  "-logFile", "D:\UnityProjects\NarutoVR-PICO\Logs\unity_build_apk.log"
-)
-
-# 3) 通过 ADB 安装到已连接的 PICO 头显
-adb install -r "D:\UnityProjects\NarutoVR-PICO\Builds\Pico\NarutoVR-PICO-ThreeJin.apk"
-
-# 4) 如需一键重生成第二章 V8.1 白盒拓展场景与三层俯视截图
 Start-Process -Wait -PassThru -FilePath "D:\unity_hub\6000.3.10f1\Editor\Unity.exe" -ArgumentList @(
   "-batchmode", "-quit", "-projectPath", "D:\UnityProjects\NarutoVR-PICO",
   "-executeMethod", "NarutoVR.Editor.Chapter02V3WhiteboxBuilder.BuildAndCapture",
@@ -154,19 +152,23 @@ PICO / Quest 独立 Android 包直接使用设备端原生 `sherpa-onnx`，无�
 
 ```text
 Assets/
-├── scripts/                 # 核心游戏代码（约 527 个 C# 文件，命名空间 NarutoVR.*）
+├── scripts/                 # 核心游戏代码（约 600 个 C# 文件，命名空间 NarutoVR.*）
 │   ├── Core/ · Persistence/ # 纯玩家/章节规则与 v2 存档 DTO
 │   ├── ui/                  # 视图、面板、反馈与 UI 编辑器
-│   ├── logic/               # 技能、敌人、移动、交互、旁白调度与 Editor 构建/回归检查
+│   ├── logic/               # 技能、敌人/首领、移动、交互、旁白调度与 Editor 构建/回归检查
 │   └── data/                # SO 类型、配置、敌人目录与数据编辑器
 ├── Scene/
-│   ├── Chapter01_ThreeJinWhitebox.unity
-│   ├── Chapter01_ThreeJin_NavMesh/   # 东台 A/B 独立烘焙 NavMeshData
-│   └── ...                  # 其余章节、试验场与隔离测试场景
-├── ScriptableObjects/       # 按中文“××配置”分类的 SO 资产（约 103 份）
-├── Audio/ · Art/ · Materials/ · Prefabs/ · Shaders/
+│   ├── MainMenu.unity                        # 独立 VR 主菜单与多档位/章节直达
+│   ├── Chapter01_ThreeJinWhitebox.unity      # 首章三进重制主场景
+│   ├── Chapter02_SuspendedPath_V3Whitebox.unity # 第二章 V3 拓展与太仪首领战场景
+│   ├── Chapter01_ThreeJin_NavMesh/           # 东台 A/B 独立烘焙 NavMeshData
+│   └── ...                                   # 美术编辑副本、试验场与隔离测试场景
+├── ScriptableObjects/       # 按中文“××配置”分类的 SO 资产（约 114 份）
+├── Audio/ · Art/ · PicoDressing1216/ · Materials/ · Prefabs/ · Shaders/
 ├── StreamingAssets/SkillVoice/       # Android 随包离线 KWS 模型
 ├── Plugins/ · XR/           # Android 原生 sherpa-onnx、PICO OpenXR 与 XR Loader 设置
+SharedWorkSpace/             # 本地骨骼/动画/特效/策划/场景审稿工作台（127.0.0.1:4190）
+ArtSource/                   # 高模源文件、混元 3D 原件与 Blender 精修工程
 Tools/
 ├── SkillVoice/              # PC 离线 KWS 服务与词表契约测试
 └── Validation/              # 自动化校验脚本与历史证据归档
@@ -179,7 +181,7 @@ docs/                        # guides / architecture / research / world / visual
 
 ## 自动化验证与已知边界
 
-截至 `2026-12-07`（`codex/pico-port` 最新提交 `88a78b5e`），PICO 首章三进重制场景与核心交互已完成以下 **9 套编辑模式批处理校验（共 75 项断言全部通过，`EXIT=0`）**，并完成全库 `14,368` 份 `.meta` GUID 零重复审计，详见 [验证入口与证据边界](docs/guides/VALIDATION_ZH.md)：
+截至 `2026-12-16`（`codex/pico-port`），工程核心交互、第二章太仪首领战、音效与审稿工作台已完成多套隔离自动化回归（`EXIT=0`），详见 [验证入口与证据边界](docs/guides/VALIDATION_ZH.md) 与 [需求变更交接](docs/模型交火/需求变更交接.md)：
 
 | 检查套件入口（`-executeMethod`） | 覆盖内容 | 最近结果 |
 |---|---|---|
@@ -193,15 +195,14 @@ docs/                        # guides / architecture / research / world / visual
 | `NarutoVR.SealCombat.Editor.PicoLocomotionChecks.RunBatch` | PICO 手腕锚定射线、捏合锁向防抖、跨台阶选点传送（`2.6m`）、手腕落差 `0.90f`、低头容错与遇敌移动闪避 | `15/15 PASS` |
 | `NarutoVR.SealCombat.Editor.LocomotionCaptureChecks.RunBatch` | 手腕射线离线采集与移动特征评估器回归 | `5/5 PASS` |
 
-第二章 V8.1 白盒构建（`Chapter02V3WhiteboxBuilder.BuildAndCapture`，`EXIT=0`）同步通过全场景 Shader 审计（`V3_Whitebox_Only` `729/740`、`Whole_Scene` `1010/1297`，均 `0` 错误材质）、`21/21` 路径点（含两处岩洞）着地探测及 `bossArenaOverlaps=0` 检查。
+第二章 V3 拓展与太仪首领战（`2026-12-16` 隔离 Android 批处理回归 `SealQA1216.Run`、`GlyphPlayChecks.Run`、`HitQA1216.Run`）已通过：V3 场景 55 项、太仪首领 13 组、探索交互 102 项、墨家 3-4-5 室 4 组、玩家实体 31 项、起盾弹反 36 项、平扫与受击音效 55 项及画板/模拟手回放校验；`SharedWorkSpace` 通过 5/5 Node 单元测试与无头 Chrome 零报错端到端验证。
 
 当前已知边界与待完成项：
 
-- **头显实机待复测与安装**：最新 V3 包 `Builds/Pico/NarutoVR-PICO-ThreeJin.apk`（`404,752,260` 字节）已于 `2026-12-07 02:22` 构建通过；构建结束时设备 `PA9410MGK9080075G` 未连接 USB（头显内仍为 `00:30` V2 版本），连线后需执行 `adb install -r` 覆盖安装并完成飞炎术、试炼屋单次触发及三进目镜实机复测。
-- **远端仓库分支差异**：`origin`（`codex/pico-port`）已同步至最新提交 `88a78b5e`；`pico` 远端（`KaoGongLvDu_PICO.git` `main`）保留早期独立分批导入历史（无共同 merge-base），未执行强制推送，需人工决定合并或镜像同步策略。
+- **全流程真机复测与最新打包**：最新全闭环包 `Builds/Pico/NarutoVR-PICO-FullCampaign.apk`（`541.9 MB`，`2026-12-15 20:28`）尚未包含 `2026-12-16` 的祭坛画符、飞炎 R01 成品特效与太仪平扫/受击音效更新；发布前需在 Unity 中重新执行 `PicoFullCampaignBuild` 导出最新 APK 并在 PICO 头显实测佩戴取笔、重入读档、乘篮与首领音效空间感。
+- **远端仓库分支差异**：`origin`（`codex/pico-port`）为当前主推同步分支；`pico` 远端（`KaoGongLvDu_PICO.git` `main`）保留早期独立分批导入历史（无共同 merge-base），未执行强制推送。
 - **手势与语音识别边界**：手势评分为特征相似度而非概率；KWS 仅做关键词命中（不支持否定语义，且对口音/背景噪声敏感）。
-- **流程与未实现范围**：第一章三进由 `ThreeJinZone0TrialController` 与 `FlowNodeSO` / `ChapterNarrationRouter` 驱动核心流程；第二章【太仪·负衡偶】机制战运行时 AI 状态机及多端联机/同房多人仍在后续迭代范围内。
-- **真机回归责任**：编辑模式批处理与离线出图无法替代佩戴 PICO 头显实测（含真人语音误报/漏报、遮挡恢复、72 Hz 帧率与眩晕舒适度）。
+- **真机回归责任**：编辑模式批处理与桌面 Play 无法替代佩戴 PICO 头显实测（含真人语音误报/漏报、遮挡恢复、72 Hz 帧率与眩晕舒适度）；多端联机/同房多人仍在后续规划范围内。
 
 ---
 

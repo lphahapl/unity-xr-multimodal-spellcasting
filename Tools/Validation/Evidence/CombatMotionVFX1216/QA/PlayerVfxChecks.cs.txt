@@ -1,0 +1,107 @@
+using System;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using NarutoVR.SealCombat;
+using Obj = UnityEngine.Object;
+
+public static class PlayerVfxChecks
+{
+    static int count;
+    static void Check(bool pass, string msg)
+    {
+        if (!pass) throw new Exception("PLAYER_VFX_FAIL " + msg);
+        count++;
+        Debug.Log("PLAYER_VFX_OK " + msg);
+    }
+    public static void Run()
+    {
+        count = 0;
+        CheckShield("规印与护体咒共用护盾",true);
+        CheckShield("金刚护体强化护盾",false);
+        CheckFire();
+        CheckJet();
+        Debug.Log("PLAYER_VFX_PASS " + count);
+    }
+    static void CheckShield(string asset, bool focus)
+    {
+        var def = AssetDatabase.LoadAssetAtPath<ShieldEffectDefinition>("Assets/ScriptableObjects/护盾效果配置/"+asset+".asset");
+        var go = new GameObject("QA root");
+        try
+        {
+            var c = go.AddComponent<SkillController>();
+            c.playerRoot=go.transform;
+            c.head=new GameObject("QA HMD").transform;
+            c.head.SetParent(go.transform,false);
+            c.head.localPosition=Vector3.up*1.65f;
+            c.GameClock=()=>10.0;
+            c.Vitals.SetShield(def.capacity, 20);
+            var r=c.ShieldRuntime;
+            r.Present("QA",def.capacity,10,false,def.fireCoreParrySeconds,def.visualPrefab,def.bodyPrefab,def.wristPulsePrefab,10.0);
+            var b=r.BodyShield;
+            var p=new MaterialPropertyBlock();
+            Check(b && b.sharedMaterial && !ShaderUtil.ShaderHasError(b.sharedMaterial.shader), asset+" shader");
+            b.GetPropertyBlock(p);
+            Check(p.GetFloat("_Pulse")>.99f && p.GetVector("_HitFocus").w==0,asset+" cast");
+            r.PresentHit(12,10.6);
+            b.GetPropertyBlock(p);
+            var q=p.GetVector("_HitFocus");
+            Check(focus ? q.z>.45f && q.w>.99f && p.GetFloat("_Pulse")==0 : q.w==0 && p.GetFloat("_Pulse")>.99f,asset+" impact "+q);
+            c.head.rotation=Quaternion.Euler(0f,45f,0f);
+            r.UpdateBuffVisual(10.71); b.GetPropertyBlock(p);
+            var half=p.GetVector("_HitFocus");
+            Check(focus ? Mathf.Abs(half.w-.5f)<.002f && Vector3.Distance(q,half)<.001f : half.w==0,asset+" stable at 110ms");
+            r.UpdateBuffVisual(10.83); b.GetPropertyBlock(p);
+            Check(p.GetVector("_HitFocus").w==0,asset+" no crest after 230ms");
+            r.PresentFireCoreParry(10.86); b.GetPropertyBlock(p);
+            Check(focus ? p.GetVector("_HitFocus").x>.25f : p.GetVector("_HitFocus").w==0,asset+" parry");
+            r.Cancel();
+        }
+        finally { Obj.DestroyImmediate(go); }
+    }
+    static void CheckFire()
+    {
+        var d = AssetDatabase.LoadAssetAtPath<BreathEffectDefinition>("Assets/ScriptableObjects/吐火效果配置/飞炎术效果_玩家.asset");
+        var o=Obj.Instantiate(d.visualPrefab);
+        try
+        {
+            d.ConfigureVisual(o);
+            var visual=o.GetComponent<FlyingFlameVisual>();
+            Check(visual && visual.TailLength(10)>2.6f,"shared projectile profile");
+            visual.LaunchFormed();
+            Check(Mathf.Approximately(visual.TailLength(.16f),.16f) && visual.TailLength(10)*d.visualScale < .75f,"seal wake detaches");
+            var p=new MaterialPropertyBlock();o.GetComponent<MeshRenderer>().GetPropertyBlock(p);
+            var shape=p.GetVector("_FlameShape");
+            Check(shape.y>.43f && shape.z==0,"formed on launch "+shape);
+            o.SetActive(false);o.SetActive(true);
+            Check(visual.TailLength(10)>2.6f,"profile reset on reuse");
+        }
+        finally { Obj.DestroyImmediate(o); }
+    }
+    static void CheckJet()
+    {
+        var d = AssetDatabase.LoadAssetAtPath<BreathEffectDefinition>("Assets/ScriptableObjects/吐火效果配置/龙火之术效果.asset");
+        var o=Obj.Instantiate(d.visualPrefab);
+        try
+        {
+            d.ConfigureVisual(o);
+            o.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);
+            var root=o.GetComponent<ParticleSystem>();
+            float length=root.main.startSpeed.constantMax*root.main.startLifetime.constant*d.visualScale;
+            Check(length<=d.range+.001f && length>d.range*.92f && root.shape.angle<3f,"nominal length "+length);
+            Check(!root.limitVelocityOverLifetime.enabled && Mathf.Abs(root.emission.rateOverTime.constant-130)<.01f,"directed stream");
+            var layers=o.GetComponentsInChildren<ParticleSystem>(true);
+            Check(layers.Length==4 && layers.All(x=>x.main.startLifetime.constantMax<=.35f && x.main.simulationSpace==ParticleSystemSimulationSpace.World),"short trailing layers");
+            root.Simulate(.55f,true,true,true);
+            var particles=new ParticleSystem.Particle[512];
+            var n=root.GetParticles(particles);
+            float max=0, width=0;
+            for(int i=0;i<n;i++)
+            {
+                var p=particles[i].position; max=Mathf.Max(max,p.z); width=Mathf.Max(width,new Vector2(p.x,p.y).magnitude);
+            }
+            Check(n>5 && max>1.5f && max<2.2f && width<.2f,$"stream centers n={n} distal={max} radial={width}");
+        }
+        finally { Obj.DestroyImmediate(o); }
+    }
+}

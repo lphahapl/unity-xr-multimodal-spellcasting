@@ -29,8 +29,10 @@ namespace NarutoVR.SealCombat.Enemies
 
         public void UnregisterFromTimeManager()
         {
-            if (TimeManager.HasInstance)
-                TimeManager.Instance.Unregister(this);
+            // 退出时管理器可能尚未销毁，但 Instance 已停止提供服务。
+            var manager = TimeManager.HasInstance ? TimeManager.Instance : null;
+            if (manager)
+                manager.Unregister(this);
             else
                 ApplyTimeScale(TimeScaleSnapshot.Normal);
         }

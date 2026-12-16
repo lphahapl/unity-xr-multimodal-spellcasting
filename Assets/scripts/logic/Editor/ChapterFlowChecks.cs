@@ -129,7 +129,7 @@ public static class ChapterFlowChecks
                 !Obj.FindFirstObjectByType<RpgTrainingHazard>(FindObjectsInactive.Include),
                 "opening practice targets bound without training hazard");
             Check(opening.inventory && opening.inventory.catalog && r.wristMenu.teachingCatalog &&
-                r.wristMenu.teachingCatalog.entries.Any(entry => entry.skillIds.Contains("buff.voice")), "teaching and inventory use separate assets");
+                r.wristMenu.teachingCatalog.entries.Any(entry => entry.skillIds.Contains("buff.zi")), "teaching and inventory use separate assets");
             Check(opening.FinalCheckpoint==opening.finalCheckpoint && opening.UsesExplorationFootsteps && opening.UsesWorldNavigationMarks && opening.GlyphPreviewPages==1,"opening capabilities preserved");
             using var authored = AuthoredSkillCatalog.Open(r.skills);
             var previousCatalog = r.skills.catalog;
@@ -156,8 +156,8 @@ public static class ChapterFlowChecks
             var area=new GameObject("QA_Area").AddComponent<ReachAreaChapterObjective>(); area.area=area.gameObject.AddComponent<BoxCollider>();
             area.area.isTrigger=true; area.area.size=new Vector3(2,4,2); area.transform.position=new Vector3(1000,0,1000); area.transform.rotation=Quaternion.Euler(0,45,0);
             flow.stages=new[]{new ChapterObjectiveStage{stage=r.stages[0],objectives=new ChapterObjective[]{a,b2}},new ChapterObjectiveStage{stage=r.stages[1],objectives=new ChapterObjective[]{c,area}}};
-            flow.stages[0].trialSkills = new[] { "buff.zi", "buff.voice" };
-            flow.stages[1].trialSkills = new[] { "thunder.sword", "buff.voice" };
+            flow.stages[0].trialSkills = new[] { "buff.zi", "breath.burst" };
+            flow.stages[1].trialSkills = new[] { "thunder.sword", "breath.burst" };
             ConfigureGuidance(flow);
             r.saveFileName="probe-chapter-flow-"+Guid.NewGuid().ToString("N")+".json"; r.autoLoad=false;
             var cat=Obj.Instantiate(authored.Catalog); cat.hideFlags = HideFlags.None;
@@ -199,7 +199,7 @@ public static class ChapterFlowChecks
                     (int)typeof(OpeningTrialChapter).GetField("index",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(Obj.FindFirstObjectByType<OpeningTrialChapter>())==-1,
                     "unbound opening component does not start teaching");
                 Check(r.Model.UnlockedSkills.SequenceEqual(new[]{"buff.zi"}) &&
-                    r.PlayerView.AvailableSkills.OrderBy(x=>x).SequenceEqual(new[]{"buff.voice","buff.zi"}) &&
+                    r.PlayerView.AvailableSkills.OrderBy(x=>x).SequenceEqual(new[]{"breath.burst","buff.zi"}) &&
                     !r.PlayerView.CanUseSkill("thunder.sword"), "player asset seeds permanent skills and stage grants add to them");
                 stageChanges.Clear();
                 Check(MatcherFollowsGrants(r), "matcher starts with the union of permanent and stage skills");
@@ -226,12 +226,12 @@ public static class ChapterFlowChecks
                 flow.sceneGuidance.Show(flow.stages[0].stage.stageId, flow.stages[0].guidanceTarget);
                 flow.enabled = false;
                 Check(MatcherFollowsGrants(r), "matcher immediately drops revoked trial recipes and phrases");
-                Check(!r.IsSkillAvailable("buff.voice") && r.IsSkillAvailable("buff.zi"), "chapter disable revokes only its grant");
+                Check(!r.IsSkillAvailable("breath.burst") && r.IsSkillAvailable("buff.zi"), "chapter disable revokes only its grant");
                 flow.enabled = true;
                 Check(MatcherFollowsGrants(r), "matcher reacquires active trial recipes");
-                Check(r.IsSkillAvailable("buff.voice"), "chapter re-enable reacquires its active grant");
+                Check(r.IsSkillAvailable("breath.burst"), "chapter re-enable reacquires its active grant");
                 var beforeGrant = r.skills.Engine;
-                Check(r.Growth.GrantSkill("buff.voice") == ProgressCommitResult.Saved, "a borrowed skill can be made permanent");
+                Check(r.Growth.GrantSkill("breath.burst") == ProgressCommitResult.Saved, "a borrowed skill can be made permanent");
                 Check(beforeGrant == r.skills.Engine && MatcherFollowsGrants(r), "making a loan permanent preserves pending input without duplicate recipes");
                 step=1;frames=0;
             } else if(step==1) {
@@ -246,7 +246,7 @@ public static class ChapterFlowChecks
                 Check(r.IsSkillAvailable("thunder.sword") && !r.IsSkillUnlocked("thunder.sword"), "second stage grants a temporary skill");
                 Check(!r.Model.HasStageGrant("buff.zi") && r.PlayerView.CanUseSkill("buff.zi") && r.DebugCast("buff.zi"),
                     "a permanent skill outside the current trial list casts through the real policy");
-                Check(r.Model.HasStageGrant("buff.voice") && !r.CaptureProgressSnapshot().unlockedSkillIds.Contains("thunder.sword"),
+                Check(r.Model.HasStageGrant("breath.burst") && !r.CaptureProgressSnapshot().unlockedSkillIds.Contains("thunder.sword"),
                     "adjacent stages can lend the same skill and temporary permission stays out of the checkpoint");
                 CheckGuidance(flow.sceneGuidance, true, true, flow.stages[1].guidanceTarget, "lighthouse second stage");
                 var hint = flow.GestureHints.Single();
@@ -281,7 +281,7 @@ public static class ChapterFlowChecks
                 if(!r.CampaignComplete)return;
                 Check(!r.IsSkillAvailable("thunder.sword") && !r.DebugCast("thunder.sword"), "completion removes the grant from both player data and actual casting");
                 Check(MatcherFollowsGrants(r), "completed chapter retains only permanent recipes");
-                Check(r.PlayerView.CanUseSkill("buff.voice") && !r.Model.HasStageGrant("buff.voice"),
+                Check(r.PlayerView.CanUseSkill("breath.burst") && !r.Model.HasStageGrant("breath.burst"),
                     "a permanent unlock earned during a loan survives its final exit");
                 Check(stageChanges.SequenceEqual(new[]{"exit lighthouse.enter", "enter lighthouse.enter", "exit lighthouse.enter",
                     "enter lighthouse.light", "exit lighthouse.light"}), "stage notifications fire once per exit and entry");

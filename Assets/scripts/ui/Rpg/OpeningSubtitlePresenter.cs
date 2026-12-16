@@ -13,6 +13,7 @@ namespace NarutoVR.SealCombat.Rpg
         readonly List<int> pageEnds = new List<int>();
         AudioSource voice;
         AudioClip clip;
+        float timedDuration, timedElapsed;
         int visiblePage = -1;
 
         public OpeningSubtitlePresenter(Text label, Transform head)
@@ -40,6 +41,8 @@ namespace NarutoVR.SealCombat.Rpg
         {
             voice = null;
             clip = null;
+            timedDuration = 0f;
+            timedElapsed = 0f;
             pages.Clear();
             pageEnds.Clear();
             Display(-1);
@@ -51,6 +54,21 @@ namespace NarutoVR.SealCombat.Rpg
             if (!source || !source.clip || string.IsNullOrWhiteSpace(text)) return;
             voice = source;
             clip = source.clip;
+            BuildPages(speaker, text);
+        }
+
+        /// <summary>无语音文件时的字幕定时降级，复用同一分页与字号排版逻辑。</summary>
+        public void BeginTimed(string speaker, string text, float durationSeconds)
+        {
+            Clear();
+            if (string.IsNullOrWhiteSpace(text) || durationSeconds <= 0f) return;
+            timedDuration = durationSeconds;
+            timedElapsed = 0f;
+            BuildPages(speaker, text);
+        }
+
+        void BuildPages(string speaker, string text)
+        {
             string name = (speaker ?? string.Empty).Replace('\n', ' ').Replace('\r', ' ').Trim();
             int qualifier = name.IndexOfAny(new[] { '（', '(' });
             if (qualifier > 0) name = name.Substring(0, qualifier).TrimEnd();
@@ -96,8 +114,28 @@ namespace NarutoVR.SealCombat.Rpg
                 int targetSize = NarutoVR.SealCombat.UI.GameSettingsService.Current.subtitleLargeFont ? 34 : 28;
                 if (label.fontSize != targetSize) label.fontSize = targetSize;
             }
-            if (!subtitlesEnabled || paused || !voice || !clip || voice.clip != clip || !voice.isPlaying ||
-                (AudioListener.pause && !voice.ignoreListenerPause) || pages.Count == 0)
+            if (!subtitlesEnabled || paused || pages.Count == 0)
+            {
+                Display(-1);
+                return;
+            }
+            if (timedDuration > 0f)
+            {
+                timedElapsed += Time.deltaTime;
+                if (timedElapsed >= timedDuration)
+                {
+                    Clear();
+                    return;
+                }
+                int timedPage = 0;
+                float progress = (timedElapsed / timedDuration) * pageEnds[pageEnds.Count - 1];
+                while (timedPage < pageEnds.Count - 1 && progress >= pageEnds[timedPage])
+                    timedPage++;
+                Display(timedPage);
+                return;
+            }
+            if (!voice || !clip || voice.clip != clip || !voice.isPlaying ||
+                (AudioListener.pause && !voice.ignoreListenerPause))
             {
                 Display(-1);
                 return;

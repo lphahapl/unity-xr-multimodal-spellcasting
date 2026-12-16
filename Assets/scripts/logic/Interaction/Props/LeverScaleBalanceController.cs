@@ -1,12 +1,11 @@
 using System;
 using System.Collections.Generic;
-using NarutoVR.SealCombat.Events;
 using UnityEngine;
 
 namespace NarutoVR.SealCombat.Rpg
 {
     /// <summary>权衡天平/杠杆秤独立解算脚本：实时统计左右两盘承重砝码总质量，按力矩差连续解算秤杆偏转角度并判定定衡。</summary>
-    public class LeverScaleBalanceController : MonoBehaviour
+    public class LeverScaleBalanceController : ChapterFlowObject
     {
         [Header("一、核心引用与机械轴向")]
         [InspectorName("RPG 总控（可选）")] public LinearRpgController rpg;
@@ -285,18 +284,17 @@ namespace NarutoVR.SealCombat.Rpg
             SyncAttachedWeights();
 
             bool withinTolerance = HasAnyWeightOnScale && Mathf.Abs(beamAngleDegrees) <= balanceToleranceDegrees;
-            if (withinTolerance)
+            if (withinTolerance && CanTriggerFlow(rpg, out _))
             {
                 balanceHoldTimer += Mathf.Max(0f, deltaTime);
                 if (!IsBalanced && balanceHoldTimer >= balanceHoldSeconds)
                 {
                     IsBalanced = true;
-                    if (!hasMarkedFlow && calibratedFlowNode && rpg)
-                    {
-                        hasMarkedFlow = true;
-                        rpg.MarkFlowCompleted(calibratedFlowNode);
-                    }
-                    WorldTriggerEvents.Publish(this, "Balanced", calibratedFlowNode ? calibratedFlowNode.EffectiveId : null);
+                    var owner = ResolveFlowPlayer(rpg);
+                    var node = calibratedFlowNode ? calibratedFlowNode : completionFlowNode;
+                    bool record = !hasMarkedFlow && node && owner;
+                    hasMarkedFlow |= record;
+                    CommitFlowNotification(owner, node, "Balanced", publishEvenWithoutNode: true, recordNode: record);
                     Balanced?.Invoke(this);
                 }
             }

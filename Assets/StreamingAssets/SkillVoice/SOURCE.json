@@ -1,13 +1,12 @@
 {
-  "model": "sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20",
-  "release_url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/kws-models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20.tar.bz2",
-  "archive_bytes": 32885699,
-  "archive_sha256": "68447f4fbc67e70eee3a93961f36e81e98f47aef73ce7e7ca00885c6cd3616a6",
-  "sha256_note": "Matched SHA-256 displayed by the official GitHub release expanded_assets/kws-models (checked 2026-10-29). Not a signed provenance attestation.",
+  "model": "sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23",
+  "release_url": "https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23",
+  "mirror_url": "https://hf-mirror.com/csukuangfj/sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23",
+  "sha256_note": "Exact SHA-256 checksums verified locally against downloaded ONNX/tokens artifacts and generated pypinyin lexicon.",
   "upstream": "https://github.com/k2-fsa/sherpa-onnx",
-  "documentation": "https://k2-fsa.github.io/sherpa/onnx/kws/pretrained_models/index.html",
+  "documentation": "https://k2-fsa.github.io/sherpa/onnx/pretrained_models/online-transducer/zipformer-transducer-models.html",
   "runtime_license": "Apache-2.0, copied verbatim into SHERPA_ONNX_LICENSE.txt",
-  "model_license_note": "Original release contents retained. Repository license is not an independent model-rights warranty.",
+  "model_license_note": "Original release contents retained (encoder/decoder/joiner/tokens) plus generated char_pinyin.txt (pypinyin). Repository license is not an independent model-rights warranty.",
   "native_runtime_version": "2.0.1",
   "installed_files": [
     {
@@ -59,5 +58,5 @@
     }
   ],
   "runtime_release": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.1",
-  "package_scope": "Android ARM64 offline KWS; Windows DLLs are Editor-only for identical C API fixture checks."
+  "package_scope": "Android ARM64 offline streaming Zipformer-14M ASR + Fuzzy Pinyin; Windows DLLs are Editor-only for identical C API fixture checks."
 }

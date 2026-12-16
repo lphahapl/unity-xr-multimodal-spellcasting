@@ -16,25 +16,53 @@ namespace NarutoVR.SealCombat
         [Serializable] public sealed class Manifest
         {
             public int schema;
-            public string version, encoder, decoder, joiner, tokens;
+            public string version, engine, encoder, decoder, joiner, tokens, charPinyin;
             public Entry[] files;
+            public bool IsStreamingAsr => string.Equals(engine, "streaming-asr", StringComparison.OrdinalIgnoreCase);
         }
         public static string Hash(byte[] data)
         {
             using (var sha = SHA256.Create()) return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
         }
+        public static void WriteManifestFile(string directory, byte[] manifestBytes)
+        {
+            if (string.IsNullOrWhiteSpace(directory)) throw new ArgumentException("模型目录不能为空", nameof(directory));
+            if (manifestBytes == null || manifestBytes.Length == 0) throw new InvalidDataException("原生语音模型清单字节为空");
+            Directory.CreateDirectory(directory);
+            string target = Path.Combine(directory, "model-manifest.json");
+            string expectedHash = Hash(manifestBytes);
+            try
+            {
+                if (File.Exists(target) && new FileInfo(target).Length == manifestBytes.LongLength && Hash(File.ReadAllBytes(target)) == expectedHash)
+                    return;
+            }
+            catch (IOException) { }
+
+            string temporary = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllBytes(temporary, manifestBytes);
+                if (File.Exists(target)) File.Delete(target);
+                File.Move(temporary, target);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }
         public static void ValidateManifest(Manifest manifest)
         {
             if (manifest == null || manifest.schema != 1 || !Regex.IsMatch(manifest.version ?? "", @"\A[a-zA-Z0-9_.-]{1,100}\z") ||
-                manifest.version == "." || manifest.version.Contains("..") ||
-                manifest.files == null || manifest.files.Length != 4) throw new InvalidDataException("原生语音模型清单无效");
-            string[] required = { manifest.encoder, manifest.decoder, manifest.joiner, manifest.tokens };
-            if (required.Any(string.IsNullOrEmpty) || required.Distinct().Count() != 4) throw new InvalidDataException("模型文件名重复或缺失");
+                manifest.version == "." || manifest.version.Contains("..")) throw new InvalidDataException("原生语音模型清单无效");
+            bool asr = manifest.IsStreamingAsr || !string.IsNullOrEmpty(manifest.charPinyin);
+            string[] required = asr
+                ? new[] { manifest.encoder, manifest.decoder, manifest.joiner, manifest.tokens, manifest.charPinyin }
+                : new[] { manifest.encoder, manifest.decoder, manifest.joiner, manifest.tokens };
+            int expectedCount = required.Length;
+            if (manifest.files == null || manifest.files.Length != expectedCount) throw new InvalidDataException("原生语音模型清单文件数量无效");
+            if (required.Any(string.IsNullOrEmpty) || required.Distinct().Count() != expectedCount) throw new InvalidDataException("模型文件名重复或缺失");
             foreach (var entry in manifest.files)
                 if (entry == null || !Regex.IsMatch(entry.name ?? "", @"\A[a-zA-Z0-9_.-]+\z") || entry.name.Contains("..") ||
                     !Regex.IsMatch(entry.sha256 ?? "", @"\A[0-9a-f]{64}\z") || entry.bytes <= 0 || entry.bytes > 32 * 1024 * 1024 ||
                     !required.Contains(entry.name)) throw new InvalidDataException("模型条目无效");
-            if (manifest.files.Select(f => f.name).Distinct().Count() != 4) throw new InvalidDataException("模型条目重复");
+            if (manifest.files.Select(f => f.name).Distinct().Count() != expectedCount) throw new InvalidDataException("模型条目重复");
         }
         static IEnumerator Read(string name, Action<byte[]> done, Action<string> failed)
         {
@@ -54,11 +82,12 @@ namespace NarutoVR.SealCombat
             string error = null;
             yield return Read("model-manifest.json", value => data = value, value => error = value);
             if (error != null) { failure(error); yield break; }
+            byte[] manifestBytes = data;
             Manifest manifest = null;
             string directory = null;
             try
             {
-                manifest = JsonUtility.FromJson<Manifest>(System.Text.Encoding.UTF8.GetString(data));
+                manifest = JsonUtility.FromJson<Manifest>(System.Text.Encoding.UTF8.GetString(manifestBytes));
                 ValidateManifest(manifest);
                 directory = Path.Combine(Application.persistentDataPath, "SkillVoice", manifest.version);
                 Directory.CreateDirectory(directory);
@@ -92,6 +121,15 @@ namespace NarutoVR.SealCombat
                     if (error != null) { failure(error); yield break; }
                 }
                 yield return null;
+            }
+            try
+            {
+                WriteManifestFile(directory, manifestBytes);
+            }
+            catch (Exception ex)
+            {
+                failure(ex.Message);
+                yield break;
             }
             success(directory);
         }

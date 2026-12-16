@@ -1,0 +1,158 @@
+using System;
+using System.Reflection;
+using NarutoVR.SealCombat.Enemies;
+using UnityEditor;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+// Copy this file alone into the isolated project's Assets/Editor. Edit mode only.
+public static class EnemyMotionChecks
+{
+    const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+    static int checks;
+
+    static void Expect(bool ok, string label)
+    {
+        if (!ok) throw new InvalidOperationException("ENEMY_MOTION_FAIL " + label);
+        checks++;
+    }
+
+    static GameObject Spawn(string folder)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Prefabs/怪物/{folder}/{folder}_敌人预制体.prefab");
+        Expect(asset, folder + " prefab");
+        var go = Object.Instantiate(asset, Vector3.zero, Quaternion.Euler(0, 37, 0));
+        var a = go.GetComponentInChildren<Animator>();
+        a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        a.applyRootMotion = false;
+        a.Rebind();
+        a.Update(0);
+        Expect(a.isHuman && a.isInitialized, folder + " animator");
+        return go;
+    }
+
+    public static void Run()
+    {
+        checks = 0;
+        GameObject ranged = null, elite = null, target = null;
+        try
+        {
+            target = new GameObject("ShootTarget");
+            ranged = Spawn("炙火残机");
+            TestRanged(ranged, target.transform);
+            elite = Spawn("残机偶");
+            TestCommand(elite);
+            Debug.Log("ENEMY_MOTION_PASS checks=" + checks);
+        }
+        finally
+        {
+            if (target) Object.DestroyImmediate(target);
+            if (ranged) Object.DestroyImmediate(ranged);
+            if (elite) Object.DestroyImmediate(elite);
+        }
+    }
+
+    static void TestRanged(GameObject go, Transform target)
+    {
+        var ctrl = go.GetComponent<EnemyController>();
+        var entity = go.GetComponent<EnemyObj>();
+        var r = go.GetComponent<EnemyRangedAttack>();
+        entity.Initialize();
+        ctrl.animator = entity.Animator;
+        ctrl.target = target;
+        var a = entity.Animator;
+        a.Play("Base Layer.Gunplay", 0, .703125f);
+        a.Update(0);
+        var head = a.GetBoneTransform(HumanBodyBones.Head);
+        var spine = a.GetBoneTransform(HumanBodyBones.Spine);
+        var foot = a.GetBoneTransform(HumanBodyBones.LeftFoot);
+        var footPos = foot.position;
+        var head0 = head.localRotation;
+        var spine0 = spine.localRotation;
+        var upper0 = r.upperArm.localRotation;
+        var lower0 = r.forearm.localRotation;
+        var muzzle0 = r.muzzle.position;
+        var helper = typeof(EnemyRangedAttack);
+        var pose = helper.GetMethod("PoseAndAim", Private);
+        var restore = helper.GetMethod("RestorePose", Private);
+        var correct = helper.GetMethod("AimJoint", Private);
+        bool Sample(float t)
+        {
+            bool opened = entity.EvaluateStrike(t, false, 1.4f, ~0);
+            pose.Invoke(r, null);
+            return opened;
+        }
+        target.position = go.transform.TransformPoint(new Vector3(1,-2,8));
+        Expect(entity.BeginStrike(0, out string reason), reason);
+        Expect(!Sample(.14f) && Quaternion.Angle(head0, head.localRotation) > 5, "head first");
+        Expect(!Sample(.49f) && Quaternion.Angle(spine0, spine.localRotation) > 6, "torso brace");
+        Expect(!Sample(.55f), "lock at 0.55");
+        var ring = r.warningRing.transform.position;
+        target.position += go.transform.right * 2;
+        Expect(!Sample(.70f) && Vector3.Distance(ring, r.warningRing.transform.position) < .0001f, "lock survives dodge");
+        restore.Invoke(r, null);
+        // Rebuild the legacy aim correction on exactly the same Gunplay pose.
+        correct.Invoke(r, new object[]{r.upperArm, .70f});
+        correct.Invoke(r, new object[]{r.forearm, 1f});
+        correct.Invoke(r, new object[]{r.forearm, 1f});
+        var legacyPos = r.muzzle.position;
+        var legacyDir = r.muzzle.forward;
+        r.upperArm.localRotation = upper0;
+        r.forearm.localRotation = lower0;
+        Expect(Sample(.703125f), "fire window");
+        float delta = Vector3.Distance(legacyPos, r.muzzle.position);
+        float angle = Vector3.Angle(legacyDir, r.muzzle.forward);
+        Expect(delta < .0001f && angle < .05f, "legacy muzzle " + delta + "/" + angle);
+        var shot = r.muzzle.forward;
+        helper.GetField("fired", Private).SetValue(r, true);
+        Expect(!Sample(.742f), "do not fire again");
+        float kick = Vector3.Angle(shot, r.muzzle.forward);
+        Expect(kick > 5f, "visible post-fire recoil " + kick);
+        var held = r.muzzle.position;
+        for (int i=0; i<100; i++) pose.Invoke(r, null);
+        Expect(Vector3.Distance(held, r.muzzle.position) < .0001f, "freeze no drift");
+        Expect(!Sample(.78f) && Quaternion.Angle(spine0, spine.localRotation) > 6, "delayed recoil");
+        entity.EndStrike();
+        Expect(!r.warningRing.enabled && Vector3.Distance(muzzle0,r.muzzle.position) < .0001f &&
+            Quaternion.Angle(head0,head.localRotation)<.05f && Quaternion.Angle(spine0,spine.localRotation)<.05f, "interruption restore");
+        Expect(Vector3.Distance(footPos,foot.position) < .0001f, "locked footing");
+        Debug.Log($"ENEMY_RANGED muzzle_delta_m={delta:F6} axis_delta_deg={angle:F4} kick_deg={kick:F2}");
+    }
+
+    static void TestCommand(GameObject go)
+    {
+        var a = go.GetComponentInChildren<Animator>();
+        var type = typeof(EnemyController).Assembly.GetType("NarutoVR.SealCombat.Enemies.EliteCommandPose", true);
+        var pose = Activator.CreateInstance(type, new object[]{a, go.transform});
+        void Apply(float t, float weight=1) => type.GetMethod("Apply").Invoke(pose, new object[]{t,weight});
+        var right = a.GetBoneTransform(HumanBodyBones.RightHand);
+        var left = a.GetBoneTransform(HumanBodyBones.LeftHand);
+        var head = a.GetBoneTransform(HumanBodyBones.Head);
+        var foot = a.GetBoneTransform(HumanBodyBones.RightFoot);
+        var foot0 = foot.position;
+        var right0 = right.position;
+        var left0 = left.position;
+        var head0 = head.localRotation;
+        Apply(.08f);
+        Expect(Quaternion.Angle(head0,head.localRotation)>6, "command anticipatory glance");
+        Apply(.15f);
+        float low = right.position.y;
+        Apply(.59f);
+        float high = right.position.y;
+        Expect(high-low > .35f, "command raise " + (high-low));
+        Apply(.83f);
+        var strike = right.position;
+        Expect(high-strike.y > .4f, "command downstroke " + (high-strike.y));
+        for(int i=0;i<100;i++) Apply(.83f);
+        Expect(Vector3.Distance(strike,right.position) < .0001f, "command no drift");
+        Apply(.83f, .5f);
+        type.GetMethod("Restore").Invoke(pose, null);
+        Expect(Vector3.Distance(right0,right.position) < .0001f && Vector3.Distance(left0,left.position) < .0001f,
+            "command interruption");
+        Apply(.79f);
+        Apply(1);
+        Expect(Vector3.Distance(foot0,foot.position) < .0001f && Vector3.Distance(right0,right.position)<.0001f &&
+            Quaternion.Angle(head0,head.localRotation)<.05f, "command done");
+        Debug.Log($"ENEMY_COMMAND wrist_low_m={low:F3} wrist_high_m={high:F3} strike_m={strike.y:F3}");
+    }
+}

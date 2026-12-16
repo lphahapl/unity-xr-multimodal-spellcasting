@@ -11,7 +11,7 @@ namespace NarutoVR.SealCombat.Rpg
     /// 独立腕匣近距校验台触发器：将空间距离判定收敛到边沿事件（Verified / WorldTriggerEvents），
     /// 让上层流程通过订阅响应，彻底消除业务 Update 轮询。
     /// </summary>
-    public class WristVerifierTrigger : MonoBehaviour
+    public class WristVerifierTrigger : ChapterFlowObject
     {
         [Header("一、腕匣与校验点配置")]
         [InspectorName("RPG 总控")] public LinearRpgController rpg;
@@ -123,16 +123,13 @@ namespace NarutoVR.SealCombat.Rpg
             if (!HasVerified || retriggerOnReenter)
             {
                 HasVerified = true;
-                if (verifiedFlowNode && rpg)
-                    rpg.MarkFlowCompleted(verifiedFlowNode);
 
                 if (audioProfile)
                     audioCuePlayer.PlayFromProfile(audioProfile, true, feedbackAudioSource, Anchor);
 
                 Verified?.Invoke();
                 onVerified?.Invoke();
-                WorldTriggerEvents.Publish(this, WorldTriggerVerbs.Verified,
-                    verifiedFlowNode ? verifiedFlowNode.EffectiveId : null);
+                CommitFlowNotification(rpg, verifiedFlowNode, WorldTriggerVerbs.Verified, publishEvenWithoutNode: true);
             }
 
             VerificationStateChanged?.Invoke(true);

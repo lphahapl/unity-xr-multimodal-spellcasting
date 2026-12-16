@@ -76,14 +76,11 @@ public static class ProgressionIntegrationChecks
                         !r.IsSkillAvailable("buff.voice") && !r.DebugCast("buff.voice"), "collecting the leaf reveals teaching but cannot cast the shield");
                     Check(r.RestoreCheckpoint() && inventory.GetState(item)==ProgressionItemState.Collected,"restore keeps unsaved successful collection");
                     Check(inventory.Activate(item)==ProgressCommitResult.PendingSave && r.IsSkillUnlocked("buff.voice"),"activation grants permanent skill with pending save");
-                    Check(!r.Model.HasStageGrant("buff.voice") && r.IsSkillAvailable("buff.voice") &&
-                        r.skills.AvailableSkills.Any(skill => skill.skillId == "buff.voice"),
-                        "activating the leaf permits the shield before the gate without a trial");
+                    Check(!r.Model.HasStageGrant("buff.voice") && !r.IsSkillAvailable("buff.voice") &&
+                        !r.skills.AvailableSkills.Any(skill => skill.skillId == "buff.voice"),
+                        "legacy unlock cannot enable a retired voice recipe");
                     float mana = r.Player.Mana;
-                    Check(r.DebugCast("buff.voice") && r.Player.ShieldPoints > 0 && r.Player.Mana < mana,
-                        "permanent shield casts and spends mana in the opening stage");
-                    float remainingMana = r.Player.Mana;
-                    Check(!r.DebugCast("buff.voice") && r.Player.Mana == remainingMana, "recasting during cooldown spends no mana");
+                    Check(!r.DebugCast("buff.voice") && r.Player.Mana == mana, "disabled ward cannot cast or spend mana");
                     Check(r.Growth.CreditCurrency(50-r.Model.Currency)==ProgressCommitResult.PendingSave,"later transaction replaces pending snapshot");
                 }
                 step=1;frames=0;
@@ -96,8 +93,8 @@ public static class ProgressionIntegrationChecks
                     r.Model.UnlockedSkills.OrderBy(id => id).SequenceEqual(r.StartingSkills.Append("buff.voice").Distinct().OrderBy(id => id)),
                     "repeated activation grants nothing twice");
                 Check(r.RestoreCheckpoint() && opening.puzzle.IsSeated,"chapter reconstructs seated prop from generic inventory");
-                Check(r.IsSkillAvailable("buff.voice") && r.IsSkillUnlocked("buff.voice") && !r.Model.HasStageGrant("buff.voice"),
-                    "checkpoint restores permanent shield permission before the gate");
+                Check(!r.IsSkillAvailable("buff.voice") && r.IsSkillUnlocked("buff.voice") && !r.Model.HasStageGrant("buff.voice"),
+                    "checkpoint preserves legacy ownership without voice permission");
                 Check(!shop.TryPurchase("missing") && r.Model.Currency==50,"unknown product cannot charge currency");
                 Check(r.Growth.GrantSkill("fireball")==ProgressCommitResult.Saved,"generic skill grant commits without teaching dependency");
                 var fire=r.skills.ConfiguredSkills.Single(s=>s.skillId=="fireball");

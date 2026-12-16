@@ -16,15 +16,23 @@ namespace NarutoVR.SealCombat.Rpg
         public GameObject closedJaws, openJaws;
         public GameObject consoleFault, consoleReady;
         public GameObject[] poweredCircuits = Array.Empty<GameObject>();
+        [Range(0.35f, 1.2f), InspectorName("主榫手持缩放倍率")] public float heldTenonScale = 0.72f;
+        [InspectorName("主榫 · 轻滑")] public AudioClip glideClip;
+        [InspectorName("主榫 · 合扣")] public AudioClip latchClip;
+        [Range(0, 1), InspectorName("主榫音量")] public float insertionVolume = .79f;
+        readonly InteractionAudioCuePlayer insertionAudio = new();
+        AudioSource insertionSource;
+
         public bool IsUnlocked { get; private set; }
         public bool IsSeated { get; private set; }
+        public bool HeldInLeft => heldInLeft;
         public override bool IsComplete => IsRunning && IsSeated;
         public event Action Seated;
         long claim;
-        bool heldInLeft, picked, needsPinch, permitInsertion, initializedWorld;
+        bool heldInLeft, picked, needsPinch, permitInsertion, initializedWorld, swapHandArmed;
         float recoverAt;
         double lostAt = double.NaN;
-        string heldPinchSource;
+        string heldPinchSource, swapPinchSource;
 
         void Start()
         {
@@ -42,15 +50,19 @@ namespace NarutoVR.SealCombat.Rpg
             HandPickupQuery.Unregister(this);
             if (player) player.CheckpointRestored -= RestoreWorld;
             base.OnDisable();
+            insertionAudio.Dispose();
+            insertionSource = null;
         }
         void RestoreWorld()
         {
+            StopInsertionSound();
             if (!stage || !tenon || !socket) return;
+            tenon.heldScaleOverride = Mathf.Clamp(heldTenonScale, 0.35f, 1.2f);
             initializedWorld = player && player.IsReady;
             Release(false);
             socket.ReleaseObject();
             IsSeated = player && player.Model != null && player.Model.Chapter.IsComplete(stage.stageId);
-            picked = false; recoverAt = 0;
+            picked = false; recoverAt = 0; swapHandArmed = false; swapPinchSource = null;
             SetLatch(false);
             Feedback();
             if (IsSeated) Park(socket.bottom); else Park(holder);
@@ -64,6 +76,7 @@ namespace NarutoVR.SealCombat.Rpg
             socket.AutomaticSnapping = false;
             roof.CompletionChanged += EvaluateRooms;
             courtyard.CompletionChanged += EvaluateRooms;
+            socket.OnSnapStarted += StartGlide;
             socket.OnSnapCompleted += Finish;
             socket.OnSnapReleased += ReleasedFromSocket;
             Rooms(true);
@@ -73,7 +86,10 @@ namespace NarutoVR.SealCombat.Rpg
         {
             roof.CompletionChanged -= EvaluateRooms;
             courtyard.CompletionChanged -= EvaluateRooms;
+            socket.OnSnapStarted -= StartGlide;
             socket.OnSnapCompleted -= Finish;
+            // A successful snap can end the objective synchronously. Let its latch finish.
+            if (!IsSeated) StopInsertionSound();
             socket.OnSnapReleased -= ReleasedFromSocket;
             Release(false);
             Rooms(false);
@@ -146,16 +162,19 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (!TenonAvailable || target != tenon.transform || !hand.gripPoseValid || !hand.PinchDown(.04f) ||
                 !player.Input.TryAcquireInteraction(this, out var newClaim)) return false;
+            tenon.heldScaleOverride = Mathf.Clamp(heldTenonScale, 0.35f, 1.2f);
             if (!tenon.Take())
             {
                 player.Input.ReleaseInteraction(this, newClaim);
                 return false;
             }
+            tenon.SetHeldOwner(player && player.locomotion ? player.locomotion.transform : player.transform);
             claim = newClaim;
             heldInLeft = left;
             picked = true;
             heldPinchSource = hand.pinchSource;
             needsPinch = false; lostAt = double.NaN; recoverAt = 0;
+            swapHandArmed = false; swapPinchSource = null;
             tenon.MoveHeld(hand.gripPosition, hand.gripRotation);
             player.skills.InvalidateEarlierVoice();
             return true;
@@ -173,6 +192,30 @@ namespace NarutoVR.SealCombat.Rpg
             if (!IsRunning || !IsUnlocked || IsSeated || socket.SnappedObject || !tenon.IsHeld) return;
             if (!player.CanAct || player.UiInputOwned || (claim != 0 && !player.Input.OwnsInteraction(this,claim)))
             { Release(false); return; }
+
+            var otherHand = heldInLeft ? player.Input.LatestHand : player.Input.LeftPickupHand;
+            bool otherFresh = otherHand.gripPoseValid && otherHand.pinchValid && !otherHand.tipUnavailable &&
+                PlayerHandObservation.Fresh(otherHand.rightValid, otherHand.rightObserved, now, player.handSampleMaxAge);
+            if (!otherFresh || otherHand.pinchSource != swapPinchSource)
+            {
+                swapHandArmed = otherFresh && !otherHand.PinchDown(.04f);
+                swapPinchSource = otherFresh ? otherHand.pinchSource : null;
+            }
+            else if (!otherHand.PinchDown(.04f))
+            {
+                swapHandArmed = true;
+            }
+            else if (swapHandArmed && (otherHand.gripPosition - tenon.GripPosition).sqrMagnitude <= .22f * .22f)
+            {
+                heldInLeft = !heldInLeft;
+                heldPinchSource = otherHand.pinchSource;
+                needsPinch = false;
+                lostAt = double.NaN;
+                swapHandArmed = false;
+                swapPinchSource = hand.pinchSource;
+                hand = otherHand;
+            }
+
             bool fresh = hand.gripPoseValid && hand.pinchValid && !hand.tipUnavailable &&
                 PlayerHandObservation.Fresh(hand.rightValid, hand.rightObserved, now, player.handSampleMaxAge);
             if (!fresh || ((needsPinch || heldPinchSource != hand.pinchSource) && !hand.PinchDown(.04f)))
@@ -217,6 +260,7 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (claim != 0 && player) player.Input.ReleaseInteraction(this,claim);
             claim = 0; heldInLeft = false; needsPinch = false; lostAt = double.NaN;
+            swapHandArmed = false; swapPinchSource = null;
             if (!tenon || !tenon.IsHeld) return;
             tenon.Drop();
             recoverAt = Time.time + 3f;
@@ -225,9 +269,30 @@ namespace NarutoVR.SealCombat.Rpg
         }
         public bool Accepts(GameItemBase item) => permitInsertion && IsRunning && IsUnlocked && picked && !IsSeated &&
             item && item == tenon && !item.IsHeld && player.CanAct;
+        void StopInsertionSound()
+        {
+            if (insertionSource) insertionSource.Stop();
+        }
+
+        void PlayInsertionSound(AudioClip clip)
+        {
+            StopInsertionSound();
+            if (!Application.isPlaying || !clip || insertionVolume <= 0f || !socket || !socket.mouth) return;
+            insertionSource = insertionAudio.EnsureSource(null, socket.mouth);
+            insertionSource.dopplerLevel = 0;
+            insertionAudio.PlayClip(clip, insertionVolume, insertionSource, socket.mouth);
+        }
+
+        void StartGlide(GameObject obj)
+        {
+            if (IsRunning && IsUnlocked && picked && !IsSeated && tenon && obj == tenon.gameObject)
+                PlayInsertionSound(glideClip);
+        }
+
         void ReleasedFromSocket(GameObject obj, bool completed)
         {
-            if (!completed && IsRunning && !IsSeated && obj == tenon.gameObject)
+            if (!completed && tenon && obj == tenon.gameObject) StopInsertionSound();
+            if (!completed && IsRunning && !IsSeated && tenon && obj == tenon.gameObject)
             {
                 tenon.SetUseSize();
                 recoverAt = Time.time + 3f;
@@ -237,7 +302,12 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (!IsRunning || !IsUnlocked || IsSeated || !picked || obj != tenon.gameObject) return;
             tenon.SetStowedSize();
-            IsSeated = true; SetLatch(true); Feedback(); NotifyStateChanged(); Seated?.Invoke();
+            IsSeated = true;
+            SetLatch(true);
+            Feedback();
+            PlayInsertionSound(latchClip);
+            NotifyStateChanged();
+            Seated?.Invoke();
         }
         public override void ValidateObjective()
         {

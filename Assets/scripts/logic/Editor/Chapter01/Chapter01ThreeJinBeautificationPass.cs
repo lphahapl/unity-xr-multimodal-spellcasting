@@ -353,6 +353,9 @@ namespace NarutoVR.Editor
 
             var root = new GameObject(Path.GetFileName(prefabSubPath));
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(fbx, root.transform);
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var nestedLod in inst.GetComponentsInChildren<LODGroup>(true))
+                UnityEngine.Object.DestroyImmediate(nestedLod);
             inst.transform.localPosition = Vector3.zero;
             inst.transform.localRotation = Quaternion.identity;
 
@@ -408,6 +411,9 @@ namespace NarutoVR.Editor
 
             var root = new GameObject(Path.GetFileName(prefabSubPath));
             var inst = (GameObject)PrefabUtility.InstantiatePrefab(fbx, root.transform);
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var nestedLod in inst.GetComponentsInChildren<LODGroup>(true))
+                UnityEngine.Object.DestroyImmediate(nestedLod);
             inst.transform.localPosition = Vector3.zero;
             inst.transform.localRotation = Quaternion.identity;
 

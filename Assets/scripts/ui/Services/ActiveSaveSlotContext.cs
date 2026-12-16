@@ -33,6 +33,11 @@ namespace NarutoVR.SealCombat.Rpg
             PendingSnapshot = null;
         }
 
+        public static void SetActiveSlot(int slotIndex)
+        {
+            SlotIndex = Mathf.Clamp(slotIndex, 1, SaveSlotCatalog.SlotCount);
+        }
+
         public static void BeginNewGame(int slotIndex, string targetScenePath)
         {
             SlotIndex = Mathf.Clamp(slotIndex, 1, SaveSlotCatalog.SlotCount);

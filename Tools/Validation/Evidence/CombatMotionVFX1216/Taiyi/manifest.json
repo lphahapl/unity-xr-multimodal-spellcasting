@@ -1,0 +1,328 @@
+{
+ "files": {
+  "ArtSource/Characters/TaiyiBoss/V8/build.py": {
+   "role": "V8 双招动画源与回导",
+   "sha256": "566f734a84327103f3ef4a46d92dc9bfa5eee8717a339b10ae0ca5bc4072adb7"
+  },
+  "ArtSource/Characters/TaiyiBoss/V8/fbx-report.json": {
+   "role": "V8 双招动画源与回导",
+   "sha256": "5e269dc79ffb69b6c4d3e0c33f2696add7f520c95483238202b40948203662cb"
+  },
+  "ArtSource/Characters/TaiyiBoss/V8/Taiyi_V8.blend": {
+   "role": "V8 双招动画源与回导",
+   "sha256": "f956a6c5035832521cad6bfe517450e7e1dc7009b1d7b80c2c2b501ec6f03782"
+  },
+  "ArtSource/Characters/TaiyiBoss/V8/verify.py": {
+   "role": "V8 双招动画源与回导",
+   "sha256": "24d9dfa61e4541ffe4a025f274963d94e36fdfad786cf655b7837eeb154afc9d"
+  },
+  "ArtSource/Characters/TaiyiBoss/V8/bake/02_SlamAttack.fbx": {
+   "role": "V8 双招动画源与回导",
+   "sha256": "113c61e6fdf8ca10753165b050c41119c4a927c9224492a8f8a983a2103b3fcc"
+  },
+  "ArtSource/Characters/TaiyiBoss/V8/bake/03_SweepAttack.fbx": {
+   "role": "V8 双招动画源与回导",
+   "sha256": "70596d07c720bc09439dcffb3c269d7d1b321a375fddebcba6bf6a3fd788b75c"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/boards.cjs": {
+   "role": "采样、复核与材料",
+   "sha256": "a909b687313eff0cc1eb42b42dc7acde531c1064467d83e435753c24731db675"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/cards.json": {
+   "role": "采样、复核与材料",
+   "sha256": "9d8469558149a22db943cec5665118bd9e38f95332699ba106e1685e88eb707c"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/collision.py": {
+   "role": "采样、复核与材料",
+   "sha256": "2561a29d44d74479beaabd68b33c320ef2a417e600b3b156e4ff6797207c3e02"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/concept-receipt.json": {
+   "role": "采样、复核与材料",
+   "sha256": "b989e83e2ecb00e32615ddc45b9d9d0e59ee762761284f3881dd054ec8fde1fe"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/crossings.txt": {
+   "role": "采样、复核与材料",
+   "sha256": "ecb4b7eabd379a5fa930e5cb5e14cd8359277f375aff9bf74973d5a1e612cc22"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/fbx-v6-v7.json": {
+   "role": "采样、复核与材料",
+   "sha256": "e000b6e7ea9878ce7adbb81af07fa50fc421ffa586c27493890d7278b62c2bdf"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/hierarchy.json": {
+   "role": "采样、复核与材料",
+   "sha256": "cd77d312f1c793cf755bc3f06572299932df980742bbc7c5df9dbc305c008245"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/inputs.json": {
+   "role": "采样、复核与材料",
+   "sha256": "845b41ed2510a1bfff79054f69ca0401342aaf37f7c0d2ba48edcfcba0347fa3"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/loops.py": {
+   "role": "采样、复核与材料",
+   "sha256": "0d7decf31fb8270e36c161f6f0606dd5127616742594531de9017fdc4b8d7b73"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/measure.py": {
+   "role": "采样、复核与材料",
+   "sha256": "f14b730bcafebb7ffcf4e46171954990f0908e4c879d4a614c00eea0960c94d4"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/metrics-unity.json": {
+   "role": "采样、复核与材料",
+   "sha256": "33e4a1933977b0dbae52d7da55963404ad03e11e15497b749f9ca737ea1b1b4a"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/qa.json": {
+   "role": "采样、复核与材料",
+   "sha256": "10fe08f6e2d2f3c43cab043804bb04dc3a17402651ce0832b097b5f5f06b5e56"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/README.md": {
+   "role": "采样、复核与材料",
+   "sha256": "44817161b6559dba7b74804ee1b7a58112e9ede21d15b8bb624bf25e4e76e3de"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/rig.json": {
+   "role": "采样、复核与材料",
+   "sha256": "28d9497fd11c5189b737a019df38ef94ae72821c4f68c5df254c23d6adfee68d"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/samples.zip": {
+   "role": "采样、复核与材料",
+   "sha256": "8cd73a744199c64aea67b033c2f5c12e0d5ff420a43634443c3fd1ca2de428a5"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/tableau.py": {
+   "role": "采样、复核与材料",
+   "sha256": "6175e99822833ee152e50f3d76ecaab6abb4cd74ca62901b574f64ea9bb137a2"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/TYReview.cs.txt": {
+   "role": "采样、复核与材料",
+   "sha256": "0ad47ec48fa888a7cfb07c9d2b43dee9b275c3021f4603b4ad2854ffd6d4229b"
+  },
+  "Tools/Validation/Evidence/CombatMotionVFX1216/Taiyi/unity.txt": {
+   "role": "采样、复核与材料",
+   "sha256": "c6e5e88ffb7daebe73c753b03faadab4aa841c9e30906ca27d81d1554402dd27"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/baseline.json": {
+   "role": "太仪独立审阅页",
+   "sha256": "26d15544f6fcaca29310d1d761bac6cf7074e99aef35132c7f2b93ac6916c9ce"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/concepts.json": {
+   "role": "太仪独立审阅页",
+   "sha256": "f3eb36db3123931561c1a3aa8faa0366b62de8d2614f0bb8745b1813648d631c"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/films.json": {
+   "role": "太仪独立审阅页",
+   "sha256": "207aa4262f36e7d3fb24f63fd232871c00a554a314d4ff76ed30abe12f8dd499"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/index.html": {
+   "role": "太仪独立审阅页",
+   "sha256": "e82488e4fb660ea9cf861a1ae9f83905aa70c901451ee3a04a76c510bcdad066"
+  },
+  "SharedWorkSpace/rig/taiyi-1216/review.js": {
+   "role": "太仪独立审阅页",
+   "sha256": "7e0e47e9e87feffcd4a4489685cb66b5d11a8a2b97358798c79cd008069cb220"
+  },
+  "docs/visuals/20261216_combat_motion_vfx/太仪动画审阅.md": {
+   "role": "分镜逐项深链、状态说明和特效锚点",
+   "sha256": "8bd87a1ac41724aa85d0eeb0ace3e77eaed422c81615faf64fc118a87b6c699d"
+  },
+  "SharedWorkSpace/config/rig/taiyi-1216.json": {
+   "role": "V6、V7、V8 同骨架版本",
+   "sha256": "49a1aa94009fda3deeba4cd3df29d39f4e1ce49abfa48137d5815b5fbd16c007"
+  },
+  "SharedWorkSpace/assets/624707492b3dfc2428e4803f43471823d2da97505f4f47e6fc86bc253a35a215/TY01.png": {
+   "role": "C01 静态分镜",
+   "sha256": "624707492b3dfc2428e4803f43471823d2da97505f4f47e6fc86bc253a35a215"
+  },
+  "SharedWorkSpace/assets/e2757e840b7c34dd4b4a3997b31fc020fbc7b9e75cbf94a8b965323be10f12a4/TY02.png": {
+   "role": "C01 静态分镜",
+   "sha256": "e2757e840b7c34dd4b4a3997b31fc020fbc7b9e75cbf94a8b965323be10f12a4"
+  },
+  "SharedWorkSpace/assets/554cfcc94576d5d736bc4f2d34da72af9ab85b4733edbeaafcff659a7ba2966b/TY05.png": {
+   "role": "C01 静态分镜",
+   "sha256": "554cfcc94576d5d736bc4f2d34da72af9ab85b4733edbeaafcff659a7ba2966b"
+  },
+  "SharedWorkSpace/assets/29eed4b70cfcf3cdbab53d06710ca73248e21b628688a54a5fd0af8728010082/TY06.png": {
+   "role": "C01 静态分镜",
+   "sha256": "29eed4b70cfcf3cdbab53d06710ca73248e21b628688a54a5fd0af8728010082"
+  },
+  "SharedWorkSpace/assets/785cb5bb13f3d1f2e7120a3b4a75a6373b940a1e0d31fa119f18fb6e52a42682/TY07.png": {
+   "role": "C01 静态分镜",
+   "sha256": "785cb5bb13f3d1f2e7120a3b4a75a6373b940a1e0d31fa119f18fb6e52a42682"
+  },
+  "SharedWorkSpace/assets/abbeee829d92d4b0d9dc4d2da5ba8c667cd9cf71eb803e1252a0ab33c947cd59/TY08.png": {
+   "role": "C01 静态分镜",
+   "sha256": "abbeee829d92d4b0d9dc4d2da5ba8c667cd9cf71eb803e1252a0ab33c947cd59"
+  },
+  "SharedWorkSpace/assets/70f1c43f07d1f257976a59d08d9de77fd4fc3de7e350804c4474631833eca659/TY09.png": {
+   "role": "C01 静态分镜",
+   "sha256": "70f1c43f07d1f257976a59d08d9de77fd4fc3de7e350804c4474631833eca659"
+  },
+  "SharedWorkSpace/assets/95b30d8c31609e1e86fa503f6fa6e01863857926f028ce9e448332b94ac5b3b0/TY10.png": {
+   "role": "C01 静态分镜",
+   "sha256": "95b30d8c31609e1e86fa503f6fa6e01863857926f028ce9e448332b94ac5b3b0"
+  },
+  "SharedWorkSpace/assets/4d3177b9543505f9687cfb62c290c8e8eaf07153ae0b03bb3ad73d7070c8080b/TY11.png": {
+   "role": "C01 静态分镜",
+   "sha256": "4d3177b9543505f9687cfb62c290c8e8eaf07153ae0b03bb3ad73d7070c8080b"
+  },
+  "SharedWorkSpace/assets/e6ce59273027a40fca14224325093329685575cba06049550a9c1682a91dfa86/TY12.png": {
+   "role": "C01 静态分镜",
+   "sha256": "e6ce59273027a40fca14224325093329685575cba06049550a9c1682a91dfa86"
+  },
+  "SharedWorkSpace/assets/c40453e29be6e206dd084b78ba406f5909e8df42f50e1a2156d0b2b6eaa708bf/TY13.png": {
+   "role": "C01 静态分镜",
+   "sha256": "c40453e29be6e206dd084b78ba406f5909e8df42f50e1a2156d0b2b6eaa708bf"
+  },
+  "SharedWorkSpace/assets/700606e7ae1891e28a23015f29dffce22be9b4a8dcd572863d4b5668b0a2d3a1/A01-V8.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "700606e7ae1891e28a23015f29dffce22be9b4a8dcd572863d4b5668b0a2d3a1"
+  },
+  "SharedWorkSpace/assets/d709fd2f533e3385a740fb2ae6a258c225b93fdb2ac142de17ead5f5f8c3e24c/A01-V8-slow.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "d709fd2f533e3385a740fb2ae6a258c225b93fdb2ac142de17ead5f5f8c3e24c"
+  },
+  "SharedWorkSpace/assets/3a052f2717dfd8e9cf43922efe8937d547d6256703e10a2a9468104d96e4bdd5/A01-V8-release.png": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "3a052f2717dfd8e9cf43922efe8937d547d6256703e10a2a9468104d96e4bdd5"
+  },
+  "SharedWorkSpace/assets/84fc00c19fb9646585cb03a53d4ce77e8e87b3c76d52b67b029c47cfeba8244f/A02-V8.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "84fc00c19fb9646585cb03a53d4ce77e8e87b3c76d52b67b029c47cfeba8244f"
+  },
+  "SharedWorkSpace/assets/71a415ae7773496fb51edacfeeabdd2f7eaad1f71fa71e3c8f1fe805124f72b5/A02-V8-slow.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "71a415ae7773496fb51edacfeeabdd2f7eaad1f71fa71e3c8f1fe805124f72b5"
+  },
+  "SharedWorkSpace/assets/994c196637c0b896dec53136615f07fb96ae955c1415e04d8853a8c829282140/A02-V8-release.png": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "994c196637c0b896dec53136615f07fb96ae955c1415e04d8853a8c829282140"
+  },
+  "SharedWorkSpace/assets/f397da4c560d71d0b39a8581d256b3855a86b5732a0a9e950698f4d0e0dacebb/A01-V7.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "f397da4c560d71d0b39a8581d256b3855a86b5732a0a9e950698f4d0e0dacebb"
+  },
+  "SharedWorkSpace/assets/7c5cc608ea703a68ab0e083ed8297a97ee3a3bd0b4d474dec35d9418cf830db3/A01-V7-slow.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "7c5cc608ea703a68ab0e083ed8297a97ee3a3bd0b4d474dec35d9418cf830db3"
+  },
+  "SharedWorkSpace/assets/df0e7825c7844aa185d52f4e7668d0e72a74659b6ff97e61ae69dc13c3032d56/A01-V7-release.png": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "df0e7825c7844aa185d52f4e7668d0e72a74659b6ff97e61ae69dc13c3032d56"
+  },
+  "SharedWorkSpace/assets/937f2848517f791032d952d1c6fb400fd35b74187538ce253af91269fdf739f5/A02-V7.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "937f2848517f791032d952d1c6fb400fd35b74187538ce253af91269fdf739f5"
+  },
+  "SharedWorkSpace/assets/c774f2ac32dc81a871b5386ff6f0a171a7be1768afa0aa30ff1f5ef36aa07bb2/A02-V7-slow.mp4": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "c774f2ac32dc81a871b5386ff6f0a171a7be1768afa0aa30ff1f5ef36aa07bb2"
+  },
+  "SharedWorkSpace/assets/23c7c8435c77cb6254fcee2a7b199a2f25e59c98ae7d1f46db7a10312936704c/A02-V7-release.png": {
+   "role": "同机位动作对照或关键帧",
+   "sha256": "23c7c8435c77cb6254fcee2a7b199a2f25e59c98ae7d1f46db7a10312936704c"
+  },
+  "SharedWorkSpace/assets/d3e4db9bde90b8e6891a50fe6819da2c934c1a75f9354366b2d38cc59586f053/main-0126-Idle.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "d3e4db9bde90b8e6891a50fe6819da2c934c1a75f9354366b2d38cc59586f053"
+  },
+  "SharedWorkSpace/assets/8067967d984bed34da2ca3c06dd606436c9133f0e81816d3db199ebd74bbf22f/main-0162-Idle.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "8067967d984bed34da2ca3c06dd606436c9133f0e81816d3db199ebd74bbf22f"
+  },
+  "SharedWorkSpace/assets/0dbf4b36b4230270b64c29db0d629b7c430f90bb378612e22d76013ebeecc7a5/main-0006-HitReact.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "0dbf4b36b4230270b64c29db0d629b7c430f90bb378612e22d76013ebeecc7a5"
+  },
+  "SharedWorkSpace/assets/0b2e9ee174f28fc4489b1fd31ed0cbd48478b054f0c66d799c8591c907a5c741/main-0012-HitReact.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "0b2e9ee174f28fc4489b1fd31ed0cbd48478b054f0c66d799c8591c907a5c741"
+  },
+  "SharedWorkSpace/assets/f02ae90015da0f2bd6a7a6dd1e412d630fb2672f329be5b2600bc3e8269d9bda/main-0366-Charge.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "f02ae90015da0f2bd6a7a6dd1e412d630fb2672f329be5b2600bc3e8269d9bda"
+  },
+  "SharedWorkSpace/assets/7d3f92d87a6cfe38d6e5139acf4907f645a9aa0e6543a20387a13d4d643f30e9/main-0432-Charge.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "7d3f92d87a6cfe38d6e5139acf4907f645a9aa0e6543a20387a13d4d643f30e9"
+  },
+  "SharedWorkSpace/assets/9fbcc91f247259796ccedef9f0d1922b322c1d78111c665c396106dd852bd971/main-0461-Shoot.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "9fbcc91f247259796ccedef9f0d1922b322c1d78111c665c396106dd852bd971"
+  },
+  "SharedWorkSpace/assets/289262c6e755494e392d8b93acf090c5e2b4dc20436c2d5756decf868fdc68c1/break-0372-StunEnter.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "289262c6e755494e392d8b93acf090c5e2b4dc20436c2d5756decf868fdc68c1"
+  },
+  "SharedWorkSpace/assets/203e5bfeed2ebc01b51b5c6eb700c113f458383d027b3a20ad537185651fcf70/break-0390-StunEnter.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "203e5bfeed2ebc01b51b5c6eb700c113f458383d027b3a20ad537185651fcf70"
+  },
+  "SharedWorkSpace/assets/cf86d51a4b51a68bcec4a31403d891fe1095d69ee0c070fc7faaa83de4707a9c/break-0408-StunHold.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "cf86d51a4b51a68bcec4a31403d891fe1095d69ee0c070fc7faaa83de4707a9c"
+  },
+  "SharedWorkSpace/assets/ffca252257c5ee263d67711fb69ff0cb6d845b5f704b24ab0ff1754cfffa3945/break-0444-StunHold.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "ffca252257c5ee263d67711fb69ff0cb6d845b5f704b24ab0ff1754cfffa3945"
+  },
+  "SharedWorkSpace/assets/bc108ab2e956debab0d450f24759d460f92639710610767d1d47cd81ee07e1a0/break-0534-StunRecover.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "bc108ab2e956debab0d450f24759d460f92639710610767d1d47cd81ee07e1a0"
+  },
+  "SharedWorkSpace/assets/3ad15a616db3f35392e0ffef469d006186c8f910a261c5a34af3ec102b7c7e79/break-0552-StunRecover.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "3ad15a616db3f35392e0ffef469d006186c8f910a261c5a34af3ec102b7c7e79"
+  },
+  "SharedWorkSpace/assets/31be80e6c4741dc8e12980402834954a30e46a3aa2869119298b2ac1c6628d70/low-0504-ParalyzeEnter.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "31be80e6c4741dc8e12980402834954a30e46a3aa2869119298b2ac1c6628d70"
+  },
+  "SharedWorkSpace/assets/e288bc3341add53b16015adab9f04c7f498a3d72482af5b550ad6e3f7c8fbc71/low-0522-ParalyzeEnter.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "e288bc3341add53b16015adab9f04c7f498a3d72482af5b550ad6e3f7c8fbc71"
+  },
+  "SharedWorkSpace/assets/bb832fdf30ae1506181221458fbd975bf1dce6a620684492b37807d9c36e0459/low-0552-ParalyzeHold.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "bb832fdf30ae1506181221458fbd975bf1dce6a620684492b37807d9c36e0459"
+  },
+  "SharedWorkSpace/assets/5cf6643e32f1f35ffa999fe1deb1061358ff2949d1cc3bb24d42167e02fb016c/timeout-0604-ParalyzeHold.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "5cf6643e32f1f35ffa999fe1deb1061358ff2949d1cc3bb24d42167e02fb016c"
+  },
+  "SharedWorkSpace/assets/bbb6f858e8e013060db3f69c3fcf02ca3e3d88656743419892ba5ef1cc7c6a01/stand-0018-Death.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "bbb6f858e8e013060db3f69c3fcf02ca3e3d88656743419892ba5ef1cc7c6a01"
+  },
+  "SharedWorkSpace/assets/e1b8eff5001ffa1bf0f0712d1be8a2bdffb10712bf29dc1d21cb0ed9693bbe08/stand-0060-Death.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "e1b8eff5001ffa1bf0f0712d1be8a2bdffb10712bf29dc1d21cb0ed9693bbe08"
+  },
+  "SharedWorkSpace/assets/45d437c5d433768240ca157606e01fc884186e809aa13f14026ca0901da6c9e8/stand-0096-Death.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "45d437c5d433768240ca157606e01fc884186e809aa13f14026ca0901da6c9e8"
+  },
+  "SharedWorkSpace/assets/48a999ef9bebfaf72f51c6f869ae41282381f580168aad2c2e88cc5aae3b956a/low-0594-DeathFromParalyzed.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "48a999ef9bebfaf72f51c6f869ae41282381f580168aad2c2e88cc5aae3b956a"
+  },
+  "SharedWorkSpace/assets/983eb0d1d597703d8bffc2778c78b1000b8ccda72b1f9d56cf839a255cf997cb/low-0624-DeathFromParalyzed.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "983eb0d1d597703d8bffc2778c78b1000b8ccda72b1f9d56cf839a255cf997cb"
+  },
+  "SharedWorkSpace/assets/cdc172dfcd0a5faf4e85d3f6f4a6cd1b525afa24781ad3127d68c1216b124915/low-0678-DeathFromParalyzed.jpg": {
+   "role": "正式 V6 参考帧",
+   "sha256": "cdc172dfcd0a5faf4e85d3f6f4a6cd1b525afa24781ad3127d68c1216b124915"
+  },
+  "SharedWorkSpace/assets/113c61e6fdf8ca10753165b050c41119c4a927c9224492a8f8a983a2103b3fcc/02_SlamAttack.fbx": {
+   "role": "工作台 V8 · 握链与发波候选 骨骼动作",
+   "sha256": "113c61e6fdf8ca10753165b050c41119c4a927c9224492a8f8a983a2103b3fcc"
+  },
+  "SharedWorkSpace/assets/70596d07c720bc09439dcffb3c269d7d1b321a375fddebcba6bf6a3fd788b75c/03_SweepAttack.fbx": {
+   "role": "工作台 V8 · 握链与发波候选 骨骼动作",
+   "sha256": "70596d07c720bc09439dcffb3c269d7d1b321a375fddebcba6bf6a3fd788b75c"
+  },
+  "SharedWorkSpace/assets/6679821dd608da4f8ee00f45008692a5d84b32a311e7cc84b7afd09b1f98a711/02_SlamAttack.fbx": {
+   "role": "工作台 V6 · 正式双招 骨骼动作",
+   "sha256": "6679821dd608da4f8ee00f45008692a5d84b32a311e7cc84b7afd09b1f98a711"
+  },
+  "SharedWorkSpace/assets/1bb0fb46652b90cfa42a72942a996f8c0ea5be285d3eb5dfd75ca996d4b4454c/03_SweepAttack.fbx": {
+   "role": "工作台 V6 · 正式双招 骨骼动作",
+   "sha256": "1bb0fb46652b90cfa42a72942a996f8c0ea5be285d3eb5dfd75ca996d4b4454c"
+  }
+ }
+}

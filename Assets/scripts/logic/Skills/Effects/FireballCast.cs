@@ -7,6 +7,19 @@ namespace NarutoVR.SealCombat
 {
     public sealed partial class SkillController
     {
+        // Only an actual fireball hit may teach the permanent spell. Generic projectile
+        // events also include flying flame and are still used for chapter progression.
+        internal event Action<SkillTrainingTarget> FireballTrainingHit;
+
+        void OnFireballTrainingHit(SkillTrainingTarget target)
+        {
+            if (FireballTrainingHit != null)
+                foreach (Action<SkillTrainingTarget> handler in FireballTrainingHit.GetInvocationList())
+                    try { handler(target); }
+                    catch (Exception error) { Debug.LogException(error, this); }
+            OnTargetHit(target);
+        }
+
         FireballCast currentFireball;
         HandThrowSettings lastThrowSettings;
         float lastProjectileSpeed;
@@ -58,6 +71,7 @@ namespace NarutoVR.SealCombat
             LastLaunchDirection = direction.normalized;
             LastLaunchPosition = heldObject.transform.position;
             var parameters = currentFireball.Parameters;
+            bool fireballLesson = currentFireball.Source && currentFireball.Source.skillId == "fireball";
             GameObject ball = currentFireball.ReleaseVisual();
             StopHeldAudio(ball.transform);
             var projectileAudio = parameters.Audio;
@@ -81,7 +95,7 @@ namespace NarutoVR.SealCombat
             projectile.GameClock = GameClock;
             if (ball.TryGetComponent<SkillVisualMotion>(out var motion)) motion.SetFlying(true);
             projectile.ArmFlight(direction, playerRoot ? playerRoot : head.root, hitLayers, playerLayers,
-                OnTargetHit, OnProjectileFinished);
+                fireballLesson ? OnFireballTrainingHit : OnTargetHit, OnProjectileFinished);
             projectiles.Add(projectile);
             ++LaunchCount;
             LastLaunchAudioHandled = PlayAudio(projectileAudio, SkillAudioCue.Released, LastLaunchPosition);

@@ -17,6 +17,7 @@ namespace NarutoVR.SealCombat.Rpg
         public RpgStageDefinition approachStage, drawingStage, originalFirstStage;
         public GameObject brokenBarrier, repairedDeck;
         public CombatRoomEncounter altarEncounter;
+        [InspectorName("上层祭坛主线摹本（可选）")] public GlyphRubbingInteractable altarRubbing;
 
         Chapter02PassageCrossing crossing;
         bool checkpointRestored = true;
@@ -76,6 +77,11 @@ namespace NarutoVR.SealCombat.Rpg
                 player.CurrentStageCheckpoint?.nodeId == "CH02_A_MIDDLE");
             altarEncounter.ReadCheckpointCompletion(checkpoint.chapter02AltarCleared ||
                 checkpoint.hearthFood?.offered == true || continuedPastAltar);
+            if (continuedPastAltar && altarRubbing && altarRubbing.completionFlowNode &&
+                player && player.IsReady && !player.IsFlowDone(altarRubbing.completionFlowNode))
+            {
+                player.MarkFlowCompleted(altarRubbing.completionFlowNode);
+            }
         }
 
         bool InDrawingStage => player && player.IsReady && !player.CampaignComplete &&

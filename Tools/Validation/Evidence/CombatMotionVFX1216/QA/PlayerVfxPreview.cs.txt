@@ -1,0 +1,165 @@
+// Editor-only neutral lighting stage for inspecting the real runtime materials, not a gameplay capture.
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using NarutoVR.SealCombat;
+using Obj = UnityEngine.Object;
+
+public static class PlayerVfxPreview
+{
+    public static void Run()
+    {
+        if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){Debug.LogWarning("PLAYER_VFX_PREVIEW_SKIPPED no graphics");return;}
+        string dir=Path.GetFullPath("Library/Taiyi1216/Player");
+        Directory.CreateDirectory(dir);
+        var stage=new GameObject("QA Scene");
+        var materials=new List<Material>();
+        var rt=new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32);
+        var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        var old=RenderTexture.active;
+        try
+        {
+            stage.transform.position=new Vector3(73,500,93);
+            var cam=stage.AddComponent<Camera>();cam.enabled=false;cam.targetTexture=rt;
+            cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.073f,.096f,.125f);
+            cam.allowHDR=false;cam.nearClipPlane=.02f;cam.farClipPlane=30;cam.stereoTargetEye=StereoTargetEyeMask.None;
+            // Camera transform is independent of all test objects below.
+            var origin=stage.transform.position;
+            var group=new GameObject("measure");
+            group.transform.position=origin;
+            try
+            {
+                Material Flat(string color)
+                {
+                    var m=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+                    ColorUtility.TryParseHtmlString(color,out var c);m.SetColor("_BaseColor",c);materials.Add(m);return m;
+                }
+                void Box(Vector3 p,Vector3 size,Material m)
+                {
+                    var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    cube.transform.SetParent(group.transform,false);cube.transform.localPosition=p;
+                    cube.transform.localScale=size;cube.GetComponent<MeshRenderer>().sharedMaterial=m;
+                    Obj.DestroyImmediate(cube.GetComponent<Collider>());
+                }
+                var slate=Flat("#202936");var grid=Flat("#303e4b");var copper=Flat("#967345");
+                Box(new Vector3(0,-.05f,0),new Vector3(15,.10f,14),slate);
+                Box(new Vector3(0,2,3.8f),new Vector3(15,6,.08f),slate);
+                for(int i=-14;i<=14;i++)
+                {
+                    Box(new Vector3(.5f*i,0,0),new Vector3(.006f,.006f,10),grid);
+                    Box(new Vector3(0,0,.5f*i),new Vector3(15,.006f,.006f),grid);
+                    if(i%2==0)Box(new Vector3(.5f*i,2,3.754f),new Vector3(.005f,6,.005f),grid);
+                }
+                for(int i=-2;i<=2;i++)Box(new Vector3(i*.5f,1.53f,3.74f),new Vector3(.008f,i==0 ? .17f : .07f,.015f),copper);
+                void Position(Vector3 pos,Vector3 dest,float fov)
+                {
+                    cam.transform.position=origin+pos;cam.transform.LookAt(origin+dest,Vector3.up);cam.fieldOfView=fov;
+                }
+                void Snap(string name)
+                {
+                    cam.Render();RenderTexture.active=rt;
+                    image.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);image.Apply();
+                    RenderTexture.active=old;
+                    File.WriteAllBytes(Path.Combine(dir,name+".png"),image.EncodeToPNG());
+                    
+                }
+                var owner=new GameObject("owner");
+                owner.transform.SetParent(group.transform,false);
+                var c=owner.AddComponent<SkillController>();
+                c.playerRoot=owner.transform;c.head=new GameObject("eye").transform;
+                c.head.SetParent(owner.transform,false);c.head.localPosition=Vector3.up*1.65f;
+                c.GameClock=()=>10;c.Vitals.SetShield(100,20);
+                var d=AssetDatabase.LoadAssetAtPath<ShieldEffectDefinition>("Assets/ScriptableObjects/护盾效果配置/规印与护体咒共用护盾.asset");
+                var r=c.ShieldRuntime;
+                r.Present("shield",100,10,false,d.fireCoreParrySeconds,d.visualPrefab,d.bodyPrefab,d.wristPulsePrefab,10);
+                Position(new Vector3(0,1.65f,0),new Vector3(0,1.42f,1),62);
+                r.UpdateBuffVisual(10.8);Snap("shield-01-rest");
+                for(int n=0;n<54;n++){
+                    if(n==18) r.PresentHit(25,10.8);
+                    r.UpdateBuffVisual(10.5+n/60.0);
+                    Snap($"ward{n:D3}");
+                }
+                r.PresentHit(25,11.5);r.UpdateBuffVisual(11.56);Snap("shield-02-impact");
+                r.UpdateBuffVisual(11.74);Snap("shield-03-clear");
+                Position(new Vector3(2,1.8f,-3),new Vector3(0,1,0),41);
+                r.PresentHit(25,12);r.UpdateBuffVisual(12.08);Snap("shield-04-exterior");
+                r.Cancel();
+                Position(new Vector3(.32f,1.54f,-2.21f),new Vector3(.02f,1.23f,0),41);
+                var burst=AssetDatabase.LoadAssetAtPath<BreathEffectDefinition>("Assets/ScriptableObjects/吐火效果配置/飞炎术效果_玩家.asset");
+                var jet=AssetDatabase.LoadAssetAtPath<BreathEffectDefinition>("Assets/ScriptableObjects/吐火效果配置/龙火之术效果.asset");
+                GameObject Create(GameObject prefab,Vector3 pos,Quaternion rot)
+                {
+                    var obj=Obj.Instantiate(prefab,origin+pos,rot,group.transform);
+                    obj.SetActive(true);return obj;
+                }
+                var muzzle=new Vector3(-1.05f,1.28f,0);
+                var direction=Quaternion.LookRotation(Vector3.right);
+                var orb=Create(burst.visualPrefab,muzzle+Vector3.right*1.5f,direction);
+                burst.ConfigureVisual(orb);
+                var fx=orb.GetComponent<FlyingFlameVisual>();
+                fx.LaunchFormed();
+                const BindingFlags flags=BindingFlags.NonPublic|BindingFlags.Instance;
+                // Evaluate the production shape formula at a deterministic sample, then render the actual renderer.
+                float time=.56f;
+                typeof(FlyingFlameVisual).GetField("age",flags).SetValue(fx,time);
+                typeof(FlyingFlameVisual).GetMethod("SetShape",flags).Invoke(fx,new object[]{time,fx.TailLength(5)});
+                Snap("flying-flame");
+                var flight=orb.GetComponentInChildren<SealFlameFlow>();
+                if(!flight||ShaderUtil.ShaderHasError(flight.GetComponent<MeshRenderer>().sharedMaterial.shader)) throw new Exception("missing flame surface");
+                for(int n=0;n<75;n++)
+                {
+                    float tick=.24f+n/60f;
+                    typeof(FlyingFlameVisual).GetField("age",flags).SetValue(fx,tick);
+                    typeof(FlyingFlameVisual).GetMethod("SetShape",flags).Invoke(fx,new object[]{tick,fx.TailLength(n*.15f)});
+                    Position(new Vector3(.32f-1.32f*Mathf.Sin(n*.04f),1.50f+.53f*Mathf.Sin(n*.045f),-2.34f),new Vector3(.02f,1.23f,0),41);
+                    Snap($"fire{n:D3}");
+                }
+                Position(new Vector3(.32f,1.54f,-2.21f),new Vector3(.02f,1.23f,0),41);
+                orb.SetActive(false);
+                var stream=Create(jet.visualPrefab,muzzle,direction);
+                jet.ConfigureVisual(stream);
+                var flow=SealFlameFlow.Attach(stream,true,jet.range);
+                if(!flow || flow.GetComponent<MeshFilter>().sharedMesh!=flight.GetComponent<MeshFilter>().sharedMesh) throw new Exception("shared mesh");
+                if(flow.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0)!=624*3) throw new Exception("triangle count");
+                var layers=stream.GetComponentsInChildren<ParticleSystem>();
+                for(int i=0;i<layers.Length;i++)
+                {
+                    layers[i].Stop(false,ParticleSystemStopBehavior.StopEmittingAndClear);
+                    layers[i].useAutoRandomSeed=false;layers[i].randomSeed=(uint)(i+179);
+                }
+                for(int i=0;i<3;i++)
+                {
+                    stream.GetComponent<ParticleSystem>().Simulate(.4f+i*.16f,true,true,true);
+                    flow.Sample(.4f+i*.16f); Snap("dragon-"+i);
+                }
+                for(int n=0;n<96;n++)
+                {
+                    float tick=n/30f;
+                    stream.GetComponent<ParticleSystem>().Simulate(.15f+tick,true,true,true);
+                    if(n>=64 && n%6==0) flow.Touch(1.85f);
+                    if(n>=64)typeof(SealFlameFlow).GetField("pulse",flags).SetValue(flow,1f-n%6/6f);
+                    flow.Sample(tick);
+                    Position(new Vector3(.32f-1.6f*Mathf.Sin(n*.042f),1.54f+.54f*Mathf.Sin(n*.05f),-2.21f),new Vector3(.02f,1.23f,0),41);
+                    Snap($"jet{n:D3}");
+                }
+                Debug.Log("FLOW_PASS shared mesh 624 triangles + impact preview");
+                stream.SetActive(false);
+                var ember=Create(jet.pilotFlamePrefab,muzzle+Vector3.right*.55f,Quaternion.identity);
+                foreach(var layer in ember.GetComponentsInChildren<ParticleSystem>())layer.Simulate(.72f,false,true,true);
+                Snap("pilot-only");
+                Debug.Log("PLAYER_VFX_SHOTS "+dir);
+            }
+            finally { Obj.DestroyImmediate(group); }
+        }
+        finally
+        {
+            RenderTexture.active=old;
+            Obj.DestroyImmediate(stage);Obj.DestroyImmediate(image);rt.Release();Obj.DestroyImmediate(rt);
+            foreach(var mat in materials)Obj.DestroyImmediate(mat);
+        }
+    }
+}

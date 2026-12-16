@@ -208,9 +208,7 @@ namespace NarutoVR.SealCombat.Rpg
             hasTriggered = true;
             wasPlayerInside = false;
 
-            var player = ResolvePlayer((LinearRpgController)null);
-            if (completionFlowNode && player)
-                player.MarkFlowCompleted(completionFlowNode);
+            CommitFlowNotification(publishEvent: false);
 
             if (encounter)
                 encounter.CloseAsOneShotCleared();

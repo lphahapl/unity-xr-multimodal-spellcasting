@@ -115,6 +115,11 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>检查格式层的标识、白名单、重复项和数值范围；模块专属关系由会话另行验证。</summary>
         public bool Validate(RpgProgressData progress, out string reason) => Validate(progress, false, out reason);
 
+        const string LegacyLeft = "shield.left", HengWard = "buff.zi";
+        bool IsLegacySkill(string id) =>
+            (id == LegacyLeft && knownSkills.Contains(HengWard)) ||
+            (id == RetiredWard && knownSkills.Contains(VoiceWard));
+
         const string RetiredWard = "buff.hidden", VoiceWard = "buff.voice", RetiredWardGroup = "shield.hidden";
 
         bool Validate(RpgProgressData progress, bool readOldWard, out string reason)
@@ -132,7 +137,7 @@ namespace NarutoVR.SealCombat.Rpg
                 if (item == null || !RpgDataRules.ValidId(item.itemId) || !items.Add(item.itemId)) return false;
             var levels = new HashSet<string>(StringComparer.Ordinal);
             foreach (var item in progress.skillLevels)
-                if (item == null || !RpgDataRules.ValidId(item.skillId) || !(knownSkills.Contains(item.skillId) || (readOldWard && item.skillId == RetiredWard)) ||
+                if (item == null || !RpgDataRules.ValidId(item.skillId) || !(knownSkills.Contains(item.skillId) || (readOldWard && IsLegacySkill(item.skillId))) ||
                     !progress.unlockedSkillIds.Contains(item.skillId) || !levels.Add(item.skillId) ||
                     item.level < 0 || item.level > RpgDataRules.MaximumSkillLevel) return false;
             if (!RpgSaveMapper.ValidateCheckpoint(progress.checkpoint, maxHealth, maxMana, out reason)) return false;
@@ -146,7 +151,7 @@ namespace NarutoVR.SealCombat.Rpg
             if (ids == null || ids.Count > RpgDataRules.MaximumEntries) return false;
             var unique = new HashSet<string>(StringComparer.Ordinal);
             foreach (string id in ids)
-                if (!RpgDataRules.ValidId(id) || !unique.Add(id) || (whitelist != null && !whitelist.Contains(id) && !(readOldWard && id == RetiredWard))) return false;
+                if (!RpgDataRules.ValidId(id) || !unique.Add(id) || (whitelist != null && !whitelist.Contains(id) && !(readOldWard && IsLegacySkill(id)))) return false;
             return true;
         }
 
@@ -208,18 +213,12 @@ namespace NarutoVR.SealCombat.Rpg
                 progress.checkpoint.health = maxHealth;
                 if (Validate(progress, out reason)) return true;
             }
-            if (!knownSkills.Contains(VoiceWard) || knownSkills.Contains(RetiredWard) ||
-                !Validate(progress, true, out reason)) return false;
-
-            ReplaceWard(progress.discoveredSkillIds);
-            ReplaceWard(progress.unlockedSkillIds);
-            var oldLevel = progress.skillLevels.Find(s => s.skillId == RetiredWard);
-            if (oldLevel != null)
-            {
-                var current = progress.skillLevels.Find(s => s.skillId == VoiceWard);
-                if (current == null) oldLevel.skillId = VoiceWard;
-                else { current.level = Math.Max(current.level, oldLevel.level); progress.skillLevels.Remove(oldLevel); }
-            }
+            if (!Validate(progress, true, out reason)) return false;
+            if (!knownSkills.Contains(LegacyLeft) && knownSkills.Contains(HengWard))
+                MergeWard(progress, LegacyLeft, HengWard);
+            if (!knownSkills.Contains(VoiceWard) || knownSkills.Contains(RetiredWard))
+                return Validate(progress, out reason);
+            MergeWard(progress, RetiredWard, VoiceWard);
             var oldTimer = progress.checkpoint.cooldowns.Find(c => c.group == RetiredWardGroup);
             if (oldTimer != null)
             {
@@ -230,9 +229,19 @@ namespace NarutoVR.SealCombat.Rpg
             return Validate(progress, out reason);
         }
 
-        static void ReplaceWard(List<string> skills)
+        static void MergeWard(RpgProgressData progress, string oldId, string newId)
         {
-            if (skills.Remove(RetiredWard) && !skills.Contains(VoiceWard)) skills.Add(VoiceWard);
+            void Replace(List<string> skills)
+            {
+                if (skills.Remove(oldId) && !skills.Contains(newId)) skills.Add(newId);
+            }
+            Replace(progress.discoveredSkillIds);
+            Replace(progress.unlockedSkillIds);
+            var oldLevel = progress.skillLevels.Find(s => s.skillId == oldId);
+            if (oldLevel == null) return;
+            var current = progress.skillLevels.Find(s => s.skillId == newId);
+            if (current == null) oldLevel.skillId = newId;
+            else { current.level = Math.Max(current.level, oldLevel.level); progress.skillLevels.Remove(oldLevel); }
         }
     }
 }

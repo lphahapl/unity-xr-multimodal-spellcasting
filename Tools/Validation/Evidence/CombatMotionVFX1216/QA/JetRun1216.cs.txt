@@ -1,0 +1,37 @@
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.XR;
+using NarutoVR.SealCombat.Editor;
+[InitializeOnLoad]
+public static class JetRun1216 {
+    const string run="JetRun1216";
+    static JetRun1216() { EditorApplication.playModeStateChanged+=OnMode; }
+    static void NoXR() {
+        var displays=new List<XRDisplaySubsystem>(); SubsystemManager.GetSubsystems(displays);
+        if(displays.Exists(x=>x.running)) throw new System.Exception("XR display running");
+        Debug.Log("JET_XR_RUNNING=0 playing="+Application.isPlaying);
+    }
+    public static void Start(){
+        NoXR(); EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        JetProof1216.Run();
+        PlayerVfxChecks.Run();
+        EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        SessionState.SetInt(run,1);
+        EditorApplication.EnterPlaymode();
+    }
+    static void OnMode(PlayModeStateChange state){
+        int phase=SessionState.GetInt(run,0);
+        if(state==PlayModeStateChange.EnteredPlayMode && phase==1) EditorApplication.delayCall+=Play;
+        if(state==PlayModeStateChange.EnteredEditMode && phase!=0){
+            SessionState.EraseInt(run);
+            EditorApplication.delayCall+=()=>EditorApplication.Exit(phase==2?0:1);
+        }
+    }
+    static void Play() {
+        try{NoXR();BreathSkillChecks.Run();SessionState.SetInt(run,2);}
+        catch(System.Exception ex){Debug.LogException(ex);SessionState.SetInt(run,3);}
+        finally { EditorApplication.ExitPlaymode(); }
+    }
+}

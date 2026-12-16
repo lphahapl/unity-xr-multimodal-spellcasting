@@ -142,14 +142,78 @@ namespace NarutoVR.SealCombat
             }
         }
 
+        readonly List<(string seal, double at)> recentConfirmedSeals = new();
+        readonly SortedSet<string> voicePrioritySet = new(StringComparer.Ordinal);
+        string voicePrioritySignature = "";
+
         void ForwardSeal(string seal, double capturedAt)
         {
+            if (!string.IsNullOrEmpty(seal))
+            {
+                recentConfirmedSeals.Add((seal, capturedAt));
+                if (recentConfirmedSeals.Count > 8) recentConfirmedSeals.RemoveAt(0);
+            }
             var profile = ResolveSealProfile(seal);
             if (effects && profile && profile.confirmationPrefab)
                 effects.PlaySealConfirmation(profile.confirmationPrefab, profile.handMode);
             EventCenter.Publish(PlayerEvents.SealConfirmed, new SealConfirmedNotice(this, seal, capturedAt));
             SealConfirmed?.Invoke(seal, capturedAt);
             onSealConfirmed.Invoke(seal);
+        }
+
+        void UpdateVoiceGesturePrior(double now)
+        {
+            if (!voice || Engine == null) return;
+            for (int i = recentConfirmedSeals.Count - 1; i >= 0; i--)
+                if (now - recentConfirmedSeals[i].at > 8.5)
+                    recentConfirmedSeals.RemoveAt(i);
+
+            voicePrioritySet.Clear();
+            if (Engine.HasPendingCast)
+                voicePrioritySet.Add(Engine.CancelPhrase);
+
+            var active = Engine.ActiveRecipes;
+            for (int r = 0; r < active.Count; r++)
+            {
+                var recipe = active[r];
+                if (recipe.Mode != SkillTriggerMode.VoiceAndGesture || string.IsNullOrEmpty(recipe.Phrase) || recipe.Seals == null || recipe.Seals.Count == 0)
+                    continue;
+                bool candidate = recipe.Id == Engine.PendingSkillId;
+                if (!candidate && recentConfirmedSeals.Count > 0)
+                {
+                    double cutoff = now - Math.Max(1.0, recipe.Window);
+                    for (int i = 0; i < recentConfirmedSeals.Count; i++)
+                    {
+                        if (recentConfirmedSeals[i].at >= cutoff && recipe.Seals.Contains(recentConfirmedSeals[i].seal))
+                        { candidate = true; break; }
+                    }
+                }
+                if (!candidate && lab && lab.Scores != null)
+                {
+                    for (int s = 0; s < lab.Scores.Count; s++)
+                    {
+                        var score = lab.Scores[s];
+                        if (score != null && score.passes && score.profile && recipe.Seals.Contains(score.profile.sealName))
+                        { candidate = true; break; }
+                    }
+                }
+                if (candidate) voicePrioritySet.Add(recipe.Phrase);
+            }
+
+            string signature = voicePrioritySet.Count == 0 ? "" : string.Join("|", voicePrioritySet);
+            if (signature == voicePrioritySignature) return;
+            voicePrioritySignature = signature;
+            voice.SetPriorityPhrases(voicePrioritySet);
+        }
+
+        void ClearVoiceGesturePrior()
+        {
+            recentConfirmedSeals.Clear();
+            if (!string.IsNullOrEmpty(voicePrioritySignature))
+            {
+                voicePrioritySignature = "";
+                if (voice) voice.SetPriorityPhrases(Array.Empty<string>());
+            }
         }
         public string CastTracePath => castTrace?.Path;
         public void TraceCast(string stage, string detail, string skillId = "", double inputTime = 0, string payload = "")
@@ -188,6 +252,7 @@ namespace NarutoVR.SealCombat
         }
         void EffectReport(string text) { TraceCast("effect_message",text,activatingSkill??""); Report(text); }
         void TraceVoiceTransport(string reason,string phrase) { TraceCast("voice_transport",reason+"；"+phrase); }
+        void TraceFlame(string stage, string detail, string id) => TraceCast(stage, detail, id);
         void TraceThrow(HandThrowObservation observation)
         {
             if(observation.eventType=="spawn" && effects)
@@ -228,6 +293,7 @@ namespace NarutoVR.SealCombat
         }
         public void InvalidateEarlierVoice() { voiceNotBefore = InputNow; RejectDeferredVoice("腕部界面切换使已排队口令失效"); }
         public Action CancelOverride { get; set; }
+        internal bool PendingBeforeVoiceCancel { get; private set; }
         public bool DeferVoiceUntilLateUpdate { get; set; }
         /// <summary>输入使用单调实时时钟，测试可注入固定时钟；暂停游戏时间不影响输入新鲜度判断。</summary>
         public Func<double> InputClock { get; set; }
@@ -397,6 +463,7 @@ namespace NarutoVR.SealCombat
                     effects && effects.HasHeldObject, firstPlayerHandObservationAfter, LeftHandBusy);
             }
             if (effects) effects.SetSequenceCharge(Engine.PendingSequenceCharge);
+            UpdateVoiceGesturePrior(now);
             if(now>=nextCastSnapshot) {
                 nextCastSnapshot=now+Math.Max(.2,castTraceInterval);
                 TraceCast("match_snapshot",$"状态={Engine.Status}；截止={Engine.PendingDeadline:F3}；帧间隔={Time.unscaledDeltaTime:F4}；追踪={(lab?lab.TrackingSource:"无")}",Engine.PendingSkillId,lab.Frame?.time??0);
@@ -429,7 +496,7 @@ namespace NarutoVR.SealCombat
             if (score == null) return;
             lastHengProbeAt = frame.left.observedAt;
             hengProbeRemaining--;
-            TraceCast("pico_heng_features", SealTestDiagnostics.Explain(score), "shield.left", frame.left.observedAt);
+            TraceCast("pico_heng_features", SealTestDiagnostics.Explain(score), "buff.zi", frame.left.observedAt);
         }
 
         private bool OpenCancelPose()
@@ -488,7 +555,17 @@ namespace NarutoVR.SealCombat
                 bool pending=Engine.HasPendingCast;long epoch=Engine.Epoch;
                 Engine.Voice(phrase,endedAt,InputNow);
                 if(Engine.LastVoiceRejection!=null) RejectVoice(phrase,endedAt,Engine.LastVoiceRejection);
-                if(Engine.Epoch!=epoch){if(CancelOverride!=null)CancelOverride();else FinishCancel(pending);}
+                if (Engine.Epoch != epoch)
+                {
+                    if (CancelOverride == null) FinishCancel(pending);
+                    else
+                    {
+                        // Voice() already cleared the matcher. Preserve the actual pre-cancel state for RPG feedback.
+                        PendingBeforeVoiceCancel = pending;
+                        try { CancelOverride(); }
+                        finally { PendingBeforeVoiceCancel = false; }
+                    }
+                }
                 return;
             }
             if (!NarutoVR.SealCombat.UI.GameSettingsService.Current.voiceCastEnabled)
@@ -522,6 +599,7 @@ namespace NarutoVR.SealCombat
         private void FinishCancel(bool wasPending)
         {
             scheduledPhrase=null;
+            ClearVoiceGesturePrior();
             if(!wasPending&&effects)effects.CancelLatest();
             Report(wasPending?"已取消待匹配技能；旧输入作废，请重新结印或念咒。":"已取消输入，并收起当前可取消效果。");
         }
@@ -531,10 +609,11 @@ namespace NarutoVR.SealCombat
             LastMessage=text;messages.Enqueue(text);while(messages.Count>4)messages.Dequeue();
             Debug.Log("[技能测试] "+text,this);
         }
-        private void ResetCancelGesture(){openSince=lastCancelFrame=-1;cancelLatched=false;previous=null;}
+        private void ResetCancelGesture(){openSince=lastCancelFrame=-1;cancelLatched=false;previous=null;ClearVoiceGesturePrior();}
         private void Subscribe()
         {
-            if(effects){effects.Message-=EffectReport;effects.Message+=EffectReport;effects.ThrowObserved-=TraceThrow;effects.ThrowObserved+=TraceThrow;}
+            if(effects){effects.Message-=EffectReport;effects.Message+=EffectReport;effects.ThrowObserved-=TraceThrow;effects.ThrowObserved+=TraceThrow;
+                effects.FlameTrace-=TraceFlame;effects.FlameTrace+=TraceFlame;}
             if(voice){voice.Diagnostic-=TraceVoiceTransport;voice.Diagnostic+=TraceVoiceTransport;voice.PhraseReceived-=ReceiveVoice;voice.PhraseReceived+=ReceiveVoice;voice.ConfigurePhrases(voicePhrases);voice.ConfigureNativeCatalog(catalog);}
         }
         private void OnEnable()
@@ -558,7 +637,7 @@ namespace NarutoVR.SealCombat
             sealHintView?.Clear();
             scheduledPhrase=null;deferredVoice.Clear();ResetCancelGesture();
             if(voice){voice.Diagnostic-=TraceVoiceTransport;voice.PhraseReceived-=ReceiveVoice;voice.ConfigurePhrases(null);voice.ConfigureNativeCatalog(null);}
-            if(effects){effects.ClearAll();effects.Message-=EffectReport;effects.ThrowObserved-=TraceThrow;}
+            if(effects){effects.ClearAll();effects.Message-=EffectReport;effects.ThrowObserved-=TraceThrow;effects.FlameTrace-=TraceFlame;}
             Engine?.Reset(InputNow);
             TraceCast("session_end","组件停用或退出Play");castTrace?.Dispose();castTrace=null;
         }

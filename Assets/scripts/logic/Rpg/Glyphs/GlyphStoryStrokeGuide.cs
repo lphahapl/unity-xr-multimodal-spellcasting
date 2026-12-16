@@ -12,10 +12,13 @@ namespace NarutoVR.SealCombat.Rpg
         public List<Vector2> CurrentLine => Current < printed.Count ? printed[Current] : null;
         public string Instruction { get; private set; }
         public string Feedback { get; private set; }
-        public string Rejection => Current == printed.Count ? "两笔已留，请撤销多余线条或对齐范本" : Feedback;
+        readonly bool ordered;
+        string CompleteLabel => printed.Count == 2 ? "两笔已留" : $"已画完{printed.Count}笔";
+        public string Rejection => ordered && Current == printed.Count ? "请按提示顺序画，每笔一次，错笔可撤销" : Current == printed.Count ? CompleteLabel + "，请撤销多余线条或对齐范本" : Feedback;
 
-        public GlyphStoryStrokeGuide(GlyphTemplate.StrokeHint[] hints, List<List<Vector2>> printed)
+        public GlyphStoryStrokeGuide(GlyphTemplate.StrokeHint[] hints, List<List<Vector2>> printed, bool ordered = false)
         {
+            this.ordered = ordered;
             this.hints = hints;
             this.printed = printed;
         }
@@ -36,11 +39,17 @@ namespace NarutoVR.SealCombat.Rpg
             if (Current == printed.Count)
             {
                 Instruction = "退笔，停稳后辨符";
-                Feedback = "两笔已留，停稳后辨符";
+                Feedback = CompleteLabel + "，停稳后辨符";
                 return;
             }
             var hint = hints[Current];
             Instruction = $"第{Current + 1}/{printed.Count}笔  {hint.name} · {hint.direction}";
+            if (ordered)
+            {
+                Feedback = ink.Count == 0 ? "方框一笔闭合，回到起点再抬笔" :
+                    ink.Count > Current ? "请撤销错笔，沿亮线一笔描完" : $"抬笔再画{hint.name}";
+                return;
+            }
             if (completed == 0)
                 Feedback = ink.Count == 0 ? "沿亮线从“起”画到“止”" : $"{hint.name}未描全，沿亮线补画";
             else

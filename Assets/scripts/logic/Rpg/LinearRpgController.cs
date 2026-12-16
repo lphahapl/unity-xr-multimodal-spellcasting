@@ -533,9 +533,10 @@ namespace NarutoVR.SealCombat.Rpg
                     var landed = initialCheckpoint;
                     initialCheckpoint = null;
                     ReleasePreparedSave();
-                    if (HasGateEntry)
+                    if (HasGateEntry || pendingInitialSlotSave)
                     {
-                        ClearGateEntry();
+                        if (HasGateEntry) ClearGateEntry();
+                        pendingInitialSlotSave = false;
                         QueueCheckpoint(landed);
                         PersistCheckpoint(false);
                     }
@@ -689,7 +690,11 @@ namespace NarutoVR.SealCombat.Rpg
             if (PublishingCast) { confirmedCastCommands.Enqueue(CancelCasting); return; }
             if (!Input.CanCancel(out _)) return;
             Input.Invalidate();
-            skills.CancelInputOnly(); skills.effects.CancelUnreleased(); locomotion.CancelPendingNavigation();
+            bool pendingCast = skills.PendingBeforeVoiceCancel || skills.Engine?.HasPendingCast == true;
+            skills.CancelInputOnly();
+            bool released = skills.effects.CancelUnreleased();
+            locomotion.CancelPendingNavigation();
+            if (!pendingCast && !released) return;
             Status = "已取消施法并收起手中法宝。度力和冷却按已使用的术式结算。";
             RpgFeedbackSignals.Raise(Feedback, RpgActionCue.Cancelled, this);
         }
@@ -724,7 +729,7 @@ namespace NarutoVR.SealCombat.Rpg
             bool canAct = CanAct && !committingPlayerState && !CastTransactionActive;
             if (canAct && attack.HasValue && locomotion && locomotion.TryAvoidEnemyHit(Player, hitId, amount, GameTime))
                 return false;
-            bool accepted = canAct && playerObject.TryReceiveDamage(hitId, amount, GameTime, out damage);
+            bool accepted = canAct && playerObject.TryReceiveDamage(hitId, amount, GameTime, out damage, attack?.TryPlayHealthHit);
             if (skills && skills.enableCastTrace)
             {
                 float after = Player?.Health ?? 0;

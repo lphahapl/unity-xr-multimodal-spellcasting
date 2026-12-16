@@ -37,6 +37,9 @@ namespace NarutoVR.SealCombat.Rpg
         static int originHandle;
         SaveLocation preparedSave;
         string startupSaveError;
+        [NonSerialized] bool pendingInitialSlotSave;
+
+        public bool HasPersistedSaveOnDisk => !string.IsNullOrEmpty(SavePath) && (File.Exists(SavePath) || File.Exists(SavePath + ".bak"));
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetSaveTravel()
@@ -163,10 +166,20 @@ namespace NarutoVR.SealCombat.Rpg
                     preparedSave = null;
                     startupSaveError = null;
                     readLocal = false;
+                    pendingInitialSlotSave = ActiveSaveSlotContext.SlotIndex >= 1;
+                    return true;
+                }
+                if (launchMode == NarutoVR.SealCombat.UI.SlotLaunchMode.ChapterJump)
+                {
+                    preparedSave = null;
+                    startupSaveError = null;
+                    readLocal = false;
+                    pendingInitialSlotSave = ActiveSaveSlotContext.SlotIndex >= 1;
                     return true;
                 }
                 if (launchMode == NarutoVR.SealCombat.UI.SlotLaunchMode.LoadSnapshot && slotSnapshot != null)
                 {
+                    pendingInitialSlotSave = false;
                     readLocal = true;
                     preparedSave = new SaveLocation
                     {
@@ -262,6 +275,57 @@ namespace NarutoVR.SealCombat.Rpg
                 currency = Model.Currency
             };
             SaveSlotCatalog.WriteSlotMeta(Application.persistentDataPath, slotIndex, UnityRpgSaveJson.Instance, meta);
+        }
+
+        /// <summary>从暂停菜单手动保存当前进度至指定档案槽（或当前活跃路径），允许在 menuPaused 状态下落盘。</summary>
+        public bool SaveCheckpointFromMenu(int targetSlotIndex, out string message)
+        {
+            if (!IsReady || Player == null || !Player.Alive)
+            {
+                message = "仅关卡就绪且角色存活时可保存进度";
+                return Reject(message);
+            }
+            if (osAppPaused)
+            {
+                message = "系统挂起期间无法写盘";
+                return Reject(message);
+            }
+            if (committingPlayerState || PublishingCast || CastTransactionActive)
+            {
+                message = "当前正在结算动作或施法，请稍后再试";
+                return Reject(message);
+            }
+
+            ValidateSaveFileName();
+            int resolvedSlot = targetSlotIndex >= 1 && targetSlotIndex <= SaveSlotCatalog.SlotCount
+                ? targetSlotIndex
+                : ActiveSaveSlotContext.SlotIndex;
+
+            bool saved = RunCheckpointCommand(() =>
+            {
+                if (resolvedSlot >= 1)
+                    ActiveSaveSlotContext.SetActiveSlot(resolvedSlot);
+
+                string targetPath = ActiveSaveSlotContext.ResolveSaveFilePath(saveFileName);
+                if (!string.Equals(targetPath, SavePath, StringComparison.OrdinalIgnoreCase) || checkpoints == null || checkpoints.WritesBlocked)
+                {
+                    SavePath = targetPath;
+                    checkpoints = new CheckpointSaveCoordinator(LocalSlotReader(SavePath), UnityRpgSaveJson.Instance);
+                }
+
+                var candidate = CaptureSaveCandidate();
+                QueueCheckpoint(candidate);
+                return PersistCheckpoint(false);
+            });
+
+            if (saved)
+            {
+                message = resolvedSlot >= 1 ? $"已保存当前进度至档案槽 {resolvedSlot}" : "已保存当前进度至本地存档";
+                return true;
+            }
+
+            message = string.IsNullOrEmpty(Status) ? "保存检查点失败" : Status;
+            return false;
         }
 
         /// <summary>按 Inspector 选定的来源读取磁盘；跨场景时目标消费同一份已选快照。</summary>

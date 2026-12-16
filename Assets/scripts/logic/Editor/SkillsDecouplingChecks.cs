@@ -68,12 +68,8 @@ namespace NarutoVR.SealCombat.Editor
 
             string[] shieldAssetPaths =
             {
-                "Assets/ScriptableObjects/护盾效果配置/护体咒基础护盾.asset",
-                "Assets/ScriptableObjects/护盾效果配置/衡印手势护盾.asset",
-                "Assets/ScriptableObjects/护盾效果配置/衡印语音护盾.asset",
-                "Assets/ScriptableObjects/护盾效果配置/规印与左手护盾共用护盾.asset",
-                "Assets/ScriptableObjects/护盾效果配置/规印与护体咒共用护盾.asset",
-                "Assets/ScriptableObjects/护盾效果配置/金刚护体强化护盾.asset"
+                "Assets/ScriptableObjects/护盾效果配置/衡印护盾效果.asset",
+                "Assets/ScriptableObjects/护盾效果配置/护体咒基础护盾.asset"
             };
             foreach (string assetPath in shieldAssetPaths)
             {
@@ -239,9 +235,9 @@ namespace NarutoVR.SealCombat.Editor
             Assert(gate != null && gate.unlockSkills != null && gate.unlockSkills.Length > 0,
                 "GATE_CHECK.asset 必须配置 unlockSkills SO 引用");
             Assert(trial.EffectiveUnlockSkillIds.Contains("buff.zi") && trial.EffectiveUnlockSkillIds.Contains("buff.voice"),
-                "阶段_trial.01.EffectiveUnlockSkillIds 应包含规印加持与护体咒加持 ID");
+                "阶段_trial.01.EffectiveUnlockSkillIds 应包含衡印护盾与旧档兼容 ID");
             Assert(gate.EffectiveUnlockSkillIds.Contains("fireball") && gate.EffectiveUnlockSkillIds.Contains("buff.zi"),
-                "GATE_CHECK.EffectiveUnlockSkillIds 应包含火球术与规印加持 ID");
+                "GATE_CHECK.EffectiveUnlockSkillIds 应包含火球术与衡印护盾 ID");
 
             var stage = ScriptableObject.CreateInstance<RpgStageDefinition>();
             var skill = ScriptableObject.CreateInstance<SkillDefinition>();
@@ -327,12 +323,14 @@ namespace NarutoVR.SealCombat.Editor
                     "飞炎律印后同帧完成口令与规印应正常发球");
             }
 
-            var buffZi = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/ScriptableObjects/技能定义配置/规印加持.asset");
+            var buffZi = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/ScriptableObjects/技能定义配置/衡印护盾.asset");
             var feiyan = AssetDatabase.LoadAssetAtPath<SkillDefinition>("Assets/ScriptableObjects/技能定义配置/飞炎术.asset");
             var lv = AssetDatabase.LoadAssetAtPath<SealProfile>("Assets/ScriptableObjects/手印识别配置/律印.asset");
             var gui = AssetDatabase.LoadAssetAtPath<SealProfile>("Assets/ScriptableObjects/手印识别配置/规印.asset");
-            Assert(buffZi && feiyan && lv && gui, "缺失飞炎术/规印加持或律印/规印资产");
+            Assert(buffZi && feiyan && lv && gui, "缺失飞炎术/衡印护盾或律印/规印资产");
 
+            Assert(buffZi.castEnabled && buffZi.GetSealSequence().SequenceEqual(new[] { "衡印" }) &&
+                buffZi.GetSealProfiles().Single().handMode == SealHandMode.LeftOnly, "只有左手衡印开盾");
             var engine = new SkillMatchEngine(new[] { buffZi, feiyan });
             var activated = new List<string>();
             engine.TryActivate = skill => { activated.Add(skill.skillId); return true; };
@@ -388,12 +386,12 @@ namespace NarutoVR.SealCombat.Editor
             Step(false, false, valid: true, dt: 0.065);
             Assert(engine.NextSeal("breath.burst") == "规印", "PICO 未念咒换印短时闪烁不应清空已结律印");
             for (int i = 0; i < 12; i++) Step(false, true, dt: 0.025);
-            Assert(activated.Contains("buff.zi"), "单独先落规印仍可触发规印加持");
+            Assert(activated.Count == 0, "未念咒时规印不得抢先开盾或发射");
             t += 0.025;
             engine.Tick(t);
             engine.Voice("飞炎术", t, t);
             Assert(activated.Contains("breath.burst"),
-                "规印加持消费单印后，已完成的 [律印, 规印] 证据仍应响应迟到口令飞炎术");
+                "已完成的 [律印, 规印] 证据仍应响应迟到口令飞炎术");
         }
 
         static SealFrame BuildConsistentSealFrame(double time)

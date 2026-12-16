@@ -31,9 +31,51 @@ namespace NarutoVR.SealCombat
                 words[phrase] = value;
             }
             foreach (var skill in catalog.skills)
-                if (skill && skill.triggerMode != SkillTriggerMode.GestureOnly) Add(skill.phrase, skill.phraseTokens);
+                if (skill && skill.castEnabled && skill.triggerMode != SkillTriggerMode.GestureOnly) Add(skill.phrase, skill.phraseTokens);
             Add(catalog.cancelPhrase, catalog.cancelTokens);
             return string.Concat(words.Select(pair => pair.Value + " @" + pair.Key + "\n"));
+        }
+
+        public static string[] GetNormalizedPhrases(SkillCatalog catalog)
+        {
+            if (!catalog) throw new InvalidOperationException("原生语音缺少技能目录");
+            var errors = catalog.Validate();
+            if (errors.Count != 0) throw new InvalidOperationException(string.Join("；", errors));
+            var phrases = new SortedSet<string>(StringComparer.Ordinal);
+            void Add(string rawPhrase)
+            {
+                string phrase = SkillPhrase.Normalize(rawPhrase);
+                if (phrase.Length == 0 || phrase == "all" || phrase.Any(char.IsControl) || phrase.IndexOfAny(new[] { '@', ':', '#' }) >= 0)
+                    throw new InvalidOperationException("原生语音口令无效：" + phrase);
+                phrases.Add(phrase);
+            }
+            foreach (var skill in catalog.skills)
+                if (skill)
+                    foreach (var word in skill.GetVoiceKeywords())
+                        Add(word.phrase);
+            Add(catalog.cancelPhrase);
+            return phrases.ToArray();
+        }
+
+        public static string BuildHotwordsText(SkillCatalog catalog, string tokenPath)
+        {
+            string[] phrases = GetNormalizedPhrases(catalog);
+            var vocabulary = new HashSet<string>(File.ReadLines(tokenPath).Where(l => !string.IsNullOrWhiteSpace(l))
+                .Select(l => l.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)[0]), StringComparer.Ordinal);
+            var sb = new StringBuilder();
+            foreach (string phrase in phrases)
+            {
+                var chars = new string[phrase.Length];
+                for (int i = 0; i < phrase.Length; i++)
+                {
+                    string ch = phrase[i].ToString();
+                    if (!vocabulary.Contains(ch))
+                        throw new InvalidOperationException($"口令字符不在模型词表中：{ch}（{phrase}）");
+                    chars[i] = ch;
+                }
+                sb.Append(string.Join(" ", chars)).Append('\n');
+            }
+            return sb.ToString();
         }
     }
 }

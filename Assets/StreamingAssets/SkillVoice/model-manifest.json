@@ -1,30 +1,37 @@
 {
   "schema": 1,
-  "version": "sherpa-onnx-2.0.1-zh-en-3M-chunk8-v1",
-  "encoder": "encoder-epoch-13-avg-2-chunk-8-left-64.int8.onnx",
-  "decoder": "decoder-epoch-13-avg-2-chunk-8-left-64.onnx",
-  "joiner": "joiner-epoch-13-avg-2-chunk-8-left-64.int8.onnx",
+  "version": "sherpa-onnx-streaming-zipformer-zh-14M-2023-02-23-v1",
+  "engine": "streaming-asr",
+  "encoder": "encoder-epoch-99-avg-1.int8.onnx",
+  "decoder": "decoder-epoch-99-avg-1.onnx",
+  "joiner": "joiner-epoch-99-avg-1.int8.onnx",
   "tokens": "tokens.txt",
+  "charPinyin": "char_pinyin.txt",
   "files": [
     {
-      "name": "encoder-epoch-13-avg-2-chunk-8-left-64.int8.onnx",
-      "sha256": "2ca84d6bfe73e1ea3c9c49f600f7cad1c9ddd423c53c906b8bfe802444dd78d5",
-      "bytes": 4600657
+      "name": "encoder-epoch-99-avg-1.int8.onnx",
+      "sha256": "1c556ea57cec304e55ec4b72e52c1cc098bb01476ed7d90f3de939fe126487b1",
+      "bytes": 21621684
     },
     {
-      "name": "decoder-epoch-13-avg-2-chunk-8-left-64.onnx",
-      "sha256": "63a22dd60f40fff082ac3e09afa507f6787da36df76ded2fbe145fa233e22c21",
-      "bytes": 759829
+      "name": "decoder-epoch-99-avg-1.onnx",
+      "sha256": "5ee0f03a2768ff1d5c83ef3a493243c7935d316cd41280037b14783a3467cc78",
+      "bytes": 7509745
     },
     {
-      "name": "joiner-epoch-13-avg-2-chunk-8-left-64.int8.onnx",
-      "sha256": "190d4067b4cc20b72a42a1916e69d92052000fb7051a427ebb1bc72a69207dc1",
-      "bytes": 86629
+      "name": "joiner-epoch-99-avg-1.int8.onnx",
+      "sha256": "a7cf9d82757bdcf786059454495a9ca95e4bd7347f72473fc08d794475c36169",
+      "bytes": 1795562
     },
     {
       "name": "tokens.txt",
-      "sha256": "2d3f32311f9b692b964da3c90e830258d3e78e013cb0c992dbfb15cd5a1a71b0",
-      "bytes": 1928
+      "sha256": "8b294db9045d6e5f94647f4c1eec1af4da143a75053c399611444b378ff966ac",
+      "bytes": 48697
+    },
+    {
+      "name": "char_pinyin.txt",
+      "sha256": "bd2412499c5505843e842aebc8be181175b79afd410f0fb2636ea05f13aae869",
+      "bytes": 58294
     }
   ]
 }

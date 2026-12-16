@@ -66,6 +66,8 @@ namespace NarutoVR.SealCombat
     internal sealed class ShieldRuntimeEffect : ISkillEffectLifetime
     {
         static readonly int ShieldPulseId = Shader.PropertyToID("_Pulse");
+        static readonly int LocalHitId = Shader.PropertyToID("_LocalHit");
+        static readonly int HitFocusId = Shader.PropertyToID("_HitFocus");
 
         readonly SkillController owner;
         readonly MaterialPropertyBlock shieldProperties = new();
@@ -77,6 +79,7 @@ namespace NarutoVR.SealCombat
         MeshRenderer activeWristPulsePrefab;
         ShieldWristPulse shieldPulse;
         double bodyPulseAt;
+        Vector3 hitFocus;
         double parryOpenedAt;
         float parrySeconds;
         float lastShieldCapacity;
@@ -226,7 +229,11 @@ namespace NarutoVR.SealCombat
                 bodyShield.transform.position = eye - Vector3.up * (height * .5f - .10f);
                 bodyShield.transform.rotation = Quaternion.identity;
                 bodyShield.transform.localScale = activeBodyPrefab.transform.localScale * Mathf.Max(1.75f, height + .45f);
-                shieldProperties.SetFloat(ShieldPulseId, Mathf.Clamp01(1 - (float)(now - bodyPulseAt) / .45f));
+                float elapsed = (float)(now - bodyPulseAt);
+                bool localHit = hitFocus != Vector3.zero;
+                shieldProperties.SetFloat(ShieldPulseId, localHit ? 0f : Mathf.Clamp01(1 - elapsed / .45f));
+                shieldProperties.SetVector(HitFocusId, new Vector4(hitFocus.x, hitFocus.y, hitFocus.z,
+                    localHit ? Mathf.Clamp01(1 - elapsed / .22f) : 0f));
                 bodyShield.SetPropertyBlock(shieldProperties);
             }
             if (!buffObject && shieldPulse?.IsPlaying != true) return;
@@ -239,12 +246,30 @@ namespace NarutoVR.SealCombat
             shieldPulse?.UpdatePose(now, tracked, wrist, owner.head);
         }
 
+        Vector3 HitFocus()
+        {
+            if (!bodyShield || !owner.head) return Vector3.zero;
+            var material = bodyShield.sharedMaterial;
+            if (!material || !material.HasProperty(LocalHitId) || material.GetFloat(LocalHitId) < .5f)
+                return Vector3.zero;
+
+            // 伤害回执只有吸收量，没有接触点。将回响固定在此刻视线下方的盾壳上，
+            // 不冒充来袭方向。双眼共用同一世界法线，转头时不跟着屏幕滑动。
+            var eye = owner.head.position - bodyShield.transform.position;
+            var ray = (owner.head.forward - owner.head.up * .38f).normalized;
+            float radius = bodyShield.bounds.extents.x;
+            float along = Vector3.Dot(eye, ray);
+            float d = Mathf.Sqrt(Mathf.Max(0, along * along + radius * radius - eye.sqrMagnitude)) - along;
+            return (eye + ray * Mathf.Max(0f, d)).normalized;
+        }
+
         void PlayShieldPulse(ShieldPulseKind kind, float strength, double now)
         {
             if (!owner) return;
             try
             {
                 bodyPulseAt = now;
+                hitFocus = kind == ShieldPulseKind.Impact ? HitFocus() : Vector3.zero;
                 if (shieldPulse == null && activeWristPulsePrefab)
                     shieldPulse = ShieldWristPulse.Create(owner.gameObject, activeWristPulsePrefab);
                 shieldPulse?.Play(kind, strength, now);

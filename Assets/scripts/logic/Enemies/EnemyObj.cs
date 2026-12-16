@@ -45,6 +45,8 @@ namespace NarutoVR.SealCombat.Enemies
         public EnemyCombatState Combat { get; private set; }
         int combatMutation;
         internal IEnemyHitResponse HitResponse { get; set; }
+        /// <summary>可选伤害修正钩子（如首领平衡态减伤/弱点敞开倍率），为空时沿用默认结算。</summary>
+        internal Func<float, EnemyHitZone, float> DamageModifier { get; set; }
         internal bool IsCurrentHit(int revision) => isActiveAndEnabled && combatMutation == revision;
         public EnemyCombatDefinition CombatDefinition { get => combatDefinition; set => combatDefinition = value; }
         public string ActiveAttackId => strike?.Id;
@@ -155,6 +157,30 @@ namespace NarutoVR.SealCombat.Enemies
             if (Combat == null || !Combat.Broken || Combat.Dead) return;
             Combat.CompleteSeated(); ++combatMutation; SyncCombatFields(); PublishVitals(null, 0, 0, false);
         }
+        /// <summary>首领机制专用：将生命钳制到指定上限并同步血条/事件。</summary>
+        public float ClampHealthTo(float maxAllowedHealth, string reasonId = "boss:suppress")
+        {
+            if (Combat == null || Combat.Dead) return 0f;
+            float delta = Combat.ClampHealthTo(maxAllowedHealth);
+            if (delta <= 0f) return 0f;
+            ++combatMutation;
+            SyncCombatFields();
+            PublishVitals(reasonId, delta, 0f, false);
+            return delta;
+        }
+        /// <summary>首领机制专用：一击终结（如【封印符】终结）并广播死亡事件。</summary>
+        public bool ForceKill(string reasonId = "boss:sealed", Transform attacker = null)
+        {
+            if (Combat == null || Combat.Dead) return false;
+            float hpBefore = Combat.Health;
+            Combat.ClampHealthTo(0f);
+            ++combatMutation;
+            SyncCombatFields();
+            var notice = new EnemyVitalsNotice(this, reasonId, 0f, Combat.Poise, hpBefore, 0f, true, Combat.Broken, true, null, attacker);
+            EventCenter.Publish(EnemyEvents.VitalsChanged, notice);
+            EventCenter.Publish(EnemyEvents.Died, notice);
+            return true;
+        }
         /// <summary>技能/武器统一受击接口。传本次唯一 ID；弱点区必须属于当前敌人。</summary>
         public bool ReceiveHit(string hitId, float damage, float poiseDamage, EnemyHitZone zone = null, Transform attacker = null, float staggerSeconds = 0)
         {
@@ -164,6 +190,11 @@ namespace NarutoVR.SealCombat.Enemies
                 !float.IsFinite(staggerSeconds) || staggerSeconds < 0) return false;
             bool weak = zone && zone.isActiveAndEnabled && zone.isWeakPoint && zone.Owner == this;
             float hpDamage = Mathf.Min(10000, damage * (weak ? zone.DamageMultiplier : 1) + (weak ? zone.BonusDamage : 0));
+            if (DamageModifier != null)
+            {
+                float modified = DamageModifier(hpDamage, zone);
+                if (float.IsFinite(modified)) hpDamage = Mathf.Clamp(modified, 0f, 10000f);
+            }
             float poiseLoss = Mathf.Min(100000, poiseDamage * (weak ? zone.PoiseMultiplier : 1));
             var state = Combat;
             bool wasBroken = state.Broken;

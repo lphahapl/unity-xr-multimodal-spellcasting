@@ -19,7 +19,7 @@ namespace NarutoVR.SealCombat.Rpg
         [InspectorName("输入阈值")] public WristMenuSettings settings = new();
         [Header("二、每类面板的关闭方式")]
         [InspectorName("结印教学卡")] public WristPanelPolicy sealPolicy = new();
-        [InspectorName("画符预览卡")] public WristPanelPolicy glyphPolicy = new();
+        [InspectorName("画符教学卡")] public WristPanelPolicy glyphPolicy = new();
         [InspectorName("咒语速查卡")] public WristPanelPolicy voicePolicy = new();
         [InspectorName("术法状态卡")] public WristPanelPolicy skillStatusPolicy = new();
         [Header("三、世界空间布局")]
@@ -95,6 +95,11 @@ namespace NarutoVR.SealCombat.Rpg
         readonly WristTeachingLibrary teaching = new();
         WristTeachingLesson shownLesson;
         int shownStep, shownRevision;
+        readonly List<GlyphPenController.GlyphTeachingEntry> glyphEntries = new();
+        GlyphTemplate forcedGlyphTemplate;
+        GlyphTemplate shownGlyph;
+        bool shownGlyphUnlocked;
+        string shownGlyphStatus;
         int launcherRevision = -1;
         LinearRpgController launcherOwner;
         string launcherProgress;
@@ -509,8 +514,8 @@ namespace NarutoVR.SealCombat.Rpg
                         RefreshPanel(true);
                     }
                     break;
-                case "previous": Page = (Page+PageCount()-1)%PageCount(); RefreshPanel(true); break;
-                case "next": Page = (Page+1)%PageCount(); RefreshPanel(true); break;
+                case "previous": forcedGlyphTemplate = null; Page = (Page+PageCount()-1)%PageCount(); RefreshPanel(true); break;
+                case "next": forcedGlyphTemplate = null; Page = (Page+1)%PageCount(); RefreshPanel(true); break;
                 case "close": ClosePanel(); break;
                 case "relocate": panelPose = NewPanelPose(); CachePanelLocal(); RefreshPanel(true); break;
                 case "follow": FollowPlayer=!FollowPlayer; CachePanelLocal(); RefreshPanel(true); break;
@@ -565,17 +570,118 @@ namespace NarutoVR.SealCombat.Rpg
             return PanelOpen;
         }
 
+        /// <summary>在拾取摹本或查碑后直接展开准望匣画符教学卡并定位到对应符形（不占用玩家移动与画符输入）。</summary>
+        public bool ShowGlyphTeaching(GlyphTemplate template, LinearRpgController explicitOwner = null)
+        {
+            if (explicitOwner && !owner) owner = explicitOwner;
+            if (!isActiveAndEnabled || !view || (!owner && !template)) return false;
+
+            forcedGlyphTemplate = null;
+            SyncGlyphEntries();
+            int targetPage = 0;
+            bool matched = false;
+            if (template)
+            {
+                for (int i = 0; i < glyphEntries.Count; i++)
+                {
+                    var candidate = glyphEntries[i].Template;
+                    if (candidate == template || (candidate && string.Equals(candidate.SymbolKey, template.SymbolKey, StringComparison.Ordinal)))
+                    {
+                        targetPage = i;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched)
+                {
+                    forcedGlyphTemplate = template;
+                    SyncGlyphEntries();
+                    targetPage = Mathf.Max(0, glyphEntries.Count - 1);
+                }
+            }
+
+            PanelKind = WristPanelKind.Glyph;
+            Page = targetPage;
+            PanelOpen = true;
+            panelPose = NewPanelPose();
+            CachePanelLocal();
+            RefreshPanel(true);
+            if (Application.isPlaying) view.PlayCue(true);
+            LastAction = template ? $"已展开准望匣画符教学：{template.Title}" : "已展开准望匣画符教学";
+            return PanelOpen;
+        }
+
+        public bool ShowGlyphTeaching(string symbolIdOrTitle, LinearRpgController explicitOwner = null)
+        {
+            if (explicitOwner && !owner) owner = explicitOwner;
+            if (!isActiveAndEnabled || !view || !owner) return false;
+            SyncGlyphEntries();
+            for (int i = 0; i < glyphEntries.Count; i++)
+            {
+                var t = glyphEntries[i].Template;
+                if (!t) continue;
+                if (string.Equals(t.SymbolKey, symbolIdOrTitle, StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(t.Title, symbolIdOrTitle, StringComparison.OrdinalIgnoreCase))
+                    return ShowGlyphTeaching(t, owner);
+            }
+            return ShowGlyphTeaching((GlyphTemplate)null, owner);
+        }
+
+        GlyphPenController ResolveGlyphPen()
+        {
+            if (!owner) return null;
+            return owner.GlyphPen ? owner.GlyphPen : owner.GetComponent<GlyphPenController>();
+        }
+
+        void SyncGlyphEntries()
+        {
+            glyphEntries.Clear();
+            var pen = ResolveGlyphPen();
+            if (pen)
+                pen.CollectGlyphTeachingEntries(owner, showUndiscoveredEntries, glyphEntries);
+            if (forcedGlyphTemplate)
+            {
+                bool exists = false;
+                for (int i = 0; i < glyphEntries.Count; i++)
+                {
+                    var t = glyphEntries[i].Template;
+                    if (t == forcedGlyphTemplate || (t && string.Equals(t.SymbolKey, forcedGlyphTemplate.SymbolKey, StringComparison.Ordinal)))
+                    {
+                        exists = true;
+                        break;
+                    }
+                }
+                if (!exists)
+                {
+                    var entry = pen
+                        ? pen.BuildTeachingEntry(forcedGlyphTemplate, owner)
+                        : new GlyphPenController.GlyphTeachingEntry(
+                            forcedGlyphTemplate,
+                            true,
+                            "已掌握",
+                            forcedGlyphTemplate.teachingSource,
+                            forcedGlyphTemplate.teachingUsageHint);
+                    glyphEntries.Add(entry);
+                }
+            }
+        }
+
         int PageCountFor(WristPanelKind kind)
         {
             if (kind == WristPanelKind.Seal && owner && owner.skills)
                 return Mathf.Max(1, teaching.PageCount(false));
+            if (kind == WristPanelKind.Glyph)
+            {
+                SyncGlyphEntries();
+                if (glyphEntries.Count > 0) return glyphEntries.Count;
+            }
             return PageCount();
         }
 
         void OpenPanel(WristPanelKind kind)
         {
             bool same = PanelOpen && PanelKind == kind;
-            if (!same) { Page = 0; PanelKind = kind; }
+            if (!same) { Page = 0; PanelKind = kind; forcedGlyphTemplate = null; }
             PanelOpen = true; panelPose = NewPanelPose(); CachePanelLocal(); RefreshPanel(true);
         }
         void UpdateDrag(PlayerHandObservation f,bool right,bool busy,double now)
@@ -608,7 +714,7 @@ namespace NarutoVR.SealCombat.Rpg
             CachePanelLocal();
             LastAction = "教学卡已放置，点关闭收起 · " + reason;
         }
-        public void ClosePanel() { if(dragging)EndDrag("面板关闭"); PanelOpen = false; pointer.Reset(); ray.ClearTarget(); if (view) view.HidePanel(); LastAction = "教学卡已关闭，技能效果保持"; }
+        public void ClosePanel() { if(dragging)EndDrag("面板关闭"); PanelOpen = false; forcedGlyphTemplate = null; shownGlyph = null; pointer.Reset(); ray.ClearTarget(); if (view) view.HidePanel(); LastAction = "教学卡已关闭，技能效果保持"; }
         public void ResetForWorldChange()
         {
             HideGlance();
@@ -626,12 +732,22 @@ namespace NarutoVR.SealCombat.Rpg
             var rig=owner ? owner.locomotion.rigRoot : null;
             if(rig) localPanelPose=new Pose(rig.InverseTransformPoint(panelPose.position),Quaternion.Inverse(rig.rotation)*panelPose.rotation);
         }
-        Pose NewPanelPose() => Facing(input.headPosition+Horizontal(input.headForward)*panelDistance-Vector3.up*panelLower,input.headPosition);
+        Pose NewPanelPose()
+        {
+            Vector3 eye = input.headPosition;
+            Vector3 forward = input.headForward;
+            if (forward.sqrMagnitude < .01f && owner && owner.locomotion && owner.locomotion.head)
+            {
+                eye = owner.locomotion.head.position;
+                forward = owner.locomotion.head.forward;
+            }
+            return Facing(eye + Horizontal(forward) * panelDistance - Vector3.up * panelLower, eye);
+        }
         static Pose Facing(Vector3 position,Vector3 eye) => new(position,Quaternion.LookRotation((position-eye).normalized,Vector3.up));
         static Vector3 Horizontal(Vector3 value) { value.y = 0; return value.sqrMagnitude > .001f ? value.normalized : Vector3.forward; }
         static string Title(WristPanelKind kind) => kind switch
         {
-            WristPanelKind.Seal => "术式教学", WristPanelKind.Glyph => "画符预览",
+            WristPanelKind.Seal => "术式教学", WristPanelKind.Glyph => "画符教学",
             WristPanelKind.SkillStatus => "术法状态", _ => "咒语速查"
         };
         public void SetRightHandStatusEnabled(bool enabled)
@@ -674,7 +790,12 @@ namespace NarutoVR.SealCombat.Rpg
         }
         int PageCount()
         {
-            if (PanelKind == WristPanelKind.Glyph) return owner && owner.chapter ? Mathf.Max(1, owner.chapter.GlyphPreviewPages) : 2;
+            if (PanelKind == WristPanelKind.Glyph)
+            {
+                SyncGlyphEntries();
+                if (glyphEntries.Count > 0) return glyphEntries.Count;
+                return owner && owner.chapter ? Mathf.Max(1, owner.chapter.GlyphPreviewPages) : 2;
+            }
             if (owner == null || !owner.skills) return 2;
             teaching.Sync(owner);
             return Mathf.Max(1, teaching.PageCount(PanelKind == WristPanelKind.Voice));
@@ -684,6 +805,8 @@ namespace NarutoVR.SealCombat.Rpg
             if (!PanelOpen || !view) return;
             if (PanelKind == WristPanelKind.SkillStatus)
             {
+                shownLesson = null;
+                shownGlyph = null;
                 view.ShowSkillStatus(panelPose, owner, RightHandStatusEnabled, FollowPlayer);
                 return;
             }
@@ -691,6 +814,29 @@ namespace NarutoVR.SealCombat.Rpg
             bool retryMicrophone = PanelKind == WristPanelKind.Voice && receiver && receiver.NativeNeedsRetry;
             int count = PageCount();
             Page = Mathf.Clamp(Page,0,count-1);
+            if (PanelKind == WristPanelKind.Glyph)
+            {
+                shownLesson = null;
+                if (glyphEntries.Count > 0)
+                {
+                    var entry = glyphEntries[Page];
+                    if (!force && shownGlyph == entry.Template && shownGlyphUnlocked == entry.Unlocked &&
+                        shownGlyphStatus == entry.StatusText && shownRevision == (owner ? owner.ProgressRevision : 0))
+                    {
+                        view.SetMicrophoneRetry(false);
+                        return;
+                    }
+                    string glyphFooter = $"{Title(PanelKind)}　{Page + 1} / {count}　　　　　　{(FollowPlayer ? "跟随玩家" : "固定位置")} · 点关闭收起，随时抬腕重看";
+                    view.ShowGlyphLesson(panelPose, entry.Template, entry.Unlocked, entry.StatusText, entry.SourceText, entry.UsageText, glyphFooter);
+                    view.SetMicrophoneRetry(false);
+                    shownGlyph = entry.Template;
+                    shownGlyphUnlocked = entry.Unlocked;
+                    shownGlyphStatus = entry.StatusText;
+                    shownRevision = owner ? owner.ProgressRevision : 0;
+                    return;
+                }
+            }
+            shownGlyph = null;
             if (PanelKind!=WristPanelKind.Glyph && owner && owner.skills)
             {
                 bool voice = PanelKind==WristPanelKind.Voice;
@@ -725,7 +871,18 @@ namespace NarutoVR.SealCombat.Rpg
         {
             if (PanelKind == WristPanelKind.SkillStatus) return "当前术法状态";
             if (PanelKind == WristPanelKind.Glyph)
-                return Page == 0 ? "此处尚未开放画符。\n请到「术式教学」查看已习得的术式。" : "收起预览，返回腕匣后可选择「术式教学」或「咒语」。";
+            {
+                SyncGlyphEntries();
+                if (glyphEntries.Count > 0)
+                {
+                    var entry = glyphEntries[Mathf.Clamp(Page, 0, glyphEntries.Count - 1)];
+                    var sb = new StringBuilder(entry.Template ? entry.Template.Title : "画符教学");
+                    sb.Append("\n").Append(entry.StatusText);
+                    if (!string.IsNullOrWhiteSpace(entry.UsageText)) sb.Append("\n").Append(entry.UsageText);
+                    return sb.ToString();
+                }
+                return Page == 0 ? "当前章节暂无已收录画符。\n请到「术式教学」查看已习得的术式。" : "收起预览，返回腕匣后可选择「术式教学」或「咒语」。";
+            }
             if (owner && owner.skills)
             {
                 teaching.Sync(owner);
@@ -737,7 +894,7 @@ namespace NarutoVR.SealCombat.Rpg
                 return content.ToString();
             }
             if (Page == 0)
-                return PanelKind == WristPanelKind.Seal ? "结印与施法\n按下方「下一页」查看当前技能配方。\n按各课手图结印，护盾需双手结规印。参考卡保留时可正常施法。\n可随时念「取消施法」取消待施放术式。\n移动：左食指指向行走，握拳快跑并转动拳头转向，张手即停。\n投掷：握住火球，向前甩手并松开。" :
+                return PanelKind == WristPanelKind.Seal ? "结印与施法\n按下方「下一页」查看当前技能配方。\n按各课手图结印，左手结衡印开盾，规印用于发射飞炎。参考卡保留时可正常施法。\n可随时念「取消施法」取消待施放术式。\n移动：左食指指向行走，握拳快跑并转动拳头转向，张手即停。\n投掷：握住火球，向前甩手并松开。" :
                     "中文咒语\n按下一页查看当前目录中的完整口令。\n组合技允许先结印或先念咒。\n取消口令：" + (owner && owner.skills ? owner.skills.CancelPhrase : "取消施法") +
                     "\n当前没有示范语音播放；不会自动念出技能。\n本页是实战速查，不是无伤害练习模式。";
             return "当前目录没有对应配方";

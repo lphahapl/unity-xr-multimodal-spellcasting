@@ -37,12 +37,16 @@ namespace NarutoVR.SealCombat.Rpg
         /// 会话内同一命中先去重再消耗护盾；复活和恢复检查点也不允许重放旧命中。
         /// 返回 true 表示该次命中已接收，完全吸收时仍为 true，与旧控制器入口一致。
         /// </summary>
-        public bool TryReceiveDamage(string hitId, float amount, double gameNow, out PlayerDamageResult result)
+        public bool TryReceiveDamage(string hitId, float amount, double gameNow, out PlayerDamageResult result) =>
+            TryReceiveDamage(hitId, amount, gameNow, out result, null);
+
+        internal bool TryReceiveDamage(string hitId, float amount, double gameNow, out PlayerDamageResult result,
+            System.Func<bool> tryPlayHealthHit)
         {
             result = default;
             if (State == null || !State.SettleHit(hitId,amount,gameNow,out result)) return false;
             LastSettledDamage = result;
-            PresentDamage(hitId, result);
+            PresentDamage(hitId, result, tryPlayHealthHit);
             return true;
         }
     }

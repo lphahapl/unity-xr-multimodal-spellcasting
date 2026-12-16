@@ -8,6 +8,7 @@ using NarutoVR.SealCombat.Events;
 using NarutoVR.SealCombat.Rpg;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 using Obj = UnityEngine.Object;
 
 namespace NarutoVR.SealCombat.Editor
@@ -167,6 +168,14 @@ namespace NarutoVR.SealCombat.Editor
                 puzzle.solvedFlowNode = solvedFlow;
                 puzzle.audioProfile = audioProfile;
                 puzzle.maxTick = 5;
+
+                var ruler = root.AddComponent<GouguScaleRulerView>();
+                ruler.puzzle = puzzle;
+                puzzle.scaleRulerView = ruler;
+                ruler.EnsureBuilt();
+                Assert(root.GetComponentsInChildren<Renderer>(true).Length == 1, "台面刻度 UI 不得引入额外 Renderer");
+                var coordTxt = root.transform.Find("Gougu_ScaleRulerCanvas/勾股读数边框/勾股读数底板/当前刻度读数")?.GetComponent<Text>();
+                Assert(coordTxt != null, "台面刻度画布必须创建 当前刻度读数 Text");
                 Assert(Mathf.Approximately(puzzle.gouRestLocalX, 0.22f) && Mathf.Approximately(puzzle.gouTargetLocalX, -0.22f),
                     "默认勾榫行程应为右下角原点 +0.22 -> -0.22");
                 Assert(Mathf.Approximately(puzzle.guRestLocalZ, -0.22f) && Mathf.Approximately(puzzle.guTargetLocalZ, 0.22f),
@@ -229,6 +238,7 @@ namespace NarutoVR.SealCombat.Editor
                     "股榫滑动必须保留局部 X/Y 并精确到达刻度 4 (+0.132m)");
                 Assert(puzzle.statusRenderer.sharedMaterial == alignedMat, "(3,4) 时指示材质应切换为 alignedIndicatorMat");
                 Assert(puzzle.CanDemonstrate(knobGo.transform), "(3,4) 后应引导中央旋钮");
+                Assert(coordTxt.text == "勾 3  ·  股 4", $"台面刻度读数应同步更新为 '勾 3  ·  股 4'，实际='{coordTxt.text}'");
 
                 // 4) 旋钮旋转至 90 度 -> 结算求解、事件与音效
                 bool unlockedAttempt = puzzle.SetKnobNormalized(1f);
@@ -448,13 +458,23 @@ namespace NarutoVR.SealCombat.Editor
                 Vector3 guAim0 = guGo.transform.position;
                 Vector3 guAim1 = root.transform.TransformPoint(new Vector3(0.34f, 0.98f, 0.145f));
 
+                // I03: 远程悬停即应点亮手腕射线与目标高亮
+                var rayHover = MakePinchHand(wristOrigin, closed: false, Time.realtimeSinceStartupAsDouble, "VR_RightPinch");
+                rayHover.rayValid = true;
+                rayHover.rayOrigin = wristOrigin;
+                rayHover.rayDirection = (guAim0 - wristOrigin).normalized;
+                SetMockHands(rpg, default, rayHover);
+                puzzle.TickPuzzle(0.02f);
+                Assert(puzzle.RayVisible && puzzle.HoveredTargetName == "Gu",
+                    $"I03 远指股榫悬停时应显示手腕射线 (RayVisible={puzzle.RayVisible}, target={puzzle.HoveredTargetName})");
+
                 var rayGrab0 = MakePinchHand(wristOrigin, closed: true, Time.realtimeSinceStartupAsDouble, "VR_RightPinch");
                 rayGrab0.rayValid = true;
                 rayGrab0.rayOrigin = wristOrigin;
                 rayGrab0.rayDirection = (guAim0 - wristOrigin).normalized;
                 SetMockHands(rpg, default, rayGrab0);
                 puzzle.TickPuzzle(0.02f);
-                Assert(puzzle.IsGrippingGu, "手腕射线瞄准股榫捏合应远程抓取 GuTenon");
+                Assert(puzzle.IsGrippingGu && puzzle.RayVisible, "手腕射线瞄准股榫捏合应远程抓取 GuTenon 并保持射线可见");
 
                 var rayGrab1 = MakePinchHand(wristOrigin, closed: true, Time.realtimeSinceStartupAsDouble, "VR_RightPinch");
                 rayGrab1.rayValid = true;
@@ -534,7 +554,7 @@ namespace NarutoVR.SealCombat.Editor
                 pinchSource = pinchSource
             };
 
-        static GameObject CreateReadyMockPlayer(out LinearRpgController rpg, out RpgStageDefinition stage, out string tempDir)
+        internal static GameObject CreateReadyMockPlayer(out LinearRpgController rpg, out RpgStageDefinition stage, out string tempDir)
         {
             tempDir = Path.Combine(Path.GetTempPath(), "narutovr-mohist-qa-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(tempDir);
@@ -578,7 +598,7 @@ namespace NarutoVR.SealCombat.Editor
             return root;
         }
 
-        static void CleanupTempDir(string dir)
+        internal static void CleanupTempDir(string dir)
         {
             if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
                 Directory.Delete(dir, true);

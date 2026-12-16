@@ -1,0 +1,73 @@
+{
+  "frames": [
+    {
+      "file": "ward023.jpg",
+      "caption": "外侧 · 弧纹沿球壳展开 · 第 23 帧",
+      "sha256": "162ec77d342c2163f285cf8415e482e67b107e843323ff5b925b534bb6bdfeff"
+    },
+    {
+      "file": "ward095.jpg",
+      "caption": "左侧火核 · 盾内承击 · 第 95 帧",
+      "sha256": "94307b9128c4c2f73415e1c3458639aef8b6b435f4910e8e7eb55027afab58e0"
+    },
+    {
+      "file": "ward104.jpg",
+      "caption": "左侧 · 波前退光 · 第 104 帧",
+      "sha256": "c6b8380fcf4631d9a521a81b3e3fcb2e5cb1f32212c6fced88f13d6f48a88be1"
+    },
+    {
+      "file": "ward159.jpg",
+      "caption": "右侧火核 · 盾内承击 · 第 159 帧",
+      "sha256": "47458f861a260f1ea17ee8fb898e75eccf4ffa08f17c56d1c1b27a851864363a"
+    },
+    {
+      "file": "ward188.jpg",
+      "caption": "余光结束 · 第 188 帧",
+      "sha256": "a1bac256bca0c607c2a5c034066b476633dc6b61cec8d46f94e381b4b15eacd9"
+    }
+  ],
+  "film": {
+    "file": "ward.mp4",
+    "sha256": "5887ac4be8374764ff0b25cfb81daa8e9c7261ebefc2651eda99dd0126761dac",
+    "frames": 204,
+    "seconds": 6.8
+  },
+  "speed": {
+    "file": "speed.mp4",
+    "sha256": "496dde55072efb3f7acb2761c5765f207168cb09dfb66e00e2d23446e83ba6df",
+    "frames": 204,
+    "seconds": 3.4
+  },
+  "check": [
+    {
+      "frame": 18,
+      "pixel": [
+        442,
+        216
+      ],
+      "delta33": 145.2669115396388,
+      "sameClockFullFrameMAE": 0.9161552372685186,
+      "maxAfter34": 0
+    },
+    {
+      "frame": 90,
+      "pixel": [
+        368,
+        467
+      ],
+      "delta33": 179.0700948882767,
+      "sameClockFullFrameMAE": 4.057811053240741,
+      "maxAfter34": 0
+    },
+    {
+      "frame": 154,
+      "pixel": [
+        984,
+        490
+      ],
+      "delta33": 187.48515457606368,
+      "sameClockFullFrameMAE": 5.346652560763889,
+      "maxAfter34": 0
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+using UnityEngine;
+using UnityEditor;
+using System;
+using System.Linq;
+using System.IO;
+using System.Collections.Generic;
+public static class InspectV5 {
+ static string statesDuration(Animator a) {var c=((UnityEditor.Animations.AnimatorController)a.runtimeAnimatorController).layers[0].stateMachine.states.Single(t=>t.state.name=="Charge").state.motion as AnimationClip;return $"{c.length}/{c.isLooping}"; }
+ public static void Execute(){
+ var root=UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Rig/太一负衡偶_绑定模型.fbx"));
+ root.transform.localScale=Vector3.one*2.25f;
+ var sm=root.GetComponentInChildren<SkinnedMeshRenderer>();
+ var ends=sm.bones.Where(x=>x.name.StartsWith("Chain_")&&x.name.EndsWith("_3")).Select(x=>{
+ var pan=sm.bones.Single(y=>y.name=="Taiyi_ScalePan_"+x.name.Split('_')[1]);
+ var c=x.position*2-x.parent.position;
+ return (x,pan,u:x.InverseTransformPoint(c),v:pan.InverseTransformPoint(c));
+ }).ToArray();
+ var a=root.GetComponent<Animator>();
+ a.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Rig/Animations/太一负衡偶.controller");
+ a.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+ a.applyRootMotion=false;
+ var left=sm.bones.Single(x=>x.name=="Taiyi_ScalePan_L");
+ var right=sm.bones.Single(x=>x.name=="Taiyi_ScalePan_R");
+ Debug.Log("CHECK charge time "+statesDuration(a));
+ var records=new List<string>{"rate,run,frame,from,to,link,gap"};
+ var states=((UnityEditor.Animations.AnimatorController)a.runtimeAnimatorController).layers[0].stateMachine.states;
+ string State(int hash)=>states.Select(t=>t.state.name).FirstOrDefault(t=>Animator.StringToHash(t)==hash)??"_";
+ Debug.Log("CHECK "+sm.bones.Length+" bones, "+ends.Length+" endpoints, "+states.Length+" states");
+ foreach(var fps in new[]{30,72,90}){
+ string group="";
+ void Step(float sec,string trigger=null){
+ if(trigger!=null)a.SetTrigger(trigger);
+ int duration=Mathf.RoundToInt(sec*fps);
+ for(int i=0;i<duration;i++){
+ a.Update(1f/fps);
+ if(group=="cycle"&&trigger=="Attack1"&&Mathf.Abs(i-fps*1.23f)<2)Debug.Log("CHECK slam "+fps+" frame "+i+" offset "+left.position.ToString("F3"));
+ if(group=="cycle"&&trigger=="Attack3"&&i<5&&fps==30)Debug.Log("CHECK raise "+i+" offset "+right.position.ToString("F3"));
+ var desc=State(a.GetCurrentAnimatorStateInfo(0).shortNameHash)+","+State(a.GetNextAnimatorStateInfo(0).shortNameHash);
+ foreach(var e in ends)records.Add($"{fps},{group},{records.Count/10},{desc},{e.x.name},{Vector3.Distance(e.x.TransformPoint(e.u),e.pan.TransformPoint(e.v)):F6}");
+ }}
+ void Begin(string n){group=n;a.Rebind();a.Update(0);Step(1.5f);}
+ Begin("cycle");Step(2.57f,"Attack1");Step(2.5f);Step(2.67f,"Attack2");Step(2.5f);Step(3f,"Attack3");Step(2.6f,"Attack4");
+ Begin("break");Step(.8f,"Attack3");a.SetBool("Stunned",true);Step(5.5f,"EnterStun");a.SetBool("Stunned",false);Step(1.7f);
+ foreach(var t in new float[]{.05f,.4f,.82f,1.6f,2.95f}){
+ Begin("cut"+t);Step(t,"Attack3");a.SetBool("Stunned",true);Step(1.3f,"EnterStun");}
+ Begin("standing");a.SetBool("Paralyzed",true);Step(3f,"EnterParalyze");a.SetBool("Paralyzed",false);a.SetBool("Dead",true);Step(4,"DieParalyzed");
+ Begin("defeat");a.SetBool("Dead",true);Step(3f,"DieStanding");Begin("low");a.SetBool("Stunned",true);Step(3,"EnterStun");a.SetBool("Stunned",false);a.SetBool("Paralyzed",true);Step(3,"EnterParalyze");a.SetBool("Paralyzed",false);a.SetBool("Dead",true);Step(4,"DieParalyzed");
+ }
+ File.WriteAllLines("samples.csv",records);
+ Debug.Log("DONE "+records.Count);
+ }
+}

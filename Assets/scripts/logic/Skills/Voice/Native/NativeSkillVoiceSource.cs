@@ -31,8 +31,18 @@ namespace NarutoVR.SealCombat
         double nextFrameTime, lastPoll, lastPositionChange, discardHitsBefore, autoRecoveryWindowStart, autoRetryAt;
         bool starting, paused, permissionAsked, requestingPermission, permissionBlocked, needsRetry, sessionOpen, capturing;
         string deviceLabel;
+        string[] latestPriorities = Array.Empty<string>();
         static double Now => Time.realtimeSinceStartupAsDouble;
         public bool NeedsRetry => needsRetry;
+        public string LastHeardText => worker?.LastHeardText ?? "";
+        public float LastMatchScore => worker?.LastMatchScore ?? 0f;
+
+        public void SetPriorityPhrases(IEnumerable<string> phrases)
+        {
+            var copy = phrases == null ? Array.Empty<string>() : new List<string>(phrases).ToArray();
+            latestPriorities = copy;
+            worker?.SetPriorityPhrases(copy);
+        }
 
         public void Bind(SkillVoiceReceiver owner)
         {
@@ -162,11 +172,17 @@ namespace NarutoVR.SealCombat
             string directory = null, modelError = null;
             yield return NativeVoiceModelFiles.Prepare(path => directory = path, error => modelError = error);
             if (modelError != null || string.IsNullOrEmpty(directory)) throw new InvalidOperationException(modelError ?? "模型目录未就绪");
-            string keywords = NativeVoiceConfiguration.BuildKeywordText(catalog, Path.Combine(directory, "tokens.txt"));
-            string keywordFile = Path.Combine(directory, "keywords-" + Guid.NewGuid().ToString("N") + ".txt");
-            File.WriteAllText(keywordFile, keywords, new UTF8Encoding(false));
-            SetStatus("正在启动设备内中文口令识别", false);
-            worker = new Worker(directory, keywordFile, generation);
+            var manifest = JsonUtility.FromJson<NativeVoiceModelFiles.Manifest>(File.ReadAllText(Path.Combine(directory, "model-manifest.json"), Encoding.UTF8));
+            bool streamingAsr = manifest != null && manifest.IsStreamingAsr;
+            string tokensPath = Path.Combine(directory, manifest?.tokens ?? "tokens.txt");
+            string configText = streamingAsr
+                ? NativeVoiceConfiguration.BuildHotwordsText(catalog, tokensPath)
+                : NativeVoiceConfiguration.BuildKeywordText(catalog, tokensPath);
+            string[] phrases = streamingAsr ? NativeVoiceConfiguration.GetNormalizedPhrases(catalog) : Array.Empty<string>();
+            string keywordFile = Path.Combine(directory, (streamingAsr ? "hotwords-" : "keywords-") + Guid.NewGuid().ToString("N") + ".txt");
+            File.WriteAllText(keywordFile, configText, new UTF8Encoding(false));
+            SetStatus(streamingAsr ? "正在启动设备内流式中文 ASR" : "正在启动设备内中文口令识别", false);
+            worker = new Worker(directory, keywordFile, generation, streamingAsr, phrases, latestPriorities);
             worker.Start();
             waitUntil = Now + 30;
             while (!worker.Ready)
@@ -363,17 +379,23 @@ namespace NarutoVR.SealCombat
         sealed class Worker
         {
             readonly string directory, keywordFile;
+            readonly bool streamingAsr;
+            readonly string[] phrases;
             readonly Thread thread;
             readonly AutoResetEvent signal = new AutoResetEvent(false);
             readonly ConcurrentQueue<Frame> input = new ConcurrentQueue<Frame>();
             readonly ConcurrentQueue<float[]> free = new ConcurrentQueue<float[]>();
             readonly ConcurrentQueue<NativeKeywordHit> output = new ConcurrentQueue<NativeKeywordHit>();
+            volatile SherpaStreamingAsrEngine asrEngine;
+            volatile string[] priorityPhrases;
             int queuedFrames, queuedHits;
             volatile bool cancelled;
             public volatile bool Ready, Finished;
             public volatile string Error;
             public long Generation { get; }
             public bool IsAlive => thread.IsAlive;
+            public string LastHeardText => asrEngine?.LastHeardText ?? "";
+            public float LastMatchScore => asrEngine?.LastMatchScore ?? 0f;
             readonly struct Frame
             {
                 public readonly float[] Samples;
@@ -381,10 +403,18 @@ namespace NarutoVR.SealCombat
                 public readonly double Start;
                 public Frame(float[] samples, int rate, double start) { Samples = samples; Rate = rate; Start = start; }
             }
-            public Worker(string modelDirectory, string keywords, long generation)
+            public Worker(string modelDirectory, string keywords, long generation, bool useStreamingAsr = false, string[] allowedPhrases = null, string[] initialPriorities = null)
             {
                 directory = modelDirectory; keywordFile = keywords; Generation = generation;
-                thread = new Thread(Run) { IsBackground = true, Name = "Quest offline KWS" };
+                streamingAsr = useStreamingAsr;
+                phrases = allowedPhrases ?? Array.Empty<string>();
+                priorityPhrases = initialPriorities ?? Array.Empty<string>();
+                thread = new Thread(Run) { IsBackground = true, Name = useStreamingAsr ? "Quest offline ASR" : "Quest offline KWS" };
+            }
+            public void SetPriorityPhrases(string[] values)
+            {
+                priorityPhrases = values ?? Array.Empty<string>();
+                asrEngine?.SetPriorityPhrases(priorityPhrases);
             }
             public void Start() => thread.Start();
             public void AllocateFrames(int count) { for (int i = 0; i < QueueCapacity + 2; ++i) free.Enqueue(new float[count]); }
@@ -418,7 +448,19 @@ namespace NarutoVR.SealCombat
                 try
                 {
                     if (cancelled) return;
-                    decoder = new NativeKeywordDecoder(new SherpaKeywordEngine(directory, keywordFile));
+                    IKeywordEngine engine;
+                    if (streamingAsr)
+                    {
+                        var streaming = new SherpaStreamingAsrEngine(directory, keywordFile, phrases);
+                        streaming.SetPriorityPhrases(priorityPhrases);
+                        asrEngine = streaming;
+                        engine = streaming;
+                    }
+                    else
+                    {
+                        engine = new SherpaKeywordEngine(directory, keywordFile);
+                    }
+                    decoder = new NativeKeywordDecoder(engine);
                     decoder.Hit += hit =>
                     {
                         if (cancelled) return;
@@ -438,6 +480,7 @@ namespace NarutoVR.SealCombat
                 finally
                 {
                     Ready = false;
+                    asrEngine = null;
                     try { decoder?.Dispose(); } catch (Exception error) { if (Error == null) Error = "识别资源释放失败：" + error.Message; }
                     while (input.TryDequeue(out Frame frame)) Return(frame.Samples);
                     while (output.TryDequeue(out _)) { }

@@ -27,7 +27,13 @@ namespace NarutoVR.SealCombat.Editor
         const string LogRoot = "Logs/quest-native-voice-20261108";
 
         [Serializable] sealed class ModelFile { public string name, sha256; public long bytes; }
-        [Serializable] sealed class ModelManifest { public int schema; public string version, encoder, decoder, joiner, tokens; public ModelFile[] files; }
+        [Serializable] sealed class ModelManifest
+        {
+            public int schema;
+            public string version, engine, encoder, decoder, joiner, tokens, charPinyin;
+            public ModelFile[] files;
+            public bool IsStreamingAsr => string.Equals(engine, "streaming-asr", StringComparison.OrdinalIgnoreCase) || !string.IsNullOrEmpty(charPinyin);
+        }
         [Serializable] sealed class VoiceWord { public string phrase, tokens; }
         [Serializable] sealed class VoiceExport { public int schema; public string cancelPhrase; public VoiceWord[] keywords; }
         [Serializable] sealed class Evidence { public string path, sha256; public long bytes; }
@@ -163,12 +169,17 @@ namespace NarutoVR.SealCombat.Editor
             Require(File.Exists(manifestPath), "Bundled voice model manifest is missing.");
             var manifest = JsonUtility.FromJson<ModelManifest>(File.ReadAllText(manifestPath));
             Require(manifest != null && manifest.schema == 1 && !string.IsNullOrWhiteSpace(manifest.version), "Unsupported bundled model manifest.");
-            var required = new[] { manifest.encoder, manifest.decoder, manifest.joiner, manifest.tokens };
-            Require(required.All(FlatName) && required.Distinct(StringComparer.Ordinal).Count() == 4, "Model names must be four unique flat filenames.");
-            Require(required.Take(3).All(n => n.EndsWith(".onnx", StringComparison.Ordinal)) && manifest.tokens == "tokens.txt", "Expected encoder/decoder/joiner ONNX and tokens.txt.");
-            Require(manifest.files != null && manifest.files.Length == 4 && manifest.files.All(f => f != null && FlatName(f.name)) &&
+            bool streamingAsr = manifest.IsStreamingAsr;
+            var required = streamingAsr
+                ? new[] { manifest.encoder, manifest.decoder, manifest.joiner, manifest.tokens, manifest.charPinyin }
+                : new[] { manifest.encoder, manifest.decoder, manifest.joiner, manifest.tokens };
+            int expectedFiles = required.Length;
+            Require(required.All(FlatName) && required.Distinct(StringComparer.Ordinal).Count() == expectedFiles, $"Model names must be {expectedFiles} unique flat filenames.");
+            Require(required.Take(3).All(n => n.EndsWith(".onnx", StringComparison.Ordinal)) && manifest.tokens == "tokens.txt" &&
+                (!streamingAsr || manifest.charPinyin.EndsWith(".txt", StringComparison.Ordinal)), "Expected encoder/decoder/joiner ONNX, tokens.txt, and char_pinyin.txt.");
+            Require(manifest.files != null && manifest.files.Length == expectedFiles && manifest.files.All(f => f != null && FlatName(f.name)) &&
                     manifest.files.Select(f => f.name).OrderBy(n => n, StringComparer.Ordinal).SequenceEqual(required.OrderBy(n => n, StringComparer.Ordinal)),
-                "Manifest file records must match the four configured model files exactly.");
+                $"Manifest file records must match the {expectedFiles} configured model files exactly.");
             foreach (var file in manifest.files)
             {
                 string path = ModelRoot + "/" + file.name;
@@ -182,10 +193,10 @@ namespace NarutoVR.SealCombat.Editor
             var tokens = new HashSet<string>(File.ReadLines(ModelRoot + "/" + manifest.tokens).Where(l => !string.IsNullOrWhiteSpace(l))
                 .Select(l => l.Split((char[])null, StringSplitOptions.RemoveEmptyEntries)[0]), StringComparer.Ordinal);
             Require(tokens.Count > 10, "Bundled acoustic token inventory is empty or truncated.");
-            ValidateSceneCatalogs(report, tokens);
+            ValidateSceneCatalogs(report, tokens, streamingAsr);
         }
 
-        static void ValidateSceneCatalogs(Report report, HashSet<string> tokens)
+        static void ValidateSceneCatalogs(Report report, HashSet<string> tokens, bool streamingAsr)
         {
             Require(File.Exists(report.scene), "Selected scene file is missing: " + report.scene);
             string scene = File.ReadAllText(report.scene);
@@ -223,9 +234,18 @@ namespace NarutoVR.SealCombat.Editor
                 Require(config != null && config.schema == 1 && config.keywords != null && config.keywords.Length > 0, "Voice catalog export is empty.");
                 foreach (var word in config.keywords)
                 {
-                    Require(word != null && !string.IsNullOrWhiteSpace(word.phrase) && !string.IsNullOrWhiteSpace(word.tokens), "Missing phrase or acoustic tokens.");
-                    foreach (string token in word.tokens.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
-                        Require(tokens.Contains(token), "Bundled model has no acoustic token '" + token + "' for " + word.phrase);
+                    if (streamingAsr)
+                    {
+                        Require(word != null && !string.IsNullOrWhiteSpace(word.phrase), "Missing voice phrase.");
+                        foreach (char ch in SkillPhrase.Normalize(word.phrase))
+                            Require(tokens.Contains(ch.ToString()), "Bundled streaming ASR model has no char token '" + ch + "' for " + word.phrase);
+                    }
+                    else
+                    {
+                        Require(word != null && !string.IsNullOrWhiteSpace(word.phrase) && !string.IsNullOrWhiteSpace(word.tokens), "Missing phrase or acoustic tokens.");
+                        foreach (string token in word.tokens.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
+                            Require(tokens.Contains(token), "Bundled model has no acoustic token '" + token + "' for " + word.phrase);
+                    }
                 }
                 Require(config.keywords.Any(w => w.phrase == config.cancelPhrase), "Export lacks the cancel phrase.");
                 report.catalogs.Add(new CatalogEvidence { path = path, controllerFileId = controller.Key, receiverFileId = voice.Groups[1].Value, phrases = config.keywords.Length, voicePhrases = voicePhrases });

@@ -15,7 +15,7 @@ namespace NarutoVR.SealCombat.Items
         public Transform belt;
         // When supplied, the chapter belt alone owns both the input claim and return-to-slot policy.
         [HideInInspector] public ToolBeltInteraction sharedBelt;
-        public Vector3 beltOffset = new(0, -.39f, .16f);
+        public Vector3 beltOffset = new(0, -.39f, .10f);
         public Vector3 mouthOffset = new(0, -.085f, .095f);
         public float bagReach = .08f;
         public float biscuitReach = .05f;

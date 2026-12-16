@@ -65,7 +65,10 @@ namespace NarutoVR.SealCombat.Enemies
         /// <summary>送入伤害管线的原始伤害，不是扣除护盾后的 HP 损失。</summary>
         public readonly float Damage;
         public readonly Vector3 Position;
-        public EnemyAttackHit(EnemyObj source, CombatDamageReceiver receiver, string id, int index, float damage, Vector3 position)
-        { Source = source; Receiver = receiver; AttackId = id; AttackIndex = index; Damage = damage; Position = position; }
+        // 仅在玩家实际扣血后调用。返回 true 表示已接管该命中的默认受击声。
+        internal readonly System.Func<bool> TryPlayHealthHit;
+        public EnemyAttackHit(EnemyObj source, CombatDamageReceiver receiver, string id, int index, float damage, Vector3 position,
+            System.Func<bool> tryPlayHealthHit = null)
+        { Source = source; Receiver = receiver; AttackId = id; AttackIndex = index; Damage = damage; Position = position; TryPlayHealthHit = tryPlayHealthHit; }
     }
 }

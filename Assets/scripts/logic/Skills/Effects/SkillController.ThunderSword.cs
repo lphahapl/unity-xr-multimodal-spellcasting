@@ -146,11 +146,14 @@ namespace NarutoVR.SealCombat
             aim=new FireballAim(origin,direction,point,endpoint,blocked); return true;
         }
 
-        internal bool WeaponOriginClear(Vector3 origin, float radius)
+        internal bool WeaponOriginClear(Vector3 origin, float radius) =>
+            WeaponOriginClear(origin, radius, radius, out _);
+
+        bool WeaponOriginClear(Vector3 origin, float radius, float spawnRadius, out Collider blocker)
         {
             // The wrist can cross a thin wall while the headset stays on the near side.
             Vector3 from = WeaponAttacker.position;
-            if (WeaponOverlapBlocked(from, radius) || WeaponOverlapBlocked(origin, radius)) return false;
+            if (WeaponOverlapBlocked(from, radius, out blocker) || WeaponOverlapBlocked(origin, spawnRadius, out blocker)) return false;
             Vector3 delta = origin - from;
             float distance = delta.magnitude;
             if (distance < .001f) return true;
@@ -158,16 +161,17 @@ namespace NarutoVR.SealCombat
                 WeaponHitMask, QueryTriggerInteraction.Ignore);
             if (count == throwSweeps.Length) return false;
             for (int i = 0; i < count; ++i)
-                if (BlocksWeaponOrigin(throwSweeps[i].collider)) return false;
+                if (BlocksWeaponOrigin(throwSweeps[i].collider)) { blocker = throwSweeps[i].collider; return false; }
             return true;
         }
 
-        bool WeaponOverlapBlocked(Vector3 point, float radius)
+        bool WeaponOverlapBlocked(Vector3 point, float radius, out Collider blocker)
         {
+            blocker = null;
             int count = Physics.OverlapSphereNonAlloc(point, radius, throwOverlaps, WeaponHitMask, QueryTriggerInteraction.Ignore);
             if (count == throwOverlaps.Length) return true;
             for (int i = 0; i < count; ++i)
-                if (BlocksWeaponOrigin(throwOverlaps[i])) return true;
+                if (BlocksWeaponOrigin(throwOverlaps[i])) { blocker = throwOverlaps[i]; return true; }
             return false;
         }
 

@@ -34,6 +34,10 @@ namespace NarutoVR.SealCombat.Rpg
         public LinearRpgController rpg;
         /// <summary>按阶段身份配置的目标。</summary>
         public ChapterObjectiveStage[] stages = Array.Empty<ChapterObjectiveStage>();
+        /// <summary>整章观察的支线节点，只读存档进度，不参与阶段推进。</summary>
+        [InspectorName("章节支线目标（可跳过）")]
+        public CompletedFlowChapterObjective[] optionalFlows = Array.Empty<CompletedFlowChapterObjective>();
+        bool observingOptionalFlows;
         /// <summary>可选通关检查点。</summary>
         public NavigationNode finalCheckpoint;
         /// <summary>新档初始了解的技能（SO 引用），独立于教学目录。</summary>
@@ -90,15 +94,40 @@ namespace NarutoVR.SealCombat.Rpg
         /// <summary>订阅检查点恢复，以便读档时重置未保存的目标状态。</summary>
         protected override void OnEnable() { base.OnEnable(); if (rpg) rpg.CheckpointRestored += Restore; }
         /// <summary>解除恢复事件并清理运行中的目标。</summary>
-        protected override void OnDisable() { if (rpg) rpg.CheckpointRestored -= Restore; Leave(); base.OnDisable(); }
+        protected override void OnDisable() { if (rpg) rpg.CheckpointRestored -= Restore; Restore(); base.OnDisable(); }
 
         protected override GameObject GetStageGuidanceTarget(int stageIndex) => StageAt(stageIndex).guidanceTarget;
         /// <summary>恢复阶段时先结束旧目标，下一帧按 RPG 当前阶段重新接入。</summary>
-        void Restore() => Leave();
+        void Restore()
+        {
+            Leave();
+            if (!observingOptionalFlows) return;
+            observingOptionalFlows = false;
+            foreach (var optional in optionalFlows)
+                if (optional) optional.EndOwned(this);
+        }
+
+        // 主线切换时支线继续观察。只有恢复检查点或禁用章节才释放支线。
+        void ObserveOptionalFlows()
+        {
+            if (observingOptionalFlows || optionalFlows == null || optionalFlows.Length == 0) return;
+            observingOptionalFlows = true;
+            try
+            {
+                foreach (var optional in optionalFlows) optional.BeginOwned(rpg, this);
+            }
+            catch
+            {
+                enabled = false;
+                throw;
+            }
+        }
+
         /// <summary>跟随 RPG 阶段启停目标；一帧最多提交一次过关。</summary>
         void Update()
         {
             if (!rpg || rpg.chapter != this || !rpg.CanAct) return;
+            ObserveOptionalFlows();
             int next = rpg.CampaignComplete ? stages.Length : rpg.StageIndex;
             if (index != next)
             {
@@ -134,6 +163,8 @@ namespace NarutoVR.SealCombat.Rpg
             base.ValidateChapter(owner);
             stagesById = BindStages(owner, stages, row => row?.stage, "章节目标");
             var used = new HashSet<ChapterObjective>();
+            if (optionalFlows != null)
+                foreach (var optional in optionalFlows) ChapterObjective.ValidateTree(optional, used);
             var known = owner.skills.catalog.skills.Select(s => s.skillId).ToArray();
             for (int i = 0; i < stages.Length; i++)
             {

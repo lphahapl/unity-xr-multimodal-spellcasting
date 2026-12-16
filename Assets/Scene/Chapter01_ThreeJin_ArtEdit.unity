@@ -1545,6 +1545,7 @@ GameObject:
   m_Component:
   - component: {fileID: 10451572}
   - component: {fileID: 10451573}
+  - component: {fileID: 10451574}
   m_Layer: 0
   m_Name: WarmPointLight
   m_TagString: Untagged
@@ -1632,6 +1633,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &10451574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10451571}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1001 &11243360
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9917,43 +9947,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 5446285027795792294, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 51585310}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
 --- !u!4 &51585308 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8540586599281852849, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
   m_PrefabInstance: {fileID: 51585307}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &51585309 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5446285027795792294, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
-  m_PrefabInstance: {fileID: 51585307}
-  m_PrefabAsset: {fileID: 0}
---- !u!64 &51585310
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 51585309}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -7888584003173533332, guid: 89342d65b9395644cafcea5b89b664c2, type: 3}
 --- !u!1 &51806234
 GameObject:
   m_ObjectHideFlags: 0
@@ -14671,6 +14671,7 @@ GameObject:
   m_Component:
   - component: {fileID: 96572944}
   - component: {fileID: 96572943}
+  - component: {fileID: 96572945}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -14758,6 +14759,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &96572945
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96572942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &96605354
 GameObject:
   m_ObjectHideFlags: 0
@@ -18374,6 +18404,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 603c63f6e2610df40a90fd962a6ca5bc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: NarutoVR.Game.Runtime::NarutoVR.SealCombat.Rpg.WristMenuView
+  isPointerIn: 0
+  viewRoot: {fileID: 0}
   acceptedSound: {fileID: 0}
   rejectedSound: {fileID: 0}
   font: {fileID: 12800000, guid: ec5ab58a407030848b756f5338a2f8ed, type: 3}
@@ -20139,7 +20171,7 @@ Transform:
   m_GameObject: {fileID: 142165387}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.000000096857555, y: 0.35000008, z: -0.28299952}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44736,6 +44768,7 @@ GameObject:
   m_Component:
   - component: {fileID: 391110804}
   - component: {fileID: 391110805}
+  - component: {fileID: 391110806}
   m_Layer: 0
   m_Name: WarmPointLight
   m_TagString: Untagged
@@ -44823,6 +44856,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &391110806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 391110803}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &392003891
 GameObject:
   m_ObjectHideFlags: 0
@@ -44980,43 +45042,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7062804624955431965, guid: faa85646ffa2b9542920ff3d49cdeabd, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 392451208}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: faa85646ffa2b9542920ff3d49cdeabd, type: 3}
 --- !u!4 &392451206 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 956264633387863092, guid: faa85646ffa2b9542920ff3d49cdeabd, type: 3}
   m_PrefabInstance: {fileID: 392451205}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &392451207 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7062804624955431965, guid: faa85646ffa2b9542920ff3d49cdeabd, type: 3}
-  m_PrefabInstance: {fileID: 392451205}
-  m_PrefabAsset: {fileID: 0}
---- !u!64 &392451208
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 392451207}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 2489987410479827741, guid: 6c5e201258dd99e459f70791a46c9458, type: 3}
 --- !u!1001 &393607829
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74719,6 +74751,7 @@ GameObject:
   m_Component:
   - component: {fileID: 747491863}
   - component: {fileID: 747491864}
+  - component: {fileID: 747491865}
   m_Layer: 0
   m_Name: WarmPointLight
   m_TagString: Untagged
@@ -74806,6 +74839,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &747491865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 747491862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1001 &747899658
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -97907,7 +97969,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u5F8B\u5370 \xB7 \u706B\u7403\u672F     \u53CC\u624B\u7ED3\u89C4\u5370\u5F00\u76FE"
+  m_Text: "\u5F8B\u5370 \xB7 \u706B\u7403\u672F     \u5DE6\u624B\u7ED3\u8861\u5370\u5F00\u76FE"
 --- !u!222 &980498927
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -109885,6 +109947,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1107240359}
   - component: {fileID: 1107240360}
+  - component: {fileID: 1107240361}
   m_Layer: 0
   m_Name: WarmPointLight
   m_TagString: Untagged
@@ -109972,6 +110035,35 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &1107240361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1107240358}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &1108493627
 GameObject:
   m_ObjectHideFlags: 0
@@ -113362,43 +113454,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 5446285027795792294, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1139772618}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
 --- !u!4 &1139772616 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8540586599281852849, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
   m_PrefabInstance: {fileID: 1139772615}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1139772617 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5446285027795792294, guid: 70c3b9ea09cc9df46af0fc657f1d0d2f, type: 3}
-  m_PrefabInstance: {fileID: 1139772615}
-  m_PrefabAsset: {fileID: 0}
---- !u!64 &1139772618
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1139772617}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -7888584003173533332, guid: 89342d65b9395644cafcea5b89b664c2, type: 3}
 --- !u!1 &1141047508
 GameObject:
   m_ObjectHideFlags: 0
@@ -191998,43 +192060,13 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 7090439179840991665, guid: b8292c9f0ac2b20449ec0db6b1a26d29, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1938034831}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: b8292c9f0ac2b20449ec0db6b1a26d29, type: 3}
 --- !u!4 &1938034829 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1455305972731715393, guid: b8292c9f0ac2b20449ec0db6b1a26d29, type: 3}
   m_PrefabInstance: {fileID: 1938034828}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1938034830 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 7090439179840991665, guid: b8292c9f0ac2b20449ec0db6b1a26d29, type: 3}
-  m_PrefabInstance: {fileID: 1938034828}
-  m_PrefabAsset: {fileID: 0}
---- !u!64 &1938034831
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1938034830}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -6510527029931753129, guid: c12d8b1fba2e38841860300aae48eb2e, type: 3}
 --- !u!1 &1940097136
 GameObject:
   m_ObjectHideFlags: 0

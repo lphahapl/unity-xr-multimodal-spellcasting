@@ -1,0 +1,20 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR;
+using UnityEditor;
+using NarutoVR.SealCombat.Editor;
+public static class CombatReview1216 {
+    public static void Verify() {
+        var displays = new List<XRDisplaySubsystem>();
+        SubsystemManager.GetSubsystems(displays);
+        if (displays.Exists(d=>d.running)) throw new Exception("XR active");
+        Debug.Log("[Review] XR displays running 0");
+        int fails=0;
+        void Check(Action act){try{act();}catch(Exception ex){Debug.LogError("[Review] "+ex);fails++;}}
+        Check(()=>Debug.Log(TaiyiBossChecks.ExecuteAll()));
+        Check(()=>EnemyMotionChecks.Run());
+        Check(()=>PlayerVfxChecks.Run());
+        Check(()=>LaneReview1216.Record()); Check(()=>PlayerVfxPreview.Run()); Debug.Log("[Review] failures="+fails); EditorApplication.Exit(fails==0?0:1);
+    }
+}

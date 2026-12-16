@@ -73,8 +73,9 @@ namespace NarutoVR.SealCombat.Editor
                 view.EnsureBuilt();
                 Check(HasExpectedTargets(view),"重复构建后各入口和面板按钮均应只存在一个");
                 var staleFallback = menu.BuildPage();
-                Check(!staleFallback.Contains("衡印") && !staleFallback.Contains("双手低位") && !staleFallback.Contains("指向落点"),
-                    "腕匣兜底文案不得残留过时手印或移动说明");
+                Check(staleFallback.Contains("左手结衡印") && !staleFallback.Contains("双手结规印") &&
+                      !staleFallback.Contains("双手低位") && !staleFallback.Contains("指向落点"),
+                    "腕匣兜底文案应保留左手衡印且不得残留过时手印或移动说明");
                 var caseDevice = new GameObject("准望匣测试") { hideFlags=HideFlags.HideAndDontSave };
                 try
                 {

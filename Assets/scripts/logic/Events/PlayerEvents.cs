@@ -22,11 +22,13 @@ namespace NarutoVR.SealCombat.Events
         public readonly string HitId;
         public readonly PlayerDamageResult Result;
 
-        public PlayerDamageNotice(PlayerObj player, string hitId, PlayerDamageResult result)
+        public readonly bool HealthHitSoundHandled;
+        public PlayerDamageNotice(PlayerObj player, string hitId, PlayerDamageResult result, bool healthHitSoundHandled = false)
         {
             Player = player;
             HitId = hitId;
             Result = result;
+            HealthHitSoundHandled = healthHitSoundHandled;
         }
     }
 

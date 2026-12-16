@@ -129,9 +129,13 @@ namespace NarutoVR.SealCombat.Rpg
                 }
                 return;
             }
-            if (motion.IsMoving) return;
-            // Disabling the shared transport during a ride returns the basket to its source station.
-            if (completeRide != null) ResetControl();
+            if (motion.IsMoving || motion.IsDepartureCountdownActive) return;
+            // Cancelling the 2s countdown or disabling the shared transport re-arms B-basket boarding.
+            if (completeRide != null)
+            {
+                completeRide = null;
+                DepartureArmed = Mathf.Approximately(throwFraction, 1f);
+            }
             if (!arrival.IsRunning || !tenon.IsSeated || !motion.AtMiddle || !player.CanAct)
             {
                 if (claim != 0 || DepartureArmed || openObserved || RemoteHighlighted || throwFraction > 0) ResetControl();

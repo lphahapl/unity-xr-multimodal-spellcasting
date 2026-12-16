@@ -1,0 +1,296 @@
+{
+  "installed": "2026-12-16T18:02:20+08:00",
+  "project": "D:/UnityProjects/NarutoVR-PICO",
+  "approvals": {
+    "chat": {
+      "id": "combat-v01",
+      "ver": "r01",
+      "source": "user_chat",
+      "transcribed": true,
+      "previous": "a567b00c23cd1e9327e8aacbef5bfa5dfd92535470b50eb16d1d1f492584b432",
+      "revision": "384e9a2d9c27ba52f7b66c08e64adbaf73cbb2232dabc3f9c359ce879e9f60c9",
+      "finalized": true,
+      "notes": [
+        {
+          "id": "5a6c52a4-e68e-447d-a9fa-aaf7cde8855e",
+          "text": "会话确认 · 用户原话「可以 通过了」。由 Codex 转记，适用于飞炎术 R01 整段。",
+          "decision": "通过",
+          "created": 1797415291729
+        }
+      ],
+      "olderVersionsUnchanged": true
+    },
+    "live": {
+      "v01": {
+        "version": "r01",
+        "sha256": "384e9a2d9c27ba52f7b66c08e64adbaf73cbb2232dabc3f9c359ce879e9f60c9",
+        "decision": {
+          "id": "5a6c52a4-e68e-447d-a9fa-aaf7cde8855e",
+          "text": "会话确认 · 用户原话「可以 通过了」。由 Codex 转记，适用于飞炎术 R01 整段。",
+          "decision": "通过",
+          "created": 1797415291729
+        }
+      },
+      "h01": {
+        "version": "r01",
+        "sha256": "b4ce4f4200082a41ea5e0c41938426a0f9e5059b7efab8d874a21a063a262d84",
+        "decision": {
+          "id": "b4a6dd12-8d63-41c8-8d6c-0a3eca19dfa8",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797409534467,
+          "videoTime": 0.6411,
+          "frame": 19
+        }
+      },
+      "h02": {
+        "version": "r03",
+        "sha256": "57dec828c109156ee391cbd805b0481f73d318d5989fe15d7c2271ff278cea74",
+        "decision": {
+          "id": "935adcda-163e-48ed-8120-ab1ad2a7a868",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797410835523,
+          "videoTime": 1.0667,
+          "frame": 32
+        }
+      }
+    }
+  },
+  "approvedSourceZip": "99c0c21185dec7edb17605185d83b8b4120f9cb76259eca47fb4e06a04014d18",
+  "beforeApprovalManifest": "5be5c28f4a98b82e0d12bf685381f09fac6d0f400cb7ddccc950982d3e5eae85",
+  "priorFilesBackup": {
+    "path": "Library/Taiyi1216/V01/before-flight.zip",
+    "sha256": "e76d10df9748c970e1b4c3f6dc835a07967285a73cf8f82371f4c7c01819a51d"
+  },
+  "results": {
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": {
+      "previous": "5aefea4c17f3a1e84e8e7dde5b9abb5ac02942da15099634851a0b68068b7a52",
+      "current": "52efbcfe6ba703ecc040daee4d216af939514f805f63d100ccd0162ef0865a2f",
+      "purpose": "连印火种实例添加五瓣焰层"
+    },
+    "Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs": {
+      "previous": "40f80f5fc8d44fd86bae2ca7c2ad07ba4bdad33b8d18b355035468e5b3dc6ba0",
+      "current": "35795ec315e8042e2f919d2909f02b3ab15817f3af215e2c8d1bc285ed346ad2",
+      "purpose": "Play 火种隐藏与恢复检查"
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs": {
+      "previous": null,
+      "current": "78af28d254c8e81159c0c65afd1518a82a277b4cd9f2391ab62652a1f6944752",
+      "purpose": "旋焰绑定、火种显隐与命中回收"
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta": {
+      "previous": null,
+      "current": "b7c13bda8754483b288b3b9f6bb2c7d118192e0368dcc238410515a51cf9d2e6",
+      "purpose": "保留飞炎组件 GUID"
+    },
+    "Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs": {
+      "previous": "39853172f6da743a16034ddcdd06f245130e135742fbe0cedea17dc7caab5282",
+      "current": "1911e34ff3af81bef19b9f8f53e97c05a7d2b96a0ce707f3aaac11ba44c23f87",
+      "purpose": "按路程展开，按剩余时间接回打空余焰"
+    },
+    "Assets/Shaders/FeiyanCrown.shader": {
+      "previous": null,
+      "current": "c1fe5544c6251ff5dab7e34d0440558649e1c14aaf470e51acf7dd37688808a0",
+      "purpose": "五道三维弧焰、薄边、前飘与接触分支"
+    },
+    "Assets/Shaders/FeiyanCrown.shader.meta": {
+      "previous": null,
+      "current": "cf11488f1e150333e83884c5d6eff80b170339ba716b6b8985694e6d130119ee",
+      "purpose": "保留冠焰着色器 GUID"
+    },
+    "Assets/Shaders/FlyingFlame.shader": {
+      "previous": "57f97b4f1f9b0fa34d2f9104eed509826f54bf9a11537b2bab828ad76aa2fa6b",
+      "current": "6ce48c6778b609f704b71ccb80c29589673ad5443b11839cb9b39662e9072441",
+      "purpose": "收紧热核、离手距离与近眼衰减"
+    },
+    "Assets/Resources/FeiyanCrown.mat": {
+      "previous": null,
+      "current": "4356bad3f75c867823ec2928ca121ebe0292bfafba53adb9dfd929da84fa1ffd",
+      "purpose": "保留 R01 曲面冠焰材质引用"
+    },
+    "Assets/Resources/FeiyanCrown.mat.meta": {
+      "previous": null,
+      "current": "3ea7a6b47116419349b31d67d4379c356e6ad5540c6619413866e61f4bc03272",
+      "purpose": "保留 R02 材质 GUID"
+    }
+  },
+  "preserved": {
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": "6dde5855627ca9d6582dbf95aba58dedcc89d11edfe6f729101fdbb34e137e20",
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": "328ef7a74237ca95597563dbbd8c5d3cafcd68e3c399c9a2da27549f6960887f",
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl": "6f4191a0a554088c2d9db5b4e8d9487a93ee31ba3a06a260cb334385a071bca9",
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl.meta": "d86dd7e03c1dc0a0b6fd4cc72018c50e6d635e040425317fb57abbfb67d702dc",
+    "Assets/Audio/HengShieldRise.wav": "b62625e066fb867bd5a10a30ce7d3526c171fd76df6b56a1a364bd7f13b62dc2",
+    "Assets/Audio/HengShieldRise.wav.meta": "e853e616c6d819cf9f68abe2f0d311c666d314e056e887820b7ecece0d0ec027",
+    "Assets/ScriptableObjects/技能音频配置/衡印起盾音频.asset": "5658e97600ef0fc6846c3e1a2e5c2f3181adaeb78cf60bb9257ad644a31efac4",
+    "Assets/ScriptableObjects/技能音频配置/衡印起盾音频.asset.meta": "a771f30b312d1a87d738e9e6e31c98fcaad47b606bdf587c1985af64754824e1",
+    "Assets/scripts/logic/Skills/Audio/SkillAudioPlayer.cs": "7eb58f3e641e4c068181a2c3137231f4898ed957ec62afc372f91cb5ce69c89a",
+    "Assets/ScriptableObjects/护盾效果配置/衡印护盾效果.asset": "31be69330d9ccc144a05ef5883e759e8ffe9e78eee06db736afbbde48d4df969"
+  },
+  "resolvedReferences": {
+    "d7b38fcc12f748738fa55e42693057ca": "Assets/Shaders/FeiyanCrown.shader.meta",
+    "9c028b935b0b48a6880b4c38a4e9e470": "Assets/Resources/FeiyanCrown.mat.meta",
+    "34b25415fc4a436abcec4f6e167fd312": "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta",
+    "ddb7a48c331a2e54c880f46455ec878f": "Assets/Imported/MasterMagicFX/Commons/Textures/CloudNoise.png.meta"
+  },
+  "verified": "2026-12-16T18:05:52+08:00",
+  "release": "V01 R01 + H01 R01 + H02 R03",
+  "approvedSnapshotChanges": {
+    "SharedWorkSpace/config/vfx/combat-v01.json": {
+      "submitted": "a567b00c23cd1e9327e8aacbef5bfa5dfd92535470b50eb16d1d1f492584b432",
+      "afterApproval": "384e9a2d9c27ba52f7b66c08e64adbaf73cbb2232dabc3f9c359ce879e9f60c9"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/README.md": {
+      "submitted": "ef680788044fbb7eefcd9b6dd7f2d0964973043283665d54d3693302606e9097",
+      "afterApproval": "59700a20155dc8e4047e2686fc1449fb3c0d2e63d8d31a02607440413751c25f"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/V01/README.md": {
+      "submitted": "57b1cfdbcc41666e98591913cd86477f976d19fa63bcbb0609c847003bf18fed",
+      "afterApproval": "e6963f0670d71a90718d41448136d92f012948b92c3947cf86bd7cd95f32e45c"
+    }
+  },
+  "validation": {
+    "scope": "PICO 正式 10 项与隔离副本一致。副本内 Unity 6000.3.10f1 Editor，Android 目标，D3D11，XR 显示 0，模拟输入。",
+    "project": "Library/PicoRelease1213/Snapshot",
+    "run": "Library/Taiyi1216/V01/run.ps1 accepted 'FlightProof1216.Record,FeiyanProof1216.VerifyContact,FeiyanProof1216.Record,tests,play'",
+    "exit": 0,
+    "log": "Tools/Validation/Evidence/CombatMotionVFX1216/V01/accepted.txt",
+    "logSummarySha256": "22baee7aeff883d38bc242996ace934ea691c08176c2456dee06687296c48613",
+    "fullLogSha256": "b60364af3ef40b1008579661a6999d7805f3515eac35248b2f483e5c78c22195",
+    "sourceFilesVerified": 31,
+    "officialFilesVerified": 10,
+    "gitScope": "no staging or commit",
+    "editorWarnings": "隔离空场缺音频监听器，另有包管理器 path 提示。脚本与 Shader 编译检查无报错。未据此判断音效听感。",
+    "mediaCheck": "同参数重编码，按顺序解码两段各 90 帧，与已审批 flight.mp4 逐像素比较。每段前 30 帧聚焰略有差异，后 60 帧在途逐像素相同。mae 为 8 位每通道平均绝对差，fractionAbove8 为任意通道差大于 8 的像素占比。",
+    "video": {
+      "files": {
+        "track056.jpg": {
+          "source": "77c302ba4bd5b03fc8bd7b389b1fb443691f4a2ca6ac3e4c98663bbb97f4cfe6",
+          "rendered": "77c302ba4bd5b03fc8bd7b389b1fb443691f4a2ca6ac3e4c98663bbb97f4cfe6",
+          "identical": true
+        },
+        "track015.jpg": {
+          "source": "78c44bdf5aa61117a2fecef40914e60272c4c4d6ba5be2b9ec03dae68f117c4d",
+          "rendered": "be5f07cad5c943a83821896143a1c9add9b9bdca3c7bed115f34cc9cedd12fed",
+          "identical": false,
+          "meanAbsoluteDelta8bit": 0.06875434027777778,
+          "fractionAbove8": 0.002956814236111111
+        },
+        "track030.jpg": {
+          "source": "2ca04e7d28b3d28486012e30adf09772986874e777b9e2e4fc8b89f75a6d77d1",
+          "rendered": "2ca04e7d28b3d28486012e30adf09772986874e777b9e2e4fc8b89f75a6d77d1",
+          "identical": true
+        },
+        "track033.jpg": {
+          "source": "edaf7d29972857bc345d92d8ea5fb90c6410c2576f4a71f3a3f5382d70de8aab",
+          "rendered": "edaf7d29972857bc345d92d8ea5fb90c6410c2576f4a71f3a3f5382d70de8aab",
+          "identical": true
+        },
+        "track040.jpg": {
+          "source": "36415f63667e4f6d127e7fb27d5b2a70d17d38bbd190420d790e4ca29669bf0f",
+          "rendered": "36415f63667e4f6d127e7fb27d5b2a70d17d38bbd190420d790e4ca29669bf0f",
+          "identical": true
+        },
+        "track068.jpg": {
+          "source": "20edcfd1e880190df890bea1e13bd8a812d3e33c92cca0ba0b077baa7efd355e",
+          "rendered": "20edcfd1e880190df890bea1e13bd8a812d3e33c92cca0ba0b077baa7efd355e",
+          "identical": true
+        },
+        "track085.jpg": {
+          "source": "8678bc458eeb3823ce4a4da57208fa56799a3451983f521e8e8e75752c7c61f2",
+          "rendered": "8678bc458eeb3823ce4a4da57208fa56799a3451983f521e8e8e75752c7c61f2",
+          "identical": true
+        },
+        "eye019.jpg": {
+          "source": "677c0fe310f06fa057f10a84a036d82eef04305448588de89174f3cbc5de3cee",
+          "rendered": "8cbacf615d1a9eefd949c3b3852486e612459260312a4ac4cfccf71532865622",
+          "identical": false,
+          "meanAbsoluteDelta8bit": 0.008568431712962963,
+          "fractionAbove8": 0.0002875434027777778
+        },
+        "eye030.jpg": {
+          "source": "b7552a5c6dcf6f01351c529f590c2eb23c3864db4119eafb7e8e213f9818a81f",
+          "rendered": "b7552a5c6dcf6f01351c529f590c2eb23c3864db4119eafb7e8e213f9818a81f",
+          "identical": true
+        },
+        "eye031.jpg": {
+          "source": "fbee6e83ba77c37605f2847a4b9884d8e959aa6937705e653ce2897bb8603622",
+          "rendered": "fbee6e83ba77c37605f2847a4b9884d8e959aa6937705e653ce2897bb8603622",
+          "identical": true
+        },
+        "eye033.jpg": {
+          "source": "43247ae47d98cb8f4dfdedaad29b101e7acc4834344afb3caf4fe01a8a27dcdb",
+          "rendered": "43247ae47d98cb8f4dfdedaad29b101e7acc4834344afb3caf4fe01a8a27dcdb",
+          "identical": true
+        },
+        "eye035.jpg": {
+          "source": "7d72eb0b0f60e13354f21b14e022213c096e972dbbd508ed204f09c844a7874e",
+          "rendered": "7d72eb0b0f60e13354f21b14e022213c096e972dbbd508ed204f09c844a7874e",
+          "identical": true
+        },
+        "eye048.jpg": {
+          "source": "d5d62ebb479d0f30fadb16ff0d08b5d0ff49d9525aa3c57d7ce324d575e6bcab",
+          "rendered": "d5d62ebb479d0f30fadb16ff0d08b5d0ff49d9525aa3c57d7ce324d575e6bcab",
+          "identical": true
+        },
+        "eye085.jpg": {
+          "source": "5d085908802eea8a30d2f78592cece8abee4a506baee5c86d860ec3ffdc9389d",
+          "rendered": "5d085908802eea8a30d2f78592cece8abee4a506baee5c86d860ec3ffdc9389d",
+          "identical": true
+        }
+      },
+      "views": {
+        "track": {
+          "frames": 90,
+          "sha256": "2252179c3bc9d420ec4089995ae4b569a8aa9a2a51bc678f3cb29204fd4f6276",
+          "mean": 0.07929334444444444,
+          "maxMean": {
+            "index": 9,
+            "mae": 0.280493,
+            "fractionAbove8": 0.0113108
+          },
+          "maxArea": {
+            "index": 26,
+            "mae": 0.263302,
+            "fractionAbove8": 0.0131478
+          },
+          "maxMeanFlight": {
+            "index": 30,
+            "mae": 0.0,
+            "fractionAbove8": 0.0
+          }
+        },
+        "eye": {
+          "frames": 90,
+          "sha256": "4b6bad377f4bfaccc05db2b2cc24b2e51601450dced721bff721a6c5751077a8",
+          "mean": 0.02247295555555555,
+          "maxMean": {
+            "index": 13,
+            "mae": 0.086023,
+            "fractionAbove8": 0.0022038
+          },
+          "maxArea": {
+            "index": 11,
+            "mae": 0.084214,
+            "fractionAbove8": 0.0022439
+          },
+          "maxMeanFlight": {
+            "index": 30,
+            "mae": 0.0,
+            "fractionAbove8": 0.0
+          }
+        }
+      }
+    }
+  },
+  "untested": [
+    "PICO 头显双眼与设备开销",
+    "未打包 APK，未在主工程编辑器运行"
+  ],
+  "excluded": [
+    "Quest",
+    "章节场景",
+    "其他工坊条目",
+    "手势、判定、速度、射程、伤害调参"
+  ]
+}

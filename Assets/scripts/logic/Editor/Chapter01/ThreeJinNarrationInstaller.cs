@@ -11,6 +11,7 @@ using NarutoVR.SealCombat;
 using NarutoVR.SealCombat.Enemies;
 using NarutoVR.SealCombat.Events;
 using NarutoVR.SealCombat.Rpg;
+using NarutoVR.SealCombat.UI;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -287,6 +288,19 @@ namespace NarutoVR.Editor
             wake.trialController = trial;
             wake.zone0ExitZ = zone0Hall ? 34.0f : 33.7f;
 
+            var tutorialPrompt = GetOrAdd<TrainingTutorialPrompt>(player.gameObject);
+            tutorialPrompt.rpg = player;
+            tutorialPrompt.wakePrelude = wake;
+            tutorialPrompt.trialController = trial;
+            tutorialPrompt.narrationScheduler = scheduler;
+            tutorialPrompt.trainingRoomMaxZ = wake.zone0ExitZ;
+            tutorialPrompt.autoOpenInTrainingRoom = true;
+            tutorialPrompt.restrictAutoOpenToChapter01TrainingRoom = true;
+            tutorialPrompt.waitForWakeUpPrelude = true;
+            tutorialPrompt.followHeadByDefault = true;
+            tutorialPrompt.playZhunwangHintOnAutoOpen = true;
+            tutorialPrompt.EnsureDefaultTopics();
+
             // 3) 光点引路路线：Zone 0 苏醒室 -> 停稳区 -> 校靶内闸 -> 实战室 -> 外门 -> 一进校准台 -> 二进仪门 -> 二进双盘 -> 三进天仪高台
             Transform guideRoot = RecreateTriggerGroupRoot(scene, "12 · 三进光点引路路线");
             var route = guideRoot.gameObject.AddComponent<QuestGuideRoute>();
@@ -398,12 +412,49 @@ namespace NarutoVR.Editor
                 if (drill) drill.rpg = player;
             }
 
+            FlowNodeSO zone0PrimaryHitFlow = EnsureFlowNode("Flow_ThreeJin_Zone0PrimaryTargetHit", "threejin.zone0.primary_target_hit");
+            FlowNodeSO zone0SecondaryHitFlow = EnsureFlowNode("Flow_ThreeJin_Zone0SecondaryTargetHit", "threejin.zone0.secondary_target_hit");
+            FlowNodeSO zone0TrialEnteredFlow = EnsureFlowNode("Flow_ThreeJin_Zone0TrialEntered", "threejin.zone0.trial_entered");
+            FlowNodeSO zone0TrialClearedFlow = EnsureFlowNode("Flow_ThreeJin_Zone0TrialCleared", "threejin.zone0.trial_cleared");
             FlowNodeSO discSolvedFlow = EnsureFlowNode("Flow_ThreeJin_DiscPuzzleSolved", "threejin.puzzle.disc_solved");
             foreach (var disc in FindAllInScene<ConcentricDiscPuzzleInteractable>(scene))
             {
                 if (!disc) continue;
                 disc.rpg = player;
+                disc.defaultPlayer = player;
                 disc.solvedFlowNode = discSolvedFlow;
+                var gate = new FlowCondition
+                {
+                    requiredFlows = new[] { zone0TrialClearedFlow },
+                    unmetRequiredReason = "请先完成试炼室实战"
+                };
+                disc.flowCondition = gate;
+                disc.prerequisiteCondition = new FlowCondition
+                {
+                    requiredFlows = new[] { zone0TrialClearedFlow },
+                    unmetRequiredReason = "请先完成试炼室实战"
+                };
+            }
+            foreach (var leaf in FindAllInScene<CopperLeafPickupInteractable>(scene))
+            {
+                if (!leaf) continue;
+                leaf.rpg = player;
+                leaf.defaultPlayer = player;
+                leaf.unlockCondition = new FlowCondition
+                {
+                    requiredFlows = new[] { discSolvedFlow },
+                    unmetRequiredReason = "请先对齐双盘校规坛"
+                };
+            }
+            foreach (var vista in FindAllInScene<OpticalVistaController>(scene))
+            {
+                if (!vista) continue;
+                vista.defaultPlayer = player;
+                vista.flowCondition = new FlowCondition
+                {
+                    requiredFlows = new[] { discSolvedFlow },
+                    unmetRequiredReason = "请先解开二进双盘机关"
+                };
             }
 
             foreach (var enc in FindAllInScene<CombatRoomEncounter>(scene))
@@ -428,9 +479,25 @@ namespace NarutoVR.Editor
             var defenseDrill = zone0Hall.GetComponentInChildren<OpeningDefenseDrill>(true);
             var zone0Encounter = zone0Hall.GetComponentInChildren<CombatRoomEncounter>(true);
 
-            FlowNodeSO zone0TrialEnteredFlow = EnsureFlowNode("Flow_ThreeJin_Zone0TrialEntered", "threejin.zone0.trial_entered");
-            FlowNodeSO zone0TrialClearedFlow = EnsureFlowNode("Flow_ThreeJin_Zone0TrialCleared", "threejin.zone0.trial_cleared");
             TrialRoomEncounterTrigger zone0EncounterTrigger = null;
+
+            if (primaryTarget)
+            {
+                primaryTarget.defaultPlayer = player;
+                primaryTarget.completionFlowNode = zone0PrimaryHitFlow;
+                primaryTarget.completeFlowOnDefeatOnly = false;
+            }
+            if (secondaryTarget)
+            {
+                secondaryTarget.defaultPlayer = player;
+                secondaryTarget.flowCondition = new FlowCondition
+                {
+                    requiredFlows = new[] { zone0PrimaryHitFlow },
+                    unmetRequiredReason = "请先命中主训练靶"
+                };
+                secondaryTarget.completionFlowNode = zone0SecondaryHitFlow;
+                secondaryTarget.completeFlowOnDefeatOnly = false;
+            }
 
             if (zone0Encounter)
             {
@@ -468,9 +535,16 @@ namespace NarutoVR.Editor
                     zone0EncounterTrigger.registerWithHandPickup = false;
                     zone0EncounterTrigger.closeEncounterOnExit = true;
                     zone0EncounterTrigger.suppressBlockedFeedbackAfterTrigger = true;
+                    zone0EncounterTrigger.flowCondition = new FlowCondition
+                    {
+                        requiredFlows = new[] { zone0SecondaryHitFlow },
+                        unmetRequiredReason = "请先命中第二面侧靶"
+                    };
                     zone0EncounterTrigger.completionFlowNode = zone0TrialEnteredFlow;
                 }
             }
+
+            ConfigureThreeJinObjectiveFlowStages(player, flow, zone0PrimaryHitFlow, zone0SecondaryHitFlow, zone0TrialClearedFlow, discSolvedFlow);
 
             var targetList = new List<SkillTrainingTarget>();
             if (primaryTarget) targetList.Add(primaryTarget);
@@ -480,12 +554,12 @@ namespace NarutoVR.Editor
                 var targetGroup = GetOrAdd<TrainingTargetGroup>(zone0Hall);
                 targetGroup.targets = targetList.ToArray();
                 targetGroup.resetAfterSeconds = 2f;
-                if (flow != null && flow.stages != null && flow.stages.Length > 0 && flow.stages[0].stage)
+                if (flow != null && flow.stages != null && flow.stages.Length > 0)
                 {
-                    targetGroup.stageHealth = new[]
-                    {
-                        new TrainingTargetGroup.StageHealth { stage = flow.stages[0].stage, health = 100f }
-                    };
+                    targetGroup.stageHealth = flow.stages
+                        .Where(s => s != null && s.stage)
+                        .Select(s => new TrainingTargetGroup.StageHealth { stage = s.stage, health = 100f })
+                        .ToArray();
                 }
             }
 
@@ -511,6 +585,76 @@ namespace NarutoVR.Editor
             InstallGateLatch(outerGate, isOuter: true, player, trial);
 
             return trial;
+        }
+
+        static void ConfigureThreeJinObjectiveFlowStages(
+            LinearRpgController player,
+            ObjectiveChapterFlow flow,
+            FlowNodeSO primaryHitFlow,
+            FlowNodeSO secondaryHitFlow,
+            FlowNodeSO trialClearedFlow,
+            FlowNodeSO discSolvedFlow)
+        {
+            if (!player || !flow) return;
+
+            var stageSpecs = new (string assetName, FlowNodeSO flowNode)[]
+            {
+                ("ROOM_FIRE",     primaryHitFlow),
+                ("ROOM_FIRE2",    secondaryHitFlow),
+                ("ROOM_FIGHT",    trialClearedFlow),
+                ("PUZZLE_SOLVED", discSolvedFlow),
+                ("OUTLOOK",       LoadFlow("Flow_ThreeJin_VistaOverview")),
+            };
+
+            string[] sharedTrials = (flow.stages != null && flow.stages.Length > 0 && flow.stages[0].trialSkills != null && flow.stages[0].trialSkills.Length > 0)
+                ? flow.stages[0].trialSkills
+                : new[] { "fireball", "buff.zi", "thunder.sword", "breath.burst", "breath.stream" };
+            var sharedTrialDefs = (flow.stages != null && flow.stages.Length > 0 && flow.stages[0].trialSkillDefinitions != null)
+                ? flow.stages[0].trialSkillDefinitions
+                : Array.Empty<SkillDefinition>();
+
+            NavigationNode spawnNode = flow.finalCheckpoint
+                ? flow.finalCheckpoint
+                : (player.StageCount > 0 ? player.CheckpointAt(0) : null);
+
+            Transform oldObjRoot = player.transform.Find("ChapterFlowObjectives");
+            if (oldObjRoot) Object.DestroyImmediate(oldObjRoot.gameObject);
+            var objRoot = new GameObject("ChapterFlowObjectives");
+            objRoot.transform.SetParent(player.transform, false);
+
+            var stageDefs = new List<RpgStageDefinition>();
+            var checkpoints = new List<NavigationNode>();
+            var flowStages = new List<ChapterObjectiveStage>();
+
+            foreach (var (assetName, node) in stageSpecs)
+            {
+                var stageDef = AssetDatabase.LoadAssetAtPath<RpgStageDefinition>($"Assets/ScriptableObjects/关卡阶段配置/首章/{assetName}.asset");
+                if (!stageDef || !node) continue;
+
+                var objGo = new GameObject($"Objective_{assetName}");
+                objGo.transform.SetParent(objRoot.transform, false);
+                var obj = objGo.AddComponent<CompletedFlowChapterObjective>();
+                obj.condition = new FlowCondition
+                {
+                    requiredFlows = new[] { node },
+                    unmetRequiredReason = $"请先完成阶段目标：{stageDef.displayName}"
+                };
+
+                stageDefs.Add(stageDef);
+                checkpoints.Add(spawnNode);
+                flowStages.Add(new ChapterObjectiveStage
+                {
+                    stage = stageDef,
+                    objectives = new ChapterObjective[] { obj },
+                    trialSkillDefinitions = sharedTrialDefs,
+                    trialSkills = sharedTrials
+                });
+            }
+
+            if (flowStages.Count == 0) return;
+
+            flow.stages = flowStages.ToArray();
+            player.ConfigureRoute(stageDefs.ToArray(), checkpoints.ToArray());
         }
 
         static void InstallGateLatch(GameObject gate, bool isOuter, LinearRpgController player, ThreeJinZone0TrialController trial)

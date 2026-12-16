@@ -31,7 +31,7 @@ namespace NarutoVR.SealCombat.Rpg
             text.alignment = TextAnchor.MiddleCenter;
             text.raycastTarget = false;
             text.color = new Color(1f, .92f, .72f);
-            text.text = "画通路符，可连两岸";
+            text.text = "画通渡符，可连两岸";
             var shadow = label.GetComponent<Shadow>();
             shadow.effectColor = new Color(.065f, .08f, .07f, .92f);
             shadow.effectDistance = new Vector2(1.5f, -2f);

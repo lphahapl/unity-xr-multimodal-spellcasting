@@ -30,7 +30,7 @@ namespace NarutoVR.SealCombat.Editor
         static readonly string[] SkillAssetPaths =
         {
             "Assets/ScriptableObjects/技能定义配置/火球术.asset",
-            "Assets/ScriptableObjects/技能定义配置/左手护盾.asset",
+            "Assets/ScriptableObjects/技能定义配置/衡印护盾.asset",
             "Assets/ScriptableObjects/技能定义配置/飞炎术.asset",
             "Assets/ScriptableObjects/技能定义配置/龙火之术.asset",
             "Assets/ScriptableObjects/雷光剑配置/雷光剑.asset",

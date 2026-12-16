@@ -141,6 +141,13 @@ namespace NarutoVR.SealCombat.Rpg
         private RawImage _sealArt;
         private readonly Dictionary<string, Texture> _sealTextures = new();
 
+        private const int MaxGlyphStrokeBadges = 6;
+        private RectTransform _glyphSurface, _glyphStatusMark, _glyphStatusHollow, _glyphPaperRect;
+        private GlyphStrokeGraphic _glyphRuleGraphic, _glyphPreviewGraphic;
+        private Text _glyphState, _glyphOrderRule, _glyphStrokesText, _glyphSourceLabel, _glyphSourceValue, _glyphUsageText, _glyphCaption, _glyphSubCaption;
+        private readonly RectTransform[] _glyphBadgeRoots = new RectTransform[MaxGlyphStrokeBadges];
+        private readonly Text[] _glyphBadgeLabels = new Text[MaxGlyphStrokeBadges];
+
         private Material _cyanMaterial;
         private Material _violetMaterial;
         private Material _goldMaterial;
@@ -235,6 +242,7 @@ namespace NarutoVR.SealCombat.Rpg
             SetStatusPage(false);
             SetMicrophoneRetry(false);
             _lessonSurface.gameObject.SetActive(false);
+            if (_glyphSurface) _glyphSurface.gameObject.SetActive(false);
             _panelBody.gameObject.SetActive(true);
             _panelTitle.text = title ?? string.Empty;
             _panelBody.text = body ?? string.Empty;
@@ -251,6 +259,7 @@ namespace NarutoVR.SealCombat.Rpg
             SetStatusPage(false);
             SetMicrophoneRetry(false);
             _panelBody.gameObject.SetActive(false);
+            if (_glyphSurface) _glyphSurface.gameObject.SetActive(false);
             _lessonSurface.gameObject.SetActive(true);
             _panelTitle.text = lesson.Name;
             _panelFooter.text = footer;
@@ -537,6 +546,109 @@ namespace NarutoVR.SealCombat.Rpg
             _next.rect.gameObject.SetActive(!visible);
         }
 
+        /// <summary>显示画符模板的矢量笔路、笔顺拆解与施放时机教学卡。</summary>
+        internal void ShowGlyphLesson(Pose pose, GlyphTemplate template, bool unlocked, string statusText,
+            string sourceText, string usageText, string footer)
+        {
+            EnsureBuilt();
+            SetStatusPage(false);
+            SetMicrophoneRetry(false);
+            _panelBody.gameObject.SetActive(false);
+            _lessonSurface.gameObject.SetActive(false);
+            _glyphSurface.gameObject.SetActive(true);
+
+            string title = template ? template.Title : "画符教学";
+            _panelTitle.text = title;
+            _panelFooter.text = footer ?? string.Empty;
+
+            _glyphState.text = string.IsNullOrWhiteSpace(statusText) ? (unlocked ? "已掌握" : "尚未寻得") : statusText;
+            _glyphStatusMark.localRotation = Quaternion.Euler(0f, 0f, unlocked ? 45f : 0f);
+            _glyphStatusHollow.gameObject.SetActive(!unlocked);
+
+            Vector2[][] preview = template ? template.Preview() : System.Array.Empty<Vector2[]>();
+            int strokeCount = preview.Length;
+            bool ordered = template && template.orderedStrokes;
+            _glyphOrderRule.text = ordered ? $"共 {strokeCount} 笔 · 须按笔顺" : $"共 {strokeCount} 笔 · 笔顺不限";
+            _glyphCaption.text = title;
+            _glyphSubCaption.text = ordered ? "严格按数字 1→" + strokeCount + " 逐笔起落" : "照图绘出符形，停笔约 1 秒成符";
+
+            var strokeLines = new List<List<Vector2>>(strokeCount);
+            if (strokeCount > 0)
+            {
+                var bounds = new Bounds();
+                bool first = true;
+                for (int i = 0; i < strokeCount; i++)
+                {
+                    var pts = preview[i];
+                    if (pts == null || pts.Length == 0) continue;
+                    var list = new List<Vector2>(pts);
+                    strokeLines.Add(list);
+                    for (int j = 0; j < list.Count; j++)
+                    {
+                        if (first) { bounds.center = list[j]; first = false; }
+                        else bounds.Encapsulate(list[j]);
+                    }
+                }
+                float scale = Mathf.Min(0.26f / Mathf.Max(0.0001f, bounds.size.x), 0.21f / Mathf.Max(0.0001f, bounds.size.y));
+                for (int i = 0; i < strokeLines.Count; i++)
+                {
+                    var list = strokeLines[i];
+                    for (int j = 0; j < list.Count; j++)
+                        list[j] = (list[j] - (Vector2)bounds.center) * scale;
+                }
+            }
+
+            _glyphPreviewGraphic.lines = strokeLines;
+            _glyphPreviewGraphic.color = unlocked ? new Color(0.58f, 0.14f, 0.08f, 1f) : new Color(0.45f, 0.42f, 0.38f, 0.72f);
+            _glyphPreviewGraphic.SetVerticesDirty();
+
+            for (int i = 0; i < MaxGlyphStrokeBadges; i++)
+            {
+                bool active = i < strokeLines.Count && strokeLines[i].Count > 0;
+                _glyphBadgeRoots[i].gameObject.SetActive(active);
+                if (!active) continue;
+                Vector2 startPx = strokeLines[i][0] * 1000f;
+                Vector2 dir = strokeLines[i].Count > 1 ? (strokeLines[i][1] - strokeLines[i][0]).normalized : Vector2.right;
+                Vector2 offset = -dir * 16f + new Vector2(0f, 12f);
+                Vector2 pos = new Vector2(
+                    Mathf.Clamp(startPx.x + offset.x, -162f, 162f),
+                    Mathf.Clamp(startPx.y + offset.y, -126f, 126f));
+                _glyphBadgeRoots[i].anchoredPosition = pos;
+                _glyphBadgeLabels[i].text = (i + 1).ToString();
+            }
+
+            var sb = new System.Text.StringBuilder();
+            var hints = template ? template.storyStrokeHints : null;
+            if (hints != null && hints.Length > 0)
+            {
+                for (int i = 0; i < hints.Length; i++)
+                {
+                    if (i > 0) sb.Append('\n');
+                    sb.Append(i + 1).Append(". ").Append(hints[i].name);
+                    if (!string.IsNullOrWhiteSpace(hints[i].direction))
+                        sb.Append("：").Append(hints[i].direction);
+                }
+            }
+            else if (strokeCount > 0)
+            {
+                sb.Append($"共 {strokeCount} 笔，笔尖触板书写，停笔后自动辨符。");
+            }
+            else
+            {
+                sb.Append("暂无笔顺范本");
+            }
+            _glyphStrokesText.text = sb.ToString();
+
+            _glyphSourceLabel.text = "习得与出处";
+            _glyphSourceValue.text = string.IsNullOrWhiteSpace(sourceText) ? "墨规笔凌空成符" : sourceText;
+            _glyphUsageText.text = string.IsNullOrWhiteSpace(usageText)
+                ? "腰右取墨规笔，凌空写出符形，停笔约一秒自动成符。"
+                : usageText;
+
+            Place(_panel, pose);
+            _panel.gameObject.SetActive(true);
+        }
+
         internal void ShowSkillStatus(Pose pose, LinearRpgController player, bool enableGlance, bool follow)
         {
             EnsureBuilt();
@@ -544,6 +656,7 @@ namespace NarutoVR.SealCombat.Rpg
             SetMicrophoneRetry(false);
             _panelBody.gameObject.SetActive(false);
             _lessonSurface.gameObject.SetActive(false);
+            if (_glyphSurface) _glyphSurface.gameObject.SetActive(false);
             _panelTitle.text = "术法状态";
             _panelFooter.text = follow ? "当前跟随玩家 · 顶部可切固定" : "当前固定于世界 · 顶部可切跟随";
             _glanceToggle.label.text = enableGlance ? "抬右手查看 · 开" : "抬右手查看 · 关";
@@ -593,6 +706,7 @@ namespace NarutoVR.SealCombat.Rpg
                 string.Empty, 35, TextAnchor.UpperLeft, Ink.Text);
             _panelBody.lineSpacing = 1.12f;
             BuildLessonSurface();
+            BuildGlyphSurface();
 
             _panelFooter = AddText("页脚", _panel, PanelWidth * 0.5f, 634f, 976f, 68f,
                 string.Empty, 24, TextAnchor.MiddleLeft, Ink.Muted);
@@ -657,6 +771,108 @@ namespace NarutoVR.SealCombat.Rpg
             _lessonAction = AddText("施法动作", paper, 934f, 474f, 232f, 122f, "", 26, TextAnchor.MiddleLeft, Ink.Muted);
 
             paper.gameObject.SetActive(false);
+        }
+
+        private void BuildGlyphSurface()
+        {
+            _glyphSurface = NewRect("画符教学卡", _panel, PanelWidth * 0.5f, PanelHeight * 0.5f, PanelWidth, PanelHeight);
+            var surface = _glyphSurface;
+
+            // 中央拓本图版：青铜主框 + 纤维符纸 + 考工度尺格线 + 矢量范本笔迹 + 笔顺数字标
+            var stageBg = AddSlicedSprite("符图青铜衬框", surface, PanelWidth * 0.5f, 378f, 466f, 440f, _frameBronze, 1.55f);
+            stageBg.color = Color.white;
+
+            _glyphPaperRect = NewRect("符纸展示面", surface, PanelWidth * 0.5f, 342f, 392f, 304f);
+            var paperImg = _glyphPaperRect.gameObject.AddComponent<Image>();
+            paperImg.raycastTarget = false;
+            var paperSprite = Resources.Load<Sprite>("KaogongUI/GlyphPaper");
+            if (paperSprite)
+            {
+                paperImg.sprite = paperSprite;
+                paperImg.color = Color.white;
+            }
+            else
+            {
+                paperImg.color = new Color(0.92f, 0.87f, 0.76f, 0.96f);
+            }
+
+            _glyphRuleGraphic = AddGlyphGraphic("符纸度尺格线", _glyphPaperRect, new Color(0.42f, 0.32f, 0.195f, 0.28f), 1.4f);
+            _glyphRuleGraphic.lines = new List<List<Vector2>>
+            {
+                new() { new(-0.175f, -0.135f), new(0.175f, -0.135f), new(0.175f, 0.135f), new(-0.175f, 0.135f), new(-0.175f, -0.135f) },
+                new() { new(-0.175f, 0f), new(0.175f, 0f) },
+                new() { new(0f, -0.135f), new(0f, 0.135f) },
+            };
+
+            _glyphPreviewGraphic = AddGlyphGraphic("符形矢量范本", _glyphPaperRect, new Color(0.58f, 0.14f, 0.08f, 1f), 9.0f);
+
+            for (int i = 0; i < MaxGlyphStrokeBadges; i++)
+            {
+                var badge = (RectTransform)NewObject($"笔顺标_{i + 1}", _glyphPaperRect, true).transform;
+                badge.anchorMin = badge.anchorMax = new Vector2(0.5f, 0.5f);
+                badge.pivot = new Vector2(0.5f, 0.5f);
+                badge.sizeDelta = new Vector2(30f, 30f);
+                var badgeBg = badge.gameObject.AddComponent<Image>();
+                badgeBg.raycastTarget = false;
+                badgeBg.color = new Color(0.14f, 0.24f, 0.22f, 0.94f);
+
+                var labelRect = (RectTransform)NewObject("序号", badge, true).transform;
+                labelRect.anchorMin = Vector2.zero;
+                labelRect.anchorMax = Vector2.one;
+                labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+                var label = labelRect.gameObject.AddComponent<Text>();
+                label.font = ResolveFont();
+                label.fontSize = 20;
+                label.fontStyle = FontStyle.Bold;
+                label.alignment = TextAnchor.MiddleCenter;
+                label.color = KaogongTheme.GoldInlay;
+                label.raycastTarget = false;
+                _texts.Add(label);
+
+                badge.gameObject.SetActive(false);
+                _glyphBadgeRoots[i] = badge;
+                _glyphBadgeLabels[i] = label;
+            }
+
+            _glyphCaption = AddText("符名图注", surface, PanelWidth * 0.5f, 522f, 420f, 52f, "", 38, TextAnchor.MiddleCenter, Ink.Gold);
+            _glyphSubCaption = AddText("笔顺提示语", surface, PanelWidth * 0.5f, 562f, 436f, 36f, "", 21, TextAnchor.MiddleCenter, Ink.Text);
+
+            // 左栏：掌握状态玉标 + 笔数规则 + 逐笔拆解
+            AddSlicedSprite("符诀玉标", surface, 186f, 206f, 232f, 92f, _frameJade, 2.25f);
+            _glyphStatusMark = AddImage("符诀状态印", surface, 98f, 206f, 18f, 18f, Ink.InkOnJade).rectTransform;
+            _glyphStatusHollow = AddImage("符诀空心印", _glyphStatusMark, 9f, 9f, 10f, 10f, Ink.JadeAccent).rectTransform;
+            _glyphState = AddText("符诀习得状态", surface, 198f, 206f, 152f, 74f, "", 24, TextAnchor.MiddleLeft, Ink.InkOnJade);
+
+            AddText("笔画规则标题", surface, 186f, 286f, 232f, 34f, "笔画与笔顺", 23, TextAnchor.MiddleLeft, Ink.Gold);
+            _glyphOrderRule = AddText("笔画规则", surface, 186f, 326f, 232f, 42f, "", 25, TextAnchor.MiddleLeft, Ink.Cyan);
+            AddDivider("符诀左栏分割线", surface, 182f, 356f, 224f, 14f);
+            _glyphStrokesText = AddText("逐笔拆解", surface, 186f, 476f, 236f, 224f, "", 21, TextAnchor.UpperLeft, Ink.Text);
+            _glyphStrokesText.lineSpacing = 1.16f;
+
+            // 右栏：习得来源 + 施放用法与时机
+            AddSlicedSprite("符诀来源垫", surface, 934f, 224f, 232f, 120f, _buttonNormal, 2.0f);
+            _glyphSourceLabel = AddText("来源标题", surface, 934f, 186f, 196f, 34f, "习得与出处", 22, TextAnchor.MiddleLeft, Ink.Gold);
+            _glyphSourceValue = AddText("来源内容", surface, 934f, 238f, 196f, 68f, "", 23, TextAnchor.MiddleLeft, Ink.Text);
+            AddDivider("符诀右栏分割线", surface, 934f, 304f, 224f, 14f);
+            AddText("用法标题", surface, 934f, 334f, 232f, 34f, "施放与时机", 23, TextAnchor.MiddleLeft, Ink.Gold);
+            _glyphUsageText = AddText("施放说明", surface, 934f, 472f, 236f, 236f, "", 21, TextAnchor.UpperLeft, Ink.Muted);
+            _glyphUsageText.lineSpacing = 1.15f;
+
+            surface.gameObject.SetActive(false);
+        }
+
+        private GlyphStrokeGraphic AddGlyphGraphic(string name, RectTransform parent, Color color, float strokeWidth)
+        {
+            var rect = (RectTransform)NewObject(name, parent, true).transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.sizeDelta = parent.sizeDelta;
+            rect.anchoredPosition = Vector2.zero;
+            var graphic = rect.gameObject.AddComponent<GlyphStrokeGraphic>();
+            graphic.color = color;
+            graphic.width = strokeWidth;
+            graphic.raycastTarget = false;
+            return graphic;
         }
 
         private RectTransform NewCanvas(string name, float width, float height, int order)
@@ -1255,6 +1471,15 @@ namespace NarutoVR.SealCombat.Rpg
             _decoration = _reticle = null;
             _reticleImage = null;
             _pointer = null;
+            _lessonSurface = _statusMark = _statusHollow = null;
+            _glyphSurface = _glyphStatusMark = _glyphStatusHollow = _glyphPaperRect = null;
+            _glyphRuleGraphic = _glyphPreviewGraphic = null;
+            _glyphState = _glyphOrderRule = _glyphStrokesText = _glyphSourceLabel = _glyphSourceValue = _glyphUsageText = _glyphCaption = _glyphSubCaption = null;
+            for (int i = 0; i < MaxGlyphStrokeBadges; i++)
+            {
+                _glyphBadgeRoots[i] = null;
+                _glyphBadgeLabels[i] = null;
+            }
 
             _targets.Clear();
             _sealTextures.Clear();

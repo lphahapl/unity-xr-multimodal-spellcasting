@@ -1,0 +1,26 @@
+--- red ---
+[TaiyiCommit] held=False reacquire=True interrupt=False reset=False
+[TaiyiBossChecks] FAILED: System.Exception: 重砸锁向、收招后转向、巨弹打断或重置回收未满足
+--- green ---
+[TaiyiReviewSceneBuilder] Clip[0] Idle (01_太一_待机.fbx): length=4.767s, fps=30.0, isLooping=True
+[TaiyiReviewSceneBuilder] Clip[1] SlamAttack (02_太一_重砸攻击.fbx): length=2.567s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[2] SweepAttack (03_太一_横扫攻击.fbx): length=2.667s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[3] Charge (04_太一_蓄力充能.fbx): length=3.000s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[4] Shoot (05_太一_机巧发射.fbx): length=2.467s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[5] HitReact (06_太一_受击硬直.fbx): length=0.867s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[6] StunEnter (07_太一_失衡眩晕.fbx): length=1.067s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[7] StunHold (07b_太一_失衡维持.fbx): length=1.967s, fps=30.0, isLooping=True
+[TaiyiReviewSceneBuilder] Clip[8] StunRecover (07c_太一_失衡起身.fbx): length=1.167s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[9] ParalyzeEnter (08_太一_瘫痪跪地.fbx): length=1.733s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[10] ParalyzeHold (08b_太一_瘫痪维持.fbx): length=2.367s, fps=30.0, isLooping=True
+[TaiyiReviewSceneBuilder] Clip[11] Death (09_太一_倒地破坏.fbx): length=2.567s, fps=30.0, isLooping=False
+[TaiyiReviewSceneBuilder] Clip[12] DeathFromParalyzed (09b_太一_封印瘫倒.fbx): length=2.367s, fps=30.0, isLooping=False
+[TaiyiBossSetupBuilder] Baked suspension timings: Slam=2.567s (1.23/0.25/1.087), Sweep=2.667s (1.14/1.527), Shoot=2.467s (release@0.74s)
+[TaiyiBossSetupBuilder] Prefab rootScale=2.25, meshBounds=((-2.06, -0.39, -0.83)..(2.08, 4.50, 1.01), size=(4.15, 4.89, 1.84))
+[TaiyiBossSetupBuilder] Anchors(World): BodyZone=(0.00, 2.06, 0.00) (r=1.05m, h=4.60m), ChestWeak=(0.01, 3.52, 0.48) (parent=mixamorig:Spine2, r=0.58m), Muzzle=(-1.61, 2.56, -0.38) (parent=Taiyi_ScalePan_R), SlamTelegraph=(0.00, 0.04, 5.25) (size=(3.50, 0.03, 10.50))
+[TaiyiBossSetupBuilder] 太仪·负衡偶首领预制体、URP 射弹预制体与节奏配置资产装配完成。
+[TaiyiCommit] held=True reacquire=True interrupt=True reset=True
+[TaiyiBossChecks] V4 sampled=1238 height=5.169m leftSlam=0.010m damageLeftPan=0.010m rightSweep=3.446m rightShoot=2.657m beam=48.5° tilt=11.5° chainGap=0.032m floor=-0.002..+0.005m muzzleError=0.0000m
+[TaiyiBossChecks] PASS (11/11): SlamLock+Reacquire+CancelOrb+ResetWave | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+--- record ---
+[TaiyiBossShowcaseRecorder] COMPLETE output=<copy>\Library\TaiyiV4Showcase\battle-20261215-021551-f014a361 fps=30 frames=1924 duration=64.13s phase=Sealed seated=3/3 parries=2 damageHits=5 breakReason=weakpoint_interrupt

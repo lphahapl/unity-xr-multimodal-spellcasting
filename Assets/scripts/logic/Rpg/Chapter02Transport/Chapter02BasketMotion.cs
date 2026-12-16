@@ -1,6 +1,7 @@
 using System;
 using NarutoVR.SealCombat.Enemies;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace NarutoVR.SealCombat.Rpg
 {
@@ -11,6 +12,8 @@ namespace NarutoVR.SealCombat.Rpg
         const string ReachHub = "CH02_REACH_HUB";
         const string DescendB = "CH02_B_DESCENT";
         const float SecondsA = 8f, SecondsB = 6f;
+        public const float DepartureDelaySeconds = 2f;
+        const float MaxVignetteAlpha = 0.90f;
 
         public LinearRpgController player;
         public BallastBasket ballast;
@@ -21,6 +24,18 @@ namespace NarutoVR.SealCombat.Rpg
         public StoneCarrierProfile carrierProfile;
         public CombatRoomEncounter altarEncounter;
         public Transform upperStoneRecovery;
+        [InspectorName("上层祭坛主线摹本（可选，未取前不启动 A 篮）")] public GlyphRubbingInteractable requiredUpperRubbing;
+        [InspectorName("吊篮启动声")] public AudioClip departureClip;
+        [InspectorName("启动音量"), Range(0f, 1f)] public float departureVolume = 1f;
+
+        [InspectorName("吊篮停靠声")] public AudioClip dockingClip;
+        [InspectorName("停靠音量"), Range(0f, 1f)] public float dockingVolume = 1f;
+
+        // The load settles 0.68 s into the docking clip.
+        const float DockingLeadSeconds = .68f;
+        bool dockingCueReached;
+        readonly InteractionAudioCuePlayer travelAudio = new();
+        AudioSource travelSource;
 
         enum State { Upper, MovingA, Middle, MovingB, Bottom }
         State state;
@@ -28,10 +43,20 @@ namespace NarutoVR.SealCombat.Rpg
         Vector3 axis, passengerRootOffset;
         float swing, elapsed;
         CanvasGroup curtain;
-        bool initialized, restoreStone;
+        Image curtainBackdrop;
+        Texture2D vignetteTex;
+        Sprite vignetteSprite;
+        bool initialized, restoreStone, rubbingBlockedNotified;
+        bool departureCountdownActive;
+        State pendingDeparture;
+        float departureCountdownElapsed;
         readonly RaycastHit[] coincidentFloors = new RaycastHit[16];
 
         public bool IsMoving => state == State.MovingA || state == State.MovingB;
+        public bool IsDepartureCountdownActive => departureCountdownActive;
+        public float DepartureCountdownRemaining => departureCountdownActive
+            ? Mathf.Max(0f, DepartureDelaySeconds - departureCountdownElapsed)
+            : 0f;
         public bool AtMiddle => state == State.Middle;
         public bool AtBottom => state == State.Bottom;
         public bool PlayerInA => ballast && ContainsPlayer(ballast.passengerVolume, ballast.transform);
@@ -62,9 +87,107 @@ namespace NarutoVR.SealCombat.Rpg
             uprightB = tipB.rotation;
             swing = 2f * Mathf.Asin(Mathf.Clamp(arm.y / arm.magnitude, -1f, 1f)) * Mathf.Rad2Deg;
             curtain.interactable = curtain.blocksRaycasts = false;
+            EnsurePeripheralVignette();
             ballast.PassengerTransport = this;
             SetCurtain(0f);
             initialized = true;
+        }
+
+        void OnDestroy()
+        {
+            if (vignetteSprite)
+            {
+                if (Application.isPlaying) Destroy(vignetteSprite);
+                else DestroyImmediate(vignetteSprite);
+                vignetteSprite = null;
+            }
+            if (vignetteTex)
+            {
+                if (Application.isPlaying) Destroy(vignetteTex);
+                else DestroyImmediate(vignetteTex);
+                vignetteTex = null;
+            }
+        }
+
+        void EnsurePeripheralVignette()
+        {
+            if (!comfortCurtain) return;
+            var images = comfortCurtain.GetComponentsInChildren<Image>(true);
+            float bestArea = -1f;
+            Image centerAccent = null;
+            for (int i = 0; i < images.Length; i++)
+            {
+                var img = images[i];
+                if (!img) continue;
+                var rt = img.rectTransform;
+                float area = Mathf.Abs(rt.rect.width * rt.rect.height);
+                if (img.gameObject.name.Contains("遮景") || (curtainBackdrop == null && area > bestArea))
+                {
+                    if (curtainBackdrop != null && centerAccent == null) centerAccent = curtainBackdrop;
+                    curtainBackdrop = img;
+                    bestArea = area;
+                }
+                else
+                {
+                    centerAccent = img;
+                }
+            }
+
+            if (centerAccent)
+            {
+                // Keep the center copper fixation dot crisp while leaving the central field clear
+                var c = centerAccent.color;
+                centerAccent.color = new Color(c.r, c.g, c.b, Mathf.Clamp(c.a, 0.50f, 0.62f));
+                centerAccent.raycastTarget = false;
+            }
+
+            if (!curtainBackdrop) return;
+            var backdropRt = curtainBackdrop.rectTransform;
+            var rootScale = comfortCurtain.transform.localScale;
+            float zDist = Mathf.Max(0.15f, Mathf.Abs(comfortCurtain.transform.localPosition.z));
+            float rawW = Mathf.Abs(backdropRt.rect.width) > 1f ? Mathf.Abs(backdropRt.rect.width) : Mathf.Max(1f, Mathf.Abs(backdropRt.sizeDelta.x));
+            float rawH = Mathf.Abs(backdropRt.rect.height) > 1f ? Mathf.Abs(backdropRt.rect.height) : Mathf.Max(1f, Mathf.Abs(backdropRt.sizeDelta.y));
+            float halfW = Mathf.Max(0.25f, rawW * Mathf.Abs(rootScale.x) * 0.5f);
+            float halfH = Mathf.Max(0.25f, rawH * Mathf.Abs(rootScale.y) * 0.5f);
+
+            const int size = 128;
+            if (!vignetteTex)
+            {
+                vignetteTex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                {
+                    name = "BasketPeripheralVignetteTex",
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear
+                };
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                {
+                    float wy = ((y + 0.5f) / size - 0.5f) * 2f * halfH;
+                    for (int x = 0; x < size; x++)
+                    {
+                        float wx = ((x + 0.5f) / size - 0.5f) * 2f * halfW * 0.88f;
+                        float angleDeg = Mathf.Atan2(Mathf.Sqrt(wx * wx + wy * wy), zDist) * Mathf.Rad2Deg;
+                        float a = angleDeg <= 24f
+                            ? 0f
+                            : (angleDeg >= 43f
+                                ? Mathf.Lerp(0.94f, 0.96f, Mathf.Clamp01((angleDeg - 43f) / 10f))
+                                : Mathf.SmoothStep(0f, 0.94f, (angleDeg - 24f) / 19f));
+                        pixels[y * size + x] = new Color32(8, 11, 14, (byte)Mathf.RoundToInt(a * 255f));
+                    }
+                }
+                vignetteTex.SetPixels32(pixels);
+                vignetteTex.Apply(false, true);
+            }
+            if (!vignetteSprite)
+            {
+                vignetteSprite = Sprite.Create(vignetteTex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+                vignetteSprite.name = "BasketPeripheralVignette";
+            }
+
+            curtainBackdrop.sprite = vignetteSprite;
+            curtainBackdrop.type = Image.Type.Simple;
+            curtainBackdrop.color = Color.white;
+            curtainBackdrop.raycastTarget = false;
         }
 
         void OnEnable()
@@ -77,7 +200,11 @@ namespace NarutoVR.SealCombat.Rpg
 
         void OnDisable()
         {
+            travelAudio.Dispose();
+            travelSource = null;
             if (!initialized) return;
+            ClearDepartureCountdown();
+            rubbingBlockedNotified = false;
             if (ballast) ballast.onDocked.RemoveListener(TryStartA);
             if (player)
             {
@@ -134,18 +261,60 @@ namespace NarutoVR.SealCombat.Rpg
             !player.StateCommitInProgress && !player.CampaignComplete &&
             player.StageAt(player.StageIndex).stageId == id;
 
+        bool CanStartA() =>
+            isActiveAndEnabled && initialized && state == State.Upper && StageActive(ReachHub) &&
+            PlayerInA && (!requiredUpperRubbing || requiredUpperRubbing.IsTaken) &&
+            ballast && ballast.Stone && ballast.Stone.State == BallastStone.Phase.Docked &&
+            ballast.Stone.transform.parent == ballast.slot && player && !player.UiInputOwned &&
+            player.locomotion && player.locomotion.rigRoot;
+
+        bool CanStartB() =>
+            isActiveAndEnabled && initialized && AtMiddle && StageActive(DescendB) &&
+            PlayerInB && player && !player.UiInputOwned &&
+            player.locomotion && player.locomotion.rigRoot;
+
         void TryStartA()
         {
-            if (state != State.Upper || !StageActive(ReachHub) || !PlayerInA || !ballast.Stone ||
-                ballast.Stone.State != BallastStone.Phase.Docked || ballast.Stone.transform.parent != ballast.slot) return;
-            Begin(State.MovingA);
+            if (!CanStartA()) return;
+            if (departureCountdownActive && pendingDeparture == State.MovingA) return;
+            StartDepartureCountdown(State.MovingA, "压舱石已落槽，站稳 2 秒后启动垂降（离篮取消）");
         }
 
-        public bool TryBeginB() => isActiveAndEnabled && initialized && AtMiddle && StageActive(DescendB) &&
-            PlayerInB && Begin(State.MovingB);
+        public bool TryBeginB()
+        {
+            if (!CanStartB()) return false;
+            if (departureCountdownActive && pendingDeparture == State.MovingB) return true;
+            StartDepartureCountdown(State.MovingB, "B 篮即将垂降，站稳 2 秒后出发（离篮取消）");
+            return true;
+        }
+
+        void StartDepartureCountdown(State travel, string message)
+        {
+            departureCountdownActive = true;
+            pendingDeparture = travel;
+            departureCountdownElapsed = 0f;
+            if (player && !string.IsNullOrWhiteSpace(message))
+                player.PublishInteractionFeedback(true, message);
+        }
+
+        void ClearDepartureCountdown()
+        {
+            departureCountdownActive = false;
+            departureCountdownElapsed = 0f;
+        }
+
+        void CancelDepartureCountdown(string reason)
+        {
+            ClearDepartureCountdown();
+            rubbingBlockedNotified = false;
+            if (player && !string.IsNullOrWhiteSpace(reason))
+                player.PublishInteractionFeedback(false, reason);
+        }
 
         bool Begin(State travel)
         {
+            ClearDepartureCountdown();
+            rubbingBlockedNotified = false;
             if (!player.locomotion.rigRoot || player.UiInputOwned || !player.Input.TryBeginPassengerTransit(this)) return false;
             player.locomotion.ResetInput();
             if (player.skills) player.skills.CancelInputOnly();
@@ -153,14 +322,72 @@ namespace NarutoVR.SealCombat.Rpg
             passengerRootOffset = player.locomotion.rigRoot.position - basket.position;
             state = travel;
             elapsed = 0f;
+            dockingCueReached = false;
+            PlayTravelCue(departureClip, departureVolume);
             return true;
+        }
+
+        void PlayTravelCue(AudioClip clip, float volume)
+        {
+            var cabin = state == State.MovingA ? ballast.passengerVolume : passengerB;
+            if (!Application.isPlaying || !clip || volume <= 0f || !cabin) return;
+            // Both baskets move with the beam. Emit only from the one carrying the player.
+            travelSource = travelAudio.EnsureSource(null, cabin.transform);
+            travelSource.Stop();
+            travelSource.transform.SetParent(cabin.transform, false);
+            travelSource.transform.localPosition = cabin.center;
+            travelSource.dopplerLevel = 0f;
+            travelSource.minDistance = 2f;
+            travelAudio.PlayClip(clip, volume, travelSource, cabin.transform);
         }
 
         void Update()
         {
-            // onDocked fires only once. A rider who stepped out before the stone settled may board later.
-            if (state == State.Upper && ballast.Stone && ballast.Stone.State == BallastStone.Phase.Docked)
-                TryStartA();
+            if (departureCountdownActive)
+            {
+                bool valid = pendingDeparture == State.MovingA ? CanStartA() : CanStartB();
+                if (!valid)
+                {
+                    bool stillInStage = pendingDeparture == State.MovingA
+                        ? (state == State.Upper && StageActive(ReachHub) && ballast && ballast.Stone && ballast.Stone.State == BallastStone.Phase.Docked)
+                        : (AtMiddle && StageActive(DescendB));
+                    CancelDepartureCountdown(stillInStage
+                        ? (pendingDeparture == State.MovingA ? "已离开吊篮，升降已取消" : "已离开 B 篮，垂降已取消")
+                        : null);
+                }
+                else
+                {
+                    departureCountdownElapsed += Time.deltaTime;
+                    if (departureCountdownElapsed >= DepartureDelaySeconds)
+                    {
+                        State travel = pendingDeparture;
+                        ClearDepartureCountdown();
+            rubbingBlockedNotified = false;
+                        Begin(travel);
+                    }
+                }
+            }
+            else if (state == State.Upper && ballast.Stone && ballast.Stone.State == BallastStone.Phase.Docked)
+            {
+                if (PlayerInA && requiredUpperRubbing && !requiredUpperRubbing.IsTaken)
+                {
+                    if (!rubbingBlockedNotified && player)
+                    {
+                        rubbingBlockedNotified = true;
+                        player.PublishInteractionFeedback(false, "请先前往朱砂祭坛取得【千钧符摹本】后再乘 A 篮下降");
+                    }
+                }
+                else
+                {
+                    rubbingBlockedNotified = false;
+                    // onDocked fires only once. A rider who stepped out before the stone settled may board later.
+                    TryStartA();
+                }
+            }
+            else if (rubbingBlockedNotified && (!PlayerInA || !requiredUpperRubbing || requiredUpperRubbing.IsTaken))
+            {
+                rubbingBlockedNotified = false;
+            }
 
             if (AtMiddle && StageActive(ReachHub) && player.CurrentStageCheckpoint != middleCheckpoint)
                 player.TryActivateStageCheckpoint(middleCheckpoint);
@@ -169,6 +396,11 @@ namespace NarutoVR.SealCombat.Rpg
             bool a = state == State.MovingA;
             float duration = a ? SecondsA : SecondsB;
             elapsed = Mathf.Min(elapsed + Time.deltaTime, duration);
+            if (!dockingCueReached && elapsed >= duration - DockingLeadSeconds)
+            {
+                dockingCueReached = true;
+                PlayTravelCue(dockingClip, dockingVolume);
+            }
             float t = elapsed / duration;
             float fraction = Mathf.SmoothStep(0f, 1f, t);
             SetCurtain(Mathf.SmoothStep(0f, 1f, Mathf.Min(t, 1f - t) / .18f));
@@ -184,9 +416,10 @@ namespace NarutoVR.SealCombat.Rpg
 
         void SetCurtain(float strength)
         {
-            curtain.alpha = strength;
-            if (comfortCurtain.activeSelf != (strength > 0f))
-                comfortCurtain.SetActive(strength > 0f);
+            float clamped = Mathf.Clamp01(strength) * MaxVignetteAlpha;
+            curtain.alpha = clamped;
+            if (comfortCurtain.activeSelf != (clamped > 0.001f))
+                comfortCurtain.SetActive(clamped > 0.001f);
         }
 
         void MoveWithRider(float fraction, bool rideA)
@@ -206,6 +439,9 @@ namespace NarutoVR.SealCombat.Rpg
 
         void RestoreStation()
         {
+            if (travelSource) travelSource.Stop();
+            ClearDepartureCountdown();
+            rubbingBlockedNotified = false;
             player.Input.EndPassengerTransit(this);
             SetCurtain(0f);
             bool bottom = player.Model.Chapter.IsComplete(DescendB) &&

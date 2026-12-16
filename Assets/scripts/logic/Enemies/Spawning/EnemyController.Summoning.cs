@@ -15,6 +15,8 @@ namespace NarutoVR.SealCombat.Enemies
 
         public bool IsCommanding => summons?.Commanding == true;
         public bool IsCommandParalyzed => paralysisRemaining > 0;
+        internal float CommandClock => clock;
+        internal float CommandProgress => summons?.Progress(clock) ?? 0f;
         internal bool IsCommandedBy(EnemyLease leader) => memberOf != null && memberOf.BelongsTo(leader);
 
         void ParalyzeByCommand(float duration)
@@ -82,6 +84,7 @@ namespace NarutoVR.SealCombat.Enemies
             float retryAt, windupEnds;
             bool closed;
             public bool Commanding { get; private set; }
+            public float Progress(float now) => Mathf.Clamp01(1f - (windupEnds - now) / config.commandDuration);
             public bool BelongsTo(EnemyLease lease) => !closed && owner == lease;
 
             public EliteSummonSession(EnemyLease owner, EliteSummonConfig config)
@@ -116,7 +119,7 @@ namespace NarutoVR.SealCombat.Enemies
                     if (count == 0 && alive == 0) return;
                     windupEnds = now + config.commandDuration;
                     Commanding = true;
-                    if (formation) formation.Present(owner, children, config.formationMaterial);
+                    if (formation) formation.Present(owner, children, config.formationMaterial, count, config.radius);
                     owner.Controller.StopNavigation();
                     owner.Controller.CancelAttack();
                     return;
@@ -153,6 +156,7 @@ namespace NarutoVR.SealCombat.Enemies
                     waves++;
                     foreach (var child in born) child.Controller.memberOf = this;
                     FinishCommand(owner.Controller.clock);
+                    if (formation && Current()) formation.ShowArrival(owner, born);
                     foreach (var child in born)
                         if (Current() && manager.IsCurrent(child))
                             child.Controller.SetSuspended(false);
@@ -193,7 +197,9 @@ namespace NarutoVR.SealCombat.Enemies
             public void Interrupt(float now)
             {
                 if (closed || !Commanding) return;
+                float releasePose = Progress(now);
                 LoseTarget(now);
+                if (!closed && formation) formation.ReleasePose(owner, releasePose);
                 // 结束攻击可能回调回池；每次操作都要重新确认租约与所属。
                 foreach (var child in children.ToArray())
                     if (!closed && owner.Owner && owner.Owner.IsCurrent(child) && !child.Defeated &&
@@ -203,7 +209,11 @@ namespace NarutoVR.SealCombat.Enemies
 
             public void SetSuspended(bool value)
             {
-                if (value) LoseTarget(owner.Controller.clock);
+                if (value)
+                {
+                    LoseTarget(owner.Controller.clock);
+                    if (formation) formation.Hide();
+                }
                 foreach (var child in children.ToArray())
                     if (!closed && owner.Owner && owner.Owner.IsCurrent(child)) child.Controller.SetSuspended(value);
             }

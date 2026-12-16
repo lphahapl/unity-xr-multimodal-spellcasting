@@ -1,0 +1,547 @@
+{
+  "created": "2026-12-16T05:42:58+08:00",
+  "snapshot": "Library\\PicoRelease1213\\Snapshot",
+  "unity": "6000.3.10f1",
+  "archive": {
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": {
+      "bytes": 7886,
+      "sha256": "2508c34d00aeea40eab763ec98edc9f8117ba48080b51c24a4f0554fc3c9c8eb",
+      "purpose": "龙火独立喷流网格、承击强度和余焰分离"
+    },
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": {
+      "bytes": 9461,
+      "sha256": "c6d4bf4f540a450856fc1c49b4762e2c9c5ad862e41ed6e570f19fb5f0640db3",
+      "purpose": "翻卷焰团、暗隙、接触面弯折和近眼衰减"
+    },
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": {
+      "bytes": 25336,
+      "sha256": "5aefea4c17f3a1e84e8e7dde5b9abb5ac02942da15099634851a0b68068b7a52",
+      "purpose": "用命中回执驱动火锋，停喷后解绑余焰"
+    },
+    "Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs": {
+      "bytes": 55162,
+      "sha256": "cf4ff5ce38843e496c9d50ef1a5f085cbf51b0b90aed0cdd2564437783eba1c5",
+      "purpose": "补松印、距离、耗尽、遮挡、收焰及命中回归"
+    },
+    "Assets/scripts/logic/Skills/Effects/ShieldCast.cs": {
+      "bytes": 11902,
+      "sha256": "1befc0fb81333173c8453a440e2c8f4da43848998ebccc834ca6247fd62591ab",
+      "purpose": "吸收提示与再次受击的衰减"
+    },
+    "Assets/Art/VFX/Shaders/无纹护盾壳.shader": {
+      "bytes": 6570,
+      "sha256": "c2bac6757c7ac822cc24c92c8da15df814596ab96eec016a75a34362c701977f",
+      "purpose": "透明球壳内外的承击波纹"
+    },
+    "Assets/scripts/logic/Enemies/Boss/TaiyiBossProjectile.cs": {
+      "bytes": 15363,
+      "sha256": "42f454a5a00bf1272d84ed7a2b111caf36b5be7b370e1245412385a75f820c37",
+      "purpose": "横扫波头随既有飞行位置移动"
+    },
+    "Assets/scripts/logic/Enemies/Boss/TaiyiBossVfxController.cs": {
+      "bytes": 22057,
+      "sha256": "849621bb7dc8f47e5e65b557797577363dac40de00a91b2cb05ddfaa04f39297",
+      "purpose": "重砸和横扫分开驱动，随取消与结束回收"
+    },
+    "Assets/scripts/logic/Enemies/Boss/TaiyiFractureField.cs": {
+      "bytes": 7108,
+      "sha256": "42425b7593a16ae2c7a8949bd8057fb5752b8981ef41051bcb022e977a5f185a",
+      "purpose": "地面朱砂断刻、立体碎石和风压金砂"
+    },
+    "Assets/scripts/logic/Enemies/Boss/TaiyiFractureField.cs.meta": {
+      "bytes": 61,
+      "sha256": "a09303cf1701865a62a10c89ab5d70c2db2c0e18fc296ac69ad6cf076c1a6576",
+      "purpose": "保留 TaiyiFractureField.cs 资源 GUID 与导入设置"
+    },
+    "Assets/Art/VFX/TaiyiBoss/Shaders/TaiyiTelegraphStrip.shader": {
+      "bytes": 15337,
+      "sha256": "c7ea4dd978f246ae0d65296b605c70f82818d0970dc8a3152819ef1790dab06e",
+      "purpose": "断续预警纹理与衰减"
+    },
+    "Assets/scripts/logic/Enemies/Spawning/EliteCommandFormation.cs": {
+      "bytes": 10429,
+      "sha256": "6f428c3c1a15f5179bf48aa54634d7d5a8524b349004b910f3976687a3db2de7",
+      "purpose": "号令期间挂接铜规并响应打断"
+    },
+    "Assets/scripts/logic/Enemies/Spawning/EliteCommandEtching.cs": {
+      "bytes": 7384,
+      "sha256": "1c51fc0dd36c721a46a8e57532b67eb4500b6d28ce3f74b549997f51caf3c20e",
+      "purpose": "协调原刻纹和新铜规的显示"
+    },
+    "Assets/scripts/logic/Enemies/Spawning/EliteCopperCompass.cs": {
+      "bytes": 6529,
+      "sha256": "a45871fa18e20cf1f2d3aa3c7b16b5b36040bf1792e829a94d16ec9e6eb11008",
+      "purpose": "反向旋转的两层贴地铜规"
+    },
+    "Assets/scripts/logic/Enemies/Spawning/EliteCopperCompass.cs.meta": {
+      "bytes": 61,
+      "sha256": "f620de383ac5ed01f5ca690abd0af5ebe86cf2e471462f0e52b4a796f34f9c0d",
+      "purpose": "保留 EliteCopperCompass.cs 资源 GUID 与导入设置"
+    },
+    "Assets/Resources/EliteCopperCompass.shader": {
+      "bytes": 4901,
+      "sha256": "194bc7b203b58606ff4f00a8dd31e38d76925ad1d975d136f436489ad40a3d1a",
+      "purpose": "铜绿分层、金属闪光和消散"
+    },
+    "Assets/Resources/EliteCopperCompass.shader.meta": {
+      "bytes": 61,
+      "sha256": "f555bca2208c250fd87f3f3d4c128692acbb8594a4fc3404ad12b553cb970b3a",
+      "purpose": "保留 EliteCopperCompass.shader 资源 GUID 与导入设置"
+    },
+    "Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs": {
+      "bytes": 4689,
+      "sha256": "a00e302295d736d87a48b6d7158d3dd44d1e3324e25de5a9dd25e9fad7d47b13",
+      "purpose": "飞炎命中、打空、取消三条视觉路径"
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs": {
+      "bytes": 3753,
+      "sha256": "7654b7fa02b11bbba3e556dd0e99eb5c9d7d1ef3690ccc3ed27db64ccdb9f3c6",
+      "purpose": "按接触面展开飞炎爆冠"
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta": {
+      "bytes": 61,
+      "sha256": "b7c13bda8754483b288b3b9f6bb2c7d118192e0368dcc238410515a51cf9d2e6",
+      "purpose": "保留 FeiyanCrown.cs 资源 GUID 与导入设置"
+    },
+    "Assets/Shaders/FeiyanCrown.shader": {
+      "bytes": 5741,
+      "sha256": "55b4f832458c75ccfc69e06f868a7087bdf7fe79c3acc350d0c3a4c022234bef",
+      "purpose": "飞炎冲击焰边与衰减"
+    },
+    "Assets/Shaders/FeiyanCrown.shader.meta": {
+      "bytes": 61,
+      "sha256": "cf11488f1e150333e83884c5d6eff80b170339ba716b6b8985694e6d130119ee",
+      "purpose": "保留 FeiyanCrown.shader 资源 GUID 与导入设置"
+    },
+    "Assets/Resources/FeiyanCrown.mat": {
+      "bytes": 954,
+      "sha256": "4356bad3f75c867823ec2928ca121ebe0292bfafba53adb9dfd929da84fa1ffd",
+      "purpose": "飞炎冠实际材质引用"
+    },
+    "Assets/Resources/FeiyanCrown.mat.meta": {
+      "bytes": 139,
+      "sha256": "3ea7a6b47116419349b31d67d4379c356e6ad5540c6619413866e61f4bc03272",
+      "purpose": "保留 FeiyanCrown.mat 资源 GUID 与导入设置"
+    },
+    "V7-recording-only/Assets/Art/Models/怪物/太一负衡偶/Animations/02_太一_重砸攻击.fbx": {
+      "bytes": 609212,
+      "sha256": "61ce85ad7b148e5bbd36aed87ea8b6f16c284d54355e65fdffe8292937616ff6",
+      "purpose": "V7 录像专用，保留原导入元数据，仅用于复核"
+    },
+    "V7-recording-only/Assets/Art/Models/怪物/太一负衡偶/Animations/03_太一_横扫攻击.fbx": {
+      "bytes": 615804,
+      "sha256": "4d6e170c3aaf2fee9289988b30959cfebbd1504339daaf2f3b01a443e0095c48",
+      "purpose": "V7 录像专用，保留原导入元数据，仅用于复核"
+    },
+    "Verification/Assets/scripts/logic/Editor/CombatReview1216.cs": {
+      "bytes": 905,
+      "sha256": "d3b6f07f6eca155c8e9822773aa2c4979146681c6b4003094d6f6a1dc3a6a90a",
+      "purpose": "CombatReview1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/CombatReview1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "42869cc5206a8f7acbfea0459d8d6083de456e10d76e2d01750f55a0b1ce3fee",
+      "purpose": "CombatReview1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/JetProof1216.cs": {
+      "bytes": 11767,
+      "sha256": "d210546fcbb0d3b53ecea7128b5c09d69b9f44f9804907f3cae85dcf5247f01e",
+      "purpose": "JetProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/JetProof1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "d0e0b3617edebf8f6e56d4552d16473d77ad62b0005f6abc1ff8a926fd5f31c4",
+      "purpose": "JetProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/JetRun1216.cs": {
+      "bytes": 1617,
+      "sha256": "d156f6b45e00e55439e42a6caeafde709611bf032e7bb476445b82b34c9dee82",
+      "purpose": "JetRun1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/JetRun1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "502a4faaf0b9a3d8331112eb5a244559b4fb84d2e84eb6e4a9308e8395d7b12f",
+      "purpose": "JetRun1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/PlayerVfxChecks.cs": {
+      "bytes": 5246,
+      "sha256": "0dac2366badd29bc46b9c242416d84149b978814cc6d6571f841f0bb8ba5b8de",
+      "purpose": "PlayerVfxChecks 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/PlayerVfxChecks.cs.meta": {
+      "bytes": 59,
+      "sha256": "c80fd51167a94908ff8525ec8755b5b39317d35c8630079de9aa885b31102162",
+      "purpose": "PlayerVfxChecks 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/EnemyMotionChecks.cs": {
+      "bytes": 7362,
+      "sha256": "4985a841d0a2e8306cbc3264b1430f363bde22d349a86ddeb92965005a9eb0eb",
+      "purpose": "EnemyMotionChecks 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/EnemyMotionChecks.cs.meta": {
+      "bytes": 59,
+      "sha256": "dbcb49a163477cb1d268c3ec3d59770a6dae1eb74fd4d0cf695c4a8bd3ca00fb",
+      "purpose": "EnemyMotionChecks 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/VfxRun1216.cs": {
+      "bytes": 1428,
+      "sha256": "34adb9d1801cfbf772c0f57703705498f6572058692687a167726b5dea9906d3",
+      "purpose": "VfxRun1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/VfxRun1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "1180ad4c3916110f9c3fc075a90f1f42d69fc2a1f13e2d7e0336e4ee71dc75b4",
+      "purpose": "VfxRun1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/WardProof1216.cs": {
+      "bytes": 5380,
+      "sha256": "19cd9b65cf06ec2ea1a5ab4ffcd8ea3f3008e3cc6c5824546966573fbef49c32",
+      "purpose": "WardProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/WardProof1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "f170d802b49939d93dd0e7066e91b48233f8e942fe721c3fd16746d56ae2bd23",
+      "purpose": "WardProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/FeiyanProof1216.cs": {
+      "bytes": 10225,
+      "sha256": "389b80bdcbee4fc3fbd5342741b9cbb36bf99756eac4d8f4741af1e6a4f4d809",
+      "purpose": "FeiyanProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/FeiyanProof1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "3c603c54531458eec136bdeb6a6f96df40d43c45e99bd838e77ed290c1296ef8",
+      "purpose": "FeiyanProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/LaneReview1216.cs": {
+      "bytes": 4581,
+      "sha256": "424b0fe7032846143f54273bcc85ca60d0cb0b7b199eb603d3f0f8fb37674e31",
+      "purpose": "LaneReview1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/LaneReview1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "f877cebfba2786508a5481ff5aec3d7a7376a91ae4e6431c057fa0603845f59f",
+      "purpose": "LaneReview1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/EliteProof1216.cs": {
+      "bytes": 5858,
+      "sha256": "78b767f045c916adfd59b963bd4b1cf6eebc2c3e024d1aefbe29dc5f3712734c",
+      "purpose": "EliteProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Assets/scripts/logic/Editor/EliteProof1216.cs.meta": {
+      "bytes": 59,
+      "sha256": "57ee04135b4c8e84773764127f177e629a0b0f55abbee8ada77f56b25ef94c24",
+      "purpose": "EliteProof1216 隔离编辑器验证入口或元数据"
+    },
+    "Verification/Library/Taiyi1216/R1/run.ps1": {
+      "bytes": 967,
+      "sha256": "67995d6b6cffb5ed427c22f949b222d656143ad2e617378cebe7f89700c0a636",
+      "purpose": "复核留底，发布脚本仅作历史参考"
+    },
+    "Verification/Library/Taiyi1216/R1/films.py": {
+      "bytes": 2325,
+      "sha256": "dc8147a779d32e49e9270cf7361a645b9ab566dd6e89be2b8454a3d3e8f73233",
+      "purpose": "复核留底，发布脚本仅作历史参考"
+    },
+    "Verification/Library/Taiyi1216/R1/test-ui.mjs": {
+      "bytes": 4703,
+      "sha256": "f23e001678c13425aeebeaa15dc09655fd443705d47f18455a25ba350dfb245f",
+      "purpose": "复核留底，发布脚本仅作历史参考"
+    },
+    "Verification/Library/Taiyi1216/R1/check-notes.mjs": {
+      "bytes": 5289,
+      "sha256": "c4e3c0e4535adcac073fa304d765e826d0b28e1364495be95a280786ee395b5d",
+      "purpose": "复核留底，发布脚本仅作历史参考"
+    },
+    "Verification/Library/Taiyi1216/R1/release.mjs": {
+      "bytes": 3687,
+      "sha256": "0643bed9c9e25c9f70e05753333f17d2194e2018f1436f09f52997e35571530a",
+      "purpose": "复核留底，发布脚本仅作历史参考"
+    }
+  },
+  "picoBaseline": {
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": "30684e9dbb89947434c52458c9a4cc783740981031c2e8d164ec4a0899aa82ed",
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": "09b2f057f23bbc47a67c0ab0227b3450e403e6be2b6ccc58fea5335825358b1f",
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": "0791f189945de72a40a8bc61714ad2e97c35b25599013870ef48d10c180338d6",
+    "Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs": "0d77d650ae2a8de303b6624d5826c710c5ae23f6c2dd4e2a4eb94ca0a2830f1b",
+    "Assets/scripts/logic/Skills/Effects/ShieldCast.cs": "7308e614510d3148a1e2991baa9ac8803b92d9e8deafa1cc4ba6cbeb82378357",
+    "Assets/Art/VFX/Shaders/无纹护盾壳.shader": "28ff50ec1507a8776981c2134b4b5e49e0eb3af125cf5ed9aabe8cf567e128ca",
+    "Assets/scripts/logic/Enemies/Boss/TaiyiBossProjectile.cs": "d31f6ab79a59cad430c41c83b85b3fd2cbf9e54ff9016c902ca497bddae7fb4d",
+    "Assets/scripts/logic/Enemies/Boss/TaiyiBossVfxController.cs": "f7a204d73c1c24608995409ba4538cd30f21d2353eff8fc2fc471fd4ffd3bebf",
+    "Assets/scripts/logic/Enemies/Boss/TaiyiFractureField.cs": null,
+    "Assets/scripts/logic/Enemies/Boss/TaiyiFractureField.cs.meta": null,
+    "Assets/Art/VFX/TaiyiBoss/Shaders/TaiyiTelegraphStrip.shader": "0156014e38e6f5ac8c19f3805a4897cbd2a25251ad9d09c12ae7e473274adb8e",
+    "Assets/scripts/logic/Enemies/Spawning/EliteCommandFormation.cs": "81aea2995be8d2acf7bb6eadd1b428a760afe3387f91e192b0f93bcc597dd6fd",
+    "Assets/scripts/logic/Enemies/Spawning/EliteCommandEtching.cs": "019ef4b7b510a470bd7fe2b9767ab6e7d9c5b50ea5e6d423e182bd1c61b6a49e",
+    "Assets/scripts/logic/Enemies/Spawning/EliteCopperCompass.cs": null,
+    "Assets/scripts/logic/Enemies/Spawning/EliteCopperCompass.cs.meta": null,
+    "Assets/Resources/EliteCopperCompass.shader": null,
+    "Assets/Resources/EliteCopperCompass.shader.meta": null,
+    "Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs": "39853172f6da743a16034ddcdd06f245130e135742fbe0cedea17dc7caab5282",
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs": null,
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta": null,
+    "Assets/Shaders/FeiyanCrown.shader": null,
+    "Assets/Shaders/FeiyanCrown.shader.meta": null,
+    "Assets/Resources/FeiyanCrown.mat": null,
+    "Assets/Resources/FeiyanCrown.mat.meta": null,
+    "Assets/Art/Models/怪物/太一负衡偶/Animations/02_太一_重砸攻击.fbx": "6679821dd608da4f8ee00f45008692a5d84b32a311e7cc84b7afd09b1f98a711",
+    "Assets/Art/Models/怪物/太一负衡偶/Animations/03_太一_横扫攻击.fbx": "1bb0fb46652b90cfa42a72942a996f8c0ea5be285d3eb5dfd75ca996d4b4454c"
+  },
+  "files": {
+    "SharedWorkSpace/config/vfx/combat-v02.json": {
+      "sha256": "8b1b2049652136d5b7c2a16a716b8970ef060fef8c8f9062e5649537ba43915c",
+      "bytes": 3065,
+      "purpose": "V02 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-h03.json": {
+      "sha256": "5b8e2e412ba21980336164c60346d235ea7fa6c3d6d1a726144c24010c441c4a",
+      "bytes": 3485,
+      "purpose": "H03 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-h04.json": {
+      "sha256": "97931acc1b7288c1a0d0d7aa1a7b221ff033a503fdbbb54b0a02b114b1b9c5cf",
+      "bytes": 3368,
+      "purpose": "H04 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-h01.json": {
+      "sha256": "4cb8f23f97941fd46c2ce697d8ef9b3bbfd652a1e0d1df73c791efe2aa942b92",
+      "bytes": 3619,
+      "purpose": "H01 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-h02.json": {
+      "sha256": "449a4991518dcd8d39cf991128a3e411ccc950922484caf6e685f7978fd5553c",
+      "bytes": 3917,
+      "purpose": "H02 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-h05.json": {
+      "sha256": "ba0ee83a8aa168f6bfc176ee0036672d7a26d18d9acfaf16561f7d9d0baccb0a",
+      "bytes": 3548,
+      "purpose": "H05 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-b01.json": {
+      "sha256": "87c5c94bf432e937ce470287e68c02fe7c77ed31c8bc45a5d2ef6e9c3a8e7749",
+      "bytes": 3541,
+      "purpose": "B01 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-b03.json": {
+      "sha256": "82a5bf12758e1159eb667fd931918502d5f9509cf440d345d79ef9912de74c1f",
+      "bytes": 3442,
+      "purpose": "B03 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/config/vfx/combat-e01.json": {
+      "sha256": "2ab563f5f87a372e208346a2192d7856bbd4b33d3192dcae90e7e5709cc4fc02",
+      "bytes": 2431,
+      "purpose": "E01 独立 R01 实录版及原审稿索引"
+    },
+    "SharedWorkSpace/assets/combat-r01/a030.jpg": {
+      "sha256": "dd761b1f2b9ddc14c7a890584db9b2efeb819057941b385c9fd37e2f4795036f",
+      "bytes": 292366,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/a041.jpg": {
+      "sha256": "9cfb56658eb627ce856dd34e7f3f3069fadc52f2cbe15b619df163791c7d29e8",
+      "bytes": 312522,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/a048.jpg": {
+      "sha256": "f38d64207c7638a206f2708a7c6efcf3b0e8932c4bb3b89c0f1755041ca93523",
+      "bytes": 286954,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/combat-r01.mp4": {
+      "sha256": "07c7d2e89360aee053b22739c75a68dc46f321023a0824f62106baf17c7bfa61",
+      "bytes": 24987544,
+      "purpose": "7 段合辑"
+    },
+    "SharedWorkSpace/assets/combat-r01/dragon.mp4": {
+      "sha256": "cb8842e75aa3bf08d42c93f3f17fb29fad2181806683f0fd1a57abf6ae31900d",
+      "bytes": 3561992,
+      "purpose": "Unity 定步实录片段"
+    },
+    "SharedWorkSpace/assets/combat-r01/elite.mp4": {
+      "sha256": "bfdc1ab825bd2516a424b83431b2eba8d116079c04d69be9640d45df76c44aba",
+      "bytes": 6607920,
+      "purpose": "Unity 定步实录片段"
+    },
+    "SharedWorkSpace/assets/combat-r01/elite033.jpg": {
+      "sha256": "639f9db688663535c1cf2b95ac9f6564fd0afeb8f5296df7208479a2080b4e33",
+      "bytes": 222926,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/elite091.jpg": {
+      "sha256": "035a1622492b60cd6c1c266a0ee45f00ffb3cf8abae77e6149bd10b8d5f5ae00",
+      "bytes": 228539,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/elite101.jpg": {
+      "sha256": "400c910f3be595331271e73aed5a10784a79d606716bde8e156da8e7836dfd3e",
+      "bytes": 230636,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/hit.mp4": {
+      "sha256": "a3dc286a7c77b2190655bf4bab625bb4128192c8b0ed8f36fa358883cdca0cbb",
+      "bytes": 4318981,
+      "purpose": "Unity 定步实录片段"
+    },
+    "SharedWorkSpace/assets/combat-r01/hit038.jpg": {
+      "sha256": "3fa576255f3e880a13420d8693b745dc356874d10e3ace1990eefd4dd8242a15",
+      "bytes": 199480,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/hit046.jpg": {
+      "sha256": "cf99615a7bbf2fc8e7d12d010885daf2021605b80b837cc39c1b02fea6c670d6",
+      "bytes": 165973,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/hit062.jpg": {
+      "sha256": "2c60d717359cea7abbce788a02a127a3da3d3183d996b18b7f6f60b823228c8b",
+      "bytes": 161493,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/jet013.png": {
+      "sha256": "c3a4c1079a1f6b490911b1e1c25b9ed84ffc79815c94f5f9774c7a2e4686422f",
+      "bytes": 1179396,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/jet034.png": {
+      "sha256": "cc6e013fc9348798cc5b66275dda37a1ae055899eec462485caa5ca8f9b0c02f",
+      "bytes": 1151650,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/jet064.png": {
+      "sha256": "e27e723ca4d98f57ca18430c71577386e0bdc54786ec849de5f08320de062b2f",
+      "bytes": 1055390,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/miss.mp4": {
+      "sha256": "3d9ef6909300482cf2c16e324ec7ea1a297cfd8899e47c7aadefccdd9b45e219",
+      "bytes": 2291836,
+      "purpose": "Unity 定步实录片段"
+    },
+    "SharedWorkSpace/assets/combat-r01/miss018.jpg": {
+      "sha256": "7897a0f34bcd447cbdce38c11fd36622650e496c9747cf8df33074765d4989e1",
+      "bytes": 173820,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/miss032.jpg": {
+      "sha256": "aa5f2a37943419d92fb155607a7acfa4c5a2627ab24793bbb21823ba37f0adb3",
+      "bytes": 106355,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/miss039.jpg": {
+      "sha256": "d9a97d803253eac2b254537f7309785e3162b81b3dc9f52642db683134e6a53b",
+      "bytes": 77528,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/s020.jpg": {
+      "sha256": "9f3b48b84ad43a282987396a329a7385d382b6280f88c9fd6310ca152e2fbd39",
+      "bytes": 297906,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/s072.jpg": {
+      "sha256": "ccee7477b0bb297f561e6fc39a040d2f7d9c53f814ff2d25c7c89ea86a9d5293",
+      "bytes": 299546,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/s089.jpg": {
+      "sha256": "9dfe81e73d8881645659d28b7f35c460536a380c5ab10f236cc3b5652aa4aa5e",
+      "bytes": 296357,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/slam.mp4": {
+      "sha256": "004a70317e4379ca7bd607385c18f0cf369d7b42f93eaf8a859e462ea171b82d",
+      "bytes": 2353693,
+      "purpose": "Unity 定步实录片段"
+    },
+    "SharedWorkSpace/assets/combat-r01/sweep.mp4": {
+      "sha256": "ede58a306b7ce210de5e46cc60ee9015bf254c0fcc7c117e1216e4ae7688a85c",
+      "bytes": 3452455,
+      "purpose": "Unity 定步实录片段"
+    },
+    "SharedWorkSpace/assets/combat-r01/ward.mp4": {
+      "sha256": "7328ddb0ba175a98e0e54d8ab859ff858156a594812d3b729f6c1eac13c371ec",
+      "bytes": 2403897,
+      "purpose": "Unity 定步实录片段"
+    },
+    "SharedWorkSpace/assets/combat-r01/ward017.jpg": {
+      "sha256": "fc39fd729f902df88ae87722ec8a6dcb977c54d70e9a91f39c84e9e4182adaa4",
+      "bytes": 298778,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/assets/combat-r01/ward071.jpg": {
+      "sha256": "0d0e226e9e935b3c0681a4cba8571482ef30f69524458bd009abfbc144ec72a4",
+      "bytes": 308333,
+      "purpose": "原始关键帧"
+    },
+    "SharedWorkSpace/vfx/app.js": {
+      "sha256": "4fa4cfa567e20e958131bde63bb257bac1aade1aac7055c4b0c8442b4c4f5cd4",
+      "bytes": 33474,
+      "purpose": "录像旁批注，按版本保留草稿并记时间和帧，切换对照图"
+    },
+    "SharedWorkSpace/vfx/style.css": {
+      "sha256": "61196cea47b4b0efadc62f60a4f00607f12e93ba7f0c129af1a977ee76baebde",
+      "bytes": 11668,
+      "purpose": "实录审稿布局和逐帧对照样式"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/Combat-R01.zip": {
+      "sha256": "996713e5a9c4837dab04829ab6eb516423df8819bc9edf81545a31309cb7f99d",
+      "bytes": 420872,
+      "purpose": "候选、隔离脚本与 V7 录像参照，逐件 SHA 见 manifest.json"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/media.json": {
+      "sha256": "baa614a88c6a37d253a57318d0c5ff802b82b21c53113f9c8f0b1f925e7a896e",
+      "bytes": 1969,
+      "purpose": "7 段片名、采样率、时长及校验"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/published.json": {
+      "sha256": "6da7e1ea9caca741b45b6d2e84e2524b03c3c5b758489a0445c12149d40d0b91",
+      "bytes": 2475,
+      "purpose": "9 个版本的发布前后指纹"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/live-qa.json": {
+      "sha256": "7e9aff9bca0aed0cb12e52b5cf18e57e896242386a30678082716cbef111e5be",
+      "bytes": 3098,
+      "purpose": "Chrome 九项实际页面回读"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/note-test.json": {
+      "sha256": "4db46493d61815c52fb14915b55e38d2009c12fc60824ecd75416fe411e5dcca",
+      "bytes": 247,
+      "purpose": "临时库第 24 帧批注，正式库未变"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/V02.png": {
+      "sha256": "b55ddd3f01b4970d68dec422448a30b06ff88a69c035559bcb81095905680af1",
+      "bytes": 573536,
+      "purpose": "龙火工坊实拍"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/E01.png": {
+      "sha256": "b8cff9e9a55bde551d04e4676defa87c498e6e3c5e4c568e9375bafadf0522af",
+      "bytes": 541037,
+      "purpose": "精英工坊实拍"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/timing.csv": {
+      "sha256": "5f1ef03c858ff6730b81abfb0429dbbe357552cbaf9563ebbb5f7bb28438cd79",
+      "bytes": 16614,
+      "purpose": "太仪采样时间与位置"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/frames.csv": {
+      "sha256": "a05d41dbcca2359b14f2641c8b2105199904958ac637bd97f019020da264a2e1",
+      "bytes": 5443,
+      "purpose": "龙火逐帧状态"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/checks.txt": {
+      "sha256": "1a081559129f61688750d5fa72bbc991ceae82af72c18135d1810df0fd1fb2ef",
+      "bytes": 2667,
+      "purpose": "第四次 Unity 执行回执节选"
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R01/README.md": {
+      "sha256": "036fdb4bf0ff3acaa3a00eade5b4c8532616c5655348a065b812e3ae91e86bf2",
+      "bytes": 4493,
+      "purpose": "本轮送审与复核说明"
+    },
+    "docs/visuals/20261216_combat_motion_vfx/README.md": {
+      "sha256": "349d7c5dd44cea14ebf2e9eb09fe4845a3aa34be7d992c96f7f065e8492c8b19",
+      "bytes": 8573,
+      "purpose": "本轮送审与复核说明"
+    }
+  }
+}

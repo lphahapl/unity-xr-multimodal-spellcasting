@@ -23,6 +23,9 @@ namespace NarutoVR.SealCombat.Enemies
         readonly List<AnimatorClipInfo> clips = new(1);
         Animator figure;
         Transform[] carryJoints;
+        Transform spine;
+        // 背甲与镇石的间隔，在镇石局部空间计算。
+        static readonly Vector3 BackClearance = new Vector3(0f, .026f, -.031f);
         float heldPhase;
         bool interrupted, suspended;
         float playbackRate;
@@ -60,17 +63,20 @@ namespace NarutoVR.SealCombat.Enemies
         /// <summary>重生并重置原 Animator 之后显式进入搬运态。普通敌人没有此入口。</summary>
         internal void BeginCarryPose(Animator animator)
         {
+            spine = null;
             figure = null;
             if (!OwnsCarriedStone || !profile || !profile.carryPose || !profile.carryPose.TryEvaluate(0, out var start) ||
                 !animator || !animator.isActiveAndEnabled || !animator.HasState(0, CarryState)) return;
             figure = animator;
             carryJoints = profile.carryPose.BindJoints(animator);
-            Stone.transform.SetLocalPositionAndRotation(start.position, start.rotation);
+            if (carryJoints != null)
+                spine = Array.Find(carryJoints, bone => bone && bone.name == "mixamorig:Spine");
+            Stone.transform.SetLocalPositionAndRotation(start.position + start.rotation * BackClearance, start.rotation);
             figure.SetFloat(CarrySpeed, 0);
             figure.Play(CarryState, 0, 0);
         }
 
-        /// <summary>只接受独占基础层的原剪辑。反应过渡或操作者已脱手时，保留上次持姿。</summary>
+        /// <summary>只接受独占基础层的原剪辑。受击过渡沿用负重姿态，脱手后不再写入。</summary>
         public bool TryGetCarryPhase(out float normalizedPhase)
         {
             normalizedPhase = 0;
@@ -86,11 +92,27 @@ namespace NarutoVR.SealCombat.Enemies
 
         void LateUpdate()
         {
-            // Animator 已在本帧求完骨姿。镇石与手使用同一次求值的相位。
-            if (!TryGetCarryPhase(out var phase) || !profile.carryPose.TryEvaluate(phase, out var pose)) return;
+            bool carrying = TryGetCarryPhase(out float phase);
+            if (!carrying)
+            {
+                if (!interrupted || !spine || !figure || !figure.isActiveAndEnabled ||
+                    !OwnsCarriedStone || !profile || !profile.carryPose) return;
+                phase = heldPhase;
+            }
+            if (!profile.carryPose.TryEvaluate(phase, out var pose)) return;
             heldPhase = phase;
+            // 通用受击剪辑按空手站姿制作。保留受击方向，但以负重骨架为基准，
+            // 上身、双臂与石块绕同一脊柱支点偏转，脚和行走相位不变。
+            var reaction = carrying ? Quaternion.identity : spine.rotation;
             profile.carryPose.ApplyJoints(transform, carryJoints, phase);
-            Stone.transform.SetLocalPositionAndRotation(pose.position, pose.rotation);
+            var stone = Stone.transform;
+            stone.SetLocalPositionAndRotation(pose.position + pose.rotation * BackClearance, pose.rotation);
+            if (carrying) return;
+            var tilt = Quaternion.RotateTowards(Quaternion.identity,
+                reaction * Quaternion.Inverse(spine.rotation), 9f);
+            spine.rotation = tilt * spine.rotation;
+            stone.SetPositionAndRotation(spine.position + tilt * (stone.position - spine.position),
+                tilt * stone.rotation);
         }
 
         internal void SetCarryMoving(float groundSpeed)
@@ -122,6 +144,7 @@ namespace NarutoVR.SealCombat.Enemies
         internal void EndCarryPose()
         {
             if (figure && figure.isActiveAndEnabled) figure.SetFloat(CarrySpeed, 0);
+            spine = null;
             figure = null;
             carryJoints = null;
         }

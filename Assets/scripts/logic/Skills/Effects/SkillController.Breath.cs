@@ -49,6 +49,7 @@ namespace NarutoVR.SealCombat
                 FreePrepared(chargeFlame);
                 chargeFlame = null;
                 chargeSkill = skill;
+                lastFlameGate = null;
                 if (!skill) mouthAimView?.Hide();
             }
             if (!chargeSkill || !head) return;
@@ -57,15 +58,40 @@ namespace NarutoVR.SealCombat
                 if (!TrySealFlamePose(out var p)) return;
                 var settings = (BreathEffectDefinition)skill.effectDefinition;
                 chargeFlame = Instantiate(settings.pilotFlamePrefab, p.position, p.rotation, head);
+                FeiyanCrown.AddSeed(chargeFlame);
             }
             ShowSealFlame(chargeFlame);
         }
 
-        bool SealProjectileAim(SkillDefinition skill, BreathEffectDefinition settings, out FireballAim aim)
+        internal event Action<string, string, string> FlameTrace;
+        string lastFlameGate;
+
+        // The full projectile exists at the hands, not at the eye. Keep a narrow sweep
+        // to the spawn point so a wrist behind a thin wall cannot fire through it.
+        bool SealProjectileAim(SkillDefinition skill, BreathEffectDefinition settings, out FireballAim aim,
+            out string failure, bool preview = false)
         {
             aim = default;
-            return TrySealFlamePose(out var pose) && WeaponOriginClear(pose.position, settings.radius) &&
-                TryResolveProjectileAim(pose.position, skill.aimProfile, settings.radius, settings.range, out aim);
+            failure = null;
+            Collider blocker = null;
+            if (!TrySealFlamePose(out var pose))
+                failure = "飞炎术需要双腕同时可见";
+            else if (!WeaponOriginClear(pose.position, Mathf.Min(.035f, settings.radius), settings.radius, out blocker))
+            {
+                failure = "飞炎术发射点被遮挡，请移开双手后重新施法";
+                Vector3 end = pose.position + pose.forward * .12f;
+                aim = new FireballAim(pose.position, pose.forward, end, end, true);
+            }
+            else if (!TryResolveProjectileAim(pose.position, skill.aimProfile, settings.radius, settings.range, out aim))
+                failure = "飞炎术瞄准方向不可用";
+            string gate = failure ?? "发射点畅通";
+            if (!preview || lastFlameGate != gate)
+            {
+                if (preview) lastFlameGate = gate;
+                FlameTrace?.Invoke(preview ? "flame_preview" : "flame_commit",
+                    blocker ? $"{gate} · {blocker.name} #{blocker.GetInstanceID()}" : gate, skill.skillId);
+            }
+            return failure == null || (preview && aim.blocked);
         }
 
         enum MouthState { Ready, NoTracking, Released, TooFar, AimBehindMouth }
@@ -206,12 +232,13 @@ namespace NarutoVR.SealCombat
                 settings.ConfigureVisual(instance);
                 Pose launchPose = default;
                 BreathAim aim = pendingBreathSkill == skill ? pendingBreathAim : default;
+                string failure = null;
                 bool CanStart()
                 {
                     if (HasOccupiedHand || !RightHandActionAllowed) return false;
                     if (settings.mode != BreathCastMode.SealProjectile)
                         return GetMouthPose(skill, false, ref aim, out launchPose) == MouthState.Ready;
-                    if (!SealProjectileAim(skill, settings, out var shot)) return false;
+                    if (!SealProjectileAim(skill, settings, out var shot, out failure)) return false;
                     launchPose = new Pose(shot.origin, Quaternion.LookRotation(shot.direction, Vector3.up));
                     return true;
                 }
@@ -233,8 +260,9 @@ namespace NarutoVR.SealCombat
                 var mark = settings.surfaceMark;
                 if (mark) projectile.MarkSurface = hit => StampSurface(hit, mark, Vector3.zero);
                 projectile.GameClock = GameClock;
-                return new PreparedSkillCast(() => CanStart() && WeaponOriginClear(launchPose.position, settings.radius),
-                    () => LaunchBreath(projectile, launchPose, skill), () => FreePrepared(instance));
+                return new PreparedSkillCast(() => CanStart() && (settings.mode == BreathCastMode.SealProjectile ||
+                        WeaponOriginClear(launchPose.position, settings.radius)),
+                    () => LaunchBreath(projectile, launchPose, skill), () => FreePrepared(instance), () => failure);
             }
             catch { FreePrepared(instance); throw; }
         }
@@ -271,6 +299,7 @@ namespace NarutoVR.SealCombat
         {
             readonly SkillController owner;
             readonly GameObject visual;
+            internal readonly SealFlameFlow flow;
             readonly SkillDefinition skill;
             readonly BreathEffectDefinition settings;
             readonly Rpg.RpgPlayerState vitals;
@@ -284,6 +313,7 @@ namespace NarutoVR.SealCombat
             {
                 this.owner = owner;
                 this.visual = visual;
+                flow = SealFlameFlow.Attach(visual, true, settings.range);
                 this.settings = settings;
                 this.skill = skill;
                 vitals = owner.Vitals;
@@ -348,7 +378,13 @@ namespace NarutoVR.SealCombat
                     return;
                 }
                 bool pausedAtDistance = state == MouthState.TooFar && pilotFlame;
-                if (state != MouthState.Ready && !pausedAtDistance) { Cancel(); return; }
+                if (state != MouthState.Ready && !pausedAtDistance)
+                {
+                    if (state == MouthState.Released || state == MouthState.TooFar) LeaveContact();
+                    Cancel();
+                    return;
+                }
+                if (pausedAtDistance) LeaveContact();
                 visual.transform.SetPositionAndRotation(pose.position, pose.rotation);
                 owner.ShowSealFlame(pilotFlame);
                 if (!double.IsNaN(lostAt))
@@ -373,10 +409,22 @@ namespace NarutoVR.SealCombat
                 }
                 paidSpraySeconds += Math.Min(elapsed, (double)vitals.Mana / settings.manaPerSecond);
                 if (!vitals.SpendSustainedCost(this, elapsed * settings.manaPerSecond, now,
-                    settings.CooldownAfterSpraying(paidSpraySeconds))) { Cancel(); return; }
-                if (now < nextDamage) return;
-                nextDamage = now + settings.damageInterval;
-                owner.HitWithBreath(visual.transform.position, visual.transform.forward, settings, this);
+                    settings.CooldownAfterSpraying(paidSpraySeconds)))
+                {
+                    if (vitals.Alive && vitals.Mana <= 0) LeaveContact();
+                    Cancel();
+                    return;
+                }
+                bool due = now >= nextDamage;
+                if (due) nextDamage = now + settings.damageInterval;
+                if (due || flow) owner.HitWithBreath(visual.transform.position, visual.transform.forward, settings, this, due);
+            }
+
+            void LeaveContact()
+            {
+                if (!spraying || !flow || owner.clearing || !double.IsNaN(lostAt)) return;
+                var tail = flow.ReleaseJet();
+                if (tail) owner.OnImpactCreated(tail.gameObject);
             }
 
             public void Cancel()
@@ -426,18 +474,36 @@ namespace NarutoVR.SealCombat
             return true;
         }
 
-        void HitWithBreath(Vector3 origin, Vector3 forward, BreathEffectDefinition settings, BreathChannel channel)
+        void HitWithBreath(Vector3 origin, Vector3 forward, BreathEffectDefinition settings, BreathChannel channel, bool due)
         {
-            if (!WeaponOriginClear(origin, settings.radius)) return;
-            if (!TraceBreath(origin, forward, settings.radius, settings.range, out var closest, out var surfaceSweep)) return;
-            if (closest)
+            var flow = channel.flow;
+            if (!WeaponOriginClear(origin, settings.radius) ||
+                !TraceBreath(origin, forward, settings.radius, settings.range, out var closest, out var surfaceSweep))
             {
-                var target = new SkillHitTarget(closest);
-                if (target.IsTarget) target.Apply("breath:" + Guid.NewGuid().ToString("N"), settings.damage, settings.poiseDamage, head);
+                if (flow) flow.SetSurface(0, false, 0);
+                return;
+            }
+            if (!closest)
+            {
+                if (flow) flow.SetSurface(settings.range, false, 0);
+                return;
+            }
+            var target = new SkillHitTarget(closest);
+            int id = target.Enemy ? target.Enemy.GetInstanceID() :
+                target.TrainingTarget ? target.TrainingTarget.GetInstanceID() : 0;
+            bool confirmed = false;
+            if (due)
+            {
+                if (target.IsTarget) confirmed = target.Apply("breath:" + Guid.NewGuid().ToString("N"), settings.damage, settings.poiseDamage, head);
                 else if (settings.surfaceMark && surfaceSweep is RaycastHit sweep &&
                     SurfaceContact.TryResolve(closest, origin + forward * sweep.distance, forward,
                         settings.radius, sweep, out var surface))
                     StampSurface(surface, settings.surfaceMark, forward, channel, true);
+            }
+            if (flow)
+            {
+                if (surfaceSweep is RaycastHit hit) flow.SetSurface(Vector3.Dot(hit.point - origin, forward), confirmed, id);
+                else flow.SetSurface(0, false, 0);
             }
         }
     }

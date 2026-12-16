@@ -24,6 +24,7 @@ namespace NarutoVR.SealCombat.UI
 
         Tab _tab = Tab.Movement;
         Text _feedback;
+        Text _pageHeader;
 
         readonly Dictionary<Tab, KaogongButtonWidget> _tabButtons = new();
         RectTransform _movePage, _audioPage, _skillPage, _devicePage;
@@ -65,9 +66,12 @@ namespace NarutoVR.SealCombat.UI
             float rightX = 810f;
             float rowW = 760f;
             KaogongUIWidgetFactory.AddInsetCard("设置内容底框", _panelRoot, rightX, 425f, 836f, 560f);
+            _pageHeader = KaogongUIWidgetFactory.AddText("页标题", _panelRoot, rightX, 174f, 760f, 38f, "移动与舒适 · 操控与防晕", 24, TextAnchor.MiddleLeft, KaogongTheme.GoldInlay);
+            KaogongUIWidgetFactory.AddSolid("页标题细线", _panelRoot, rightX, 200f, 760f, 2f,
+                new Color(KaogongTheme.BronzeAged.r, KaogongTheme.BronzeAged.g, KaogongTheme.BronzeAged.b, 0.45f));
 
             // 页 1：移动与舒适
-            _movePage = KaogongUIWidgetFactory.NewRect("移动与舒适页", _panelRoot, rightX, 425f, 820f, 540f);
+            _movePage = KaogongUIWidgetFactory.NewRect("移动与舒适页", _panelRoot, rightX, 462f, 820f, 500f);
             _exploreBtn = KaogongUIWidgetFactory.AddButton(_movePage, "explore-mode", 410f, 54f, rowW, 76f, "探索移动", null, 27, KaogongButtonStyle.Normal);
             _combatBtn = KaogongUIWidgetFactory.AddButton(_movePage, "combat-mode", 410f, 144f, rowW, 76f, "战斗移动", null, 27, KaogongButtonStyle.Normal);
             _hitVignetteBtn = KaogongUIWidgetFactory.AddButton(_movePage, "hit-vignette", 410f, 234f, rowW, 72f, "受击视野提示", null, 27, KaogongButtonStyle.Normal);
@@ -82,7 +86,7 @@ namespace NarutoVR.SealCombat.UI
             RegisterTarget("vista-turn-plus", vTurnPlus.rect, vTurnPlus);
 
             // 页 2：音画与字幕
-            _audioPage = KaogongUIWidgetFactory.NewRect("音画与字幕页", _panelRoot, rightX, 425f, 820f, 540f);
+            _audioPage = KaogongUIWidgetFactory.NewRect("音画与字幕页", _panelRoot, rightX, 462f, 820f, 500f);
             _masterStepper = KaogongUIWidgetFactory.AddStepperRow(_audioPage, "主音量", "master-minus", "master-plus", 410f, 54f, rowW, out var mMinus, out var mPlus);
             _musicStepper = KaogongUIWidgetFactory.AddStepperRow(_audioPage, "背景音乐音量", "music-minus", "music-plus", 410f, 134f, rowW, out var muMinus, out var muPlus);
             _sfxStepper = KaogongUIWidgetFactory.AddStepperRow(_audioPage, "音效与环境音量", "sfx-minus", "sfx-plus", 410f, 214f, rowW, out var sMinus, out var sPlus);
@@ -97,7 +101,7 @@ namespace NarutoVR.SealCombat.UI
             RegisterTarget("subtitle-size", _subtitleSizeBtn.rect, _subtitleSizeBtn);
 
             // 页 3：术法与辅助
-            _skillPage = KaogongUIWidgetFactory.NewRect("术法与辅助页", _panelRoot, rightX, 425f, 820f, 540f);
+            _skillPage = KaogongUIWidgetFactory.NewRect("术法与辅助页", _panelRoot, rightX, 462f, 820f, 500f);
             _aimAssistBtn = KaogongUIWidgetFactory.AddButton(_skillPage, "aim-assist", 410f, 70f, rowW, 88f, "轻辅助瞄准", "轻微修正远距离术法抛投指向", 28, KaogongButtonStyle.Normal);
             _rightStatusBtn = KaogongUIWidgetFactory.AddButton(_skillPage, "right-status", 410f, 180f, rowW, 88f, "抬右手术法快览", "抬起右手掌心朝己查看当前就绪术法", 28, KaogongButtonStyle.Normal);
             _sealHintsBtn = KaogongUIWidgetFactory.AddButton(_skillPage, "seal-hints", 410f, 290f, rowW, 88f, "结印候选提示卡", "结印时显示接下来的可能印序", 28, KaogongButtonStyle.Normal);
@@ -108,7 +112,7 @@ namespace NarutoVR.SealCombat.UI
             RegisterTarget("voice-cast", _voiceCastBtn.rect, _voiceCastBtn);
 
             // 页 4：设备与校准
-            _devicePage = KaogongUIWidgetFactory.NewRect("设备校准页", _panelRoot, rightX, 425f, 820f, 540f);
+            _devicePage = KaogongUIWidgetFactory.NewRect("设备校准页", _panelRoot, rightX, 462f, 820f, 500f);
             _recenterBtn = KaogongUIWidgetFactory.AddButton(_devicePage, "recenter", 410f, 110f, rowW, 96f, "重置正前方朝向", "将当前头显方向重新设为系统正前参考并置中面板", 28, KaogongButtonStyle.Primary);
             _retryMicBtn = KaogongUIWidgetFactory.AddButton(_devicePage, "retry-mic", 410f, 236f, rowW, 96f, "重试麦克风采集", "授权麦克风或恢复断连后可点此重新启用语音识别", 28, KaogongButtonStyle.Normal);
             RegisterTarget("recenter", _recenterBtn.rect, _recenterBtn);
@@ -149,6 +153,18 @@ namespace NarutoVR.SealCombat.UI
             _audioPage.gameObject.SetActive(_tab == Tab.Audio);
             _skillPage.gameObject.SetActive(_tab == Tab.Skill);
             _devicePage.gameObject.SetActive(_tab == Tab.Device);
+
+            if (_pageHeader)
+            {
+                _pageHeader.text = _tab switch
+                {
+                    Tab.Movement => "移动与舒适 · 操控方式、身高与视角灵敏度",
+                    Tab.Audio => "音画与字幕 · 分轨音量与字幕可读性",
+                    Tab.Skill => "术法与辅助 · 结印提示、快览与语音施法",
+                    Tab.Device => "校准与音频设备 · 空间朝向与麦克风重连",
+                    _ => string.Empty
+                };
+            }
 
             // 移动页
             _exploreBtn.label.text = "探索移动 · " + ExploreName((ExplorationMovement)d.explorationMode);

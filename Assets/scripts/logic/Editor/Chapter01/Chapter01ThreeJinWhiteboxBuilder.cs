@@ -47,6 +47,7 @@ namespace NarutoVR.Editor
         internal const string TianyiDaisPath = "Assets/Art/Prefabs/建筑/天仪台基/天仪台基.prefab";
         const string TianyiInstrumentPath = "Assets/Art/Prefabs/机关/星壳天仪/天仪总成.prefab";
         internal const string BrokenArmillaryPath = "Assets/Art/Models/机关/残破浑仪/残破浑仪.fbx";
+        internal const string BrokenArmillaryAnimatedFbxPath = "Assets/Art/Models/机关/残破浑仪/残破浑仪_可转.fbx";
 
         const string WallStraightPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙一_院墙/院墙直段.prefab";
         const string WallCornerPath = "Assets/Art/Prefabs/建筑/庭院补全构件/乙一_院墙/院墙转角.prefab";
@@ -196,6 +197,8 @@ namespace NarutoVR.Editor
         {
             return BuildSceneCore(renderOfflineViews: false);
         }
+
+        public static void BuildPlayableBatch() => BuildPlayableScene();
 
         static Scene BuildSceneCore(bool renderOfflineViews)
         {
@@ -927,31 +930,58 @@ namespace NarutoVR.Editor
                 standCol.size = new Vector3(0.62f, 1.18f, 0.62f);
             }
 
-            // 青石转盘基座与双侧机架颊板
-            CreateDecorativeBox(launcher, "StoneSwivelBase", new Vector3(0f, -0.16f, -0.16f), new Vector3(0.44f, 0.11f, 0.48f), mats["slate"]);
-            CreateDecorativeBox(launcher, "BronzeTurretRing", new Vector3(0f, -0.10f, -0.16f), new Vector3(0.38f, 0.04f, 0.38f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "CheekPlate_L", new Vector3(-0.145f, -0.01f, -0.17f), new Vector3(0.06f, 0.18f, 0.42f), mats["timber"]);
-            CreateDecorativeBox(launcher, "CheekPlate_R", new Vector3(+0.145f, -0.01f, -0.17f), new Vector3(0.06f, 0.18f, 0.42f), mats["timber"]);
+            var crossbowPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/机关/墨家试炼弩机/墨家试炼弩机.prefab");
+            if (crossbowPrefab != null)
+            {
+                if (standTf)
+                {
+                    Transform mortiseTf = FindDeepChild(standTf, "MortiseSeat");
+                    if (mortiseTf)
+                    {
+                        foreach (var r in mortiseTf.GetComponentsInChildren<Renderer>(true))
+                            r.enabled = false;
+                    }
+                }
+                var inst = PrefabUtility.InstantiatePrefab(crossbowPrefab, launcher) as GameObject;
+                if (inst != null)
+                {
+                    inst.name = "墨家试炼弩机_高模视觉";
+                    inst.transform.localPosition = Vector3.zero;
+                    inst.transform.localRotation = Quaternion.identity;
+                    inst.transform.localScale = Vector3.one;
+                    foreach (var col in inst.GetComponentsInChildren<Collider>(true))
+                        UnityEngine.Object.DestroyImmediate(col);
+                }
+                CreateDecorativeBox(launcher, "MuzzleBoreGlow", new Vector3(0f, 0.0f, +0.015f), new Vector3(0.065f, 0.065f, 0.015f), boltGlowMat);
+            }
+            else
+            {
+                // 青石转盘基座与双侧机架颊板
+                CreateDecorativeBox(launcher, "StoneSwivelBase", new Vector3(0f, -0.16f, -0.16f), new Vector3(0.44f, 0.11f, 0.48f), mats["slate"]);
+                CreateDecorativeBox(launcher, "BronzeTurretRing", new Vector3(0f, -0.10f, -0.16f), new Vector3(0.38f, 0.04f, 0.38f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "CheekPlate_L", new Vector3(-0.145f, -0.01f, -0.17f), new Vector3(0.06f, 0.18f, 0.42f), mats["timber"]);
+                CreateDecorativeBox(launcher, "CheekPlate_R", new Vector3(+0.145f, -0.01f, -0.17f), new Vector3(0.06f, 0.18f, 0.42f), mats["timber"]);
 
-            // 墨家青铜弩机主体、蓄能滑槽与前射筒（筒口齐平 z=0 即 muzzle 原点）
-            CreateDecorativeBox(launcher, "BronzeCoreHousing", new Vector3(0f, 0.01f, -0.22f), new Vector3(0.24f, 0.18f, 0.36f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "SlateCounterweight", new Vector3(0f, 0.02f, -0.44f), new Vector3(0.26f, 0.16f, 0.14f), mats["slate"]);
-            CreateDecorativeBox(launcher, "BarrelMain", new Vector3(0f, 0.0f, -0.08f), new Vector3(0.16f, 0.14f, 0.24f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "MuzzleCollar", new Vector3(0f, 0.0f, -0.01f), new Vector3(0.20f, 0.18f, 0.055f), mats["slate"]);
-            CreateDecorativeBox(launcher, "MuzzleRimBronze", new Vector3(0f, 0.0f, +0.015f), new Vector3(0.18f, 0.16f, 0.025f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "MuzzleBoreGlow", new Vector3(0f, 0.0f, +0.020f), new Vector3(0.085f, 0.085f, 0.02f), boltGlowMat);
+                // 墨家青铜弩机主体、蓄能滑槽与前射筒（筒口齐平 z=0 即 muzzle 原点）
+                CreateDecorativeBox(launcher, "BronzeCoreHousing", new Vector3(0f, 0.01f, -0.22f), new Vector3(0.24f, 0.18f, 0.36f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "SlateCounterweight", new Vector3(0f, 0.02f, -0.44f), new Vector3(0.26f, 0.16f, 0.14f), mats["slate"]);
+                CreateDecorativeBox(launcher, "BarrelMain", new Vector3(0f, 0.0f, -0.08f), new Vector3(0.16f, 0.14f, 0.24f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "MuzzleCollar", new Vector3(0f, 0.0f, -0.01f), new Vector3(0.20f, 0.18f, 0.055f), mats["slate"]);
+                CreateDecorativeBox(launcher, "MuzzleRimBronze", new Vector3(0f, 0.0f, +0.015f), new Vector3(0.18f, 0.16f, 0.025f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "MuzzleBoreGlow", new Vector3(0f, 0.0f, +0.020f), new Vector3(0.085f, 0.085f, 0.02f), boltGlowMat);
 
-            // 左右青铜扭力臂与蓄能棘轮
-            CreateDecorativeBox(launcher, "TorsionCrossbar", new Vector3(0f, 0.0f, -0.12f), new Vector3(0.68f, 0.055f, 0.08f), mats["timber"]);
-            CreateDecorativeBox(launcher, "TorsionCap_L", new Vector3(-0.34f, 0.0f, -0.14f), new Vector3(0.07f, 0.12f, 0.12f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "TorsionCap_R", new Vector3(+0.34f, 0.0f, -0.14f), new Vector3(0.07f, 0.12f, 0.12f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "RatchetWheel_L", new Vector3(-0.19f, 0.0f, -0.26f), new Vector3(0.03f, 0.22f, 0.22f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "RatchetWheel_R", new Vector3(+0.19f, 0.0f, -0.26f), new Vector3(0.03f, 0.22f, 0.22f), mats["bronze"]);
+                // 左右青铜扭力臂与蓄能棘轮
+                CreateDecorativeBox(launcher, "TorsionCrossbar", new Vector3(0f, 0.0f, -0.12f), new Vector3(0.68f, 0.055f, 0.08f), mats["timber"]);
+                CreateDecorativeBox(launcher, "TorsionCap_L", new Vector3(-0.34f, 0.0f, -0.14f), new Vector3(0.07f, 0.12f, 0.12f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "TorsionCap_R", new Vector3(+0.34f, 0.0f, -0.14f), new Vector3(0.07f, 0.12f, 0.12f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "RatchetWheel_L", new Vector3(-0.19f, 0.0f, -0.26f), new Vector3(0.03f, 0.22f, 0.22f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "RatchetWheel_R", new Vector3(+0.19f, 0.0f, -0.26f), new Vector3(0.03f, 0.22f, 0.22f), mats["bronze"]);
 
-            // 顶部考工准星框
-            CreateDecorativeBox(launcher, "SightPost_L", new Vector3(-0.07f, 0.12f, -0.04f), new Vector3(0.025f, 0.10f, 0.025f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "SightPost_R", new Vector3(+0.07f, 0.12f, -0.04f), new Vector3(0.025f, 0.10f, 0.025f), mats["bronze"]);
-            CreateDecorativeBox(launcher, "SightTopBar", new Vector3(0f, 0.165f, -0.04f), new Vector3(0.165f, 0.022f, 0.025f), mats["bronze"]);
+                // 顶部考工准星框
+                CreateDecorativeBox(launcher, "SightPost_L", new Vector3(-0.07f, 0.12f, -0.04f), new Vector3(0.025f, 0.10f, 0.025f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "SightPost_R", new Vector3(+0.07f, 0.12f, -0.04f), new Vector3(0.025f, 0.10f, 0.025f), mats["bronze"]);
+                CreateDecorativeBox(launcher, "SightTopBar", new Vector3(0f, 0.165f, -0.04f), new Vector3(0.165f, 0.022f, 0.025f), mats["bronze"]);
+            }
 
             // 3) 发光校验弹网格升级（保留原有 Transform 引用，移除多余碰撞体，内置高光核心与青铜符环）
             if (bolt)
@@ -1878,9 +1908,9 @@ namespace NarutoVR.Editor
             // 空置 ②：一进西厢 · 考工图籍室（11×15m 敞口柱廊面东, 台面 Y=+0.40m）+ 接引铺装与青灰石台阶/平滑缓坡
             BuildPitchedSideHall(parent, mats, "Empty2_West_LoreLibraryRoom",
                 new Vector3(-24f, 0.0f, 48f), 11f, 15f, 0.35f, faceEast: true);
-            CreateBox(parent, "Empty2_图籍室阶前铺装连接 (Top=+0.015m)", new Vector3(-16.6f, -0.015f, 48.0f), new Vector3(1.2f, 0.06f, 4.4f), mats["paving"]);
+            CreateBox(parent, "Empty2_图籍室阶前铺装连接 (Top=+0.015m)", new Vector3(-16.6f, -0.015f, 46.35f), new Vector3(1.2f, 0.06f, 4.4f), mats["paving"]);
             BuildStoneStairsWithSmoothRamp(parent, mats, "Empty2_图籍室石阶与无障碍坡道",
-                new Vector3(-16.2f, 0.015f, 48.0f), new Vector3(-18.55f, 0.40f, 48.0f), 3.6f, stepCount: 3);
+                new Vector3(-16.2f, 0.015f, 46.35f), new Vector3(-18.55f, 0.40f, 46.35f), 3.6f, stepCount: 3);
             BuildInteractiveLecternAndBook(parent, mats, new Vector3(-22.2f, 0.40f, 48.0f), 90f, sb);
             CreateBox(parent, "图籍室简牍书架_北", new Vector3(-26.8f, 1.25f, 52.0f), new Vector3(0.9f, 1.7f, 2.8f), mats["timber"]);
             CreateBox(parent, "图籍室简牍书架_南", new Vector3(-26.8f, 1.25f, 44.0f), new Vector3(0.9f, 1.7f, 2.8f), mats["timber"]);
@@ -1943,8 +1973,8 @@ namespace NarutoVR.Editor
             }
             CreateBox(parent, "二进仪门接引石坪 (Top=+0.93m)", new Vector3(0f, 0.90f, 63.3f), new Vector3(6.0f, 0.06f, 2.2f), mats["stone"]);
 
-            CreateSlopeRamp(parent, mats, "仪门西侧无障碍坡道 (7.9 deg)", new Vector3(-5.6f, 0.015f, 55.5f), new Vector3(-5.6f, 0.90f, 62.0f), 2.8f);
-            CreateSlopeRamp(parent, mats, "仪门东侧无障碍坡道 (7.9 deg)", new Vector3( 5.6f, 0.015f, 55.5f), new Vector3( 5.6f, 0.90f, 62.0f), 2.8f);
+            CreateSlopeRamp(parent, mats, "仪门西侧无障碍坡道 (7.9 deg)", new Vector3(-4.0f, 0.015f, 55.5f), new Vector3(-4.0f, 0.90f, 62.0f), 1.75f);
+            CreateSlopeRamp(parent, mats, "仪门东侧无障碍坡道 (7.9 deg)", new Vector3( 4.0f, 0.015f, 55.5f), new Vector3( 4.0f, 0.90f, 62.0f), 1.75f);
 
             sb.AppendLine("1st Jin: Empty1 GB13 @ (0,0.31,40.5) [ergonomic 1.54x1.00m, tabletop~0.85m], Empty2 West Library + stairs @ (-22.2,0.4,48), Empty3 East Melee Pad A + stairs @ (+26.5,0,48)");
         }
@@ -1999,7 +2029,7 @@ namespace NarutoVR.Editor
             // 空置 ④：考工三坊（挂板正式挂装至后檐实墙 + 悬空桌面道具配齐实木工作案 + 可搜索木匣/铜箱占位）
             const float westFloorY = 0.90f + 0.45f; // baseY + 0.45f = 1.35m (西坊后墙内侧面 X = -26.5 - 4.62 + 0.225 = -30.895)
             BuildPitchedSideHall(parent, mats, "Empty4_West_JiaojvWorkshop (11×19m)",
-                new Vector3(-26.5f, baseY, 78f), 11f, 19f, 0.40f, faceEast: true);
+                new Vector3(-26.5f, baseY, 77.6f), 11f, 19f, 0.40f, faceEast: true);
             PlacePrefab(PlumbSquarePath, parent, "西坊陈设_悬锤方矩板", new Vector3(-30.84f, westFloorY + 0.96f, 75.0f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
             BuildTimberWorkbench(parent, mats, "西坊陈设_测绘工作案", new Vector3(-24.2f, westFloorY, 80.0f), 90f, 2.0f, 0.85f, 0.832f);
             PlacePrefab(WestVisePath, parent, "西坊陈设_测绘台钳墨线", new Vector3(-24.2f, westFloorY + 0.832f, 80.0f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
@@ -2034,7 +2064,7 @@ namespace NarutoVR.Editor
             BuildLowCornerPavilion(parent, mats, "Empty4_North_XiaoqiWorkshop (13×7m)", new Vector3(-20.0f, baseY, 93.4f), 13f, 7f, 0.35f);
             CreateBox(parent, "北校器坊阶前铺装连接 (Top=+0.915m)", new Vector3(-21.5f, 0.885f, 89.8f), new Vector3(5.2f, 0.06f, 4.4f), mats["paving"]);
             BuildStoneStairsWithSmoothRamp(parent, mats, "Empty4_北校器坊石阶与无障碍坡道",
-                new Vector3(-22.5f, 0.915f, 87.8f), new Vector3(-22.5f, northFloorY, 89.95f), 2.8f, stepCount: 3);
+                new Vector3(-22.5f, 0.915f, 88.359f), new Vector3(-22.5f, northFloorY, 89.95f), 2.8f, stepCount: 3);
             BuildTimberWorkbench(parent, mats, "校器坊陈设_装配长案", new Vector3(-22.5f, northFloorY, 93.2f), 180f, 1.6f, 0.85f, 0.832f);
             PlacePrefab(AssemblyCasePath, parent, "校器坊陈设_装配零件箱", new Vector3(-22.5f, northFloorY + 0.832f, 93.2f), Quaternion.Euler(0f, 180f, 0f), Vector3.one);
             PlacePrefab(PartsCabinetPath, parent, "校器坊陈设_铜套零件柜", new Vector3(-17.8f, northFloorY, 93.8f), Quaternion.Euler(0f, 180f, 0f), Vector3.one);
@@ -2051,6 +2081,8 @@ namespace NarutoVR.Editor
                 new Vector3(-2.35f, 0.0f, 0.15f), Quaternion.Euler(0f, 15f, 0f), Vector3.one);
             PlacePrefab(CanJiOuPath, rig, "静态重工展示残机偶_CanJiOu",
                 new Vector3(0f, 0.34f, 0f), Quaternion.Euler(0f, 180f, 0f), Vector3.one);
+            CreateBox(parent, "GB04_吊装展示台承台", new Vector3(-11.2f, 1.085f, 87.37f),
+                new Vector3(2f, 0.34f, 1.34f), mats["paving"]);
             BuildStoneStairsWithSmoothRamp(parent, mats, "GB04_吊装展示台前石阶与坡道",
                 new Vector3(-11.2f, 0.915f, 85.1f), new Vector3(-11.2f, 1.255f, 86.7f), 2.0f, stepCount: 3);
 
@@ -2095,8 +2127,8 @@ namespace NarutoVR.Editor
             }
             CreateBox(parent, "三进校验闸接引石坪 (Top=+1.815m)", new Vector3(0f, 1.785f, 100.2f), new Vector3(6.0f, 0.06f, 4.2f), mats["stone"]);
 
-            CreateSlopeRamp(parent, mats, "校验闸西侧无障碍坡道 (7.9 deg)", new Vector3(-5.8f, 0.915f, 91.5f), new Vector3(-5.8f, 1.80f, 98.0f), 2.8f);
-            CreateSlopeRamp(parent, mats, "校验闸东侧无障碍坡道 (7.9 deg)", new Vector3( 5.8f, 0.915f, 91.5f), new Vector3( 5.8f, 1.80f, 98.0f), 2.8f);
+            CreateSlopeRamp(parent, mats, "校验闸西侧无障碍坡道 (7.9 deg)", new Vector3(-4.0f, 0.915f, 91.5f), new Vector3(-4.0f, 1.80f, 98.0f), 1.75f);
+            CreateSlopeRamp(parent, mats, "校验闸东侧无障碍坡道 (7.9 deg)", new Vector3( 4.0f, 0.915f, 91.5f), new Vector3( 4.0f, 1.80f, 98.0f), 1.75f);
 
             sb.AppendLine("2nd Jin: Empty4 Searchable Workshop Chests + GB07b 6.2m Portal Walk-through + Empty5 Ranged Pad B (+27,0.9,93.4)");
         }
@@ -2224,14 +2256,30 @@ namespace NarutoVR.Editor
                 new[] { new Vector3(13.85f, 1.24f, 84.5f), new Vector3(13.85f, 1.24f, 86.5f) },
                 2.04f, new[] { 0f, 0f }, new[] { 0.32f, 0.22f }, 4, mats["water"]);
 
-            var gb08 = PlaceGreybox(Gb08HydroDriveShaftPath, gaugeGrp, "GB08_HydroBronzeDriveShaft",
-                new Vector3(13.3f, 0.94f, 88.4f), Quaternion.identity, Vector3.one, mats);
-            if (gb08)
+            var hydroPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/机关/水力青铜传动轴/水力青铜传动轴.prefab");
+            GameObject gb08 = null;
+            if (hydroPrefab != null)
             {
-                float slateX = ComputeFeatureAverageX(gb08, (pt, mat) => mat.Contains("slate"));
-                if (slateX > 0f) gb08.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-                WireDriveShaftRotator(gb08);
+                gb08 = PrefabUtility.InstantiatePrefab(hydroPrefab, gaugeGrp) as GameObject;
+                if (gb08 != null)
+                {
+                    gb08.name = "GB08_HydroBronzeDriveShaft";
+                    gb08.transform.localPosition = new Vector3(13.3f, 0.94f, 88.4f);
+                    gb08.transform.localRotation = Quaternion.identity;
+                    gb08.transform.localScale = Vector3.one;
+                }
             }
+            if (gb08 == null)
+            {
+                gb08 = PlaceGreybox(Gb08HydroDriveShaftPath, gaugeGrp, "GB08_HydroBronzeDriveShaft",
+                    new Vector3(13.3f, 0.94f, 88.4f), Quaternion.identity, Vector3.one, mats);
+                if (gb08)
+                {
+                    float slateX = ComputeFeatureAverageX(gb08, (pt, mat) => mat.Contains("slate"));
+                    if (slateX > 0f) gb08.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+                }
+            }
+            if (gb08) WireDriveShaftRotator(gb08);
             // 为 GB08 青铜水轮传动轴补齐直冲叶轮的分水石槽、跌水水柱与轮下水池，消除“无水空转”穿帮
             CreateBox(gaugeGrp, "GB08_水轮分水石嘴", new Vector3(14.35f, 3.62f, 88.4f), new Vector3(1.65f, 0.24f, 0.72f), mats["stone"]);
             CreateTransparentWaterRibbon(gaugeGrp, "GB08_水轮分水支流_Transparent", "水体网格_水轮分水支流",
@@ -2356,8 +2404,11 @@ namespace NarutoVR.Editor
             CreateBox(parent, "高台天仪承托方石台基", new Vector3(0f, gb11Top - 0.06f, 115f), new Vector3(11.6f, 0.24f, 11.6f), mats["slate"]);
             PlacePrefab(TianyiDaisPath, parent, "高台内圆座 · TianyiDais",
                 new Vector3(0f, pavilionY + 0.04f, 115f), Quaternion.identity, Vector3.one * 1.18f);
-            PlacePrefab(BrokenArmillaryPath, parent, "断轴天仪核心 · BrokenArmillary",
-                new Vector3(0f, pavilionY + 0.42f, 115f), Quaternion.Euler(0f, 25f, 0f), Vector3.one * 1.28f);
+            var armillaryGo = PlacePrefab(BrokenArmillaryAnimatedFbxPath, parent, "断轴天仪核心 · BrokenArmillary",
+                new Vector3(0f, pavilionY + 0.42f, 115f), Quaternion.Euler(0f, 25f, 0f), Vector3.one * 1.28f)
+                ?? PlacePrefab(BrokenArmillaryPath, parent, "断轴天仪核心 · BrokenArmillary",
+                    new Vector3(0f, pavilionY + 0.42f, 115f), Quaternion.Euler(0f, 25f, 0f), Vector3.one * 1.28f);
+            WireBrokenArmillaryRotator(armillaryGo);
 
             // 空置 ⑥：三进西侧松风留白与崖边浮悬石（汀步 Top=+1.830m，与 +1.815m 御道仅差 1.5cm 无卡顿）
             var westScenic = new GameObject("Empty6_WestScenic_LawnPad").transform;
@@ -2425,9 +2476,18 @@ namespace NarutoVR.Editor
             vista.interactionAnchor = barrel ? barrel : yoke ? yoke : scopeRoot.transform;
             vista.config = AssetDatabase.LoadAssetAtPath<OpticalVistaConfigSO>("Assets/ScriptableObjects/观景配置/三进折光观景配置.asset");
             FlowNodeSO vistaFlow = LoadThreeJinFlowNode("Flow_ThreeJin_VistaOverview");
+            FlowNodeSO discSolvedFlow = LoadThreeJinFlowNode("Flow_ThreeJin_DiscPuzzleSolved");
             vista.completionFlowNode = vista.config && vista.config.completionFlowNode
                 ? vista.config.completionFlowNode
                 : vistaFlow;
+            if (discSolvedFlow)
+            {
+                vista.flowCondition = new FlowCondition
+                {
+                    requiredFlows = new[] { discSolvedFlow },
+                    unmetRequiredReason = "请先解开二进双盘机关"
+                };
+            }
             vista.audioProfile = LoadDefaultWoodAudio();
             vista.uiFont = AssetDatabase.LoadAssetAtPath<Font>(ThreeJinNarrationInstaller.ChineseFontPath);
             vista.showEyepieceWorldPrompt = true;
@@ -3228,8 +3288,8 @@ namespace NarutoVR.Editor
                 chest.rationSupply = UnityEngine.Object.FindFirstObjectByType<ChapterRationSupply>();
 
             Transform lid = FindDeepChild(chestRoot.transform, "Chest_Lid");
-            Transform spawnAnchor = EnsureChildAnchor(chestRoot.transform, "ChestSpawnAnchor", new Vector3(0f, 0.28f, 0f));
-            spawnAnchor.localPosition = new Vector3(0f, 0.28f, 0f);
+            Transform spawnAnchor = EnsureChildAnchor(chestRoot.transform, "ChestSpawnAnchor", new Vector3(0f, 0.38f, 0f));
+            spawnAnchor.localPosition = new Vector3(0f, 0.38f, 0f);
             ConfigureContainer(chest, "三进行旅干粮补给箱", lid, spawnAnchor, lid ? lid : chestRoot.transform, "Flow_ThreeJin_EastARations");
         }
 
@@ -3291,6 +3351,27 @@ namespace NarutoVR.Editor
             rotator.localAxis = Vector3.right;
             rotator.rpm = 9f;
             rotator.gearRatio = 1f;
+        }
+
+        internal static void WireBrokenArmillaryRotator(GameObject armillaryRoot)
+        {
+            if (!armillaryRoot) return;
+            var sharedMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Art/Models/机关/残破浑仪/残破浑仪.mat");
+            if (sharedMat)
+            {
+                foreach (var mr in armillaryRoot.GetComponentsInChildren<MeshRenderer>(true))
+                    mr.sharedMaterial = sharedMat;
+            }
+
+            var rotator = GetOrAddComponent<BrokenArmillaryRotator>(armillaryRoot);
+            rotator.ringA = FindDeepChild(armillaryRoot.transform, "Armillary_RingA");
+            rotator.ringB = FindDeepChild(armillaryRoot.transform, "Armillary_RingB");
+            rotator.axisA = new Vector3(0.32f, 0.92f, 0.22f);
+            rotator.speedDegPerSecA = 8.5f;
+            rotator.axisB = new Vector3(-0.25f, 0.94f, -0.22f);
+            rotator.speedDegPerSecB = -13.5f;
+            rotator.hoverAmplitudeB = 0.018f;
+            rotator.hoverSpeedB = 1.35f;
         }
 
         static Transform FindDeepChild(Transform root, string exactName)
@@ -3844,21 +3925,16 @@ namespace NarutoVR.Editor
                 curbBox.size = new Vector3(bridgeHalfX * 2f, 0.70f, 0.35f);
             }
 
-            // 东西两端顺接坡道与青灰石过渡踏步（<= 8° 消除桥头高差卡边）
-            float xWestInner = wx - bridgeHalfX;
-            float xWestOuter = xWestInner - 1.15f;
+            // 西岸由 GB11 高台石阶直连桥面，仅东端顺接坡道与青灰石过渡踏步（<= 8° 消除桥头高差卡边）
             float xEastInner = wx + bridgeHalfX;
             float xEastOuter = xEastInner + 1.15f;
             if (deckY - groundY > 0.015f)
             {
-                BuildStoneStairsWithSmoothRamp(parent, mats, $"GB14_BridgeApron_W_{bridgeZ:F0}",
-                    new Vector3(xWestOuter, groundY, bridgeZ), new Vector3(xWestInner, deckY, bridgeZ), walkHalfZ * 2f, stepCount: 2);
                 BuildStoneStairsWithSmoothRamp(parent, mats, $"GB14_BridgeApron_E_{bridgeZ:F0}",
                     new Vector3(xEastOuter, groundY, bridgeZ), new Vector3(xEastInner, deckY, bridgeZ), walkHalfZ * 2f, stepCount: 2);
             }
             else
             {
-                CreateSlopeRamp(parent, mats, $"GB14_FlushRamp_W_{bridgeZ:F0}", new Vector3(xWestOuter, groundY, bridgeZ), new Vector3(xWestInner, deckY, bridgeZ), walkHalfZ * 2f, visible: false);
                 CreateSlopeRamp(parent, mats, $"GB14_FlushRamp_E_{bridgeZ:F0}", new Vector3(xEastOuter, groundY, bridgeZ), new Vector3(xEastInner, deckY, bridgeZ), walkHalfZ * 2f, visible: false);
             }
 
@@ -4110,6 +4186,12 @@ namespace NarutoVR.Editor
                 new Vector3(t1Bounds.max.x - 0.10f, tier1Y, b.center.z),
                 2.8f, stepCount: 3);
 
+            // 南桥靠近台基转角，错开南侧护栏端柱。
+            BuildStoneStairsWithSmoothRamp(parent, mats, "GB11_东侧一层南桥石阶与坡道",
+                new Vector3(t1Bounds.max.x + 1.55f, groundY + 0.06f, 105.2f),
+                new Vector3(t1Bounds.max.x - 0.10f, tier1Y, 105.2f),
+                1.6f, stepCount: 3);
+
             // GB11 外层台基边沿青灰石压顶 + 雕花石栏（parent 为世界原点节点，避让南北踏步 ±2.95m 与东西坡道/平桥口 ±2.6m）
             float rimMinX = t1Bounds.min.x + 0.25f, rimMaxX = t1Bounds.max.x - 0.25f;
             float rimMinZ = t1Bounds.min.z + 0.25f, rimMaxZ = t1Bounds.max.z - 0.25f;
@@ -4128,7 +4210,7 @@ namespace NarutoVR.Editor
             if (b.center.z - gapZ - rimMinZ > 1.2f)
             {
                 BuildStoneParapetZ(parent, mats, "GB11_TerraceRailing_WS", rimMinX, rimMinZ, b.center.z - gapZ, tier1Y);
-                BuildStoneParapetZ(parent, mats, "GB11_TerraceRailing_ES", rimMaxX, rimMinZ, b.center.z - gapZ, tier1Y);
+                BuildStoneParapetZ(parent, mats, "GB11_TerraceRailing_ES", rimMaxX, rimMinZ + 2.0375f, b.center.z - gapZ, tier1Y);
             }
             if (rimMaxZ - (b.center.z + gapZ) > 1.2f)
             {

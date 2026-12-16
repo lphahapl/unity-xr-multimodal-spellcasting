@@ -319,7 +319,9 @@ namespace NarutoVR.SealCombat
                 {
                     if (!definition.CanCommit(player, manaCost, out string commitReason))
                         return SkillCastResult.Rejected(SkillCastFailure.InsufficientMana, commitReason);
-                    if (!cast.Arm() || !CanFinish()) return SkillCastResult.Rejected(SkillCastFailure.Invalidated, "施法准备已失效");
+                    if (!cast.Arm()) return SkillCastResult.Rejected(SkillCastFailure.Invalidated,
+                        cast.FailureReason?.Invoke() ?? "施法准备已失效");
+                    if (!CanFinish()) return SkillCastResult.Rejected(SkillCastFailure.Invalidated, "施法准备已失效");
                     reservation.Commit();
                 }
                 confirmed = true;

@@ -13,6 +13,8 @@ namespace NarutoVR.SealCombat.Items
         public GameItemKind Kind => definition ? definition.kind : GameItemKind.Generic;
         public bool startAtDisplaySlot;
         public bool keyItem;
+        [Tooltip("可选覆盖手持缩放倍率（>0 时覆盖默认倍率）")]
+        public float heldScaleOverride = 0f;
         [Tooltip("可选的世界坠落下界；必须是固定在世界中的参照。关键物越过才尝试回默认槽。")]
         public Transform worldFallBoundary;
         public Transform grip;
@@ -24,6 +26,8 @@ namespace NarutoVR.SealCombat.Items
         public BoxCollider stowEnvelope;
         public bool IsHeld { get; private set; }
         public bool HasBeenTaken { get; private set; }
+        internal Transform HeldOwner { get; private set; }
+        internal void SetHeldOwner(Transform owner) => HeldOwner = owner;
         public SnapZone Dock { get; private set; }
         public SnapZone LastDock { get; private set; }
         public SnapZone PickupSource { get; private set; }
@@ -60,8 +64,11 @@ namespace NarutoVR.SealCombat.Items
 
         protected internal void SetUseSize(Transform anchor = null, float displayMultiplier = 1f)
         {
-            float factor = definition ? definition.heldScaleMultiplier : GameItemConfigSO.DefaultHeldScaleMultiplier;
-            if (!float.IsFinite(factor) || factor < 1f) factor = GameItemConfigSO.DefaultHeldScaleMultiplier;
+            float factor = heldScaleOverride > 0f && float.IsFinite(heldScaleOverride)
+                ? Mathf.Clamp(heldScaleOverride, 0.25f, 3f)
+                : (definition ? definition.heldScaleMultiplier : GameItemConfigSO.DefaultHeldScaleMultiplier);
+            if (!float.IsFinite(factor) || factor <= 0f || (heldScaleOverride <= 0f && factor < 1f))
+                factor = GameItemConfigSO.DefaultHeldScaleMultiplier;
             ChangeSize(factor * displayMultiplier, anchor);
         }
 
@@ -129,6 +136,7 @@ namespace NarutoVR.SealCombat.Items
         {
             if (!IsHeld) return;
             IsHeld = false;
+            HeldOwner = null;
             DropInWorld();
         }
 
@@ -137,8 +145,12 @@ namespace NarutoVR.SealCombat.Items
             dropped = true;
             SetUseSize();
             nextRecoveryTime = 0;
-            body.isKinematic = false;
-            body.useGravity = true;
+            if (!body) body = GetComponent<Rigidbody>();
+            if (body)
+            {
+                body.isKinematic = false;
+                body.useGravity = true;
+            }
         }
 
         internal bool TryDock(SnapZone slot, Quaternion? localRotation = null)
@@ -228,6 +240,8 @@ namespace NarutoVR.SealCombat.Items
 
         void Freeze()
         {
+            if (!body) body = GetComponent<Rigidbody>();
+            if (!body) return;
             if (!body.isKinematic) { body.linearVelocity = Vector3.zero; body.angularVelocity = Vector3.zero; }
             body.useGravity = false;
             body.isKinematic = true;
@@ -250,6 +264,6 @@ namespace NarutoVR.SealCombat.Items
             TryDock(home, Quaternion.Euler(stowEuler));
         }
 
-        protected virtual void OnDisable() { Drop(); Undock(); }
+        protected virtual void OnDisable() { Drop(); Undock(); HeldOwner = null; }
     }
 }

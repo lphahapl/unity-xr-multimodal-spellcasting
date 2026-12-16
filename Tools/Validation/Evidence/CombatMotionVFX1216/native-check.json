@@ -1,0 +1,211 @@
+{
+  "live": [
+    [
+      "B01 · 重砸 · 整带",
+      "c02",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-19.png",
+      1774,
+      887
+    ],
+    [
+      "B02 · 重砸 · 裂波",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-08.png",
+      1536,
+      1024
+    ],
+    [
+      "B03 · 横扫 · 金波",
+      "c02",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-18.png",
+      1672,
+      941
+    ],
+    [
+      "E01 · 精英指挥 · 旋转铜规",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-20.png",
+      1672,
+      941
+    ],
+    [
+      "H01 · 飞炎命中",
+      "c02",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-14.png",
+      1536,
+      1024
+    ],
+    [
+      "H02 · 飞炎打空",
+      "c02",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-15.png",
+      1536,
+      1024
+    ],
+    [
+      "H03 · 龙火命中",
+      "c01",
+      "通过",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-11.png",
+      1536,
+      1024
+    ],
+    [
+      "H04 · 龙火收焰",
+      "c01",
+      "通过",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-11.png",
+      1536,
+      1024
+    ],
+    [
+      "H05 · 护盾吸收",
+      "c02",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-16.png",
+      1536,
+      1024
+    ],
+    [
+      "H06 · 护盾击破",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-12.png",
+      1536,
+      1024
+    ],
+    [
+      "H07 · 护盾到期",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-12.png",
+      1536,
+      1024
+    ],
+    [
+      "H08 · 玩家受击",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-13.png",
+      1536,
+      1024
+    ],
+    [
+      "V01 · 飞炎术",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-06.png",
+      1536,
+      1024
+    ],
+    [
+      "V02 · 龙火之术",
+      "c02",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-17.png",
+      1672,
+      941
+    ],
+    [
+      "V03 · 护盾展开",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-04.png",
+      1536,
+      1024
+    ],
+    [
+      "V04 · 机制弹反",
+      "c01",
+      "待审",
+      "http://127.0.0.1:4190/assets/combat-1216/concept-04.png",
+      1536,
+      1024
+    ]
+  ],
+  "errors": [],
+  "nav": [
+    [
+      "/",
+      true
+    ],
+    [
+      "/vfx/",
+      true
+    ],
+    [
+      "/rig/",
+      true
+    ],
+    [
+      "/plans/",
+      true
+    ],
+    [
+      "/scenes/",
+      true
+    ],
+    [
+      "/reader/",
+      true
+    ]
+  ],
+  "tests": [
+    [
+      "combat-b01",
+      1280,
+      720,
+      2.6,
+      "http://127.0.0.1:4190/assets/combat-1216/slam-test-01.mp4",
+      true,
+      false,
+      true
+    ],
+    [
+      "combat-b02",
+      1280,
+      720,
+      2.6,
+      "http://127.0.0.1:4190/assets/combat-1216/propagation-test-01.mp4",
+      true,
+      false,
+      true
+    ],
+    [
+      "combat-b03",
+      1280,
+      720,
+      3.7,
+      "http://127.0.0.1:4190/assets/combat-1216/sweep-test-01.mp4",
+      true,
+      false,
+      true
+    ],
+    [
+      "combat-h03",
+      1280,
+      720,
+      3,
+      "http://127.0.0.1:4190/assets/combat-1216/dragon-contact-test-01.mp4",
+      true,
+      false,
+      true
+    ],
+    [
+      "combat-h04",
+      1280,
+      720,
+      3,
+      "http://127.0.0.1:4190/assets/combat-1216/dragon-contact-test-01.mp4",
+      true,
+      false,
+      true
+    ]
+  ]
+}

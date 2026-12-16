@@ -33,8 +33,15 @@ namespace NarutoVR.SealCombat.Editor
         {
             Require(Application.isPlaying, "需要在 Play 模式运行");
             VerifySealProjectile();
+            VerifyLeftShield();
+            VerifyFlameClearance();
+            VerifyFlameObstruction();
+            VerifyAfterLaunchClear();
             VerifyRecognizedStream();
             VerifyStream();
+            VerifyJetContact(false);
+            VerifyJetContact(true);
+            VerifyJetEndConditions();
             VerifyStreamJointSwitches();
             VerifyStreamAimLoss();
             VerifyBlockedBurstAim(false);
@@ -50,6 +57,98 @@ namespace NarutoVR.SealCombat.Editor
             VerifyBurstJointSwitches();
             VerifyBurstAfterInterruptedSeal();
             Debug.Log("BREATH_PLAY_PASS 认印后变形、迟到口令、分手作废、SO 起手和停喷边界、口令等手、曲指关节与掌心印顶、单手换点滞回与重选、近等高印顶混合、指尖遮挡、仅腕暂停与恢复、嘴后拒发、移动与转头、阻挡、松印、距离、耗尽、持续冷却、检查点、独立飞行");
+        }
+
+        public static void VerifyLeftShield()
+        {
+            using var f = new Fixture("buff.zi");
+            f.Sample(4, seal:false);
+            f.RightAbsent = true;
+            f.Sample(40);
+            Require(f.Effects.ShieldPoints > 0 && f.Vitals.Mana == 85 && f.Effects.ActivationCount == 1,
+                "仅左手衡印持续保持只开一次盾 " + f.MatchStatus + "/" + f.LastDetail);
+            var player = f.Effects.AudioPlayer;
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/HengShieldRise.wav");
+            Require(clip && player && player.PlayCount == 1 && player.LastClip == clip &&
+                player.LastCue == SkillAudioCue.Activated && player.ActiveLoopCount == 0,
+                "持续保持衡印时，起盾声应且仅应在施法成功时响一次");
+        }
+
+        static void VerifyAimLine(bool blocked)
+        {
+            var view = GameObject.Find("吐息 · 瞄准");
+            var line = view ? view.transform.Find("发射方向").GetComponent<LineRenderer>() : null;
+            Require(line && line.enabled, "飞炎蓄力期间应显示方向线");
+            float length = Vector3.Distance(line.GetPosition(0), line.GetPosition(1));
+            Require(blocked ? length < .14f : length > .2f, "方向线长度应反映发射点是否受阻");
+        }
+
+        public static void VerifyFlameClearance()
+        {
+            using var f = new Fixture("breath.burst");
+            f.HandOffset = Vector3.right * .38f;
+            f.Sample(3, seal:false); f.Speak(); f.Sample(10, near:false);
+            var ember = f.Head.Find("飞炎掌心火种(Clone)");
+            Require(ember && ember.gameObject.activeSelf, "已蓄火");
+            var swirl=ember.GetComponentInChildren<FeiyanCrown>();
+            Require(swirl && swirl.GetComponent<MeshRenderer>().enabled, "连印蓄火应有飞炎旋焰");
+            ember.gameObject.SetActive(false);
+            Require(!swirl.GetComponent<MeshRenderer>().enabled, "结束蓄火时旋焰必须停播");
+            ember.gameObject.SetActive(true);
+            Require(swirl.GetComponent<MeshRenderer>().enabled, "蓄火恢复后应重置可见旋焰");
+            var box = new GameObject("飞炎回归_身侧箱");
+            try
+            {
+                box.AddComponent<BoxCollider>().size = Vector3.one * .06f;
+                box.transform.position = f.Head.position - f.Head.right * .21f;
+                Physics.SyncTransforms();
+                Require(Vector3.Distance(box.transform.position, ember.position) > f.Settings.radius + .06f,
+                    "箱体仅贴近头显，未触及火苗");
+                f.Sample(8, near:false, seal:false);
+                VerifyAimLine(false);
+                f.ReleaseSeal = true; f.Sample(16, near:false, seal:false);
+                Require(f.Effects.LaunchCount == 1 && f.Vitals.Mana == 88, "身侧箱不应封住空旷的发射点");
+            }
+            finally { Object.DestroyImmediate(box); }
+        }
+
+        public static void VerifyFlameObstruction()
+        {
+            foreach (bool atHand in new[] { false, true })
+            {
+                using var f = new Fixture("breath.burst");
+                f.HandOffset = Vector3.right * .56f;
+                f.Sample(3, seal:false); f.Speak(); f.Sample(10, near:false);
+                var ember = f.Head.Find("飞炎掌心火种(Clone)");
+                var wall = new GameObject("飞炎回归_隔板");
+                try
+                {
+                    wall.AddComponent<BoxCollider>().size = Vector3.one * .045f;
+                    wall.transform.position = atHand ? ember.position : Vector3.Lerp(f.Head.position, ember.position, .37f);
+                    Physics.SyncTransforms();
+                    f.Sample(8, near:false, seal:false);
+                    VerifyAimLine(true);
+                    f.ReleaseSeal = true; f.Sample(16, near:false, seal:false);
+                    Require(f.Effects.LaunchCount == 0 && f.Vitals.Mana == 100 && f.Cooldown == 0,
+                        "隔板或火苗重叠不可穿墙、扣费或进入冷却");
+                    Require(f.MatchStatus.Contains("遮挡") || f.LastDetail?.Contains("遮挡") == true,
+                        "明确告知发射受阻 " + f.MatchStatus + "/" + f.ActivationStatus);
+                }
+                finally { Object.DestroyImmediate(wall); }
+            }
+        }
+
+        public static void VerifyAfterLaunchClear()
+        {
+            using var f = new Fixture("breath.burst");
+            f.Sample(3, seal:false); f.Speak(); f.Sample(10, near:false);
+            f.Sample(8, near:false, seal:false); f.ReleaseSeal = true; f.Sample(16, near:false, seal:false);
+            Require(f.Effects.LaunchCount == 1, "清理前已发射");
+            var ctrl = f.Root.GetComponent<SkillInputController>();
+            long epoch = ctrl.Engine.Epoch;
+            ctrl.CancelInputOnly();
+            Require(ctrl.Engine.Epoch > epoch && !ctrl.Engine.Status.Contains("已取消施法") &&
+                f.Effects.LaunchCount == 1 && f.Vitals.Mana == 88, "发射后清输入不报取消");
         }
 
         public static void VerifySealProjectile()
@@ -77,22 +176,22 @@ namespace NarutoVR.SealCombat.Editor
                 f.Sample(6); f.Speak(); f.Sample(4);
                 f.Cancel();
                 f.Sample(8, seal:false); f.ReleaseSeal = true; f.Sample(16, seal:false);
-                Require(f.Effects.LaunchCount == 0 && f.LastActivated == "buff.zi" &&
-                    !f.Head.Find("飞炎掌心火种(Clone)").gameObject.activeSelf, "取消后单结规印恢复加持");
+                Require(f.Effects.LaunchCount == 0 && f.LastActivated == null && f.Vitals.Mana == 100 &&
+                    !f.Head.Find("飞炎掌心火种(Clone)").gameObject.activeSelf, "取消后单结规印不再开盾");
             }
             using (var f = new Fixture("breath.burst"))
             {
                 f.Sample(4, seal:false); f.Speak(); f.Sample(10);
                 f.Sample(180, seal:false);
                 f.ReleaseSeal = true; f.Sample(10, seal:false);
-                Require(f.Effects.LaunchCount == 0 && f.LastActivated == "buff.zi",
-                    "超过组合窗口后规印恢复独立加持");
+                Require(f.Effects.LaunchCount == 0 && f.LastActivated == null && f.Vitals.Mana == 100,
+                    "超时后单独规印不触发护盾");
             }
             using (var f = new Fixture("breath.burst"))
             {
                 f.Sample(4, seal:false); f.Speak(); f.ReleaseSeal = true; f.Sample(12, seal:false);
                 f.ReleaseSeal = false; f.Sample(8, seal:false); f.Sample(12);
-                Require(f.Effects.LaunchCount == 0 && f.LastActivated == "buff.zi",
+                Require(f.Effects.LaunchCount == 0 && f.LastActivated == null && f.Vitals.Mana == 100,
                     "规印在律印前不发射");
             }
             using (var f = new Fixture("breath.burst"))
@@ -241,6 +340,85 @@ namespace NarutoVR.SealCombat.Editor
             Physics.SyncTransforms();
             f.Sample(24);
             Require(second.HitCount > 0 && f.Effects.ActivationCount == 1, "移开墙后新方向命中，整段只施法一次");
+        }
+
+        static void VerifyJetContact(bool distancePause)
+        {
+            using var f = new Fixture("breath.stream");
+            f.StartFromChest();
+            var flow = f.Head.Find("龙火之术").GetComponentInChildren<SealFlameFlow>();
+            var target = f.Target(f.Mouth + f.Head.forward * 1.3f);
+            var block = new MaterialPropertyBlock();
+            const string trail = "龙火·落点余焰";
+            Vector4 Inspect(float dt)
+            {
+                flow.StepJet(dt);
+                flow.GetComponent<MeshRenderer>().GetPropertyBlock(block);
+                return block.GetVector("_Flow");
+            }
+            f.Sample(1);
+            var approach = Inspect(.01f);
+            Require(approach.w == 0 && target.HitCount == 0, "接触但未造成伤害不得点亮");
+            f.Sample(18);
+            var first = Inspect(.01f);
+            Require(target.HitCount > 0 && first.w > .9f && first.z > .9f && first.z < 1.3f, "首次命中在靶面亮起");
+            int hits=target.HitCount;
+            Inspect(.2f);
+            f.Sample(20);
+            var steady=Inspect(.01f);
+            Require(target.HitCount>hits && steady.w>.4f && steady.w<.55f && Mathf.Abs(steady.z-first.z)<.001f,
+                "持续命中不重置爆闪或穿透");
+            var wall=f.Cube(f.Mouth + f.Head.forward*.65f,Vector3.one*.55f);
+            hits=target.HitCount;
+            f.Sample(20);
+            var blocked=Inspect(.01f);
+            Require(blocked.w==0 && blocked.z<.45f && target.HitCount==hits, "近墙无命中反馈、后靶无伤");
+            wall.SetActive(false); Physics.SyncTransforms();
+            f.Sample(20);
+            Require(Inspect(.01f).w>.9f, "重新命中重新点亮");
+            f.LeftWristOnly=f.RightWristOnly=true;
+            f.Sample(1);
+            Require(!flow.isActiveAndEnabled && !GameObject.Find(trail), "短时失追没有收焰");
+            f.LeftWristOnly=f.RightWristOnly=false;
+            f.Sample(1);
+            Require(Inspect(.01f).w==0, "恢复不继承旧命中");
+            f.Sample(20);
+            hits=target.HitCount;
+            f.HandsApart=!distancePause;
+            f.Sample(3,near:!distancePause,seal:distancePause);
+            var tail=GameObject.Find(trail);
+            Require(tail && !tail.transform.parent && !tail.GetComponent<Collider>() &&
+                !tail.GetComponent<ParticleSystem>() && !flow.gameObject.activeInHierarchy, "只保留独立曲面");
+            var position=tail.transform.position;
+            var mana=f.Vitals.Mana;
+            f.Head.position+=Vector3.right*.1f;
+            f.Sample(18,near:!distancePause,seal:distancePause);
+            Require(position==tail.transform.position && hits==target.HitCount && mana==f.Vitals.Mana, "停喷后余焰固定且不续伤或扣费");
+            f.Effects.ClearAll();
+            Require(!tail.activeInHierarchy, "清场同步隐藏余焰");
+            Debug.Log("JET_ROUTE_PASS release="+(distancePause?"distance":"seal")+" first="+first+" steady="+steady+" blocked="+blocked);
+        }
+
+        static void VerifyJetEndConditions()
+        {
+            const string trail = "龙火·落点余焰";
+            foreach (bool exhaust in new[] { true, false })
+            {
+                using var f = new Fixture("breath.stream", 16);
+                f.StartFromChest();
+                var target = f.Target(f.Mouth + f.Head.forward * 1.2f);
+                f.Sample(15);
+                int hits = target.HitCount;
+                Require(hits > 0, "收焰验证先打中靶");
+                if (exhaust) f.Sample(1, step: 2);
+                else f.Effects.ClearAll();
+                Require(target.HitCount == hits && !f.Effects.HasOccupiedHand, "度力耗尽或清场均停止伤害");
+                var tail = GameObject.Find(trail);
+                Require(exhaust ? tail && f.Vitals.Mana <= 0 : !tail, "只有自然耗尽时保留命中余焰");
+                f.Effects.ClearAll();
+                Require(!GameObject.Find(trail), "余焰随所属玩家清理");
+            }
+            Debug.Log("JET_END_PASS depleted=tail, cleared=none");
         }
 
         static void VerifyStreamJointSwitches()
@@ -637,10 +815,10 @@ namespace NarutoVR.SealCombat.Editor
             readonly SkillCatalog customCatalog;
             readonly SealProfile profile, releaseProfile;
             readonly BreathEffectDefinition legacyEffect;
-            public bool ReleaseSeal;
+            public bool ReleaseSeal, RightAbsent;
             public void ResetInput() => input.BeginFreshPlayerInput(false);
             public void Cancel() => input.Cancel();
-            public string LastActivated;
+            public string LastActivated, LastDetail;
             readonly List<GameObject> objects = new();
             readonly Action updateInput, updateEffects;
             int version, casts;
@@ -668,7 +846,8 @@ namespace NarutoVR.SealCombat.Editor
             {
                 var catalog = AssetDatabase.LoadAssetAtPath<SkillCatalog>(CatalogPath);
                 skill = catalog.skills.Single(s => s && s.skillId == id);
-                Require(skill.effectDefinition is BreathEffectDefinition && skill.ValidateDefinition() == null, "正式技能配置 " + id);
+                Require((id == "buff.zi" ? skill.GetSealProfiles().Single().handMode == SealHandMode.LeftOnly &&
+                    skill.GetSealSequence().Single() == "衡印" : skill.effectDefinition is BreathEffectDefinition) && skill.ValidateDefinition() == null, "正式技能配置 " + id);
                 if (ignoreDistance || legacyMouthBurst)
                 {
                     skill = Object.Instantiate(skill);
@@ -718,7 +897,9 @@ namespace NarutoVR.SealCombat.Editor
             public SkillCastResult TryActivate(SkillDefinition def)
             {
                 LastActivated = def.skillId;
-                return Effects.CommitCast(def, Vitals, "breath-check-" + ++casts, def.manaCost, now, () => true);
+                var result = Effects.CommitCast(def, Vitals, "breath-check-" + ++casts, def.manaCost, now, () => true);
+                LastDetail = result.Detail;
+                return result;
             }
 
             public SkillCastResult ActivateCurrentSkill() => TryActivate(skill);
@@ -747,8 +928,8 @@ namespace NarutoVR.SealCombat.Editor
                 {
                     now += step;
                     ++version;
-                    Vector3 signOrigin = Mouth + Head.rotation * (HandOffset + (near ? Vector3.zero : new Vector3(0, -.39f, .21f)));
-                    var frame = new SealFrame {time = now, left = Hand(signOrigin, true), right = Hand(signOrigin, false)};
+                    Vector3 signOrigin = (skill.effectDefinition is BreathEffectDefinition ? Mouth : Head.position) + Head.rotation * (HandOffset + (near ? Vector3.zero : new Vector3(0, -.39f, .21f)));
+                    var frame = new SealFrame {time = now, left = Hand(signOrigin, true), right = RightAbsent ? new HandSnapshot() : Hand(signOrigin, false)};
                     typeof(Lab).GetProperty(nameof(Lab.Frame)).SetValue(lab, frame);
                     lab.Scores.Clear();
                     lab.Scores.Add(new SealScore {profile = profile, score = seal ? 1 : 0, coverage = 1, passes = seal});
@@ -804,8 +985,14 @@ namespace NarutoVR.SealCombat.Editor
                 return cube;
             }
 
-            public SkillTrainingTarget Target(Vector3 position) =>
-                Cube(position, Vector3.one * .32f).AddComponent<SkillTrainingTarget>();
+            public SkillTrainingTarget Target(Vector3 position)
+            {
+                var target = Cube(position, Vector3.one * .32f).AddComponent<SkillTrainingTarget>();
+                // Keep the target alive through repeated stream ticks and high-damage projectile tests.
+                target.health = Mathf.Max(target.health, Settings.damage * 50);
+                target.ResetTarget();
+                return target;
+            }
 
             public void Dispose()
             {

@@ -1,0 +1,439 @@
+{
+  "files": {
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/Fire-R02.zip": {
+      "sha256": "edb61b6a9bf3556ec51627abb45391b07b527447442d4098fb1c3c7aa922d8aa",
+      "purpose": "R02 火术候选及隔离测试，不含原始网络素材",
+      "bytes": 70477
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/live-qa.json": {
+      "sha256": "4cc5f38a5c509a6a5feccc94e8a1bb36b0590d3e7d6aba169ec63ae077debc6f",
+      "purpose": "9 个实际条目页面验证",
+      "bytes": 3675
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/published.json": {
+      "sha256": "9d99b29719658b6e5b69f8b6b29e987e6b25b1c86b7b004bc658a0e12b70b555",
+      "purpose": "4 个新版本与上一版本批注指纹",
+      "bytes": 1992
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/note-test.json": {
+      "sha256": "0e47ca35df83ee5b4bef33856e2554af01d17f9c824caac52bc923f2398175a5",
+      "purpose": "独立库提交后回读",
+      "bytes": 247
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/media.json": {
+      "sha256": "df1053b3e6b304773e32c243d3447d601085043903aaff4d6eb4fee1a7222e73",
+      "purpose": "视频与帧信息",
+      "bytes": 1269
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/frame-metrics.json": {
+      "sha256": "eb97a0d3e2846b5285e3859a5ec27b788a6b8f7181256cfa0c9ba3bac1e595a4",
+      "purpose": "逐帧火色与亮度观测",
+      "bytes": 71112
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/compare.jpg": {
+      "sha256": "1f726547c35679981cc38c00db44e737512073694fe98306db44aec007e5086e",
+      "purpose": "原速同帧预览",
+      "bytes": 119345
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/jet-grid.jpg": {
+      "sha256": "f4395cbd5bf64811c58df98e6e67b11411a527945e663c8695e329b19a87e2b1",
+      "purpose": "龙火原帧序列",
+      "bytes": 608282
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/miss-grid.jpg": {
+      "sha256": "702bbc2db41f78fba0f90ea29a654c9087d61b372403272b4b83855b61fe628a",
+      "purpose": "飞炎原帧序列",
+      "bytes": 125353
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/H02.png": {
+      "sha256": "bf93a908a00dfacea74326e6bb90a3d9456fa67b6bfa430f4169dbcf05784f87",
+      "purpose": "打空入口",
+      "bytes": 375106
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/H03.png": {
+      "sha256": "21e00b7a6d9318f0cd01e814105d880a0ac69d4958f629d59da15087a67875e5",
+      "purpose": "命中入口",
+      "bytes": 572232
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/H04.png": {
+      "sha256": "ce160ddea8dc568e236e1792cdcbce4fedbe82016bf1e10404070199ff9f6acd",
+      "purpose": "收焰入口",
+      "bytes": 570530
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/V02.png": {
+      "sha256": "b6045de49c4b92dc75475902c8bfa2440fd9afa21ffde49d698cbe224051aa2b",
+      "purpose": "龙火入口",
+      "bytes": 572555
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/frames.csv": {
+      "sha256": "a05d41dbcca2359b14f2641c8b2105199904958ac637bd97f019020da264a2e1",
+      "purpose": "确认、喷口与余焰时序",
+      "bytes": 5443
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/checks.txt": {
+      "sha256": "ad284d703f5326429038df046521e8cbec6882177aa1983ef6ce44821230630a",
+      "purpose": "Unity 最后一次隔离运行回执",
+      "bytes": 2781
+    },
+    "SharedWorkSpace/config/vfx/combat-h03.json": {
+      "sha256": "416440efd9cb164d98198ceb62ead9f5e0febed71418753170474de977d53e65",
+      "purpose": "H03 插入 R02 独立实录版本，保留旧批注",
+      "bytes": 5879
+    },
+    "SharedWorkSpace/config/vfx/combat-h04.json": {
+      "sha256": "bd6ca0e7dd20fa5cc75c2edef8f7ea9171ceacc6bb3d57d975f9e5c5807440f0",
+      "purpose": "H04 插入 R02 独立实录版本，保留旧批注",
+      "bytes": 5426
+    },
+    "SharedWorkSpace/config/vfx/combat-v02.json": {
+      "sha256": "1793d79f243dfebfac698fdd4c9485f3ed6e5368a28bc65e4ae77ed92ab242bb",
+      "purpose": "V02 插入 R02 独立实录版本，保留旧批注",
+      "bytes": 5375
+    },
+    "SharedWorkSpace/config/vfx/combat-h02.json": {
+      "sha256": "7fc5a163d7840b13da9a16138545ac8fc8a4c6b379cc14919dcd4151c34374f2",
+      "purpose": "H02 插入 R02 独立实录版本，保留旧批注",
+      "bytes": 6297
+    },
+    "SharedWorkSpace/assets/combat-r02/dragon.mp4": {
+      "sha256": "a4572b87dfcbb5aee08642cd174e077d5a157152e81aec373c4d52cdbd1c76a5",
+      "purpose": "侧面 3 秒喷流",
+      "bytes": 3335345
+    },
+    "SharedWorkSpace/assets/combat-r02/eye-jet012.png": {
+      "sha256": "979b5f88ea879620235754d167fcdb80298740fdc6f141ab95f62e8614e59617",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 739326
+    },
+    "SharedWorkSpace/assets/combat-r02/eye-jet034.png": {
+      "sha256": "5a7316a8a1c2858050732c4f0ddc40ffd82bc80429a057b13c4b8379780cb89f",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 744645
+    },
+    "SharedWorkSpace/assets/combat-r02/eye-jet063.png": {
+      "sha256": "75ed9e6e9b631d636d13210b16dfc2ccd8f2f7ac7112cff61475fd901bb1a1b8",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 717949
+    },
+    "SharedWorkSpace/assets/combat-r02/eye.mp4": {
+      "sha256": "a2ddeeb7355db4d4979ae587c0618b7686ad6bb6fc2abd669de9e4b92ba2d47d",
+      "purpose": "固定单目 90 帧",
+      "bytes": 1877915
+    },
+    "SharedWorkSpace/assets/combat-r02/jet009.png": {
+      "sha256": "a1d0bd854bc2a449b3f3cb46cbcf973f76405b15c0e3efbc8c4d8068647d4b5f",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1134537
+    },
+    "SharedWorkSpace/assets/combat-r02/jet012.png": {
+      "sha256": "3074fdd9a24cf5f8ed8c31416dcbbcf4d42a67fc1c8e7f52477e508d94f6d16f",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1173426
+    },
+    "SharedWorkSpace/assets/combat-r02/jet020.png": {
+      "sha256": "327bf81d37b114580247cb1cbb90b12323aaedd29d471a59305e245ce23d6a90",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1154420
+    },
+    "SharedWorkSpace/assets/combat-r02/jet034.png": {
+      "sha256": "8aeddfc46561f0a76029b237f51580b34330e78776589a3f0ac1d76182654145",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1138423
+    },
+    "SharedWorkSpace/assets/combat-r02/jet057.png": {
+      "sha256": "d9daf1b54f8c11b067a9ccb43a2c47dbba170ceddad5f5301b65d354ad32a42b",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1150080
+    },
+    "SharedWorkSpace/assets/combat-r02/jet060.png": {
+      "sha256": "d62b044ce81e2ef52f2307848eadfa0de6c46cb4e10a551d93bdfa2cb6a44f53",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1141509
+    },
+    "SharedWorkSpace/assets/combat-r02/jet063.png": {
+      "sha256": "bb5198bf46be5cc31f985fbb5d929f0c1f5ca778ef0ab511d7eedaff32fe674f",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1088739
+    },
+    "SharedWorkSpace/assets/combat-r02/jet066.png": {
+      "sha256": "a21ea8e48dd1de8b14f8eaf36e33866b2ab0a7e82203f2a938b93645a2c00db0",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 1027852
+    },
+    "SharedWorkSpace/assets/combat-r02/miss.mp4": {
+      "sha256": "9d3403a1b19f9bc62d89a90c6481ee2d2fc5d8a99dcfa5aa9c08b0d4e2ed514d",
+      "purpose": "打空半速 54 帧",
+      "bytes": 2272855
+    },
+    "SharedWorkSpace/assets/combat-r02/miss020.jpg": {
+      "sha256": "9cb504103d92d5b31ec97883800a221a67babe53ffedb2d1ace868466b702c67",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 172973
+    },
+    "SharedWorkSpace/assets/combat-r02/miss025.jpg": {
+      "sha256": "83e1cec9281ecdd0901cb46f96c842e9318264c0dd8b5a41d0a5ec7253fc9a6e",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 138759
+    },
+    "SharedWorkSpace/assets/combat-r02/miss029.jpg": {
+      "sha256": "f2b78d5eec9db428fd761b8e4a041145997b009a31a9a2aea111d2a803013f1c",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 121034
+    },
+    "SharedWorkSpace/assets/combat-r02/miss033.jpg": {
+      "sha256": "d020f6bdc2b8783d76699e8ad10d4c8cea5f0aee574236cf8f2df1056ca72c0e",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 104497
+    },
+    "SharedWorkSpace/assets/combat-r02/miss035.jpg": {
+      "sha256": "eca22c9821500dcdd3ebca977b5bb97e50a6ff7fb39d7d175e709c22ba7655b7",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 91894
+    },
+    "SharedWorkSpace/assets/combat-r02/miss037.jpg": {
+      "sha256": "a03b40b13cbf8a75d86304be30036b4b31c6817dfba6feed3e47e69410bd8e0d",
+      "purpose": "R02 逐帧对照原图",
+      "bytes": 83325
+    },
+    "SharedWorkSpace/assets/combat-r02/R01-R02.mp4": {
+      "sha256": "1da63663a4400064a8205d7a456414bcd58eac3109fd8a17a5effc9257e304b0",
+      "purpose": "同帧新旧对照，12.6 秒",
+      "bytes": 17976304
+    },
+    "docs/visuals/20261216_combat_motion_vfx/README.md": {
+      "sha256": "fa3de3f0f2e86bc80d8e279c97fcc08e694659731bab0555d37302f9a41a201a",
+      "purpose": "R02 火术审阅入口与 R01 历史说明",
+      "bytes": 9924
+    },
+    "Tools/Validation/Evidence/CombatMotionVFX1216/R02/README.md": {
+      "sha256": "441cf231d885dac37d55a2693a6b8a3765565589ba01ae5aef53c1f77db077e0",
+      "purpose": "参考来源、覆盖、限制和复现",
+      "bytes": 4256
+    }
+  },
+  "source": {
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs",
+      "sha256": "6dde5855627ca9d6582dbf95aba58dedcc89d11edfe6f729101fdbb34e137e20",
+      "purpose": "龙火共享分团网格、喷口近眼衰减、接触光和断流回收",
+      "R01": "2508c34d00aeea40eab763ec98edc9f8117ba48080b51c24a4f0554fc3c9c8eb"
+    },
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Art/VFX/Shaders/SealFlameFlow.shader",
+      "sha256": "328ef7a74237ca95597563dbbd8c5d3cafcd68e3c399c9a2da27549f6960887f",
+      "purpose": "按喷流与飞炎分支，增加世界上方向",
+      "R01": "c6d4bf4f540a450856fc1c49b4762e2c9c5ad862e41ed6e570f19fb5f0640db3"
+    },
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Art/VFX/Shaders/DragonRoll.hlsl",
+      "sha256": "a1cb84bc4b786fb593e682632e9e73e4a297365efaba7bb22a97193de72d8e20",
+      "purpose": "分批变速翻涌、接触折返、断流减速、沿轴视线衰减"
+    },
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Art/VFX/Shaders/DragonRoll.hlsl.meta",
+      "sha256": "d86dd7e03c1dc0a0b6fd4cc72018c50e6d635e040425317fb57abbfb67d702dc",
+      "purpose": "固定龙火着色器包含文件的 GUID"
+    },
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs",
+      "sha256": "5aefea4c17f3a1e84e8e7dde5b9abb5ac02942da15099634851a0b68068b7a52",
+      "purpose": "沿用 R01 已验接触与收尾逻辑",
+      "R01": "5aefea4c17f3a1e84e8e7dde5b9abb5ac02942da15099634851a0b68068b7a52",
+      "unchanged": true
+    },
+    "Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs",
+      "sha256": "cf4ff5ce38843e496c9d50ef1a5f085cbf51b0b90aed0cdd2564437783eba1c5",
+      "purpose": "沿用 R01 手势与碰撞 Play 回归",
+      "R01": "cf4ff5ce38843e496c9d50ef1a5f085cbf51b0b90aed0cdd2564437783eba1c5",
+      "unchanged": true
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs",
+      "sha256": "469103d2772d041257cc5539c6e2cb0aff02d16ba8c8bf9971f39d3b5e970df5",
+      "purpose": "同步弹体与外焰冷却、关闭和池重用",
+      "R01": "7654b7fa02b11bbba3e556dd0e99eb5c9d7d1ef3690ccc3ed27db64ccdb9f3c6"
+    },
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta",
+      "sha256": "b7c13bda8754483b288b3b9f6bb2c7d118192e0368dcc238410515a51cf9d2e6",
+      "purpose": "保留飞炎组件 GUID",
+      "R01": "b7c13bda8754483b288b3b9f6bb2c7d118192e0368dcc238410515a51cf9d2e6",
+      "unchanged": true
+    },
+    "Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs",
+      "sha256": "dceb6c22ee959aae09aface1256f4bae8b11650fcb2ab8b931627a3d55f0d87b",
+      "purpose": "使用原寿命计算内外层错峰收束",
+      "R01": "a00e302295d736d87a48b6d7158d3dd44d1e3324e25de5a9dd25e9fad7d47b13"
+    },
+    "Assets/Shaders/FeiyanCrown.shader": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Shaders/FeiyanCrown.shader",
+      "sha256": "99a0e3b8ec667e79f4cefdfff368f5dc569765c04f3bbf7577d57b063a1128e3",
+      "purpose": "飞炎余火分簇上升、卷边与冷却",
+      "R01": "55b4f832458c75ccfc69e06f868a7087bdf7fe79c3acc350d0c3a4c022234bef"
+    },
+    "Assets/Shaders/FeiyanCrown.shader.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Shaders/FeiyanCrown.shader.meta",
+      "sha256": "cf11488f1e150333e83884c5d6eff80b170339ba716b6b8985694e6d130119ee",
+      "purpose": "保留冠焰着色器 GUID",
+      "R01": "cf11488f1e150333e83884c5d6eff80b170339ba716b6b8985694e6d130119ee",
+      "unchanged": true
+    },
+    "Assets/Shaders/FlyingFlame.shader": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Shaders/FlyingFlame.shader",
+      "sha256": "b657ea24961a9686989d22070dbba22c89a40a424c7fd8d1e8f7e1f80739de7c",
+      "purpose": "仅在收束阶段增加内焰升力与侵蚀",
+      "R01": "57f97b4f1f9b0fa34d2f9104eed509826f54bf9a11537b2bab828ad76aa2fa6b"
+    },
+    "Assets/Resources/FeiyanCrown.mat": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Resources/FeiyanCrown.mat",
+      "sha256": "4356bad3f75c867823ec2928ca121ebe0292bfafba53adb9dfd929da84fa1ffd",
+      "purpose": "保留 R01 曲面冠焰材质引用",
+      "R01": "4356bad3f75c867823ec2928ca121ebe0292bfafba53adb9dfd929da84fa1ffd",
+      "unchanged": true
+    },
+    "Assets/Resources/FeiyanCrown.mat.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/Resources/FeiyanCrown.mat.meta",
+      "sha256": "3ea7a6b47116419349b31d67d4379c356e6ad5540c6619413866e61f4bc03272",
+      "purpose": "保留 R01 材质 GUID",
+      "R01": "3ea7a6b47116419349b31d67d4379c356e6ad5540c6619413866e61f4bc03272",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/JetProof1216.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/JetProof1216.cs",
+      "sha256": "608cdcd2b9cc2486dd1b79b1aa5291c4895704e4df1248ae0b3a088d460d4d6b",
+      "purpose": "单目及原侧面，校验近眼、反光、余焰",
+      "R01": "d210546fcbb0d3b53ecea7128b5c09d69b9f44f9804907f3cae85dcf5247f01e"
+    },
+    "Verification/Assets/scripts/logic/Editor/JetProof1216.cs.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/JetProof1216.cs.meta",
+      "sha256": "d0e0b3617edebf8f6e56d4552d16473d77ad62b0005f6abc1ff8a926fd5f31c4",
+      "purpose": "单目及原侧面，校验近眼、反光、余焰 元数据",
+      "R01": "d0e0b3617edebf8f6e56d4552d16473d77ad62b0005f6abc1ff8a926fd5f31c4",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/JetRun1216.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/JetRun1216.cs",
+      "sha256": "d156f6b45e00e55439e42a6caeafde709611bf032e7bb476445b82b34c9dee82",
+      "purpose": "隔离 Play 验收入口",
+      "R01": "d156f6b45e00e55439e42a6caeafde709611bf032e7bb476445b82b34c9dee82",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/JetRun1216.cs.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/JetRun1216.cs.meta",
+      "sha256": "502a4faaf0b9a3d8331112eb5a244559b4fb84d2e84eb6e4a9308e8395d7b12f",
+      "purpose": "隔离 Play 验收入口 元数据",
+      "R01": "502a4faaf0b9a3d8331112eb5a244559b4fb84d2e84eb6e4a9308e8395d7b12f",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/FeiyanProof1216.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/FeiyanProof1216.cs",
+      "sha256": "91ebc95dabb24b599c439543cfa3d43bc7731bcc37e9473bcf0f475a7171314b",
+      "purpose": "飞炎 21 点内外同钟、命中和取消检查",
+      "R01": "389b80bdcbee4fc3fbd5342741b9cbb36bf99756eac4d8f4741af1e6a4f4d809"
+    },
+    "Verification/Assets/scripts/logic/Editor/FeiyanProof1216.cs.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/FeiyanProof1216.cs.meta",
+      "sha256": "3c603c54531458eec136bdeb6a6f96df40d43c45e99bd838e77ed290c1296ef8",
+      "purpose": "飞炎 21 点内外同钟、命中和取消检查 元数据",
+      "R01": "3c603c54531458eec136bdeb6a6f96df40d43c45e99bd838e77ed290c1296ef8",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/VfxRun1216.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/VfxRun1216.cs",
+      "sha256": "34adb9d1801cfbf772c0f57703705498f6572058692687a167726b5dea9906d3",
+      "purpose": "隔离批处理入口",
+      "R01": "34adb9d1801cfbf772c0f57703705498f6572058692687a167726b5dea9906d3",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/VfxRun1216.cs.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/VfxRun1216.cs.meta",
+      "sha256": "1180ad4c3916110f9c3fc075a90f1f42d69fc2a1f13e2d7e0336e4ee71dc75b4",
+      "purpose": "隔离批处理入口 元数据",
+      "R01": "1180ad4c3916110f9c3fc075a90f1f42d69fc2a1f13e2d7e0336e4ee71dc75b4",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/PlayerVfxChecks.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/PlayerVfxChecks.cs",
+      "sha256": "0dac2366badd29bc46b9c242416d84149b978814cc6d6571f841f0bb8ba5b8de",
+      "purpose": "既有特效回归",
+      "R01": "0dac2366badd29bc46b9c242416d84149b978814cc6d6571f841f0bb8ba5b8de",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/PlayerVfxChecks.cs.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/PlayerVfxChecks.cs.meta",
+      "sha256": "c80fd51167a94908ff8525ec8755b5b39317d35c8630079de9aa885b31102162",
+      "purpose": "既有特效回归 元数据",
+      "R01": "c80fd51167a94908ff8525ec8755b5b39317d35c8630079de9aa885b31102162",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/EnemyMotionChecks.cs": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/EnemyMotionChecks.cs",
+      "sha256": "4985a841d0a2e8306cbc3264b1430f363bde22d349a86ddeb92965005a9eb0eb",
+      "purpose": "既有动作回归",
+      "R01": "4985a841d0a2e8306cbc3264b1430f363bde22d349a86ddeb92965005a9eb0eb",
+      "unchanged": true
+    },
+    "Verification/Assets/scripts/logic/Editor/EnemyMotionChecks.cs.meta": {
+      "path": "Library/PicoRelease1213/Snapshot/Assets/scripts/logic/Editor/EnemyMotionChecks.cs.meta",
+      "sha256": "dbcb49a163477cb1d268c3ec3d59770a6dae1eb74fd4d0cf695c4a8bd3ca00fb",
+      "purpose": "既有动作回归 元数据",
+      "R01": "dbcb49a163477cb1d268c3ec3d59770a6dae1eb74fd4d0cf695c4a8bd3ca00fb",
+      "unchanged": true
+    },
+    "Verification/Library/Taiyi1216/R2/run.ps1": {
+      "path": "Library/Taiyi1216/R2/run.ps1",
+      "sha256": "c7418df4a414c62d7011c3cf1a2c9ac199aa6e5ebe18bd27947182de75a8d901",
+      "purpose": "禁 XR 隔离执行"
+    },
+    "Verification/Library/Taiyi1216/R2/samplegrid.py": {
+      "path": "Library/Taiyi1216/R2/samplegrid.py",
+      "sha256": "00754d0a0983cbb989f427c65a56d86aa9096604b2d7ca86c9556d54431cfbe3",
+      "purpose": "Unity 原帧取样对照"
+    },
+    "Verification/Library/Taiyi1216/R2/metrics.py": {
+      "path": "Library/Taiyi1216/R2/metrics.py",
+      "sha256": "89cfc64eb85f58ddcabddc041180bc3b93d47a6de41212aa7ca928b5570e1903",
+      "purpose": "火色像素分布测量"
+    },
+    "Verification/Library/Taiyi1216/R2/movies.py": {
+      "path": "Library/Taiyi1216/R2/movies.py",
+      "sha256": "5f113507e3fb1041c8bae0ee544cb8eb65fcb5dc8cafcad75cce310271b566f2",
+      "purpose": "原速及慢速对比片编码解码"
+    },
+    "Verification/Library/Taiyi1216/R2/release.mjs": {
+      "path": "Library/Taiyi1216/R2/release.mjs",
+      "sha256": "fe80613b97efc8abdde029bcbb30baa2f686905d286a1b59b51738e1a4a25ab7",
+      "purpose": "发布回执生成，仅留档"
+    },
+    "Verification/Library/Taiyi1216/R2/test-ui.mjs": {
+      "path": "Library/Taiyi1216/R2/test-ui.mjs",
+      "sha256": "7d346a5f6b61c16e2d7784fccbd348ccbe502fcd6b28849250037f1e36306c87",
+      "purpose": "在线回读和版本切换"
+    },
+    "Verification/Library/Taiyi1216/R2/check-notes.mjs": {
+      "path": "Library/Taiyi1216/R2/check-notes.mjs",
+      "sha256": "9bd7d833729ee8bb3edc546100063edbe5657975513eb4c8d2df8e5ee682bc00",
+      "purpose": "临时库按帧批注"
+    }
+  },
+  "picoBaseline": {
+    "Assets/scripts/logic/Skills/Effects/SealFlameFlow.cs": "30684e9dbb89947434c52458c9a4cc783740981031c2e8d164ec4a0899aa82ed",
+    "Assets/Art/VFX/Shaders/SealFlameFlow.shader": "09b2f057f23bbc47a67c0ab0227b3450e403e6be2b6ccc58fea5335825358b1f",
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl": null,
+    "Assets/Art/VFX/Shaders/DragonRoll.hlsl.meta": null,
+    "Assets/scripts/logic/Skills/Effects/SkillController.Breath.cs": "0791f189945de72a40a8bc61714ad2e97c35b25599013870ef48d10c180338d6",
+    "Assets/scripts/logic/Editor/Skills/Checks/BreathSkillChecks.cs": "0d77d650ae2a8de303b6624d5826c710c5ae23f6c2dd4e2a4eb94ca0a2830f1b",
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs": null,
+    "Assets/scripts/logic/Skills/Effects/FeiyanCrown.cs.meta": null,
+    "Assets/scripts/logic/Skills/Effects/FlyingFlameVisual.cs": "39853172f6da743a16034ddcdd06f245130e135742fbe0cedea17dc7caab5282",
+    "Assets/Shaders/FeiyanCrown.shader": null,
+    "Assets/Shaders/FeiyanCrown.shader.meta": null,
+    "Assets/Shaders/FlyingFlame.shader": "57f97b4f1f9b0fa34d2f9104eed509826f54bf9a11537b2bab828ad76aa2fa6b",
+    "Assets/Resources/FeiyanCrown.mat": null,
+    "Assets/Resources/FeiyanCrown.mat.meta": null
+  },
+  "basedOn": "996713e5a9c4837dab04829ab6eb516423df8819bc9edf81545a31309cb7f99d",
+  "created": "2026-12-16T10:54:13+08:00"
+}

@@ -388,11 +388,27 @@ namespace NarutoVR.SealCombat.UI
 
         void OnActiveSceneChanged(Scene _, Scene __) => CloseAllForSceneChange();
 
+        // 设置、存档和确认框覆盖主菜单时，主菜单仍在栈内。游戏内同名面板沿用原声。
+        internal bool UsesMainMenuCues => IsOpen<MainMenuPanel>();
+        int _lastMenuClickFrame = -1;
+
         public void PlayCue(bool accepted)
         {
             if (!Application.isPlaying) return;
             EnsureAudio();
             if (!_cueAudio) return;
+            if (UsesMainMenuCues)
+            {
+                // 激活按钮和它的回调可能在同一帧请求反馈。复用一条声道，快点时不堆叠尾音。
+                if (_lastMenuClickFrame == Time.frameCount) return;
+                var click = _audioBank && _audioBank.confirmClip ? _audioBank.confirmClip : _acceptedClip;
+                if (!click) return;
+                _lastMenuClickFrame = Time.frameCount;
+                _cueAudio.volume = 0.22f * GameSettingsService.SfxGain;
+                _cueAudio.clip = click;
+                _cueAudio.Play();
+                return;
+            }
             var clip = accepted
                 ? (_audioBank && _audioBank.confirmClip ? _audioBank.confirmClip : _acceptedClip)
                 : (_audioBank && _audioBank.backClip ? _audioBank.backClip : _rejectedClip);
@@ -403,7 +419,7 @@ namespace NarutoVR.SealCombat.UI
 
         public void PlayOpenCue()
         {
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || UsesMainMenuCues) return;
             EnsureAudio();
             if (!_cueAudio) return;
             var clip = _audioBank && _audioBank.openClip ? _audioBank.openClip : _acceptedClip;
@@ -414,7 +430,7 @@ namespace NarutoVR.SealCombat.UI
 
         public void PlayHoverCue()
         {
-            if (!Application.isPlaying) return;
+            if (!Application.isPlaying || UsesMainMenuCues) return;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < _nextHoverCueAt) return;
             _nextHoverCueAt = now + 0.09;

@@ -50,5 +50,15 @@ namespace NarutoVR.SealCombat.Enemies
             if (!Broken || Dead) return;
             Broken = false; Poise = MaxPoise * recoveryFraction; recoveryRemaining = recoveryDelay;
         }
+        /// <summary>机制压制专用：将当前生命值钳制至上限（不会回血），用于考场大衡压制至 30%。</summary>
+        public float ClampHealthTo(float maxAllowedHealth)
+        {
+            if (Dead || !float.IsFinite(maxAllowedHealth)) return 0f;
+            float clamped = Mathf.Clamp(maxAllowedHealth, 0f, MaxHealth);
+            if (clamped >= Health) return 0f;
+            float delta = Health - clamped;
+            Health = clamped;
+            return delta;
+        }
     }
 }

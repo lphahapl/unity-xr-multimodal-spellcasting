@@ -71,6 +71,18 @@ namespace NarutoVR.SealCombat.Editor
                     Quaternion.Euler(75f, 0f, 0f));
                 Check(!socket.IsWithinInsertionZone(item), "倾角过大 (75°) 不得误吸");
 
+                // I01: handheld scale override & held owner checks
+                item.heldScaleOverride = 0.72f;
+                var ownerTransform = root.transform;
+                Check(item.Take(), "I01 主榫应可被 Take 抓取");
+                item.SetHeldOwner(ownerTransform);
+                Check(item.IsHeld && item.HeldOwner == ownerTransform && Mathf.Abs(item.transform.localScale.x - 0.72f) < 0.01f,
+                    $"I01 手持应缩放至 0.72 倍并记录 HeldOwner (scale={item.transform.localScale.x:F2})");
+                item.Drop();
+                item.SetStowedSize();
+                Check(!item.IsHeld && item.HeldOwner == null && Mathf.Abs(item.transform.localScale.x - 1.0f) < 0.01f,
+                    "I01 放手/归座后应恢复 1.0 倍尺寸并清除 HeldOwner");
+
                 Debug.Log($"WorkshopTenonChecks PASS ({checks} assertions)");
             }
             finally

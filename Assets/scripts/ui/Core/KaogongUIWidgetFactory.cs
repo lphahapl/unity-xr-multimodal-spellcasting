@@ -138,6 +138,12 @@ namespace NarutoVR.SealCombat.UI
             if (rect)
                 rect.localScale = Vector3.one * (activeHover ? 1.028f : 1f);
 
+            if (track)
+            {
+                bool showTrack = activeHover && progress > 0.01f;
+                if (track.gameObject.activeSelf != showTrack)
+                    track.gameObject.SetActive(showTrack);
+            }
             if (progressFill)
             {
                 bool showProgress = activeHover && progress > 0.01f;
@@ -261,7 +267,7 @@ namespace NarutoVR.SealCombat.UI
             return rect;
         }
 
-        public static Image AddPlate(RectTransform parent, float width, float height, bool jadeStyle = false, float ppuMultiplier = 1.25f)
+        public static Image AddPlate(RectTransform parent, float width, float height, bool jadeStyle = false, float ppuMultiplier = 1.65f)
         {
             var shadow = AddSolid("背影衬底", parent, width * 0.5f + 4f, height * 0.5f + 6f, width - 16f, height - 16f,
                 new Color(KaogongTheme.LacquerDark.r, KaogongTheme.LacquerDark.g, KaogongTheme.LacquerDark.b, 0.52f));
@@ -269,7 +275,16 @@ namespace NarutoVR.SealCombat.UI
 
             var sprite = KaogongUISprites.Get(jadeStyle ? "Frame_Jade_Plaque" : "Frame_Bronze_Main");
             if (sprite)
-                return AddSliced("主框", parent, width * 0.5f, height * 0.5f, width, height, sprite, ppuMultiplier, Color.white);
+            {
+                var mainImg = AddSliced("主框", parent, width * 0.5f, height * 0.5f, width, height, sprite, ppuMultiplier, Color.white);
+                if (!jadeStyle)
+                {
+                    var rimColor = new Color(KaogongTheme.BronzeAged.r, KaogongTheme.BronzeAged.g, KaogongTheme.BronzeAged.b, 0.32f);
+                    AddSolid("内框顶饰", parent, width * 0.5f, 22f, Mathf.Max(40f, width - 84f), 2f, rimColor);
+                    AddSolid("内框底饰", parent, width * 0.5f, height - 22f, Mathf.Max(40f, width - 84f), 2f, rimColor);
+                }
+                return mainImg;
+            }
 
             AddSolid("外青铜边", parent, width * 0.5f, height * 0.5f, width, height, KaogongTheme.BronzeAged);
             return AddSolid("内玄漆板", parent, width * 0.5f, height * 0.5f, width - 6f, height - 6f, KaogongTheme.LacquerDark);
@@ -279,9 +294,13 @@ namespace NarutoVR.SealCombat.UI
         {
             var card = NewRect(name, parent, x, y, width, height);
             AddSolid("青铜细框", card, width * 0.5f, height * 0.5f, width, height,
-                new Color(KaogongTheme.BronzeAged.r, KaogongTheme.BronzeAged.g, KaogongTheme.BronzeAged.b, 0.36f));
+                new Color(KaogongTheme.BronzeAged.r, KaogongTheme.BronzeAged.g, KaogongTheme.BronzeAged.b, 0.52f));
             AddSolid("玄漆底面", card, width * 0.5f, height * 0.5f, width - 4f, height - 4f,
-                new Color(KaogongTheme.LacquerDark.r, KaogongTheme.LacquerDark.g, KaogongTheme.LacquerDark.b, 0.62f));
+                new Color(0.068f, 0.092f, 0.088f, 0.88f));
+            AddSolid("金镶顶线", card, width * 0.5f, 3f, Mathf.Max(20f, width - 36f), 2f,
+                new Color(KaogongTheme.GoldInlay.r, KaogongTheme.GoldInlay.g, KaogongTheme.GoldInlay.b, 0.55f));
+            AddSolid("金镶底线", card, width * 0.5f, height - 3f, Mathf.Max(20f, width - 36f), 2f,
+                new Color(KaogongTheme.BronzeAged.r, KaogongTheme.BronzeAged.g, KaogongTheme.BronzeAged.b, 0.42f));
             return card;
         }
 
@@ -322,7 +341,7 @@ namespace NarutoVR.SealCombat.UI
             return img;
         }
 
-        public static void AddDivider(string name, RectTransform parent, float x, float y, float width, float height = 18f)
+        public static void AddDivider(string name, RectTransform parent, float x, float y, float width, float height = 34f)
         {
             var divider = KaogongUISprites.Get("Divider_Gold");
             if (divider)
@@ -363,7 +382,8 @@ namespace NarutoVR.SealCombat.UI
             text.raycastTarget = false;
             text.supportRichText = false;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
+            // NotoSansCJKsc 行高约为 fontSize 的 1.45 倍；使用 Overflow 避免边界盒微差导致整行汉字被静音裁掉
+            text.verticalOverflow = VerticalWrapMode.Overflow;
             return text;
         }
 
@@ -414,19 +434,24 @@ namespace NarutoVR.SealCombat.UI
             }
 
             bool hasCaption = !string.IsNullOrEmpty(caption);
-            float labelY = hasCaption ? height * 0.36f : height * 0.48f;
-            float labelH = hasCaption ? height * 0.44f : height - 18f;
+            float labelY = hasCaption ? height * 0.34f : height * 0.49f;
+            float labelH = hasCaption ? Mathf.Max(height * 0.48f, fontSize * 1.6f) : Mathf.Max(height - 16f, fontSize * 1.6f);
+            float innerTextW = Mathf.Max(40f, width - 52f);
+            float trackW = Mathf.Max(40f, width - 56f);
             var labelColor = style == KaogongButtonStyle.Danger ? KaogongTheme.Cinnabar : KaogongTheme.JadeWarm;
-            var labelText = AddText("主文", rect, width * 0.5f, labelY, width - 26f, labelH, label, fontSize, TextAnchor.MiddleCenter, labelColor);
+            var labelText = AddText("主文", rect, width * 0.5f, labelY, innerTextW, labelH, label, fontSize, TextAnchor.MiddleCenter, labelColor);
 
             Text captionText = null;
             if (hasCaption)
             {
-                captionText = AddText("副文", rect, width * 0.5f, height * 0.72f, width - 26f, height * 0.30f, caption,
-                    Mathf.Max(18, fontSize - 8), TextAnchor.MiddleCenter, KaogongTheme.SilkMuted);
+                int capSize = Mathf.Max(18, fontSize - 8);
+                float capH = Mathf.Max(height * 0.34f, capSize * 1.5f);
+                captionText = AddText("副文", rect, width * 0.5f, height * 0.72f, innerTextW, capH, caption,
+                    capSize, TextAnchor.MiddleCenter, KaogongTheme.SilkMuted);
             }
 
-            var track = AddSliced("悬停底轨", rect, width * 0.5f, height - 10f, width - 28f, 7f, gaugeTrack, 2.2f, new Color(1f, 1f, 1f, 0.45f));
+            var track = AddSliced("悬停底轨", rect, width * 0.5f, height - 13f, trackW, 6f, gaugeTrack, 2.2f, new Color(1f, 1f, 1f, 0.45f));
+            track.gameObject.SetActive(false);
             var fillRect = NewRect("悬停进度", track.rectTransform, 0f, 0f, 0f, 0f);
             fillRect.anchorMin = new Vector2(0.02f, 0.18f);
             fillRect.anchorMax = new Vector2(0.02f, 0.82f);
