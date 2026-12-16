@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考工律度 · 战斗概念审批</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#eae6da;--brass:#e8bc75;--fog:#a3b7b6;--ink:#0c1316;--line:#2c393d}
+body{margin:0;background:var(--ink);color:var(--paper);font:15px/1.65 "Microsoft YaHei UI",sans-serif}
+main,header{width:min(1740px,95vw);margin:auto}
+header,.between,.actions{display:flex;align-items:center;gap:12px;justify-content:space-between}
+header{padding:17px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--fog)}
+header strong{font-family:STSong,SimSun,serif;font-size:21px;letter-spacing:3px;color:var(--brass)}
+a{color:var(--brass);text-decoration:none}a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:225px minmax(0,1fr) 272px;gap:clamp(16px,2vw,38px);padding:22px 0 40px}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(21px,1.9vw,31px);font-weight:600;letter-spacing:1px}h2{font-weight:600;font-size:17px}
+small,.meta,.sub,nav b,time{color:var(--fog);font-size:13px}
+nav{max-height:calc(100vh - 112px);overflow:auto;padding-right:6px;scrollbar-width:thin}
+nav b{display:block;font-weight:500;letter-spacing:2px;margin:20px 0 7px}nav b:first-child{margin-top:0}
+button,textarea{font:inherit;color:inherit;border:1px solid #405153;border-radius:5px;background:#162225}
+button{cursor:pointer;padding:7px 11px}button:disabled{cursor:auto;opacity:.45}
+button:hover,button:focus-visible{border-color:var(--brass)}
+nav button{display:flex;width:100%;padding:7px 9px;align-items:center;text-align:left;gap:9px;font-size:14px;border:1px solid transparent;background:transparent}
+nav button[aria-current=true]{background:#25302f;color:var(--brass);border-color:#655537}
+nav span,.meta{font:13px/1.55 Consolas,monospace;color:#c2aa80}
+nav i{font-style:normal;font-size:12px;margin-left:auto;color:var(--fog)}
+nav i[data-state=通过]{color:#8bdbbf}nav i[data-state=退修]{color:#f59879}
+figure{margin:14px 0}
+#frame{display:flex;align-items:center;justify-content:center;max-height:68vh;background:#070b0d;overflow:hidden;border-radius:5px}
+#frame svg{display:block;width:100%;max-height:68vh}
+#zoom{display:block;cursor:zoom-in}
+figcaption{font-size:13px;color:var(--fog);padding:10px 0;border-bottom:1px solid var(--line)}
+#look{font-size:16px}#limit{color:var(--fog);margin-top:9px}
+#related:not(:empty){display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0;font-size:14px}
+aside{border-left:1px solid var(--line);padding-left:21px}
+aside p{margin:10px 0}
+#status{color:var(--brass)}textarea{resize:vertical;padding:10px;width:100%;height:122px;margin:6px 0}
+.actions{gap:6px}.actions button{flex:1;font-size:14px;padding:9px 0}
+#approve{color:#aee0cd;background:#193b35;border-color:#37695c}
+#revise{color:#fcbd99}#msg{min-height:26px;color:var(--brass);font-size:13px}
+article{margin:10px 0;padding:11px 0;border-top:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+#next{font-size:13px;padding:4px 10px}
+@media(max-width:1100px){main{grid-template-columns:207px minmax(0,1fr)}aside{grid-column:2;padding:0;border:none}nav{grid-row:1/3}}
+@media(max-width:770px){main{display:block;width:93vw;padding-top:10px}nav{display:flex;overflow:auto;gap:6px;margin-bottom:16px}nav b{display:none}nav button{white-space:nowrap;border-color:var(--line)}aside{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}header{font-size:12px;flex-wrap:wrap}header strong{font-size:17px}#look{font-size:15px}}
+</style></head>
+<body>
+<header><div><strong>考工律度</strong>　美术审稿　 /　战斗表现</div><div id="progress">读取批注中</div><a href="/">工作台首页 ↗</a></header>
+<main>
+<nav aria-label="分项审批" id="nav"></nav>
+<section>
+<div class="between"><span id="index" class="meta"></span><button id="next">下一项 →</button></div>
+<h1 id="title"></h1>
+<figure><a id="zoom" target="_blank" rel="noopener"><div id="frame"></div></a><figcaption class="between"><span id="cap"></span><a id="full" target="_blank" rel="noopener">看整张原图 ↗</a></figcaption></figure>
+<p id="look"></p><p id="limit"></p>
+</section>
+<aside>
+<div class="between"><h2>本项审批</h2><span id="status"></span></div>
+<p class="sub">按图版和项目单独确认。通过仅授权制作本项，成品另审。</p>
+<p><a id="workshop" hidden target="_blank" rel="noopener">到特效工坊看各版本 ↗</a></p>
+<label for="note" id="label"></label>
+<textarea id="note" maxlength="3000" placeholder="想保留什么，哪里要调？"></textarea>
+<div class="actions"><button id="comment">只批注</button><button id="revise">退修</button><button id="approve">通过</button></div>
+<p role="status" id="msg"></p><h2>本项记录</h2><div id="history"></div>
+</aside></main>
+<script type="module" src="./review.js?v=motion-r1"></script>
+</body></html>

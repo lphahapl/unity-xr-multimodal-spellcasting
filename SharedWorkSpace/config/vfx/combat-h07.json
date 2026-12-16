@@ -1,0 +1,27 @@
+{
+  "id": "combat-h07",
+  "name": "H07 · 护盾到期",
+  "category": "ward",
+  "item": "H07",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "c01",
+      "label": "C01 · 护盾到期",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-12",
+          "file": "combat-1216/concept-12.png",
+          "created": 1797361017527,
+          "caption": "自然消退 → 视野清空"
+        }
+      ],
+      "notes": [],
+      "part": "bottom",
+      "look": "蓝色细边从两端慢慢收回，零星微光熄灭。到期时没有碎片或撞击。",
+      "limit": "和击破分开审批。",
+      "conceptOnly": true
+    }
+  ]
+}

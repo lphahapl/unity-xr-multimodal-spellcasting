@@ -1,0 +1,77 @@
+PICO | Unity 6000.3.10f1 | Editor Play | GuardQA1216.Run | 2026-12-16T18:56:07+08:00
+Test log SHA-256 6166b45a3df4dc885edc1ea00c515abf3250eef1eeafa615f3fa3852c287996d
+ShieldQA legacy label H = same path, K3 PCM. Editor playback only. XR runtime unavailable.
+[TaiyiBossChecks] V4 sampled=1238 height=5.169m leftSlam=0.010m damageLeftPan=0.010m rightSweep=3.446m rightShoot=2.657m beam=48.5° tilt=11.5° chainGap=0.032m floor=-0.002..+0.005m muzzleError=0.0000m
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+[GuardQA] PASS V3 real scene profile wired
+[XR] [40896] [18:55:34.518][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_FAILURE
+[XR] [40896] [18:55:34.522][Info   ] [FAILURE] xrCreateInstance: XR_ERROR_RUNTIME_FAILURE (1x)
+[GuardQA] PASS Left only 40 samples
+[衡印弹反通过] H WAV 0.88s PCM mono
+[衡印弹反通过] H bound to live buff.zi
+[衡印弹反通过] H activation only
+[衡印弹反通过] 旧 shield.left 和旧护体咒都保持不可施放，且不耗度力
+[衡印弹反通过] disabled paths silent
+[衡印弹反通过] 衡印开盾并扣 15 度力
+[衡印弹反通过] first commit exactly one H
+[衡印弹反通过] local one-shot no loop
+[衡印弹反通过] cooldown silent 0
+[衡印弹反通过] cooldown silent 1
+[衡印弹反通过] cooldown silent 2
+[衡印弹反通过] cooldown silent 3
+[衡印弹反通过] cooldown silent 4
+[衡印弹反通过] cooldown silent 5
+[衡印弹反通过] cooldown silent 6
+[衡印弹反通过] cooldown silent 7
+[衡印弹反通过] cooldown silent 8
+[衡印弹反通过] cooldown silent 9
+[衡印弹反通过] 两枚交叉来弹在 0.300 秒边界弹反，各自保持 6 / 9 m/s
+[衡印弹反通过] 后发火核先返回，只扣射手 B 80 血
+[衡印弹反通过] 射手 A 单次反伤 80 并进入受击行动锁
+[衡印弹反通过] 掷火残机正式 Animator 进入配置的后仰受击动作
+[衡印弹反通过] 2.99 秒仍硬直
+[衡印弹反通过] 3 秒后可恢复行动
+[衡印弹反通过] two parries no extra H
+[衡印弹反通过] 0.301 秒的地面火核只扣原始攻击伤害对应的盾量
+[衡印弹反通过] shield damage no extra H
+[衡印弹反通过] 衡印在冷却完成后可以重新开盾
+[衡印弹反通过] accepted refresh one H
+[衡印弹反通过] 原主移开后直线火核脱靶
+[衡印弹反通过] 回程遮挡使火核在墙面终止
+[衡印弹反通过] 原主复用后火核作废，其他射手及新生命均未受伤
+[衡印弹反通过] 原主退场后不转给另一名射手
+[衡印弹反通过] 衡印沿用普通挡伤
+[衡印弹反通过] 撤盾后原火核正常扣玩家生命
+[衡印弹反通过] late hit and cancel silent
+[ShieldQA] END PASS
+[GuardQA] PASS windup silent
+[GuardQA] PASS deferred until animated release
+[GuardQA] PASS one release + one flight, 3D actual playing
+[GuardQA] PASS SFX gain 60 percent
+[GuardQA] PASS emission position
+[GuardQA] PASS wave advanced 3m, release remains at origin
+[GuardQA] PASS local slow motion
+[GuardQA] PASS local pause
+[GuardQA] PASS local resume
+[GuardQA] PASS shield stops release, same wind, zero damage
+[GuardQA] PASS block at fixed contact with live gain
+[GuardQA] PASS repeat block rejected
+[GuardQA] PASS reset cancels both tails
+[GuardQA] PASS hit stops both
+[GuardQA] PASS flight still live at 27m (simulation)
+[GuardQA] PASS range expiry
+[GuardQA] PASS obstacle stop
+[GuardQA] PASS mechanism orb never plays sweep
+[GuardQA] PASS component disable
+[GuardQA] PASS muted gameplay
+[GuardQA] PASS second attack audible
+[GuardQA] PASS encounter reset cancels active wave
+[GuardQA] PASS one release expired while wind playing
+[GuardQA] PASS wind playing at 25m, audio clock 4.117333
+[GuardQA] PASS unbroken PCM cursor 197632
+[GuardQA] PASS crossfade audible at 0.021333333333331 gain 0.9698431 from 1
+[GuardQA] PASS wind faded, remaining block plays
+[GuardQA] PASS full release without orphan
+[GuardQA] PASS no orphan sources
+[GuardQA] END PASS
+Cleanup mono

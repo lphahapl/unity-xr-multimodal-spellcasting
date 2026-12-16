@@ -12,7 +12,7 @@ import {
 import { constants } from 'node:fs';
 import path from 'node:path';
 
-export const kinds = ['rig', 'plans', 'scenes'];
+export const kinds = ['rig', 'vfx', 'plans', 'scenes'];
 export const isId = (value) =>
   typeof value === 'string' &&
   /^[a-z0-9][a-z0-9_-]{0,95}$/i.test(value) &&
@@ -32,7 +32,7 @@ export const allowedAsset = (n) =>
   !/[<>:"/\\|?*\x00-\x1f]/.test(n) &&
   !/[. ]$/.test(n) &&
   !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(n) &&
-  /\.(fbx|glb|gltf|bin|png|jpe?g|webp)$/i.test(n);
+  /\.(fbx|glb|gltf|bin|png|jpe?g|webp|mp4|webm)$/i.test(n);
 export function assetPath(v) {
   const parts = typeof v === 'string' ? v.split('/') : [];
   return parts.length === 2 && isId(parts[0]) && allowedAsset(parts[1]);
@@ -69,6 +69,26 @@ function modelFiles(v) {
       '材质引用不完整',
     );
 }
+export const vfxPresets = ['custom-mesh'];
+const hexColor = /^#[0-9a-f]{6}$/i;
+function effectEntry(ef) {
+  check(name(ef.label) && vfxPresets.includes(ef.preset), '特效需要有效名称和自定义 3D 网格类型');
+  if (ef.variant !== undefined) check(str(ef.variant, 64), '特效版本标识无效');
+  if (ef.attachMode !== undefined)
+    check(['standalone', 'selected', 'bone', 'root'].includes(ef.attachMode), '特效挂点模式无效');
+  if (ef.boneName !== undefined) check(str(ef.boneName, 240), '特效挂点骨名无效');
+  if (ef.offset !== undefined) check(triple(ef.offset), '特效偏移需要三维坐标');
+  if (ef.scale !== undefined) check(number(ef.scale) && ef.scale >= 0.05 && ef.scale <= 20, '特效缩放须在 0.05 到 20 之间');
+  if (ef.intensity !== undefined) check(number(ef.intensity) && ef.intensity >= 0 && ef.intensity <= 10, '特效强度须在 0 到 10 之间');
+  if (ef.speed !== undefined) check(number(ef.speed) && ef.speed >= 0.05 && ef.speed <= 10, '特效倍速须在 0.05 到 10 之间');
+  if (ef.color !== undefined && ef.color !== '') check(typeof ef.color === 'string' && hexColor.test(ef.color), '特效颜色需为六位十六进制值');
+  if (ef.loop !== undefined) check(typeof ef.loop === 'boolean', '特效循环标记无效');
+  if (ef.syncAnim !== undefined) check(typeof ef.syncAnim === 'boolean', '特效动画同步标记无效');
+  if (ef.clipId !== undefined) check(str(ef.clipId, 240), '特效关联动画片段无效');
+  if (ef.triggerAt !== undefined) check(number(ef.triggerAt) && ef.triggerAt >= 0 && ef.triggerAt <= 3600, '特效触发时间无效');
+  if (ef.enabled !== undefined) check(typeof ef.enabled === 'boolean', '特效启用标记无效');
+  if (ef.preset === 'custom-mesh') modelFiles(ef);
+}
 export function validate(kind, id, doc) {
   check(isId(id) && object(doc) && doc.id === id && name(doc.name), '文件名、id 或名称无效');
   if (kind === 'rig') {
@@ -100,10 +120,55 @@ export function validate(kind, id, doc) {
           '动画需要片段清单',
         );
       }
+      distinct(v.effects ?? [], '特效条目');
+      for (const ef of v.effects ?? []) effectEntry(ef);
       check(number(v.created), '版本 created 使用毫秒时间戳');
       distinct(v.notes, '批注');
       check(
         v.notes.every((n) => str(n.text, 8000) && n.text.trim() && number(n.created)),
+        '批注需要正文和毫秒时间戳',
+      );
+    }
+  } else if (kind === 'vfx') {
+    if (doc.category !== undefined) check(name(doc.category), '特效分类无效');
+    distinct(doc.versions ?? [], '特效版本');
+    check(
+      new Set((doc.versions ?? []).map((v) => v.label)).size === (doc.versions ?? []).length,
+      '特效版本名称重复',
+    );
+    for (const v of doc.versions ?? []) {
+      check(name(v.label), '特效版本需要名称');
+      if (v.desc !== undefined) check(str(v.desc, 2000), '版本说明过长');
+      if (v.created !== undefined) check(number(v.created), '版本 created 需为毫秒时间戳');
+      if (v.finalized !== undefined) check(typeof v.finalized === 'boolean', '定稿标记无效');
+      if (v.media !== undefined && v.media !== null) {
+        check(object(v.media) && ['video', 'model'].includes(v.media.kind), '特效预览媒体类型无效');
+        if (v.media.kind === 'video') {
+          check(
+            assetPath(v.media.file) && /\.(mp4|webm)$/i.test(v.media.file),
+            '特效视频需要有效 mp4 或 webm 附件路径',
+          );
+        } else {
+          modelFiles(v.media);
+        }
+      }
+      distinct(v.images ?? [], '定稿图片');
+      for (const img of v.images ?? []) {
+        check(
+          assetPath(img.file) && /\.(png|jpe?g|webp)$/i.test(img.file) && number(img.created),
+          '定稿图片需要有效附件路径与时间戳',
+        );
+        if (img.caption !== undefined) check(str(img.caption, 400), '图片说明过长');
+      }
+      distinct(v.notes ?? [], '批注');
+      check(
+        (v.notes ?? []).every(
+          (n) =>
+            str(n.text, 8000) &&
+            n.text.trim() &&
+            number(n.created) &&
+            (n.decision === undefined || ['批注', '退修', '通过'].includes(n.decision)),
+        ),
         '批注需要正文和毫秒时间戳',
       );
     }

@@ -1,0 +1,255 @@
+using NarutoVR.SealCombat.Rpg;
+using NarutoVR.Editor;
+using NarutoVR.SealCombat;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System;
+using System.Linq;
+using NarutoVR.SealCombat.Enemies;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.SealCombat.Events;
+using NarutoVR.SealCombat.TimeScale;
+using NarutoVR.SealCombat.UI;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public class HitQA1216
+{
+    const string K="TestHitL1216";
+    class Target:CombatDamageReceiver
+    {
+        public bool parry;
+        public int block,hits;
+        public override bool CanReceiveDamage=>true;
+        public override Vector3 HitPosition=>transform.position+1.4f*Vector3.up;
+        public override bool HasFireCoreParry=>parry;
+        public override void PresentFireCoreParry()=>block++;
+        public override bool TryReceiveDamage(EnemyAttackHit hit){hits++;return true;}
+    }
+    static void Check(bool ok,string msg){if(!ok)throw new Exception("FAIL "+msg);Debug.Log("[HitQA] PASS "+msg);}
+    static HitQA1216(){EditorApplication.playModeStateChanged+=s=>{
+        if(!SessionState.GetBool(K,false))return;
+        if(s==PlayModeStateChange.EnteredPlayMode)EditorApplication.update+=Tick;
+        if(s==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(K,false);EditorApplication.Exit(SessionState.GetInt(K+"code",1));}
+    };}
+    public static void Run(){
+        try{
+        Debug.Log(TaiyiBossChecks.ExecuteAll());
+        var v3=EditorSceneManager.OpenScene("Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity");
+        var live=v3.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<TaiyiBossController>(true)).Single();
+        Check(live.profile==AssetDatabase.LoadAssetAtPath<TaiyiBossProfile>(TaiyiBossSetupBuilder.ProfileAssetPath) && live.profile.sweepFlightClip && live.profile.sweepReleaseClip && live.profile.sweepBlockClip==AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/TaiyiSweepBlock.wav"),"V3 real scene profile wired");
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        new GameObject("Listener").AddComponent<AudioListener>();
+        EditorSceneManager.SaveScene(scene,"Assets/Scene/SweepCheck"+Guid.NewGuid().ToString("N")+".unity");
+        SessionState.SetBool(K,true);SessionState.SetInt(K+"code",1);EditorApplication.EnterPlaymode();
+        }catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
+    }
+    static AudioSource[] Sources()=>Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Where(s=>s.clip && s.clip.name.StartsWith("TaiyiSweep")).ToArray();
+    static void Tick(){
+        EditorApplication.update-=Tick;
+        try{
+            BreathSkillChecks.VerifyLeftShield();Check(true,"Left only 40 samples");
+            ShieldAudioParry1216.Run();
+            Debug.Log(PlayerObjChecks.Run());
+            var boss=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(TaiyiBossSetupBuilder.BossPrefabPath),Vector3.zero,Quaternion.identity).GetComponent<TaiyiBossController>();
+            var player=new GameObject("Mock").AddComponent<Target>();
+            var profile=boss.profile;
+            var gain=GameSettingsService.Current.sfxVolume;
+            GameSettingsService.Current.sfxVolume=.6f;
+            var p=player.transform;
+            p.position=Vector3.forward*12f;
+            boss.StartEncounter(p);
+            for(int i=0;i<200&&boss.Phase!=TaiyiBossPhase.NormalSweep;i++)boss.TickBoss(.05f);
+            player.hits=0;
+            Check(boss.Phase==TaiyiBossPhase.NormalSweep && Sources().Length==0,"windup silent");
+            boss.TickBoss(profile.sweepWindupSeconds+.02f,true);
+            Check(Sources().Length==0,"deferred until animated release");
+            boss.FlushAnimatedRelease();
+            boss.FlushAnimatedRelease();
+            var wave=Object.FindObjectsByType<TaiyiBossProjectile>(FindObjectsSortMode.None).Single(z=>!z.IsFinished&&z.Owner==boss);
+            var first=Sources();
+            Check(first.Length==2 && first.All(x=>x.isPlaying&&!x.loop&&!x.playOnAwake&&x.spatialBlend==1f&&x.dopplerLevel==0f),"one release + one flight, 3D actual playing");
+            var air=first.Single(x=>x.clip==profile.sweepFlightClip);
+            var arm=first.Single(x=>x.clip==profile.sweepReleaseClip);
+            Check(Mathf.Abs(air.volume-.6f)<.001f&&Mathf.Abs(arm.volume-.492f)<.001f,"SFX gain 60 percent");
+            var origin=wave.transform.position;
+            Check(air.transform.parent==wave.transform&&arm.transform.position==origin&&air.rolloffMode==AudioRolloffMode.Custom,"emission position");
+            wave.Advance(.5f);
+            Check(Mathf.Abs(Vector3.Distance(origin,air.transform.position)-3)<.001f&&arm.transform.position==origin,"wave advanced 3m, release remains at origin");
+            wave.ApplyTimeScale(new TimeScaleSnapshot(.5f,TimeScaleCategory.None,null));
+            Check(air.pitch==.5f&&arm.pitch==.5f,"local slow motion");
+            wave.ApplyTimeScale(new TimeScaleSnapshot(0f,TimeScaleCategory.None,null));
+            Check(first.All(x=>!x.isPlaying),"local pause");
+            wave.ApplyTimeScale(TimeScaleSnapshot.Normal);
+            Check(first.All(x=>x.isPlaying)&&air.pitch==1f,"local resume");
+            player.parry=true;
+            wave.Advance(2f);
+            Check(wave.IsFinished&&player.block==1&&player.hits==0&&!arm.isPlaying&&air.isPlaying,"shield stops release, same wind, zero damage");
+            var tail=Sources().Single(x=>x.clip==profile.sweepBlockClip && x.isPlaying);
+            Check(tail.transform==air.transform && tail.transform.parent==null && tail.transform.position==wave.transform.position && !tail.loop && tail.spatialBlend==1f && Math.Abs(tail.volume-.6f)<.001,"block at fixed contact with live gain");
+            Check(!wave.TryParryBack(player)&&Sources().Count(x=>x.isPlaying)==2&&player.block==1,"repeat block rejected");
+            boss.ResetEncounter();Check(!tail.isPlaying&&!air.isPlaying,"reset cancels both tails");
+            player.parry=false;
+            TaiyiBossProjectile Spawn(TaiyiProjectileKind kind=TaiyiProjectileKind.SweepWave){
+                var a=Object.Instantiate(kind==TaiyiProjectileKind.SweepWave?boss.sweepWavePrefab:boss.mechanismProjectilePrefab,new Vector3(0,.9f,2),Quaternion.identity);
+                a.Launch(boss,kind,"check",Vector3.forward,6,28,22,1.15f,Vector3.zero);
+                return a;
+            }
+            bool Silent()=>!Sources().Any(x=>x.isPlaying);
+            var hit=Spawn();hit.Advance(2f);
+            Check(hit.IsFinished&&player.hits==1&&Silent(),"hit stops both");
+            p.position=Vector3.right*22;
+            var missed=Spawn();missed.Advance(4.5f);
+            Check(!missed.IsFinished&&Sources().Count(x=>x.isPlaying)==2,"flight still live at 27m (simulation)");
+            missed.Advance(.2f);Check(missed.IsFinished&&Silent(),"range expiry");
+            var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position=new Vector3(0,1,6);Physics.SyncTransforms();
+            var blocked=Spawn();blocked.Advance(1f);
+            Check(blocked.IsFinished&&Silent(),"obstacle stop");
+            wall.SetActive(false);
+            var orb=Spawn(TaiyiProjectileKind.MechanismOrb);Check(Silent(),"mechanism orb never plays sweep");orb.gameObject.SetActive(false);
+            var disabled=Spawn();disabled.enabled=false;Check(Silent(),"component disable");
+            GameSettingsService.Current.sfxVolume=0;var muted=Spawn();Check(Silent()&&!muted.IsFinished,"muted gameplay");muted.gameObject.SetActive(false);
+            GameSettingsService.Current.sfxVolume=.6f;
+            boss.ResetEncounter();p.position=Vector3.forward*11;boss.StartEncounter(p);
+            for(int i=0;i<220 && Silent();i++)boss.TickBoss(.05f);
+            Check(!Silent(),"second attack audible");
+            boss.ResetEncounter();Check(Silent(),"encounter reset cancels active wave");
+            GameSettingsService.Current.sfxVolume=gain;
+            p.position=Vector3.right*40;
+            boss.target=null;
+            liveBoss=boss;rtPlayer=player;rtWave=Spawn();
+            rtArm=Sources().Single(x=>x.clip==profile.sweepReleaseClip && x.isPlaying);
+            rtWind=Sources().Single(x=>x.clip==profile.sweepFlightClip && x.isPlaying);
+            start=EditorApplication.timeSinceStartup;
+            EditorApplication.update+=RealTime;
+        }catch(Exception ex){Debug.LogException(ex);EditorApplication.ExitPlaymode();}
+    }
+    static double start,stamp;
+    static Target rtPlayer;
+    static AudioSource rtBlock;
+    static float original;
+    static bool dipped,windGone;
+    static void Decay(){
+        try {
+            var elapsed=AudioSettings.dspTime-stamp;
+            if(EditorApplication.timeSinceStartup-start>10)throw new Exception("tail timeout");
+            if(elapsed<.155 && rtWind && rtWind.isPlaying && rtWind.volume>0 && rtWind.volume<original && rtBlock.isPlaying && !dipped){
+                dipped=true;Check(true,"crossfade audible at "+elapsed+" gain "+rtWind.volume+" from "+original);
+            }
+            if(elapsed>.195 && elapsed<.56 && !windGone){
+                Check(!rtWind.isPlaying && rtBlock.isPlaying,"wind faded, remaining block plays");windGone=true;
+            }
+            if(elapsed<.9)return;
+            EditorApplication.update-=Decay;
+            Check(dipped&&windGone&& !rtBlock && !rtWind,"full release without orphan");
+            EditorApplication.update+=Rpg;
+        }catch(Exception e){EditorApplication.update-=Decay;Debug.LogException(e);EditorApplication.ExitPlaymode();}
+    }
+    static AudioSource rtWind,rtArm;
+    static TaiyiBossProjectile rtWave;
+    static float rtTravel;
+    static void RealTime(){
+        try {
+            var t=EditorApplication.timeSinceStartup-start;
+            if(t>8)throw new Exception("timeout");
+            if(!rtWave || rtWave.IsFinished) {
+                Check(rtTravel>25f && (!rtArm || !rtArm.isPlaying) && (!rtWind || !rtWind.isPlaying),"real-time range stops");
+                EditorApplication.update-=RealTime;
+                throw new Exception("expected late block");
+            }
+            else{
+                float progress=rtWave.transform.position.z-2;
+                if(progress>8 && rtTravel<=8)
+                    Check(!rtArm.isPlaying && rtWind.isPlaying && rtWind.time>.75f, "one release expired while wind playing");
+                if(progress>25 && rtTravel<=25)Check(rtWind.isPlaying && rtWind.time>3f,"wind playing at 25m, audio clock "+rtWind.time);
+                rtTravel=progress;
+                if(progress>25){
+                    original=rtWind.volume;var cursor=rtWind.timeSamples;
+                    stamp=AudioSettings.dspTime;
+                    Check(rtWave.TryParryBack(rtPlayer)&&rtWind.timeSamples>=cursor&&rtWind.isPlaying,"unbroken PCM cursor "+cursor);
+                    rtBlock=Sources().Single(x=>x.isPlaying && x.clip.name=="TaiyiSweepBlock");
+                    EditorApplication.update-=RealTime;
+                    EditorApplication.update+=Decay;
+                }
+            }
+        }catch(Exception e){EditorApplication.update-=RealTime;Debug.LogException(e);EditorApplication.ExitPlaymode();}
+    }
+    static TaiyiBossController liveBoss;
+    static AudioSource blast,air;
+    static bool blend,body;
+    static void Rpg(){
+        EditorApplication.update-=Rpg;
+        try{
+            var b=liveBoss;
+            var profile=b.profile;
+            var clip=profile.sweepHitClip;
+            Check(clip && clip==AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/TaiyiSweepHit.wav")&&clip.samples==38400,"approved L bound");
+            var startPos=new Vector3(120,50,180);
+            var shield=(ShieldEffectDefinition)AssetDatabase.LoadAssetAtPath<SkillCatalog>(SkillConfigurationSetup.CatalogPath).skills.Single(z=>z.skillId=="buff.zi").effectDefinition;
+            float capacity=shield.capacity;
+            float gain=GameSettingsService.Current.sfxVolume;
+            try{
+                using var f=new EnemyAttackChecks.RpgFixture(startPos,"buff.zi");
+                var c=f.Controller;var player=c.GetComponent<PlayerObj>();
+                var go=typeof(LinearRpgController).GetProperty(nameof(LinearRpgController.GameTime));
+                void At(double now)=>go.SetValue(c,now);
+                int plays()=>Sources().Count(x=>x.isPlaying&&x.clip==clip);
+                void Wave(string id,float amount=8){
+                    var w=Object.Instantiate(b.sweepWavePrefab,startPos+new Vector3(0,.9f,-5),Quaternion.identity);
+                    w.Launch(b,TaiyiProjectileKind.SweepWave,id,Vector3.forward,6,28,amount,1.15f,Vector3.zero);
+                    w.Advance(1f);
+                    Check(w.IsFinished,"sweep reached player "+id);
+                }
+                GameSettingsService.Current.sfxVolume=.6f;
+                At(1);Check(c.DebugCast("buff.zi"),"real shield");
+                Wave("parry");Check(plays()==0 && player.DamageSoundCount==0 && Sources().Count(x=>x.isPlaying&&x.clip==profile.sweepBlockClip)==1,"K3 only");
+                b.ResetEncounter();
+                At(1.5);Wave("absorb");Check(plays()==0&&f.Effects.ShieldPoints==42&&player.DamageSoundCount==1&&player.LastPlayedDamageClip==c.playerDefinition.shieldHitClip,"42 shield left, no L, existing shield sound");
+                At(2);Wave("partial",50);
+                Check(f.Effects.ShieldPoints==0 && c.Player.Health==92 && plays()==1 && player.DamageSoundCount==1,"8 spill damage, one L, no generic");
+                b.ResetEncounter();Check(plays()==0,"boss reset silences L");
+                Wave("partial",50);Check(c.Player.Health==92&&plays()==0,"repeat id ignored");
+                var loc=c.locomotion; loc.encounterModesEnabled=true;loc.SetEncounterCombat(true);
+                typeof(RpgLocomotionController).GetField("dodgeStartedAt", System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).SetValue(loc,1.75d);
+                Wave("dodge");Check(c.Player.Health==92&&plays()==0&&player.DamageSoundCount==1,"active dodge rejects damage and L");
+                At(3); GameSettingsService.Current.sfxVolume=0;
+                Wave("mute"); Check(c.Player.Health==84&&plays()==0&&player.DamageSoundCount==1,"mute keeps damage, no generic fallback");
+                GameSettingsService.Current.sfxVolume=.6f;
+                Check(c.ReceiveDamage("other",1)&&player.DamageSoundCount==2&&player.LastPlayedDamageClip==c.playerDefinition.hitClip,"other damage still generic");
+                try {
+                    profile.sweepHitClip=null;
+                    Wave("missing",1);
+                    Check(c.Player.Health==82&&player.DamageSoundCount==3&&plays()==0,"missing clip falls back, no duplicate");
+                } finally {profile.sweepHitClip=clip;}
+                At(4);Wave("body");
+                Check(c.Player.Health==74&&plays()==1&&player.DamageSoundCount==3,"unshielded body hit once");
+                blast=Sources().Single(x=>x.clip==clip&&x.isPlaying);
+                air=Sources().Single(x=>x.clip==profile.sweepFlightClip&&x.isPlaying);
+                Check(air.transform==blast.transform&&!blast.loop&&Math.Abs(blast.volume-.6f)<.001f&&blast.spatialBlend==1f,"L and I share 3D contact");
+                stamp=AudioSettings.dspTime;
+            }finally{shield.capacity=capacity;GameSettingsService.Current.sfxVolume=gain;}
+            EditorApplication.update+=FadeL;
+        }catch(Exception ex){Debug.LogException(ex);EditorApplication.ExitPlaymode();}
+    }
+    static void FadeL(){
+        try{
+            double elapsed=AudioSettings.dspTime-stamp;
+            if(air&&air.isPlaying&&air.volume>0&&air.volume<.6f&&blast.isPlaying&&!blend){
+                Check(true,"L overlap at "+elapsed+" wind="+air.volume);blend=true;
+            }
+            if(elapsed>.11&&elapsed<.55&&!body){
+                Check(!air.isPlaying && blast.isPlaying,"wind ended after 80ms, L still playing");body=true;
+            }
+            if(elapsed<.94)return;
+            Check(blend&&body&&!blast&&!air,"L completed and objects cleaned");
+            EditorApplication.update-=FadeL;
+            EditorApplication.update+=Post;
+        }catch(Exception ex){EditorApplication.update-=FadeL;Debug.LogException(ex);EditorApplication.ExitPlaymode();}
+    }
+    static void Post(){
+        EditorApplication.update-=Post;
+        try{Check(Sources().Length==0,"no orphan sources");Debug.Log("[HitQA] END PASS");SessionState.SetInt(K+"code",0);}catch(Exception ex){Debug.LogException(ex);}
+        EditorApplication.ExitPlaymode();
+    }
+}
+

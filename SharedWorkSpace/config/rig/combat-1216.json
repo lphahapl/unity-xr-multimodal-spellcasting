@@ -1,0 +1,72 @@
+{
+  "id": "combat-1216",
+  "name": "考场战斗 · 动作送审 12.16",
+  "defaultVersion": "taiyi-v7",
+  "versions": [
+    {
+      "id": "taiyi-v7",
+      "label": "太仪 · V7 定向双招",
+      "created": 1797359420260,
+      "filename": "Taiyi_RigV6.fbx",
+      "files": [
+        "taiyi-fuhengou-v6/Taiyi_RigV6.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v7-slam",
+          "label": "左盘定向重砸 · 1.23 秒落盘",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "combat-1216/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "第 37 帧触地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v7-sweep",
+          "label": "右盘横扫 · 1.14 秒发波",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "combat-1216/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "第 34 帧推出扫波"
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "zhihuo-v1",
+      "label": "掷火残机 · 锁定与后坐",
+      "created": 1797359420259,
+      "filename": "zhihuo.glb",
+      "files": [
+        "combat-1216/zhihuo.glb"
+      ],
+      "notes": []
+    },
+    {
+      "id": "elite-v1",
+      "label": "精英残机偶 · 工坊指挥",
+      "created": 1797359420258,
+      "filename": "elite.glb",
+      "files": [
+        "combat-1216/elite.glb"
+      ],
+      "notes": []
+    }
+  ]
+}

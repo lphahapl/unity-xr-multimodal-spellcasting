@@ -1,0 +1,72 @@
+Unity 6000.3.10f1 / Windows D3D11 / Android target / desktop Play only
+Library/Chain1216/test1.log SHA-256 9f272856ec073f031305f240ce9d8a510f43d44d67ff14171695ef163b3f051f
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+[ValleyVoice] PASS 55 edit-mode checks (V3 assets + injected state)
+[WeightQA] PASS play copy
+[WeightQA] PASS temporary slot
+Failed to create agent because it is not close enough to the NavMesh
+[ChainQA] PASS actual V3 three suspended weights
+[ChainQA] PASS J2 two clips imported losslessly
+[ChainQA] PASS no auto play on load
+[ChainQA] PASS instant restore silent
+[ChainQA] PASS pre-break silent
+[ChainQA] PASS weak point break drops first
+[ChainQA] PASS one fixed chain source, no landing yet 0
+[ChainQA] PASS other links silent 0
+[ChainQA] PASS duplicate release rejected 0
+[ChainQA] PASS no movement or landing at zero dt 0
+[ChainQA] PASS height 7.36m flight 0.900s tick=1/60
+[ChainQA] PASS ground contact 0
+[ChainQA] PASS rest does not repeat 0
+[ChainQA] PASS next balance break 1
+[ChainQA] PASS one fixed chain source, no landing yet 1
+[ChainQA] PASS other links silent 1
+[ChainQA] PASS duplicate release rejected 1
+[ChainQA] PASS no movement or landing at zero dt 1
+[ChainQA] PASS height 9.16m flight 1.017s tick=1/60
+[ChainQA] PASS ground contact 1
+[ChainQA] PASS rest does not repeat 1
+[ChainQA] PASS next balance break 2
+[ChainQA] PASS one fixed chain source, no landing yet 2
+[ChainQA] PASS other links silent 2
+[ChainQA] PASS duplicate release rejected 2
+[ChainQA] PASS no movement or landing at zero dt 2
+[ChainQA] PASS height 9.76m flight 1.033s tick=1/60
+[ChainQA] PASS ground contact 2
+[ChainQA] PASS rest does not repeat 2
+[ChainQA] PASS all three used, extra break silent
+[ChainQA] PASS reset rearms and reuses
+[ChainQA] PASS reset during fall no landing
+[ChainQA] PASS instant grab leaves sound at contact
+[ChainQA] PASS reset stops landing tail
+[ChainQA] PASS muted still lands
+[ChainQA] PASS disable releases both sources
+[ChainQA] END PASS
+[WeightQA] PASS 3 live pedestals share the 900 ms latch
+[WeightQA] PASS no playback on load or invalid state
+[WeightQA] PASS isolated checkpoint written
+[WeightQA] PASS pickup 0
+[WeightQA] PASS no sound away 0
+[WeightQA] PASS auto-seat, restore scale and count 0
+[WeightQA] PASS one spatial latch 0
+[WeightQA] PASS no duplicate 0
+[WeightQA] PASS pickup 1
+[WeightQA] PASS no sound away 1
+[WeightQA] PASS occupied rejected 1
+[WeightQA] PASS auto-seat, restore scale and count 1
+[WeightQA] PASS one spatial latch 1
+[WeightQA] PASS no duplicate 1
+[WeightQA] PASS pickup 2
+[WeightQA] PASS no sound away 2
+[WeightQA] PASS occupied rejected 2
+[WeightQA] PASS auto-seat, restore scale and count 2
+[WeightQA] PASS one spatial latch 2
+[WeightQA] PASS no duplicate 2
+[WeightQA] PASS all seated
+[WeightQA] PASS reset stops tails
+[WeightQA] PASS checkpoint restored without replay
+[WeightQA] PASS non-carried placement silent
+[WeightQA] PASS rearm pickup
+[WeightQA] PASS rearmed once
+[WeightQA] PASS muted seating keeps progression
+[WeightQA] END PASS

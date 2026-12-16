@@ -1,0 +1,86 @@
+{
+  "id": "combat-e01",
+  "name": "E01 · 精英指挥 · 旋转铜规",
+  "category": "ward",
+  "item": "E01",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r01",
+      "label": "R01 · 旋转铜规",
+      "unityReview": true,
+      "created": 1797370613756,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 33 帧",
+          "created": 1797370613756,
+          "file": "combat-r01/elite033.jpg"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 91 帧",
+          "created": 1797370613756,
+          "file": "combat-r01/elite091.jpg"
+        },
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 101 帧",
+          "created": 1797370613756,
+          "file": "combat-r01/elite101.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-20.png",
+          "created": 1797366414451,
+          "caption": "C01 概念参照 · 外规旋转 · 内矩反转",
+          "part": "full"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "先完整起转收束，再演示中途打断。看外规、内矩的相反转向和底部金砂。",
+      "limit": "按指挥进度驱动的独立演示。只看脚底效果，同伴连线没有入镜。",
+      "desc": "先完整起转收束，再演示中途打断。看外规、内矩的相反转向和底部金砂。 按指挥进度驱动的独立演示。只看脚底效果，同伴连线没有入镜。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/elite.mp4"
+      },
+      "sourceConcept": "c01",
+      "fps": 30,
+      "frameCount": 111
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 外规旋转 · 内矩反转",
+      "conceptOnly": true,
+      "finalized": false,
+      "created": 1797366414451,
+      "images": [
+        {
+          "id": "sheet-20",
+          "file": "combat-1216/concept-20.png",
+          "created": 1797366414451,
+          "caption": "外规旋转 · 内矩反转"
+        }
+      ],
+      "notes": [
+        {
+          "id": "a34356d7-a6d3-4d51-aa1d-f36347cba0e7",
+          "created": 1797423080211,
+          "item": "E01",
+          "conceptVersion": "C01",
+          "art": "combat-1216/concept-20.png",
+          "part": "full",
+          "title": "精英指挥 · 旋转铜规",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "full",
+      "look": "分段铜规贴地悬起，金砂沿外弧流过。内侧矩角向相反方向慢转，号令被打断时离散熄灭。",
+      "limit": "指挥状态独立审批，脚下始终能看见地面。旋转方向看说明，静图仅看层次。"
+    }
+  ]
+}

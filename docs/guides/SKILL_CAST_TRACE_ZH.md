@@ -15,6 +15,12 @@
 7. `throw_spawn / throw_frame / throw_launched / throw_rejected / throw_cancelled / throw_expired`：payload保留现有投掷观察对象、评分、握持和释放方式。原有详细投掷录制继续保留。
 8. `status / input_reset / session_end`：取消、超时、暂停、退出等终止原因。
 
+## PICO 飞炎术排查
+
+- 律印蓄火后，`flame_preview` 在瞄准状态改变时记录一次。在双腕可见且已进入瞄准检查的情况下，正常显示方向线，发射点受阻时显示橙红短线。
+- 规印发射经过起点检查时查 `flame_commit`。能取得碰撞体时，日志保留名称和实例编号。查询缓冲区满时按受阻处理，可能没有名称。追踪、占手或配方问题可在更早阶段中断，缺少此条不能判为碰墙。
+- 以同次 `activation_accepted` 或 `activation_rejected` 判定资源结算。单纯清空输入会更新 epoch，已飞出的火球仍独立飞行。
+
 ## P1 房间与伤害
 
 开启施法链条日志后，房间和玩家会在同一个 JSONL 中记录以下事件。按 `sequence` 与进出房间、投掷记录对齐即可查看同一轮战斗。

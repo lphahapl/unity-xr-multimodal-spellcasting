@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <script src="../ui/open.js" data-route="vfx/"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>特效工坊</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/build/three.module.min.js",
+          "three/addons/": "/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <nav class="portal">
+      <a href="/">共享工作空间</a><a href="/rig/">骨骼与动画</a><a class="active" href="/vfx/">特效工坊</a
+      ><a href="/plans/">策划案</a><a href="/scenes/">场景原型</a><a href="/reader/?kind=vfx">配置与检索</a
+      ><button id="reloadVfx" type="button">重新读取文件</button>
+    </nav>
+    <header>
+      <div class="identity">
+        <span class="logo">✦</span>
+        <h1>特效工坊</h1>
+      </div>
+      <div id="vfxTitle">暂无特效</div>
+      <div class="seg mode-switch" role="group" aria-label="特效阶段视图">
+        <button id="modeLive" class="on" type="button">实时预览</button>
+        <button id="modeFinal" type="button">定稿审批</button>
+      </div>
+      <a class="header-link" href="/rig/combat-1216/#H01" title="打开战斗概念图集审批页">战斗概念审稿 ↗</a>
+      <label class="picker">版本<select id="vfxVariant" aria-label="特效版本" disabled></select></label>
+      <button id="newVersionBtn" type="button" disabled>＋ 新版本</button>
+      <button id="newVfxBtn" class="accent" type="button">＋ 新建特效</button>
+      <input
+        id="vfxMediaFiles"
+        type="file"
+        accept=".mp4,.webm,.fbx,.glb,.gltf,.bin,.png,.jpg,.jpeg,.webp"
+        multiple
+        hidden
+      />
+      <input
+        id="vfxImageFiles"
+        type="file"
+        accept=".png,.jpg,.jpeg,.webp"
+        multiple
+        hidden
+      />
+    </header>
+    <main>
+      <aside class="catalog">
+        <div class="paneltitle">
+          <h2>特效库</h2>
+          <b id="vfxCount">0</b>
+        </div>
+        <div class="chips" id="vfxCats" role="group" aria-label="特效分类">
+          <button type="button" class="chip on" data-cat="all">全部</button>
+          <button type="button" class="chip" data-cat="fire">火系术式</button>
+          <button type="button" class="chip" data-cat="thunder">雷系术式</button>
+          <button type="button" class="chip" data-cat="ward">护盾符阵</button>
+          <button type="button" class="chip" data-cat="boss">太仪首领</button>
+          <button type="button" class="chip" data-cat="other">其他</button>
+        </div>
+        <input id="search" type="search" placeholder="搜索术式或特效名称" aria-label="搜索术式或特效名称" />
+        <div id="vfxList" role="listbox" aria-label="选择特效"></div>
+      </aside>
+
+      <!-- 实时预览舞台（支持真实 3D 模型或 Unity 实录视频） -->
+      <section id="stage" aria-label="特效预览舞台">
+        <canvas id="view" hidden></canvas>
+        <div id="videoWrap" class="video-wrap" hidden>
+          <video id="videoPlayer" playsinline loop></video>
+        </div>
+        <div id="liveEmpty" class="stage-empty">
+          <p id="liveEmptyTitle">尚未导入正式特效预览素材</p>
+          <p class="hint">支持拖入或点击上传 Unity 实录视频（MP4 / WebM）或正式 3D 特效网格（FBX / GLB / glTF）</p>
+          <button id="uploadMediaCenter" class="accent" type="button" disabled>＋ 导入预览素材（视频或 3D）</button>
+        </div>
+        <div class="stagebar" id="stage3dBar" hidden>
+          <div class="seg">
+            <button id="backdropToggle" class="on" type="button">暗场</button>
+            <button id="gridToggle" class="on" type="button">网格</button>
+          </div>
+          <div class="seg">
+            <button id="resetView" type="button">重置视角</button>
+          </div>
+        </div>
+        <div class="stagefoot">
+          <span id="viewstatus" role="status">等待入库正式特效</span>
+        </div>
+      </section>
+
+      <!-- 定稿期纯图多图画廊舞台 -->
+      <section id="galleryStage" aria-label="定稿期多图审阅画廊" hidden>
+        <div class="gallery-bar">
+          <div class="gallery-title">
+            <span class="badge" id="finalBadge">待审</span>
+            <span id="gallerySummary">共 0 张定稿参考图</span>
+          </div>
+          <div class="gallery-actions">
+            <button id="nextVfxItem" type="button" disabled>下一项 →</button>
+            <button id="toggleFinalized" type="button" disabled>设为定稿期</button>
+            <button id="uploadFinalImages" class="accent" type="button" disabled>＋ 上传定稿图（可多张）</button>
+          </div>
+        </div>
+        <div id="galleryMain" class="gallery-main">
+          <div id="galleryEmpty" class="gallery-empty">
+            <p>当前版本还没有上传定稿图</p>
+            <p class="hint">点击右上角「＋ 上传定稿图」，或直接把多张 PNG / JPG / WEBP 图片拖到这里</p>
+          </div>
+          <a id="galleryHeroLink" target="_blank" rel="noopener" hidden title="点击查看原图">
+            <img id="galleryHeroImg" alt="特效定稿大图" />
+            <div id="galleryHeroCrop" hidden></div>
+          </a>
+        </div>
+        <div class="gallery-footer">
+          <span id="activeImageMeta" class="hint">尚未上传定稿图</span>
+          <a id="galleryFullLink" target="_blank" rel="noopener" hidden>看整张原图 ↗</a>
+        </div>
+        <div id="galleryBrief" class="gallery-brief" hidden>
+          <p id="galleryLook"></p>
+          <p id="galleryLimit" class="hint"></p>
+        </div>
+        <div id="galleryThumbs" class="gallery-thumbs" aria-label="定稿图片列表"></div>
+      </section>
+
+      <!-- 右侧栏：实时预览控制 -->
+      <aside class="inspector" id="liveInspector">
+        <div class="card">
+          <div class="card-head">
+            <h2>当前版本</h2>
+            <span class="badge" id="catBadge">—</span>
+          </div>
+          <div id="chosenName">未选择特效</div>
+          <p id="vfxDesc" class="hint">点击顶部「＋ 新建特效」建立正式特效条目，再导入视频/3D 资产或切至「定稿审批」上传多图。</p>
+          <div class="actions">
+            <button id="uploadMediaBtn" type="button" disabled>＋ 导入/替换预览素材</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>播放控制</h2>
+          <div class="actions">
+            <button id="vfxPlay" class="accent" type="button" disabled>播放</button>
+            <button id="vfxReset" type="button" disabled>重播</button>
+          </div>
+          <label class="checkline"><input id="vfxLoop" type="checkbox" checked />循环播放</label>
+          <div class="slider-row">
+            <label for="vfxTime">时间轴</label>
+            <output id="vfxTimecode">0.00 / 0.00 秒</output>
+          </div>
+          <input id="vfxTime" type="range" min="0" max="1" step=".01" value="0" disabled />
+          <div class="vfxgrid">
+            <label>倍速<input id="vfxSpeed" type="number" step="0.25" min="0.1" max="4" value="1" /></label>
+            <label>缩放(3D)<input id="vfxScale" type="number" step="0.1" min="0.05" max="20" value="1" /></label>
+            <label>偏移 X<input id="vfxOffX" type="number" step="0.05" value="0" /></label>
+            <label>偏移 Y<input id="vfxOffY" type="number" step="0.05" value="0" /></label>
+            <label>偏移 Z<input id="vfxOffZ" type="number" step="0.05" value="0" /></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>参考模型对照（仅 3D 模式）</h2>
+          <select id="refModel">
+            <option value="">不加载参考模型（独立舞台）</option>
+          </select>
+          <p id="refStatus" class="hint">载入 3D 特效网格时可加载角色模型作为尺度对照。</p>
+        </div>
+      </aside>
+
+      <!-- 右侧栏：定稿期纯图与审批面板 -->
+      <aside class="inspector" id="finalInspector" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2>本项审批</h2>
+            <span class="badge" id="finalDecisionBadge">待审</span>
+          </div>
+          <div id="finalChosenName">未选择特效</div>
+          <div class="card-head">
+            <span class="badge" id="finalCatBadge">—</span>
+            <span id="finalProgress" class="hint">已通过 0 / 0</span>
+          </div>
+          <p id="finalVfxDesc" class="hint"></p>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>当前图片</h2>
+            <button id="deleteFinalImage" class="danger-btn" type="button" hidden>删除此图</button>
+          </div>
+          <p id="activeImageCaption" class="hint">未选择图片</p>
+        </div>
+
+        <div class="card notes-card">
+          <h2>审批与记录</h2>
+          <div class="note-form">
+            <textarea
+              id="vfxNoteText"
+              rows="3"
+              maxlength="8000"
+              placeholder="想保留什么，哪里要调？"
+              disabled
+            ></textarea>
+            <div class="actions approval-actions">
+              <button id="vfxCommentBtn" type="button" disabled>只批注</button>
+              <button id="vfxReviseBtn" class="revise-btn" type="button" disabled>退修</button>
+              <button id="vfxApproveBtn" class="approve-btn" type="button" disabled>通过</button>
+            </div>
+            <p id="vfxNoteStatus" class="hint" role="status"></p>
+          </div>
+          <div id="vfxNoteHistory" class="note-history" aria-live="polite"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 新建特效弹窗 -->
+    <dialog id="newVfxDialog" aria-labelledby="newVfxTitle">
+      <form id="newVfxForm">
+        <h2 id="newVfxTitle">新建特效项目</h2>
+        <label>特效名称<input id="newVfxName" required maxlength="80" placeholder="例如：飞炎术" /></label>
+        <label>英文/数字 ID（文件名）<input id="newVfxId" required maxlength="64" placeholder="例如：flying-flame" /></label>
+        <label>分类
+          <select id="newVfxCat">
+            <option value="fire">火系术式</option>
+            <option value="thunder">雷系术式</option>
+            <option value="ward">护盾符阵</option>
+            <option value="boss">太仪首领</option>
+            <option value="other">其他</option>
+          </select>
+        </label>
+        <label>首个版本名<input id="newVfxVerLabel" required maxlength="80" value="V1" /></label>
+        <label>说明（可选）<textarea id="newVfxDesc" rows="2" maxlength="500" placeholder="记录表现要点或目标节点"></textarea></label>
+        <p class="dialogError" id="newVfxError" role="alert"></p>
+        <footer>
+          <button type="button" id="cancelNewVfx">取消</button>
+          <button type="submit" class="accent" id="confirmNewVfx">创建</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <!-- 新建版本弹窗 -->
+    <dialog id="newVerDialog" aria-labelledby="newVerTitle">
+      <form id="newVerForm">
+        <h2 id="newVerTitle">新增特效版本</h2>
+        <label>版本名称<input id="newVerLabel" required maxlength="80" placeholder="例如：V2 · 飞炎吐火球" /></label>
+        <label>说明（可选）<textarea id="newVerDesc" rows="2" maxlength="500" placeholder="本版本调整内容"></textarea></label>
+        <p class="dialogError" id="newVerError" role="alert"></p>
+        <footer>
+          <button type="button" id="cancelNewVer">取消</button>
+          <button type="submit" class="accent" id="confirmNewVer">新增版本</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

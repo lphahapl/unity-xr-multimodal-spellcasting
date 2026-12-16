@@ -1,0 +1,361 @@
+{
+  "units": {
+    "overlap": "Positive area only. Pair counts include any overlap, never only edges or points. Exact integer SAT on decoded binary UV, plus rational polygon clipping for P03v2 UV1.",
+    "uv0Stretch": "Per-face singular value ratio in base texture pixel space. 4:1 and 10:1 are review filters only. Nontextured brass excluded from UV0 summaries.",
+    "memory": "MiB for every embedded image including full mip hierarchy, theoretical blocks. No Unity import. No model/CPU/lightmap estimates.",
+    "lowSide005": "Area ratio metric from inspect_details.py, different from stretch. abs(normal GLB X or Z)>0.7, UV area/3D area<0.05.",
+    "uv_materials_detail": "UV[k] stretch and texel density use base image aspect and resolution for both channels. They do not represent baked lightmap density."
+  },
+  "assets": {
+    "P01": {
+      "sha": "17b067d9d9fd6cd4708e5dffb5fbaa8b34f54b3c8f46a747228e60f3043aba36",
+      "oldUV0": {
+        "texturedTriangles": 1892,
+        "stretchMax": 46.30055033422979,
+        "over4": 246,
+        "over4AreaFraction": 0.08061230801440798,
+        "over10": 40,
+        "lowSide005": 364
+      },
+      "newUV0": {
+        "texturedTriangles": 1892,
+        "stretchMax": 46.30055033422979,
+        "over4": 246,
+        "over4AreaFraction": 0.08061230801440798,
+        "over10": 40,
+        "lowSide005": 364
+      },
+      "uv1IntraPairs": 0,
+      "uv1InterPairs": 11220,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 10.6667,
+        "astc4": 2.6667,
+        "astc6": 1.1945
+      },
+      "texCoord": {
+        "-1": [
+          "P01_Backing",
+          "P01_Coping",
+          "P01_Corbels",
+          "P01_Masonry"
+        ],
+        "0": [],
+        "1": [],
+        "None": [
+          "P01_Tie"
+        ]
+      },
+      "tangentPresent": false,
+      "totalCorners": 6408,
+      "matchOld": [
+        6408,
+        0
+      ]
+    },
+    "P01B": {
+      "sha": "29ecdf3ff5a5ff7b1897cb42b39c73095eff8b2dea69ded2c9c795931fea5126",
+      "oldUV0": {
+        "texturedTriangles": 1848,
+        "stretchMax": 46.30055033422979,
+        "over4": 372,
+        "over4AreaFraction": 0.10092375301388007,
+        "over10": 36,
+        "lowSide005": 338
+      },
+      "newUV0": {
+        "texturedTriangles": 1848,
+        "stretchMax": 46.30055033422979,
+        "over4": 372,
+        "over4AreaFraction": 0.10092375301388007,
+        "over10": 36,
+        "lowSide005": 338
+      },
+      "uv1IntraPairs": 0,
+      "uv1InterPairs": 7269,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 10.6667,
+        "astc4": 2.6667,
+        "astc6": 1.1945
+      },
+      "texCoord": {
+        "-1": [
+          "P01B_Backing",
+          "P01B_Coping"
+        ],
+        "0": [],
+        "1": [
+          "P01B_Corbels",
+          "P01B_Masonry"
+        ],
+        "None": []
+      },
+      "tangentPresent": false,
+      "totalCorners": 5544,
+      "matchOld": [
+        5544,
+        0
+      ]
+    },
+    "P01Corner": {
+      "sha": "2bfd3b56a20401506556411b7e4784a485010631c2e4d225647d961c24a46119",
+      "oldUV0": {
+        "texturedTriangles": 1336,
+        "stretchMax": 20.61860404324179,
+        "over4": 395,
+        "over4AreaFraction": 0.1424860125795725,
+        "over10": 88,
+        "lowSide005": 284
+      },
+      "newUV0": {
+        "texturedTriangles": 1336,
+        "stretchMax": 20.61860404324179,
+        "over4": 395,
+        "over4AreaFraction": 0.1424860125795725,
+        "over10": 88,
+        "lowSide005": 284
+      },
+      "uv1IntraPairs": 0,
+      "uv1InterPairs": 8616,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 10.6667,
+        "astc4": 2.6667,
+        "astc6": 1.1945
+      },
+      "texCoord": {
+        "-1": [
+          "P01Corner_Backing",
+          "P01Corner_Corbels",
+          "P01Corner_Masonry",
+          "P01Corner_ReturnFace"
+        ],
+        "0": [],
+        "1": [
+          "P01Corner_Coping"
+        ],
+        "None": []
+      },
+      "tangentPresent": false,
+      "totalCorners": 4008,
+      "matchOld": [
+        4008,
+        0
+      ]
+    },
+    "P03v2": {
+      "sha": "6dbbe5ef6637add0405cfc7503195d85a52b47deb04f88493aedf0391b0c1fe9",
+      "oldUV0": {
+        "texturedTriangles": 7600,
+        "stretchMax": 1.770137597537245,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 0
+      },
+      "newUV0": {
+        "texturedTriangles": 7600,
+        "stretchMax": 3380867.543380299,
+        "over4": 34,
+        "over4AreaFraction": 0.001972663526772062,
+        "over10": 31,
+        "lowSide005": 4
+      },
+      "uv1IntraPairs": 110,
+      "uv1InterPairs": 0,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 32.0,
+        "astc4": 8.0001,
+        "astc6": 3.5766
+      },
+      "texCoord": {
+        "-1": [],
+        "0": [
+          "P03v2"
+        ],
+        "1": [],
+        "None": []
+      },
+      "tangentPresent": false,
+      "uv1Affected": 133,
+      "uv1PairsAbove1At1024": 24,
+      "uv0Over4AndAreaUnder1px": 22
+    },
+    "W01": {
+      "sha": "6a5b8fb20eeecccaafc52e042dc55cabf0519d012000c3b414ed1d5d7196e45a",
+      "oldUV0": {
+        "texturedTriangles": 632,
+        "stretchMax": 181.55874304493037,
+        "over4": 362,
+        "over4AreaFraction": 0.35154612024009074,
+        "over10": 124,
+        "lowSide005": 4
+      },
+      "newUV0": {
+        "texturedTriangles": 632,
+        "stretchMax": 9.846220860978011,
+        "over4": 159,
+        "over4AreaFraction": 0.08073812574432365,
+        "over10": 0,
+        "lowSide005": 282
+      },
+      "uv1IntraPairs": 0,
+      "uv1InterPairs": 1268,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 24.0,
+        "astc4": 6.0001,
+        "astc6": 2.6859
+      },
+      "texCoord": {
+        "-1": [],
+        "0": [
+          "W01_Backing",
+          "W01_CopingAndDrip",
+          "W01_Facing"
+        ],
+        "1": [],
+        "None": [
+          "W01_Hoop"
+        ]
+      },
+      "tangentPresent": false
+    },
+    "W02": {
+      "sha": "03521074d8562f58657d56eeab9500a0ac952ff6bf1d20567b21ffcb08867c31",
+      "oldUV0": {
+        "texturedTriangles": 1668,
+        "stretchMax": 10.49696570150252,
+        "over4": 222,
+        "over4AreaFraction": 0.3241374379091917,
+        "over10": 16,
+        "lowSide005": 0
+      },
+      "newUV0": {
+        "texturedTriangles": 1668,
+        "stretchMax": 1.5383506550255879,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 0
+      },
+      "uv1IntraPairs": 0,
+      "uv1InterPairs": 0,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 48.0,
+        "astc4": 12.0001,
+        "astc6": 5.3613
+      },
+      "texCoord": {
+        "-1": [],
+        "0": [
+          "W02_ThroughSpout"
+        ],
+        "1": [],
+        "None": []
+      },
+      "tangentPresent": false
+    },
+    "W03": {
+      "sha": "2fcd18893614afbbbbdff849e6aacb4f0a88a3686bae5086aca1cb9a3ba5794d",
+      "oldUV0": {
+        "texturedTriangles": 1712,
+        "stretchMax": 24.877161421367273,
+        "over4": 428,
+        "over4AreaFraction": 0.6605862345026244,
+        "over10": 70,
+        "lowSide005": 252
+      },
+      "newUV0": {
+        "texturedTriangles": 1712,
+        "stretchMax": 1.6428280215825133,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 996
+      },
+      "uv1IntraPairs": 0,
+      "uv1InterPairs": 0,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 48.0,
+        "astc4": 12.0001,
+        "astc6": 5.3613
+      },
+      "texCoord": {
+        "-1": [],
+        "0": [
+          "W03_WheelTail"
+        ],
+        "1": [],
+        "None": []
+      },
+      "tangentPresent": false
+    },
+    "W07": {
+      "sha": "a36613369f3622507f7f0b0072f69e97408aea90c408644c058c4639cdb97ef0",
+      "oldUV0": {
+        "texturedTriangles": 1756,
+        "stretchMax": 24.40937533463065,
+        "over4": 155,
+        "over4AreaFraction": 0.5150696700912942,
+        "over10": 76,
+        "lowSide005": 56
+      },
+      "newUV0": {
+        "texturedTriangles": 1756,
+        "stretchMax": 1.496729281285493,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 986
+      },
+      "uv1IntraPairs": 0,
+      "uv1InterPairs": 0,
+      "uv1ZeroOrOutOfBounds": 0,
+      "memory": {
+        "rgba8": 48.0,
+        "astc4": 12.0001,
+        "astc6": 5.3613
+      },
+      "texCoord": {
+        "-1": [],
+        "0": [
+          "W07_CliffSpillway"
+        ],
+        "1": [],
+        "None": []
+      },
+      "tangentPresent": false
+    }
+  },
+  "oldMemory": {
+    "count": 17,
+    "full": {
+      "rgba8": 106.6667,
+      "astc4": 26.6672,
+      "astc6": 11.9436
+    },
+    "deduplicated": {
+      "rgba8": 80.0,
+      "astc4": 20.0004,
+      "astc6": 8.9573
+    }
+  },
+  "newMemory": {
+    "count": 21,
+    "full": {
+      "rgba8": 232.0,
+      "astc4": 58.0006,
+      "astc6": 25.93
+    },
+    "deduplicated": {
+      "rgba8": 210.6667,
+      "astc4": 52.6671,
+      "astc6": 23.5409
+    }
+  }
+}

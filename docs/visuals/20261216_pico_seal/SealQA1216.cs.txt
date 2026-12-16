@@ -1,0 +1,60 @@
+using System;
+using System.Linq;
+using UnityEditor.SceneManagement;
+using UnityEditor;
+using UnityEngine;
+using NarutoVR.SealCombat.Rpg;
+using NarutoVR.SealCombat.Enemies;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.Editor;
+public static class SealQA1216 {
+ public static void Run(){
+ try{
+ var scene=EditorSceneManager.OpenScene("Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity");
+ var gos=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Transform>(true)).Select(t=>t.gameObject).ToArray();
+ int missing=gos.Count(o=>PrefabUtility.IsPrefabAssetMissing(o));
+ var meshes=gos.Select(o=>o.GetComponent<MeshFilter>()).Where(m=>m&&m.sharedMesh).ToArray();
+ foreach(string p in new[]{"South14","South22","V3_DockABank","V3_ArenaFloorTangents"}){
+  var mesh=meshes.Single(x=>AssetDatabase.GetAssetPath(x.sharedMesh).EndsWith("/"+p+".asset"));
+  if(mesh.GetComponent<MeshRenderer>().sharedMaterials.Any(m=>!m||!m.shader)) throw new Exception("material "+p);
+  Debug.Log("[SealQA] loaded "+p+" "+mesh.sharedMesh.vertexCount);
+ }
+ if(missing>0) throw new Exception("Missing prefabs: "+missing);
+ Debug.Log("[SealQA] scene missing="+missing+" colliders="+gos.Sum(o=>o.GetComponents<Collider>().Length));
+ var cam=new GameObject("Compare").AddComponent<Camera>(); cam.enabled=false; cam.nearClipPlane=.1f;cam.farClipPlane=800;cam.fieldOfView=54;
+ var rt=new RenderTexture(1000,600,24);
+ cam.targetTexture=rt;
+ var image=new Texture2D(1000,600,TextureFormat.RGB24,false);
+ void Shot(string label,Vector3 eye,Vector3 aim){
+ cam.transform.position=eye;cam.transform.LookAt(aim);
+ cam.Render();cam.Render();cam.Render();RenderTexture.active=rt;image.ReadPixels(new Rect(0,0,1000,600),0,0);image.Apply();
+ System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(Application.dataPath+"/../../"+label+".png"),image.EncodeToPNG()); RenderTexture.active=null;
+ }
+ Shot("upper",new Vector3(17,76,12),new Vector3(15,76,25));
+ Shot("lower",new Vector3(44,-2,36),new Vector3(42,-6,50));
+ Shot("entry",new Vector3(-1,81.6f,33.9f),new Vector3(6.5f,79.95f,34.5f));
+ Shot("upperWest",new Vector3(4,77,20.5f),new Vector3(4.2f,76,25));
+ Shot("lowerWest",new Vector3(44,-3,43.5f),new Vector3(38,-4,50));
+ cam.targetTexture=null;rt.Release();UnityEngine.Object.DestroyImmediate(cam.gameObject);
+ Chapter02ValleyNarrationChecks.RunBatch();
+ GlyphBoardChecks.Run();
+ Debug.Log(TaiyiBossChecks.ExecuteAll());
+ var template=AssetDatabase.LoadAssetAtPath<GlyphTemplate>("Assets/Art/Glyphs/封印符.asset");
+ var b=new GameObject("Seal board QA").AddComponent<GlyphBoard>();
+ b.Open(new[]{template},false,true);
+ double now=1;
+ foreach(var line in template.Preview()) {
+  for(int i=1;i<line.Length;i++) for(int j=0;j<=25;j++)
+    b.Sample(Vector2.Lerp(line[i-1],line[i],j/25f)*.093f,true,now+=.015);
+  b.Sample(new Vector3(0,0,-.08f),true,now+=.1);
+ }
+ if(!b.TrySubmit(now+1.1,out var matched)||matched!=template) throw new Exception("Sample failed "+b.LastScore+" "+b.Status+" strokes "+b.StrokeCount);
+ Debug.Log("[SealQA] PASS sample "+b.LastScore);
+ EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+ Chapter02Layer1ExploreChecks.RunBatch();
+ EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+ Chapter02MohistPuzzleChecks.RunBatch();
+ Debug.Log("[SealQA] end"); GlyphPlayChecks.Run();
+ }catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
+ }
+}

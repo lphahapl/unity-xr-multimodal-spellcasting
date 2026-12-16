@@ -1,0 +1,184 @@
+{
+  "id": "combat-h04",
+  "name": "H04 · 龙火收焰",
+  "category": "fire",
+  "item": "H04",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r02",
+      "label": "R02 · 断流后减速上卷",
+      "unityReview": true,
+      "created": 1797389461468,
+      "finalized": true,
+      "images": [
+        {
+          "id": "frame-60",
+          "caption": "侧面 · 第 60 帧",
+          "created": 1797389461468,
+          "file": "combat-r02/jet060.png"
+        },
+        {
+          "id": "frame-63",
+          "caption": "侧面 · 第 63 帧",
+          "created": 1797389461468,
+          "file": "combat-r02/jet063.png"
+        },
+        {
+          "id": "frame-66",
+          "caption": "侧面 · 第 66 帧",
+          "created": 1797389461468,
+          "file": "combat-r02/jet066.png"
+        },
+        {
+          "id": "frame-57",
+          "caption": "侧面 · 第 57 帧",
+          "created": 1797389461468,
+          "file": "combat-r02/jet057.png"
+        },
+        {
+          "id": "eye-63",
+          "caption": "单目眼位 · 第 63 帧",
+          "created": 1797389461468,
+          "file": "combat-r02/eye-jet063.png"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-11.png",
+          "created": 1797361066223,
+          "caption": "C01 概念参照 · 停供 → 冷却",
+          "part": "bottom"
+        }
+      ],
+      "notes": [
+        {
+          "id": "3c98e608-dfcb-420f-8c28-b4166d2bb02d",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797409576229,
+          "videoTime": 0.2985,
+          "frame": 8
+        }
+      ],
+      "part": "full",
+      "look": "看 2 秒停喷，喷口先断。落点上的残焰向上翻、分开冷却，再熄灭。",
+      "limit": "侧面定步实拍，余焰约 0.34 秒，不会追加伤害和耗费。",
+      "desc": "看 2 秒停喷，喷口先断。落点上的残焰向上翻、分开冷却，再熄灭。 侧面定步实拍，余焰约 0.34 秒，不会追加伤害和耗费。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r02/dragon.mp4"
+      },
+      "sourceConcept": "c01",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "r01",
+      "label": "R01 · 断流与残焰",
+      "unityReview": true,
+      "created": 1797370613725,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 64 帧",
+          "created": 1797370613725,
+          "file": "combat-r01/jet064.png"
+        },
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 13 帧",
+          "created": 1797370613725,
+          "file": "combat-r01/jet013.png"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 34 帧",
+          "created": 1797370613725,
+          "file": "combat-r01/jet034.png"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-11.png",
+          "created": 1797361066223,
+          "caption": "C01 概念参照 · 停供 → 冷却",
+          "part": "bottom"
+        }
+      ],
+      "notes": [
+        {
+          "id": "dbebd82c-877a-483c-9c99-54b4b7b3eecb",
+          "text": "翻腾也需要修",
+          "decision": "退修",
+          "created": 1797386649051
+        }
+      ],
+      "part": "full",
+      "look": "看 2 秒停喷，余焰留在落点，在约 0.34 秒内消散。",
+      "limit": "同一条连续喷流。尾焰独立，无二次伤害。",
+      "desc": "看 2 秒停喷，余焰留在落点，在约 0.34 秒内消散。 同一条连续喷流。尾焰独立，无二次伤害。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/dragon.mp4"
+      },
+      "sourceConcept": "c01",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 龙火收焰",
+      "finalized": true,
+      "images": [
+        {
+          "id": "sheet-11",
+          "file": "combat-1216/concept-11.png",
+          "created": 1797361066223,
+          "caption": "停供 → 冷却"
+        }
+      ],
+      "notes": [
+        {
+          "id": "87d427cd-b979-454e-bb8a-1a0247e932a8",
+          "created": 1797362052151,
+          "item": "H04",
+          "conceptVersion": "C01",
+          "art": "11",
+          "part": "bottom",
+          "title": "龙火收焰",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        },
+        {
+          "id": "64a4e546-7ebc-4e8c-a7f0-ce76fb0e7628",
+          "created": 1797367404342,
+          "item": "H04",
+          "conceptVersion": "C01",
+          "art": "combat-1216/concept-11.png",
+          "part": "bottom",
+          "title": "龙火收焰",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "bottom",
+      "look": "先断开靠近玩家的焰流。末端余火沿接触面卷起、变薄，露出铜甲。",
+      "limit": "余焰只作视觉收尾，停止施法后不补伤害。",
+      "conceptOnly": true
+    },
+    {
+      "id": "t01",
+      "label": "T01 · 白盒时序测试，非定稿",
+      "timingTest": true,
+      "finalized": false,
+      "created": 1797366439048,
+      "media": {
+        "kind": "video",
+        "file": "combat-1216/dragon-contact-test-01.mp4"
+      },
+      "desc": "仅核对收焰与残火。隔离 Unity 编辑器逐帧采样，30 帧每秒，未接头显。红金线、测试靶和当前材质仅供对时。请切回 C 版审概念图。",
+      "images": [],
+      "notes": []
+    }
+  ]
+}

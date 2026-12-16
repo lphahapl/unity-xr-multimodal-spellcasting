@@ -1,0 +1,27 @@
+{
+  "id": "combat-h08",
+  "name": "H08 · 玩家受击",
+  "category": "ward",
+  "item": "H08",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "c01",
+      "label": "C01 · 玩家受击",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-13",
+          "file": "combat-1216/concept-13.png",
+          "created": 1797361108743,
+          "caption": "正常 → 受击 → 淡出 → 恢复"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "真实扣血时，视野边缘短暂染上朱砂红，随后退净。保持相机稳定，保留敌人轮廓和地面预警。",
+      "limit": "沿用现有开关和 0.72 秒反馈窗。连续受击合并强度，避免反复闪。腕具与手势仅示意。",
+      "conceptOnly": true
+    }
+  ]
+}

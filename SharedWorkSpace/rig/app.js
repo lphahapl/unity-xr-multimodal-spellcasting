@@ -1,4 +1,5 @@
 import { animationPanel } from './animation.js';
+import { vfxPanel } from './vfx.js';
 import { fileURL } from '../ui/data.js';
 import { startLibrary } from './collection-view.js';
 import * as T from 'three';
@@ -18,7 +19,9 @@ renderer.outputColorSpace = T.SRGBColorSpace;
 renderer.setClearColor(0x2a3236);
 const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(36, 1, 0.002, 100);
-scene.add(new T.HemisphereLight(0xfff2df, 0x80949a, 1.7));
+const hemi = new T.HemisphereLight(0xfff2df, 0x80949a, 1.7);
+scene.add(hemi);
+const dirLights = [];
 for (const [p, color, power] of [
   [[3, 5, 4], 0xffe2b6, 2.4],
   [[-3, 2, 1], 0xc7e1eb, 1.2],
@@ -26,10 +29,21 @@ for (const [p, color, power] of [
 ]) {
   const light = new T.DirectionalLight(color, power);
   light.position.set(...p);
+  light.userData.basePower = power;
+  dirLights.push(light);
   scene.add(light);
 }
 const grid = new T.GridHelper(10, 50, 0x626d6d, 0x3e494c);
 scene.add(grid);
+const lightRig = {
+  setDarkBackdrop(dark) {
+    renderer.setClearColor(dark ? 0x0b1014 : 0x2a3236);
+    hemi.intensity = dark ? 0.65 : 1.7;
+    dirLights.forEach((l) => (l.intensity = l.userData.basePower * (dark ? 0.45 : 1)));
+    grid.material.opacity = dark ? 0.35 : 1;
+    grid.material.transparent = dark;
+  },
+};
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.minDistance = 0.025;
@@ -134,6 +148,7 @@ function save() {
   historyButtons();
 }
 const animation = animationPanel();
+const vfx = vfxPanel(scene, lightRig, animation);
 function undoPose() {
   if (animation.active()) return;
   if (!undo.length) return;
@@ -254,13 +269,30 @@ function select(i) {
   $('affected').title = '实际渲染顶点数，UV 和法线接缝可能拆点';
   $('maxWeight').textContent = maximum.toFixed(3);
   showTree();
+  vfx?.onBoneSelected?.();
 }
 function setHeat(v) {
   heat = v;
   toggle('heat', v);
   toggle('texture', !v);
+  if ($('heatStateBadge')) $('heatStateBadge').textContent = v ? '权重热图' : '材质模式';
   select(picked);
 }
+document.querySelectorAll('.module-tabs .mtab').forEach((tab) => {
+  tab.onclick = () => {
+    const target = tab.dataset.tab;
+    document.querySelectorAll('.module-tabs .mtab').forEach((t) => {
+      const on = t === tab;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('.module-body .mpane').forEach((pane) => {
+      const on = pane.id === 'tab-' + target;
+      pane.classList.toggle('on', on);
+      pane.hidden = !on;
+    });
+  };
+});
 $('texture').onclick = () => setHeat(false);
 $('heat').onclick = () => setHeat(true);
 $('dots').onclick = () => {
@@ -458,6 +490,7 @@ async function loadModel(buffer, filename, files, version, beforeMount) {
 async function displayVersion(version, files, beforeMount) {
   if (!version) {
     animation.bind(null, [], null);
+    vfx.bind(null, null, [], null, () => -1);
     if (asset) {
       for (const [mesh, mat] of originalMaterials) mesh.material = mat;
       scene.remove(holder);
@@ -491,6 +524,7 @@ async function displayVersion(version, files, beforeMount) {
   if (!source) throw Error('缺少模型文件 ' + version.filename);
   await loadModel(await source.arrayBuffer(), version.filename, files, version, beforeMount);
   animation.bind(asset, bones, version, () => picked);
+  vfx.bind(asset, holder, bones, version, () => picked);
 }
 function point(e) {
   const r = canvas.getBoundingClientRect();
@@ -642,11 +676,13 @@ window.addEventListener('keydown', (e) => {
 });
 function draw() {
   requestAnimationFrame(draw);
-  animation.tick(performance.now());
+  const now = performance.now();
+  animation.tick(now);
+  vfx.tick(now);
   controls.update();
   renderer.render(scene, camera);
   ctx.clearRect(0, 0, width, height);
-  if (!showBones || !asset) return;
+  if (!showBones || !asset || !holder?.visible) return;
   for (let i = 0; i < bones.length; i++) {
     const p = bones[i].getWorldPosition(projected[i]).project(camera);
     p.x = ((p.x + 1) * width) / 2;

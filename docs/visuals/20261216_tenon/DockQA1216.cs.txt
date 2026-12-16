@@ -1,0 +1,130 @@
+using System;
+using NarutoVR.SealCombat.Enemies;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using NarutoVR.SealCombat;
+using NarutoVR.SealCombat.Rpg;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.Editor;
+using NeuGameMRTools.Runtime.Components;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public static class LiftQA1216 {
+ const string key="Lift1216Live";
+ const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+ static double deadline;
+ static LiftQA1216(){ EditorApplication.playModeStateChanged += state=>{
+ if(!SessionState.GetBool(key,false))return;
+ if(state==PlayModeStateChange.EnteredPlayMode){deadline=EditorApplication.timeSinceStartup+55;EditorApplication.update+=Tick;}
+ if(state==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(key,false);EditorApplication.Exit(SessionState.GetInt(key+"exit",1));}
+ };}
+ static void Check(bool ok,string label){if(!ok)throw new Exception("[LiftQA] FAIL "+label);Debug.Log("[LiftQA] PASS "+label);}
+ static WorkshopTenonObjective Stage()=>Object.FindFirstObjectByType<WorkshopTenonObjective>(FindObjectsInactive.Include);
+ public static void Run(){
+ try{
+ Debug.Log(TaiyiBossChecks.ExecuteAll());
+ Chapter02ValleyNarrationChecks.RunBatch();
+ const string path="Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity";
+ var copy="Assets/Scene/TestLift"+Guid.NewGuid().ToString("N")+".unity";
+ Check(AssetDatabase.CopyAsset(path,copy),"play copy");
+ var scene=EditorSceneManager.OpenScene(copy);var p=Stage().player;
+ p.autoLoad=false;p.defaultSaveSource=CampaignSaveSource.CurrentScene;p.saveFileName="qa-lift-"+Guid.NewGuid()+".json";EditorUtility.SetDirty(p);
+ EditorSceneManager.MarkSceneDirty(scene);Check(EditorSceneManager.SaveScene(scene),"temporary slot");
+ SessionState.SetBool(key,true);EditorApplication.EnterPlaymode();
+ }catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}}
+ static void Tick(){try{
+ var st=Stage();if(!st||!st.player.CanAct){if(EditorApplication.timeSinceStartup<deadline)return;throw new Exception("player timeout");}
+ Test(st);SessionState.SetInt(key+"exit",0);
+ }catch(Exception ex){Debug.LogException(ex);}EditorApplication.update-=Tick;EditorApplication.ExitPlaymode();}
+ static void Test(WorkshopTenonObjective st){
+ var p=st.player;
+ var m=Object.FindFirstObjectByType<Chapter02BasketMotion>(FindObjectsInactive.Include);
+ var cls=m.GetType();
+ void Set(string key,object val)=>cls.GetField(key,hidden).SetValue(m,val);
+ void Do(string key)=>cls.GetMethod(key,hidden).Invoke(m,null);
+ int Count(){
+ var obj=cls.GetField("travelAudio",hidden).GetValue(m);
+ return (int)obj.GetType().GetProperty("PlayCount").GetValue(obj);
+ }
+ AudioSource Source()=>(AudioSource)cls.GetField("travelSource",hidden).GetValue(m);
+ AudioClip Last(){
+ var obj=cls.GetField("travelAudio",hidden).GetValue(m);
+ return (AudioClip)obj.GetType().GetProperty("LastPlayedClip").GetValue(obj);
+ }
+ var loc=p.locomotion;
+ Check(m.dockingClip&&m.dockingClip.name=="BasketDocking"&&m.dockingClip.samples==67200&&m.dockingVolume==1f,"G2 bound 1.4s full gain");
+ Check(m&&m.isActiveAndEnabled&&m.departureClip&&m.departureClip.samples==81600&&m.departureVolume==1f,"live 1.7s clip");
+ Check(Count()==0&&p.SavePath.Contains("qa-lift-")&&p.SaveCheckpoint(),"quiet initial and isolated save");
+ Check(p.RestoreCheckpoint()&&Count()==0,"initial checkpoint restore silent");
+ var original=p.GetType().GetMethod("CaptureSaveCandidate",hidden).Invoke(p,null);
+ void Advance(string id){
+ var chapter=p.Model.Chapter;
+ for(int j=0;j<30&&p.StageAt(p.StageIndex).stageId!=id&&!p.CampaignComplete;j++){
+ var stage=p.StageAt(p.StageIndex);
+ Check((bool)p.Model.GetType().GetMethod("ClaimStage",hidden).Invoke(p.Model,new object[]{stage.stageId,stage.rewardCurrency,stage.EffectiveUnlockSkillIds}),"stage receipt "+stage.stageId);
+ }
+ Check(p.StageAt(p.StageIndex).stageId==id,id);
+ }
+ void Stand(BoxCollider cabin,bool inside){
+ var point=cabin.transform.TransformPoint(cabin.center-new Vector3(0,cabin.size.y*.5f,0));
+ loc.rigRoot.position+=point-loc.PlayerFloorPosition+(inside?Vector3.zero:Vector3.right*10);
+ Physics.SyncTransforms();
+ }
+ Advance("CH02_REACH_HUB");
+ Do("RestoreStation");Do("LateUpdate");
+ var ba=m.ballast;
+ ba.GetType().GetMethod("RestoreCheckpointStone",hidden).Invoke(ba,new object[]{m.carrierProfile.stone,true});
+ void TestBasket(bool a){
+ var cabin=a?ba.passengerVolume:m.passengerB;
+ var id=a?"A":"B";
+ int start=Count();
+ void Board(){if(a)ba.onDocked.Invoke();else m.TryBeginB();}
+ Stand(cabin,false);Board();Do("Update");
+ Check(!m.IsDepartureCountdownActive&&Count()==start,id+" not aboard");
+ Stand(cabin,true);
+ Check(a?m.PlayerInA:m.PlayerInB,id+" real deck feet "+loc.PlayerFloorPosition);
+ Board();Board();Check(m.IsDepartureCountdownActive&&m.DepartureCountdownRemaining==2f&&!m.IsMoving&&Count()==start,id+" waiting silent");
+ Set("departureCountdownElapsed",1.9f);Stand(cabin,false);Do("Update");
+ Check(!m.IsDepartureCountdownActive&&!m.IsMoving&&Count()==start,id+" step off cancels");
+ Stand(cabin,true);Board();
+ var input=p.Input;var tp=input.GetType();
+ tp.GetMethod("TryBeginPassengerTransit",hidden).Invoke(input,new object[]{st});
+ Set("departureCountdownElapsed",2f);Do("Update");
+ Check(!m.IsMoving&&Count()==start,id+" transit denied silent");
+ tp.GetMethod("EndPassengerTransit",hidden).Invoke(input,new object[]{st});
+ Board();Check(m.IsDepartureCountdownActive&&Count()==start,id+" board again");
+ Set("departureCountdownElapsed",2f);Do("Update");var src=Source();
+ Check(m.IsMoving&&Last()==m.departureClip&&Count()==start+1&&src&&src.transform.parent==cabin.transform&&src.spatialBlend==1&&src.dopplerLevel==0,id+" accepted once from correct cabin");
+ Board();Set("elapsed",2.7f);Do("Update");
+ Check(Count()==start+1&&Vector3.Distance(src.transform.position,cabin.transform.TransformPoint(cabin.center))<.001f,id+" follows cabin without retrigger");
+ float duration=a?8f:6f;
+ Set("elapsed",duration-.70f-Time.deltaTime);Do("Update");
+ Check(m.IsMoving&&Count()==start+1&&Last()==m.departureClip,id+" 700ms to go still silent");
+ Set("elapsed",duration-.68f-Time.deltaTime+.0001f);Do("Update");
+ Check(m.IsMoving&&Count()==start+2&&Last()==m.dockingClip,id+" single G2 at 680ms to go");
+ Check(src==Source()&&src.transform.parent==cabin.transform&&Vector3.Distance(src.transform.position,cabin.transform.TransformPoint(cabin.center))<.001f,id+" reuses occupied cabin source");
+ Board();Set("elapsed",duration-.38f-Time.deltaTime);Do("Update");
+ Check(m.IsMoving&&Count()==start+2,id+" no duplicate during final approach");
+ Set("elapsed",duration);Do("Update");Do("Update");
+ Check(!m.IsMoving&&(a?m.AtMiddle:m.AtBottom)&&Count()==start+2,id+" arrival no replay");
+ }
+ TestBasket(true);
+ Advance("CH02_B_DESCENT");
+ TestBasket(false);
+ bool result=p.RestoreCheckpoint();
+ Debug.Log("[LiftQA] simulated progress restore="+result+" status="+p.Status+" plays="+Count()+" playing="+Source().isPlaying);
+ Check(result&&Count()==4&&!Source().isPlaying,"mid-deck checkpoint accepted and silent");
+ bool restored=(bool)p.GetType().GetMethod("ApplyCheckpoint",hidden).Invoke(p,new object[]{original,false});
+ Check(restored&&Count()==4&&!Source().isPlaying,"original saved state restored silent "+p.Status);
+ Advance("CH02_REACH_HUB");Do("RestoreStation");Do("LateUpdate");
+ ba.GetType().GetMethod("RestoreCheckpointStone",hidden).Invoke(ba,new object[]{m.carrierProfile.stone,true});
+ Stand(ba.passengerVolume,true);m.dockingVolume=0f;ba.onDocked.Invoke();
+ Set("departureCountdownElapsed",2f);Do("Update");Check(m.IsMoving&&Count()==5&&Last()==m.departureClip,"dock mute does not mute F3");
+ Set("elapsed",7.5f);Do("Update");m.dockingVolume=1f;Set("elapsed",8f);Do("Update");
+ Check(m.AtMiddle&&Count()==5,"mute does not block arrival or replay late");
+ m.enabled=false;Check(!Source()&&Count()==5,"disable source cleared");
+ Debug.Log("[LiftQA] END PASS");
+ }
+}

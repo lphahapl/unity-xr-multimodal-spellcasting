@@ -66,6 +66,31 @@ async function inPage(c) {
       $('time').dispatchEvent(new Event('input'));
       details.time = $('timecode').textContent;
     }
+    if (c.vfx) {
+      document.querySelector('[data-tab="vfx"]')?.click();
+      const preset = $('vfxPreset');
+      if (preset) {
+        preset.value = c.vfx;
+        if (preset.value !== c.vfx) throw Error('找不到特效预设 · ' + c.vfx);
+        preset.dispatchEvent(new Event('change'));
+        if (c.vfxVariant && $('vfxVariant')) {
+          $('vfxVariant').value = c.vfxVariant;
+          $('vfxVariant').dispatchEvent(new Event('change'));
+        }
+        if (c.vfxDark && $('backdropToggle') && !$('backdropToggle').classList.contains('on'))
+          $('backdropToggle').click();
+        if (c.vfxTime !== undefined && $('vfxTime') && !$('vfxTime').disabled) {
+          $('vfxTime').value = c.vfxTime;
+          $('vfxTime').dispatchEvent(new Event('input'));
+        }
+        details.vfx = {
+          preset: preset.value,
+          variant: $('vfxVariant')?.value || '',
+          time: $('vfxTimecode')?.textContent || '',
+          status: $('vfxStatus')?.textContent || '',
+        };
+      }
+    }
     details.audit = $('audit').innerText;
     details.bones = [...$('tree').querySelectorAll('button')].map((b) => b.title);
     details.clips = [...$('clips').options]
@@ -98,9 +123,12 @@ export async function capturePreview(origin, c, doc) {
     if (
       (c.bone !== undefined && typeof c.bone !== 'string') ||
       (c.clip !== undefined && typeof c.clip !== 'string') ||
-      (c.seconds !== undefined && (!c.clip || !Number.isFinite(c.seconds) || c.seconds < 0))
+      (c.seconds !== undefined && (!c.clip || !Number.isFinite(c.seconds) || c.seconds < 0)) ||
+      (c.vfx !== undefined && typeof c.vfx !== 'string') ||
+      (c.vfxTime !== undefined && (!c.vfx || !Number.isFinite(c.vfxTime) || c.vfxTime < 0)) ||
+      (c.vfxDark !== undefined && typeof c.vfxDark !== 'boolean')
     )
-      fail(422, '骨名、片段或时间无效');
+      fail(422, '骨名、片段、特效或时间无效');
   } else if (c.kind !== 'scenes' || !['perspective', 'top'].includes(c.view ?? 'perspective'))
     fail(422, '预览支持 rig 或 scenes，场景视角为 perspective 或 top');
   const page = new URL('/' + c.kind + '/', origin);

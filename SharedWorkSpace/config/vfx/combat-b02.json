@@ -1,0 +1,53 @@
+{
+  "id": "combat-b02",
+  "name": "B02 · 重砸 · 裂波",
+  "category": "boss",
+  "item": "B02",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "c01",
+      "label": "C01 · 重砸 · 裂波",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-08",
+          "file": "combat-1216/concept-08.png",
+          "created": 1797360610303,
+          "caption": "B 提案 · 连续推进"
+        }
+      ],
+      "notes": [
+        {
+          "id": "79288406-5589-4a3e-82a1-755342d5321b",
+          "created": 1797423072948,
+          "item": "B02",
+          "conceptVersion": "C01",
+          "art": "combat-1216/concept-08.png",
+          "part": "full",
+          "title": "重砸 · 裂波",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "full",
+      "look": "左盘落地后，明亮前沿推开一列碎石。前方仍是完整地面，后方裂缝逐步冷却，玩家能读出侧闪时机。",
+      "limit": "备选方案拟用 0.70 秒推进 10.5 米。若改变伤害时机须另行确认，图稿通过不切换判定。",
+      "conceptOnly": true
+    },
+    {
+      "id": "t01",
+      "label": "T01 · 白盒时序测试，非定稿",
+      "timingTest": true,
+      "finalized": false,
+      "created": 1797366444298,
+      "media": {
+        "kind": "video",
+        "file": "combat-1216/propagation-test-01.mp4"
+      },
+      "desc": "仅核对0.70 秒推进提案。隔离 Unity 编辑器逐帧采样，30 帧每秒，未接头显。红金线、测试靶和当前材质仅供对时。请切回 C 版审概念图。",
+      "images": [],
+      "notes": []
+    }
+  ]
+}

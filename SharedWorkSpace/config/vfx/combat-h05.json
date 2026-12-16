@@ -1,0 +1,175 @@
+{
+  "id": "combat-h05",
+  "name": "H05 · 护盾吸收",
+  "category": "ward",
+  "item": "H05",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r02",
+      "label": "R02 · 按来向承击",
+      "unityReview": true,
+      "created": 1797417489072,
+      "finalized": true,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "外侧 · 弧纹沿球壳展开 · 第 23 帧",
+          "created": 1797417489072,
+          "file": "combat-h05-r02/ward023.jpg"
+        },
+        {
+          "id": "frame-1",
+          "caption": "左侧火核 · 盾内承击 · 第 95 帧",
+          "created": 1797417489072,
+          "file": "combat-h05-r02/ward095.jpg"
+        },
+        {
+          "id": "frame-2",
+          "caption": "左侧 · 波前退光 · 第 104 帧",
+          "created": 1797417489072,
+          "file": "combat-h05-r02/ward104.jpg"
+        },
+        {
+          "id": "frame-3",
+          "caption": "右侧火核 · 盾内承击 · 第 159 帧",
+          "created": 1797417489072,
+          "file": "combat-h05-r02/ward159.jpg"
+        },
+        {
+          "id": "frame-4",
+          "caption": "余光结束 · 第 188 帧",
+          "created": 1797417489072,
+          "file": "combat-h05-r02/ward188.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-16.png",
+          "created": 1797362493570,
+          "caption": "C02 · 已批的包身与承击方向"
+        }
+      ],
+      "notes": [
+        {
+          "id": "5dec450d-6c7c-4d8f-955f-b0b2ce111f85",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797418186655,
+          "videoTime": 4.866,
+          "frame": 145
+        }
+      ],
+      "part": "full",
+      "look": "0.60 秒看外侧球面，3.00 秒看盾内左侧承击，5.13 秒看盾内右侧承击。注意波纹沿壳面外移，玩家转头不会把光带回正中。",
+      "limit": "隔离 Unity 半速。用两枚实际火核在 Play 里的入射方向重放，左侧事件换机位再看一次。场内太仪仅供观察视野，片中没有来弹实体。来向投到盾面，未改碰撞与弹反。",
+      "desc": "0.60 秒看外侧球面，3.00 秒看盾内左侧承击，5.13 秒看盾内右侧承击。注意波纹沿壳面外移，玩家转头不会把光带回正中。 隔离 Unity 半速。用两枚实际火核在 Play 里的入射方向重放，左侧事件换机位再看一次。场内太仪仅供观察视野，片中没有来弹实体。来向投到盾面，未改碰撞与弹反。",
+      "media": {
+        "kind": "video",
+        "file": "combat-h05-r02/ward.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 204
+    },
+    {
+      "id": "r01",
+      "label": "R01 · 环身与吸收",
+      "unityReview": true,
+      "created": 1797370613741,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 17 帧",
+          "created": 1797370613741,
+          "file": "combat-r01/ward017.jpg"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 71 帧",
+          "created": 1797370613741,
+          "file": "combat-r01/ward071.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-16.png",
+          "created": 1797362493570,
+          "caption": "C02 概念参照 · 侧面包身 → 盾内承击",
+          "part": "full"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "先看外侧包裹，再看第一人称涟漪。角色模型仅用作比例参照。",
+      "limit": "原回执只有吸收量。涟漪取受击时视线下方的球面位置，方向为估算。",
+      "desc": "先看外侧包裹，再看第一人称涟漪。角色模型仅用作比例参照。 原回执只有吸收量。涟漪取受击时视线下方的球面位置，方向为估算。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/ward.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 108
+    },
+    {
+      "id": "c02",
+      "label": "C02 · 护盾吸收",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-16",
+          "file": "combat-1216/concept-16.png",
+          "created": 1797362493570,
+          "caption": "侧面包身 → 盾内承击"
+        }
+      ],
+      "notes": [
+        {
+          "id": "ef5bc8b1-f58c-47b3-a6b9-bef469e74966",
+          "created": 1797367406132,
+          "item": "H05",
+          "conceptVersion": "C02",
+          "art": "combat-1216/concept-16.png",
+          "part": "full",
+          "title": "护盾吸收",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "full",
+      "look": "透明盾壳围住玩家，从肩背一直弯到头顶。胸前的曲面接住来弹，水纹顺着竖直盾面荡开，地上没有光圈。",
+      "limit": "上图看包裹范围，下图看第一人称视野。来弹方位仅示意，准确定位需有真实接触点。",
+      "conceptOnly": true
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 护盾吸收（原稿）",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-12",
+          "file": "combat-1216/concept-12.png",
+          "created": 1797361017527,
+          "caption": "盾还在"
+        }
+      ],
+      "notes": [
+        {
+          "id": "b77a01fe-fbea-4a5d-99c6-134a02b9bf25",
+          "created": 1797362085909,
+          "item": "H05",
+          "conceptVersion": "C01",
+          "art": "12",
+          "part": "tl",
+          "title": "护盾吸收",
+          "decision": "退修",
+          "text": "护盾为什么在地上而不是护着自己？"
+        }
+      ],
+      "part": "tl",
+      "look": "下方蓝白水纹顺透明盾面展开，边沿保持连续。让玩家清楚知道这一击被吸收。",
+      "limit": "现有伤害回执只提供吸收量。此稿将回响放在视野下方，不假定精确来袭方向。",
+      "conceptOnly": true
+    }
+  ]
+}

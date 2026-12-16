@@ -88,13 +88,54 @@ export function animationPanel() {
     last = 0,
     generation = 0,
     request = 0,
-    selectedBone;
+    selectedBone,
+    animCategory = 'all';
   const menu = $('clips'),
+    clipList = $('clipList'),
     slider = $('time'),
     message = $('animStatus');
   function status(text) {
     message.textContent = text;
   }
+  function renderClipList() {
+    if (!clipList || !menu) return;
+    const opts = [...menu.options];
+    const filtered = opts.filter((o) => {
+      if (!o.value) return animCategory === 'all';
+      if (animCategory === 'all') return true;
+      if (animCategory === 'file') return o.value.startsWith('file:');
+      if (animCategory === 'local') return o.value.startsWith('local:');
+      if (animCategory === 'test') return o.value === 'test';
+      return true;
+    });
+    if ($('animCountBadge')) {
+      const realCount = opts.filter((o) => o.value && o.value !== 'test').length;
+      $('animCountBadge').textContent = realCount + ' 片段';
+    }
+    clipList.replaceChildren();
+    for (const o of filtered) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'clipitem' + (menu.value === o.value ? ' chosen' : '');
+      btn.textContent = o.text;
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', String(menu.value === o.value));
+      btn.onclick = () => {
+        menu.value = o.value;
+        choose(o.value);
+      };
+      clipList.append(btn);
+    }
+  }
+  document.querySelectorAll('#animCats .chip').forEach((chip) => {
+    chip.onclick = () => {
+      animCategory = chip.dataset.cat;
+      document.querySelectorAll('#animCats .chip').forEach((c) => {
+        c.classList.toggle('on', c === chip);
+      });
+      renderClipList();
+    };
+  });
   function controlState() {
     $('play').disabled = !action;
     $('animStop').disabled = !action;
@@ -102,6 +143,7 @@ export function animationPanel() {
     $('play').textContent = playing ? '暂停' : '播放';
     slider.value = time;
     $('timecode').textContent = time.toFixed(2) + ' / ' + duration.toFixed(2) + ' 秒';
+    renderClipList();
   }
   function stop() {
     ++request;
@@ -125,6 +167,7 @@ export function animationPanel() {
       );
     if (bones.length) menu.add(new Option('单骨转动测试（合成）', 'test'));
     $('addAnim').disabled = !bones.length;
+    renderClipList();
   }
   function sample(t) {
     time = Math.max(0, Math.min(duration, t));
@@ -141,7 +184,7 @@ export function animationPanel() {
     const token = request,
       rev = generation;
     try {
-      let clip;
+      let clip, loopHint;
       if (key === 'test') {
         const b = bones[selectedBone?.()] || bones[0],
           q = b.quaternion.clone(),
@@ -161,6 +204,7 @@ export function animationPanel() {
         try {
           if (token !== request || rev !== generation) return;
           clip = matchClip(asset.root, asset.clips[Number(i)], bones, targetMatrices);
+          loopHint = set.loop;
         } finally {
           asset.dispose();
         }
@@ -169,6 +213,12 @@ export function animationPanel() {
       if (!clip || !(clip.duration > 0)) throw Error('片段时间长度无效');
       mixer = new T.AnimationMixer(root);
       action = mixer.clipAction(clip);
+      // The slider handles repeats. Keep a one-shot on its actual last frame.
+      if (typeof loopHint === 'boolean') {
+        $('loop').checked = loopHint;
+        action.setLoop(T.LoopOnce, 1);
+        action.clampWhenFinished = true;
+      }
       action.play();
       action.paused = true;
       duration = clip.duration;
@@ -255,6 +305,7 @@ export function animationPanel() {
       status('选择片段或导入同骨架动画');
     },
     active: () => !!action,
+    currentTime: () => time,
     tick(now) {
       if (!playing || !action) return;
       const t = time + (now - last) / 1000;

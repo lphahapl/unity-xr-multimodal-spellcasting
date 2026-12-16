@@ -1,0 +1,311 @@
+{
+  "id": "combat-h02",
+  "name": "H02 · 飞炎打空",
+  "category": "fire",
+  "item": "H02",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r03",
+      "label": "R03 · 前飘消散 · 双机位",
+      "unityReview": true,
+      "created": 1797410615224,
+      "finalized": true,
+      "images": [
+        {
+          "id": "frame-25",
+          "caption": "跟拍 · 第 25 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/miss025.jpg"
+        },
+        {
+          "id": "frame-20",
+          "caption": "跟拍 · 第 20 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/miss020.jpg"
+        },
+        {
+          "id": "frame-29",
+          "caption": "跟拍 · 第 29 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/miss029.jpg"
+        },
+        {
+          "id": "frame-33",
+          "caption": "跟拍 · 第 33 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/miss033.jpg"
+        },
+        {
+          "id": "frame-35",
+          "caption": "跟拍 · 第 35 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/miss035.jpg"
+        },
+        {
+          "id": "frame-37",
+          "caption": "跟拍 · 第 37 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/miss037.jpg"
+        },
+        {
+          "id": "fixed-25",
+          "caption": "固定侧面 · 第 25 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/fixed025.jpg"
+        },
+        {
+          "id": "fixed-29",
+          "caption": "固定侧面 · 第 29 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/fixed029.jpg"
+        },
+        {
+          "id": "fixed-33",
+          "caption": "固定侧面 · 第 33 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/fixed033.jpg"
+        },
+        {
+          "id": "fixed-37",
+          "caption": "固定侧面 · 第 37 帧",
+          "created": 1797410615224,
+          "file": "combat-r03/fixed037.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-15.png",
+          "created": 1797362521792,
+          "caption": "C02 概念参照 · 大 → 中 → 微火 → 熄灭",
+          "part": "full"
+        }
+      ],
+      "notes": [
+        {
+          "id": "935adcda-163e-48ed-8120-ab1ad2a7a868",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797410835523,
+          "videoTime": 1.0667,
+          "frame": 32
+        }
+      ],
+      "part": "full",
+      "look": "先看第 25 帧。火头继续向前，尾焰被拉开后逐渐灭去。1.8 秒后用固定侧面重看同一段。",
+      "limit": "同一动作拍两次视角，每段 54 帧，60 Hz 采样、30 fps 半速。逐帧图的数字为各段局部帧号。",
+      "desc": "先看第 25 帧。火头继续向前，尾焰被拉开后逐渐灭去。1.8 秒后用固定侧面重看同一段。 同一动作拍两次视角，每段 54 帧，60 Hz 采样、30 fps 半速。逐帧图的数字为各段局部帧号。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r03/miss-review.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 108
+    },
+    {
+      "id": "r02",
+      "label": "R02 · 飞炎余火 · 半速",
+      "unityReview": true,
+      "created": 1797389461558,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-29",
+          "caption": "侧面 · 第 29 帧",
+          "created": 1797389461558,
+          "file": "combat-r02/miss029.jpg"
+        },
+        {
+          "id": "frame-20",
+          "caption": "侧面 · 第 20 帧",
+          "created": 1797389461558,
+          "file": "combat-r02/miss020.jpg"
+        },
+        {
+          "id": "frame-25",
+          "caption": "侧面 · 第 25 帧",
+          "created": 1797389461558,
+          "file": "combat-r02/miss025.jpg"
+        },
+        {
+          "id": "frame-33",
+          "caption": "侧面 · 第 33 帧",
+          "created": 1797389461558,
+          "file": "combat-r02/miss033.jpg"
+        },
+        {
+          "id": "frame-35",
+          "caption": "侧面 · 第 35 帧",
+          "created": 1797389461558,
+          "file": "combat-r02/miss035.jpg"
+        },
+        {
+          "id": "frame-37",
+          "caption": "侧面 · 第 37 帧",
+          "created": 1797389461558,
+          "file": "combat-r02/miss037.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-15.png",
+          "created": 1797362521792,
+          "caption": "C02 概念参照 · 大 → 中 → 微火 → 熄灭",
+          "part": "full"
+        }
+      ],
+      "notes": [
+        {
+          "id": "e8d65908-8644-441b-8aba-d592efc967c8",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797409584646,
+          "videoTime": 0.2718,
+          "frame": 8
+        },
+        {
+          "id": "be508fc5-c98e-42f9-8268-563ec4ff0c29",
+          "text": "打空应该是往前运动趋势慢慢消散你这变成了往中间收缩一边消散",
+          "decision": "退修",
+          "created": 1797409644137,
+          "videoTime": 0.8621,
+          "frame": 25
+        }
+      ],
+      "part": "full",
+      "look": "从 0.70 秒开始看。外焰翻起，中心热团先暗，余焰分片上浮、熄灭。",
+      "limit": "60 Hz 定步按 30 fps 半速播放，镜头前段跟随弹体。真实打空收束窗 0.36 秒，未改弹速和碰撞。",
+      "desc": "从 0.70 秒开始看。外焰翻起，中心热团先暗，余焰分片上浮、熄灭。 60 Hz 定步按 30 fps 半速播放，镜头前段跟随弹体。真实打空收束窗 0.36 秒，未改弹速和碰撞。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r02/miss.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 54
+    },
+    {
+      "id": "r01",
+      "label": "R01 · 收尾 · 半速",
+      "unityReview": true,
+      "created": 1797370613736,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 18 帧",
+          "created": 1797370613736,
+          "file": "combat-r01/miss018.jpg"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 32 帧",
+          "created": 1797370613736,
+          "file": "combat-r01/miss032.jpg"
+        },
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 39 帧",
+          "created": 1797370613736,
+          "file": "combat-r01/miss039.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-15.png",
+          "created": 1797362521792,
+          "caption": "C02 概念参照 · 大 → 中 → 微火 → 熄灭",
+          "part": "full"
+        }
+      ],
+      "notes": [
+        {
+          "id": "6f16c25e-0a81-4cb6-aa28-aba35d06fc9f",
+          "text": "火焰缺少翻腾感，参考现实火焰消散的样子",
+          "decision": "批注",
+          "created": 1797386793968
+        }
+      ],
+      "part": "full",
+      "look": "看打空时由外而内收束，末端熄灭。",
+      "limit": "按 60 Hz 采样，以 30 fps 半速播放。第 42 帧熄灭后保留 12 帧空画面。",
+      "desc": "看打空时由外而内收束，末端熄灭。 按 60 Hz 采样，以 30 fps 半速播放。第 42 帧熄灭后保留 12 帧空画面。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/miss.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 54
+    },
+    {
+      "id": "c02",
+      "label": "C02 · 飞炎打空",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-15",
+          "file": "combat-1216/concept-15.png",
+          "created": 1797362521792,
+          "caption": "大 → 中 → 微火 → 熄灭"
+        }
+      ],
+      "notes": [
+        {
+          "id": "cbfe64ee-6eeb-46e9-850d-795102e80829",
+          "created": 1797367385527,
+          "item": "H02",
+          "conceptVersion": "C02",
+          "art": "combat-1216/concept-15.png",
+          "part": "full",
+          "title": "飞炎打空",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        },
+        {
+          "id": "ea6d1a6a-944a-4371-b858-eb1882846dbb",
+          "created": 1797367396218,
+          "item": "H02",
+          "conceptVersion": "C02",
+          "art": "combat-1216/concept-15.png",
+          "part": "full",
+          "title": "飞炎打空",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "full",
+      "look": "打空后沿原方向继续滑行，旋焰与内核一起连续缩小，最后一线火星再暗下去。",
+      "limit": "四格表示连续收缩的四个时刻，实际表现应平滑过渡。",
+      "conceptOnly": true
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 飞炎打空（原稿）",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-10",
+          "file": "combat-1216/concept-10.png",
+          "created": 1797360967920,
+          "caption": "熄核 → 余烬"
+        }
+      ],
+      "notes": [
+        {
+          "id": "a6b80f5c-8adf-4080-bc99-0544073ee198",
+          "created": 1797362029948,
+          "item": "H02",
+          "conceptVersion": "C01",
+          "art": "10",
+          "part": "bottom",
+          "title": "飞炎打空",
+          "decision": "批注",
+          "text": "记得需要逐渐变小消失的特效"
+        }
+      ],
+      "part": "bottom",
+      "look": "飞到尽头时火核先暗，缠绕的外焰散成几根细丝，最后只剩几颗暗红余烬。",
+      "limit": "不接触任何物体时不爆闪。避免玩家把射程耗尽误认成命中。",
+      "conceptOnly": true
+    }
+  ]
+}

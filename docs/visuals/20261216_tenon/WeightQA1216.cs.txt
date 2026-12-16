@@ -1,0 +1,86 @@
+using System;
+using NarutoVR.SealCombat.Enemies;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using NarutoVR.SealCombat;
+using NarutoVR.SealCombat.Rpg;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.Editor;
+using NeuGameMRTools.Runtime.Components;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public static class WeightQA1216 {
+ const string key="Weight1216Live";
+ const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+ static double deadline;
+ static WeightQA1216(){ EditorApplication.playModeStateChanged += state=>{
+ if(!SessionState.GetBool(key,false))return;
+ if(state==PlayModeStateChange.EnteredPlayMode){deadline=EditorApplication.timeSinceStartup+55;EditorApplication.update+=Tick;}
+ if(state==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(key,false);EditorApplication.Exit(SessionState.GetInt(key+"exit",1));}
+ };}
+ static void Check(bool ok,string label){if(!ok)throw new Exception("[WeightQA] FAIL "+label);Debug.Log("[WeightQA] PASS "+label);}
+ static WorkshopTenonObjective Stage()=>Object.FindFirstObjectByType<WorkshopTenonObjective>(FindObjectsInactive.Include);
+ public static void Run(){
+ try{
+ Debug.Log(TaiyiBossChecks.ExecuteAll());
+ Chapter02ValleyNarrationChecks.RunBatch();
+ const string path="Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity";
+ var copy="Assets/Scene/TestTenon"+Guid.NewGuid().ToString("N")+".unity";
+ Check(AssetDatabase.CopyAsset(path,copy),"play copy");
+ var scene=EditorSceneManager.OpenScene(copy);var p=Stage().player;
+ p.autoLoad=false;p.defaultSaveSource=CampaignSaveSource.CurrentScene;p.saveFileName="qa-weight-"+Guid.NewGuid()+".json";EditorUtility.SetDirty(p);
+ EditorSceneManager.MarkSceneDirty(scene);Check(EditorSceneManager.SaveScene(scene),"temporary slot");
+ SessionState.SetBool(key,true);EditorApplication.EnterPlaymode();
+ }catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}}
+ static void Tick(){try{
+ var st=Stage();if(!st||!st.player.CanAct){if(EditorApplication.timeSinceStartup<deadline)return;throw new Exception("player timeout");}
+ Test(st);SessionState.SetInt(key+"exit",0);
+ }catch(Exception ex){Debug.LogException(ex);}EditorApplication.update-=Tick;EditorApplication.ExitPlaymode();}
+ static void Test(WorkshopTenonObjective st){
+ var player=st.player;
+ var arena=Object.FindFirstObjectByType<TaiyiBossArenaController>(FindObjectsInactive.Include);
+ var ws=arena.weights;var ps=arena.pedestals;
+ Check(ps.Length==3&&ws.Length==3&&ps.All(x=>x&&x.isActiveAndEnabled&&x.latchClip&&x.latchClip.name=="TaiyiWeightLatch"&&x.latchClip.samples==43200&&x.seatAnchor),"3 live pedestals share the 900 ms latch");
+ var type=typeof(TaiyiCounterweightPedestal);
+ int N(TaiyiCounterweightPedestal x){
+ var obj=type.GetField("latchAudio",hidden).GetValue(x);
+ return (int)obj.GetType().GetProperty("PlayCount").GetValue(obj);}
+ int Total()=>ps.Sum(x=>N(x));
+ AudioSource Src(TaiyiCounterweightPedestal x)=>(AudioSource)type.GetField("latchSource",hidden).GetValue(x);
+ Check(Total()==0&&!ws[0].TrySeatOnPedestal(ps[0])&&Total()==0,"no playback on load or invalid state");
+ Check(player.SavePath.Contains("qa-weight-")&&player.SaveCheckpoint(),"isolated checkpoint written");
+ int feedback=0;arena.SeatedProgressChanged+=(cnt,req)=>feedback++;
+ var hand=new GameObject("QA_hand").transform;
+ for(int i=0;i<3;i++){
+ var x=ws[i];var d=ps[(i+1)%3];
+ hand.position=d.SeatWorldPosition+Vector3.right*9;
+ var scale=x.transform.localScale;
+ Check(x.DropImmediatelyToFloor(hand.position)&&x.TryGrabToHand(player,hand),"pickup "+i);
+ x.TickWeight(.08f);
+ Check(Total()==i&&!d.IsOccupied,"no sound away "+i);
+ if(i>0) Check(!x.TrySeatOnPedestal(ps[i])&&Total()==i,"occupied rejected "+i);
+ hand.position=d.SeatWorldPosition;
+ x.TickWeight(.08f);
+ Check(d.SeatedWeight==x&&x.SeatedPedestal==d&&x.transform.localScale==scale&&feedback==i+1,"auto-seat, restore scale and count "+i);
+ Check(Total()==i+1&&N(d)==1&&Src(d)&&Src(d).transform.parent==d.seatAnchor&&Src(d).spatialBlend==1&&Src(d).dopplerLevel==0,"one spatial latch "+i);
+ x.TickWeight(.08f);
+ Check(!x.TrySeatOnPedestal(d)&&!d.TrySeatWeight(x)&&Total()==i+1,"no duplicate "+i);
+ }
+ Check(arena.SeatedCount==3,"all seated");
+ arena.ResetArena();Check(ps.All(x=>!x.IsOccupied&&!Src(x).isPlaying)&&Total()==3,"reset stops tails");
+ Check(player.RestoreCheckpoint()&&Total()==3,"checkpoint restored without replay");
+ Check(ws[0].DropImmediatelyToFloor(ps[0].SeatWorldPosition)&&ws[0].TrySeatOnPedestal(ps[0])&&Total()==3,"non-carried placement silent");
+ arena.ResetArena();
+ var again=ps[0];hand.position=again.SeatWorldPosition;
+ Check(ws[0].DropImmediatelyToFloor(hand.position)&&ws[0].TryGrabToHand(player,hand),"rearm pickup");
+ ws[0].TickWeight(.08f);
+ Check(Total()==4&&N(again)==2&&again.IsOccupied,"rearmed once");
+ arena.ResetArena();
+ again.latchVolume=0;
+ ws[0].DropImmediatelyToFloor(hand.position);ws[0].TryGrabToHand(player,hand);ws[0].TickWeight(.08f);
+ Check(again.IsOccupied&&Total()==4,"muted seating keeps progression");
+ Debug.Log("[WeightQA] END PASS");
+ }
+}

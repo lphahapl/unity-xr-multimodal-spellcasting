@@ -1,0 +1,27 @@
+{
+  "id": "combat-v03",
+  "name": "V03 · 护盾展开",
+  "category": "ward",
+  "item": "V03",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "c01",
+      "label": "C01 · 护盾展开",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-04",
+          "file": "combat-1216/concept-04.png",
+          "created": 1797359420249,
+          "caption": "透明薄壳 · 第一人称"
+        }
+      ],
+      "notes": [],
+      "part": "tl",
+      "look": "视野边缘亮起一圈冰蓝弧光，正中保持通透，让玩家看清预警和来弹。",
+      "limit": "仅审外观。手势、角色和来弹不在此项内。",
+      "conceptOnly": true
+    }
+  ]
+}

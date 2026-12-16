@@ -1,0 +1,27 @@
+{
+  "id": "combat-h06",
+  "name": "H06 · 护盾击破",
+  "category": "ward",
+  "item": "H06",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "c01",
+      "label": "C01 · 护盾击破",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-12",
+          "file": "combat-1216/concept-12.png",
+          "created": 1797361017527,
+          "caption": "护盾耗尽"
+        }
+      ],
+      "notes": [],
+      "part": "tr",
+      "look": "盾沿在重击下突然断开，几片弧形碎光朝外下方坠散。视野中心始终可见。",
+      "limit": "护盾破裂与玩家扣血分别反馈。碎片不向眼前冲。",
+      "conceptOnly": true
+    }
+  ]
+}

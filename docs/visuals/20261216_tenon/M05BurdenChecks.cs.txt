@@ -1,0 +1,143 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using NarutoVR.SealCombat.Enemies;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+namespace NarutoVR.Editor
+{
+    // Isolated edit-mode probe. No Play, NavMesh, XR or scene save.
+    public static class M05BurdenChecks
+    {
+        const BindingFlags Private = BindingFlags.NonPublic | BindingFlags.Instance;
+        struct Tri
+        {
+            public Vector3 a,b,c;
+            public Bounds bounds;
+            public Tri(Vector3 x,Vector3 y,Vector3 z)
+            {
+                a=x;b=y;c=z; bounds=new Bounds(x,Vector3.zero);bounds.Encapsulate(y);bounds.Encapsulate(z);
+            }
+            bool Cuts(Vector3 x, Vector3 y)
+            {
+                var d=y-x;var e=b-a;var f=c-a;var p=Vector3.Cross(d,f);
+                var det=Vector3.Dot(e,p);
+                if(Mathf.Abs(det)<1e-12f)return false;
+                var s=x-a;var u=Vector3.Dot(s,p)/det;
+                if(u<0 || u>1)return false;
+                var q=Vector3.Cross(s,e);var v=Vector3.Dot(d,q)/det;
+                if(v<0 || u+v>1)return false;
+                var t=Vector3.Dot(f,q)/det;
+                return t>.00001f && t<.99999f;
+            }
+            public bool Crosses(Tri t) => bounds.Intersects(t.bounds) &&
+                (Cuts(t.a,t.b)||Cuts(t.b,t.c)||Cuts(t.c,t.a)||t.Cuts(a,b)||t.Cuts(b,c)||t.Cuts(c,a));
+        }
+        static void Require(bool ok,string message){if(!ok)throw new InvalidOperationException("[M05Burden] "+message);}
+        public static void Run()
+        {
+            Require(!Application.isPlaying,"edit mode only");
+            var preview=EditorSceneManager.NewPreviewScene();
+            var baked=new Mesh();
+            StoneCarrier carrier=null;
+            var stoneField=typeof(StoneCarrier).GetField("<Stone>k__BackingField",Private);
+            try
+            {
+                var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Prefabs/怪物/残机偶/残机偶_敌人预制体.prefab");
+                var actor=(GameObject)PrefabUtility.InstantiatePrefab(prefab,preview);
+                var fig=actor.GetComponent<EnemyController>().animator;
+                carrier=actor.AddComponent<StoneCarrier>();
+                carrier.profile=AssetDatabase.LoadAssetAtPath<StoneCarrierProfile>("Assets/ScriptableObjects/敌人战斗配置/StoneCarrierProfile.asset");
+                var pose=carrier.profile.carryPose;
+                var joints=pose.BindJoints(fig);
+                Require(joints!=null && joints.Length==25 && fig.isActiveAndEnabled,"carry binding");
+                var spine=joints.Single(t=>t.name=="mixamorig:Spine");
+                var stone=Object.Instantiate(carrier.profile.stone,actor.transform,false);
+                stoneField.SetValue(carrier,stone);
+                var box=stone.GetComponent<BoxCollider>();
+                var skins=fig.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                Require(skins.Length==2 && stone.State==BallastStone.Phase.Carried,"LOD count or carried state");
+                void Set(string key,object value)=>typeof(StoneCarrier).GetField(key,Private).SetValue(carrier,value);
+                Set("interrupted",true);Set("carryJoints",joints);Set("figure",fig);Set("spine",spine);
+                var late=typeof(StoneCarrier).GetMethod("LateUpdate",Private);
+                // Editor-only mesh reads, with all nested FBX transforms and bronze trim.
+                var art=new List<Tri>();
+                var hull=new Bounds(Vector3.zero,Vector3.zero);
+                foreach(var mf in stone.GetComponentsInChildren<MeshFilter>(false))
+                {
+                    if(!mf.TryGetComponent<MeshRenderer>(out var mr)||!mr.enabled)continue;
+                    var matrix=stone.transform.worldToLocalMatrix*mf.transform.localToWorldMatrix;
+                    var vs=mf.sharedMesh.vertices.Select(matrix.MultiplyPoint3x4).ToArray();
+                    var ids=mf.sharedMesh.triangles;
+                    for(int k=0;k<ids.Length;k+=3)
+                    {
+                        var tri=new Tri(vs[ids[k]],vs[ids[k+1]],vs[ids[k+2]]);
+                        art.Add(tri);hull.Encapsulate(tri.bounds);
+                    }
+                }
+                Require(art.Count>0,"no stone geometry");
+                art.Sort((a,b)=>a.bounds.min.y.CompareTo(b.bounds.min.y));
+                Debug.Log($"[M05Burden] stone triangles={art.Count} art={hull.ToString("F4")} box={box.size}");
+                int probes=0,crossings=0,red=0,redCuts=0;
+                float max=-100;string worst="",first="";
+                void Probe(float phase,Vector3 direction,bool fault=false)
+                {
+                    actor.transform.rotation=Quaternion.Euler(0,phase*127f,0);
+                    pose.ApplyJoints(actor.transform,joints,phase);
+                    var rest=spine.rotation;
+                    Set("heldPhase",phase);
+                    spine.rotation=actor.transform.rotation*Quaternion.AngleAxis(32,direction)*Quaternion.Inverse(actor.transform.rotation)*rest;
+                    late.Invoke(carrier,null);
+                    float angle=Quaternion.Angle(rest,spine.rotation);
+                    Require(Mathf.Abs(angle-(direction==Vector3.zero?0:9))<.1f,"reaction cap "+angle);
+                    if(fault) stone.transform.position+=stone.transform.rotation*new Vector3(0,-.15f,.1f);
+                    foreach(var skin in skins)
+                    {
+                        skin.BakeMesh(baked,false);
+                        var matrix=stone.transform.worldToLocalMatrix*Matrix4x4.TRS(skin.transform.position,skin.transform.rotation,Vector3.one);
+                        var pts=baked.vertices;var indices=baked.triangles;
+                        Require(pts.Length>3000 && indices.Length>0,"empty body");
+                        float depth=-100;
+                        for(int j=0;j<pts.Length;j++)
+                        {
+                            pts[j]=matrix.MultiplyPoint3x4(pts[j]);
+                            var v=pts[j]-box.center;
+                            depth=Mathf.Max(depth,Mathf.Min(.5f*box.size.x-Mathf.Abs(v.x),Mathf.Min(.5f*box.size.y-Mathf.Abs(v.y),.5f*box.size.z-Mathf.Abs(v.z))));
+                        }
+                        bool cross=false;
+                        for(int j=0;j<indices.Length && !cross;j+=3)
+                        {
+                            var t=new Tri(pts[indices[j]],pts[indices[j+1]],pts[indices[j+2]]);
+                            if(!t.bounds.Intersects(hull))continue;
+                            foreach(var face in art){if(face.bounds.min.y>t.bounds.max.y)break;if(t.Crosses(face)){cross=true;break;}}
+                        }
+                        if(fault){if(depth>.005f)red++;if(cross)redCuts++;continue;}
+                        probes++;
+                        string label=$"{skin.name}@{phase:F4}/{direction}";
+                        if(depth>max){max=depth;worst=label;}
+                        if(cross && ++crossings==1)first=label;
+                    }
+                }
+                Probe(0,Vector3.zero,true);
+                for(int i=0;i<64;i++)Probe(i/64f,Vector3.zero);
+                for(int i=0;i<8;i++)
+                    foreach(var axis in new[]{Vector3.right,Vector3.left,Vector3.forward,Vector3.back})
+                        Probe(i/8f,axis);
+                Debug.Log($"[M05Burden] sampleLOD={probes} maxBoxMm={max*1000:F3} worst={worst} meshCrossed={crossings} first={first} faultBox={red} faultMesh={redCuts}");
+                Require(red==2 && redCuts==2,"shifted control failed");
+                Require(probes==192 && max<=.005f && crossings==0,"burden intersection");
+                Debug.Log("[M05Burden] PASS");
+            }
+            finally
+            {
+                if(carrier && stoneField!=null)stoneField.SetValue(carrier,null);
+                Object.DestroyImmediate(baked);
+                EditorSceneManager.ClosePreviewScene(preview);
+            }
+        }
+    }
+}

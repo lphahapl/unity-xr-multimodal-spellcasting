@@ -1,6 +1,6 @@
 import { byId as $, el, link, request, get, save, remove } from './data.js';
 import { migrate } from './legacy.js';
-const labels = { rig: '骨骼与动画', plans: '策划案', scenes: '场景原型' };
+const labels = { rig: '骨骼与动画', vfx: '特效工坊', plans: '策划案', scenes: '场景原型' };
 let snapshot,
   editing,
   writing = false;
@@ -56,9 +56,22 @@ function lines(kind, doc) {
           (o.rotation || [0, 0, 0]).join(', '),
       ),
     ];
+  if (kind === 'vfx')
+    return (doc.versions || []).flatMap((v) => [
+      v.label + (v.finalized ? ' · [已定稿]' : ' · [预览中]') + ' · ' + (v.images?.length || 0) + ' 张定稿图',
+      ...(v.notes || []).map((n) => '批注 · ' + new Date(n.created).toLocaleString('zh-CN') + ' · ' + n.text),
+    ]);
   return doc.versions.flatMap((v) => [
     v.label + ' · ' + v.filename,
     ...(v.animations || []).map((a) => '动画 · ' + a.label + ' · ' + a.clips.join(' / ')),
+    ...(v.effects || []).map(
+      (ef) =>
+        '特效 · ' +
+        ef.label +
+        ' · ' +
+        ef.preset +
+        (ef.boneName ? ' @ ' + ef.boneName : ef.attachMode === 'root' ? ' @ 地面根部' : ''),
+    ),
     ...v.notes.map((n) => '批注 · ' + new Date(n.created).toLocaleString('zh-CN') + ' · ' + n.text),
   ]);
 }
@@ -81,7 +94,9 @@ function render() {
       const href =
         kind === 'rig'
           ? '/rig/?collection=' + doc.id + '&model=' + (doc.versions[0]?.id || '')
-          : '/' + kind + '/?id=' + doc.id;
+          : kind === 'vfx'
+            ? '/vfx/?id=' + doc.id
+            : '/' + kind + '/?id=' + doc.id;
       actions.append(link('打开工作台', href), link('原始 JSON', '/' + file));
       const edit = el('button', '编辑 JSON'),
         del = el('button', '删除', 'danger');
@@ -105,6 +120,12 @@ function render() {
 function template(kind) {
   const base = { id: crypto.randomUUID(), name: '新记录' };
   if (kind === 'rig') return { ...base, versions: [] };
+  if (kind === 'vfx')
+    return {
+      ...base,
+      category: 'fire',
+      versions: [{ id: 'v1', label: 'V1', desc: '', created: Date.now(), finalized: false, images: [], notes: [] }],
+    };
   if (kind === 'plans') return { ...base, status: '草稿', summary: '', body: '' };
   return { ...base, width: 20, depth: 14, summary: '', objects: [] };
 }

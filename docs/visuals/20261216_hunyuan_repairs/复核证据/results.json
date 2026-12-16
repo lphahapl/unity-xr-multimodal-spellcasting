@@ -1,0 +1,1151 @@
+{
+  "P03v2": {
+    "current": "6dbbe5ef6637add0405cfc7503195d85a52b47deb04f88493aedf0391b0c1fe9",
+    "backup": "1ea46939760d313076b815c79ab846a59918b03b32d8317c0f4050c971ef902a",
+    "triangles": 7600,
+    "different_oriented_triangles": 219,
+    "geometry": {
+      "top": {
+        "z": {
+          "min": 0.3385235071182251,
+          "max": 0.3415135145187378,
+          "measured": 301,
+          "total": 301
+        },
+        "recess": {
+          "min": -0.0029896795749664307,
+          "max": 0.0029529035091400146,
+          "measured": 301,
+          "total": 301
+        }
+      },
+      "bottom": {
+        "z": {
+          "min": 0.026331782341003418,
+          "max": 0.06845533847808838,
+          "measured": 301,
+          "total": 301
+        },
+        "recess": {
+          "min": 0.007827222347259521,
+          "max": 0.050413429737091064,
+          "measured": 301,
+          "total": 301
+        }
+      },
+      "top_grid": {
+        "min": 0.33415693044662476,
+        "max": 0.3427172899246216,
+        "measured": 2961,
+        "total": 2961
+      },
+      "downward_top_faces": [
+        1292,
+        4955
+      ]
+    },
+    "intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 19,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": [
+        {
+          "triangle_ids": [
+            1290,
+            1304
+          ],
+          "xyz": [
+            0.5584677145445167,
+            -0.20673438251322207,
+            0.23822132422019943
+          ]
+        },
+        {
+          "triangle_ids": [
+            1290,
+            4827
+          ],
+          "xyz": [
+            0.558658770726005,
+            -0.14300471989739516,
+            0.2513198664196242
+          ]
+        },
+        {
+          "triangle_ids": [
+            1290,
+            4961
+          ],
+          "xyz": [
+            0.5584677145445167,
+            -0.20673438251322207,
+            0.23822132422019943
+          ]
+        },
+        {
+          "triangle_ids": [
+            1292,
+            1304
+          ],
+          "xyz": [
+            0.5585157010822255,
+            -0.14879306944151532,
+            0.3381075045010359
+          ]
+        },
+        {
+          "triangle_ids": [
+            1292,
+            4826
+          ],
+          "xyz": [
+            0.5585116007234058,
+            -0.14852950999622222,
+            0.33807876237308104
+          ]
+        },
+        {
+          "triangle_ids": [
+            1292,
+            4827
+          ],
+          "xyz": [
+            0.5585163925190827,
+            -0.14859962471224428,
+            0.3381222632013393
+          ]
+        },
+        {
+          "triangle_ids": [
+            1292,
+            4949
+          ],
+          "xyz": [
+            0.5585151220931672,
+            -0.14888590503391377,
+            0.3380980272050064
+          ]
+        },
+        {
+          "triangle_ids": [
+            1292,
+            4961
+          ],
+          "xyz": [
+            0.5585157010822255,
+            -0.14879306944151532,
+            0.3381075045010359
+          ]
+        },
+        {
+          "triangle_ids": [
+            1304,
+            4951
+          ],
+          "xyz": [
+            0.5585148754335075,
+            -0.149789998437364,
+            0.3363888788067355
+          ]
+        },
+        {
+          "triangle_ids": [
+            1416,
+            1417
+          ],
+          "xyz": [
+            0.51603232279624,
+            -0.32503682566515973,
+            0.03192833387526707
+          ]
+        },
+        {
+          "triangle_ids": [
+            1416,
+            1422
+          ],
+          "xyz": [
+            0.51603232279624,
+            -0.32503682566515973,
+            0.03192833387526707
+          ]
+        },
+        {
+          "triangle_ids": [
+            2262,
+            6024
+          ],
+          "xyz": [
+            -0.3465878578000752,
+            0.35780175167929557,
+            0.2821938595136297
+          ]
+        },
+        {
+          "triangle_ids": [
+            2262,
+            6055
+          ],
+          "xyz": [
+            -0.3417151203704708,
+            0.35762570394813104,
+            0.28680683089620373
+          ]
+        },
+        {
+          "triangle_ids": [
+            4826,
+            4951
+          ],
+          "xyz": [
+            0.5585073679859224,
+            -0.14844208603689477,
+            0.33774788641947856
+          ]
+        },
+        {
+          "triangle_ids": [
+            4827,
+            4949
+          ],
+          "xyz": [
+            0.558658770726005,
+            -0.14300471989739516,
+            0.2513198664196242
+          ]
+        },
+        {
+          "triangle_ids": [
+            4827,
+            4951
+          ],
+          "xyz": [
+            0.5585196179585007,
+            -0.1484957132029289,
+            0.3364178405968587
+          ]
+        },
+        {
+          "triangle_ids": [
+            4949,
+            4951
+          ],
+          "xyz": [
+            0.558511584296905,
+            -0.15019772945619694,
+            0.33657162513515704
+          ]
+        },
+        {
+          "triangle_ids": [
+            4951,
+            4961
+          ],
+          "xyz": [
+            0.5585148754335075,
+            -0.149789998437364,
+            0.3363888788067355
+          ]
+        },
+        {
+          "triangle_ids": [
+            6025,
+            6055
+          ],
+          "xyz": [
+            -0.3417151203704708,
+            0.35762570394813104,
+            0.28680683089620373
+          ]
+        }
+      ],
+      "cross_bbox": [
+        [
+          -0.3465878578000752,
+          -0.32503682566515973,
+          0.03192833387526707
+        ],
+        [
+          0.558658770726005,
+          0.35780175167929557,
+          0.3381222632013393
+        ]
+      ]
+    },
+    "backup_intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 5,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": [
+        {
+          "triangle_ids": [
+            1416,
+            1417
+          ],
+          "xyz": [
+            0.51603232279624,
+            -0.32503682566515973,
+            0.03192833387526707
+          ]
+        },
+        {
+          "triangle_ids": [
+            1416,
+            1422
+          ],
+          "xyz": [
+            0.51603232279624,
+            -0.32503682566515973,
+            0.03192833387526707
+          ]
+        },
+        {
+          "triangle_ids": [
+            2262,
+            6024
+          ],
+          "xyz": [
+            -0.3465878578000752,
+            0.35780175167929557,
+            0.2821938595136297
+          ]
+        },
+        {
+          "triangle_ids": [
+            2262,
+            6055
+          ],
+          "xyz": [
+            -0.3417151203704708,
+            0.35762570394813104,
+            0.28680683089620373
+          ]
+        },
+        {
+          "triangle_ids": [
+            6025,
+            6055
+          ],
+          "xyz": [
+            -0.3417151203704708,
+            0.35762570394813104,
+            0.28680683089620373
+          ]
+        }
+      ],
+      "cross_bbox": [
+        [
+          -0.3465878578000752,
+          -0.32503682566515973,
+          0.03192833387526707
+        ],
+        [
+          0.51603232279624,
+          0.35780175167929557,
+          0.28680683089620373
+        ]
+      ]
+    },
+    "vertex_delta": {
+      "count": 78,
+      "after": [
+        [
+          -0.24280080199241638,
+          -0.22806163132190704,
+          0.33835288882255554
+        ],
+        [
+          0.5586767792701721,
+          -0.130109041929245,
+          0.3432862162590027
+        ]
+      ],
+      "before": [
+        [
+          -0.24280080199241638,
+          -0.22806163132190704,
+          0.2300662249326706
+        ],
+        [
+          0.5586767792701721,
+          -0.130109041929245,
+          0.33858105540275574
+        ]
+      ],
+      "xy_exact_match": true
+    },
+    "backup_geometry": {
+      "top": {
+        "z": {
+          "min": 0.2910810708999634,
+          "max": 0.33581238985061646,
+          "measured": 301,
+          "total": 301
+        },
+        "recess": {
+          "min": 0.0054756999015808105,
+          "max": 0.05060380697250366,
+          "measured": 301,
+          "total": 301
+        }
+      },
+      "bottom": {
+        "z": {
+          "min": 0.026331782341003418,
+          "max": 0.06845533847808838,
+          "measured": 301,
+          "total": 301
+        },
+        "recess": {
+          "min": 0.007827222347259521,
+          "max": 0.050413429737091064,
+          "measured": 301,
+          "total": 301
+        }
+      },
+      "top_grid": {
+        "min": 0.29051756858825684,
+        "max": 0.3415305018424988,
+        "measured": 2961,
+        "total": 2961
+      },
+      "downward_top_faces": [
+        1292,
+        4955
+      ]
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [
+          "z-fighting: P03v2 (4 overlapping coplanar tri pairs)"
+        ],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 5798,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [
+          "z-fighting: P03v2 (3 overlapping coplanar tri pairs)"
+        ],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    },
+    "added_pairs": [
+      [
+        1290,
+        1304
+      ],
+      [
+        1290,
+        4827
+      ],
+      [
+        1290,
+        4961
+      ],
+      [
+        1292,
+        1304
+      ],
+      [
+        1292,
+        4826
+      ],
+      [
+        1292,
+        4827
+      ],
+      [
+        1292,
+        4949
+      ],
+      [
+        1292,
+        4961
+      ],
+      [
+        1304,
+        4951
+      ],
+      [
+        4826,
+        4951
+      ],
+      [
+        4827,
+        4949
+      ],
+      [
+        4827,
+        4951
+      ],
+      [
+        4949,
+        4951
+      ],
+      [
+        4951,
+        4961
+      ]
+    ]
+  },
+  "W02": {
+    "current": "03521074d8562f58657d56eeab9500a0ac952ff6bf1d20567b21ffcb08867c31",
+    "backup": "4069ad67ddcea7b2d7503c1ead61645ce29c2788dc5226bb803ef806dd08a770",
+    "triangles": 1668,
+    "different_oriented_triangles": 0,
+    "geometry": {
+      "width_z150": {
+        "min": 0.5286721885204315,
+        "max": 0.5411899089813232,
+        "measured": 161,
+        "total": 161
+      },
+      "center_bed_height": {
+        "min": 0.041772738099098206,
+        "max": 0.09122727066278458,
+        "measured": 161,
+        "total": 161
+      },
+      "center_bed_thickness": {
+        "min": 0.03000912070274353,
+        "max": 0.09122730046510696,
+        "measured": 161,
+        "total": 161
+      },
+      "as_built_width": {
+        "min": 0.5293233096599579,
+        "max": 0.5349420309066772,
+        "measured": 161,
+        "total": 161
+      },
+      "as_built_water_gap": {
+        "min": 0.03222726190090179,
+        "max": 0.06431819581985473,
+        "measured": 5313,
+        "total": 5313
+      },
+      "as_built_each_side": {
+        "min": 0.024633625745773324,
+        "max": 0.027471015453338632,
+        "measured": 322,
+        "total": 322
+      },
+      "width_sloped": {
+        "min": 0.5288556814193726,
+        "max": 0.5350473523139954,
+        "measured": 161,
+        "total": 161
+      },
+      "water_gap_sloped": {
+        "min": 0.03343938311302301,
+        "max": 0.06156062302625542,
+        "measured": 5313,
+        "total": 5313
+      }
+    },
+    "intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": []
+    },
+    "backup_intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": []
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 758,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    }
+  },
+  "W03": {
+    "current": "2fcd18893614afbbbbdff849e6aacb4f0a88a3686bae5086aca1cb9a3ba5794d",
+    "backup": "dc79b60977b1dd2f81c983528d42c7752a06156e93f90d1b3b103da607a4daf3",
+    "triangles": 1712,
+    "different_oriented_triangles": 0,
+    "geometry": {
+      "original_radial": {
+        "min": 0.04530134201049796,
+        "max": 0.4973947048187255,
+        "measured": 2736,
+        "total": 6080
+      },
+      "continuous_radial": {
+        "clearance": 0.04528168581317127,
+        "point": [
+          0.474682228087195,
+          -0.3493533688538452,
+          0.7437623342250604
+        ],
+        "triangle": 1332
+      },
+      "gemini_width_y1020_z900": 1.762704610824585,
+      "exit_width_y_negative1020_z900": null,
+      "exit_width_y_negative1074_z900": null,
+      "exit_bed": {
+        "min": 1.2690744400024414,
+        "max": 1.2780852317810059,
+        "measured": 161,
+        "total": 161
+      },
+      "exit_width_by_z": {
+        "0.7": null,
+        "0.725": null,
+        "0.75": null,
+        "0.7749999999999999": null,
+        "0.7999999999999999": null,
+        "0.825": null,
+        "0.85": null,
+        "0.875": null,
+        "0.8999999999999999": null,
+        "0.9249999999999999": null,
+        "0.95": null,
+        "0.975": null,
+        "1.0": 2.1535483598709106,
+        "1.025": 2.187654733657837,
+        "1.05": 2.2089312076568604,
+        "1.075": 2.209845781326294,
+        "1.1": 2.2098456621170044,
+        "1.125": 2.2098456621170044,
+        "1.15": 2.209845542907715,
+        "1.175": 2.2098456621170044,
+        "1.2": 2.2098456621170044,
+        "1.225": 2.2098456621170044,
+        "1.25": 2.2098456621170044,
+        "1.275": 1.5218361616134644,
+        "1.3": 1.5499117374420166,
+        "1.325": 1.5591709613800049,
+        "1.35": 1.568246841430664,
+        "1.375": 1.5725538730621338,
+        "1.4": 1.5768609642982483,
+        "1.425": 1.581167995929718,
+        "1.45": 1.5854750275611877,
+        "1.475": 1.5897818803787231,
+        "1.5": 1.6430416107177734,
+        "1.525": null,
+        "1.55": null,
+        "1.575": null,
+        "1.6": null,
+        "1.625": null,
+        "1.65": null,
+        "1.675": null,
+        "1.7": null,
+        "1.725": null,
+        "1.75": null
+      },
+      "as_built_width": {
+        "min": 1.576786994934082,
+        "max": 1.6071521639823914,
+        "measured": 160,
+        "total": 160
+      },
+      "as_built_clearance_each_side": {
+        "min": 0.008349449634551975,
+        "max": 0.02358165502548215,
+        "measured": 320,
+        "total": 320
+      },
+      "as_built_seat_center_gap": {
+        "min": 0.03900076866149904,
+        "max": 0.06130232334136965,
+        "measured": 160,
+        "total": 160
+      },
+      "exit_width_near_end": {
+        "min": null,
+        "max": null,
+        "measured": 0,
+        "total": 161
+      }
+    },
+    "intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": []
+    },
+    "backup_intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": []
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 724,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    }
+  },
+  "W07": {
+    "current": "a36613369f3622507f7f0b0072f69e97408aea90c408644c058c4639cdb97ef0",
+    "backup": "161a95bb1a3b081456e0398d7fc8f6ce0a10c5d36d0ad99bb29f4981d85fc57e",
+    "triangles": 1756,
+    "different_oriented_triangles": 0,
+    "geometry": {
+      "gemini": {
+        "width": {
+          "min": 1.96370929479599,
+          "max": 2.2028201818466187,
+          "measured": 118,
+          "total": 121
+        },
+        "clearance_each_side": {
+          "min": -0.02454847812652594,
+          "max": 0.09771259784698483,
+          "measured": 236,
+          "total": 236
+        }
+      },
+      "flow": {
+        "width": {
+          "min": 1.9581307172775269,
+          "max": 2.0359076261520386,
+          "measured": 121,
+          "total": 121
+        },
+        "clearance_each_side": {
+          "min": 0.007948269844055167,
+          "max": 0.030604877471923864,
+          "measured": 242,
+          "total": 242
+        }
+      },
+      "flow_inset_1mm": {
+        "min": 1.9581512212753296,
+        "max": 2.035870909690857,
+        "measured": 121,
+        "total": 121
+      }
+    },
+    "intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": []
+    },
+    "backup_intersection": {
+      "islands": 1,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 0,
+      "across_components": {},
+      "self_crossing_samples": []
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 752,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    }
+  },
+  "P01": {
+    "current": "17b067d9d9fd6cd4708e5dffb5fbaa8b34f54b3c8f46a747228e60f3043aba36",
+    "backup": "a931a67f5e539fb75b7b121a29482d040bb548d7fedbb2a60f060d5173fd28f6",
+    "triangles": 2136,
+    "different_oriented_triangles": 0,
+    "geometry": {
+      "backing": {
+        "low": [
+          -1.75,
+          -0.13600000739097595,
+          0.0
+        ],
+        "high": [
+          1.75,
+          0.0,
+          4.0
+        ],
+        "end_coverage": [
+          {
+            "min": -0.1360001564025879,
+            "max": -0.13599979877471924,
+            "measured": 800,
+            "total": 800
+          },
+          {
+            "min": -0.13600027561187744,
+            "max": -0.1359996795654297,
+            "measured": 800,
+            "total": 800
+          }
+        ]
+      }
+    },
+    "intersection": {
+      "islands": 41,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 1059,
+      "across_components": {
+        "P01_Corbels/P01_Masonry": 353,
+        "P01_Corbels/P01_Corbels": 78,
+        "P01_Masonry/P01_Tie": 46,
+        "P01_Tie/P01_Tie": 64,
+        "P01_Backing/P01_Coping": 84,
+        "P01_Backing/P01_Masonry": 434
+      },
+      "self_crossing_samples": []
+    },
+    "backup_intersection": {
+      "islands": 41,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 1059,
+      "across_components": {
+        "P01_Corbels/P01_Masonry": 353,
+        "P01_Corbels/P01_Corbels": 78,
+        "P01_Masonry/P01_Tie": 46,
+        "P01_Tie/P01_Tie": 64,
+        "P01_Backing/P01_Coping": 84,
+        "P01_Backing/P01_Masonry": 434
+      },
+      "self_crossing_samples": []
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 4600,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    }
+  },
+  "P01B": {
+    "current": "29ecdf3ff5a5ff7b1897cb42b39c73095eff8b2dea69ded2c9c795931fea5126",
+    "backup": "5970025c24ec5bf640e515dd1b27097deb78113a15175a9b06c838d2d8b94012",
+    "triangles": 1848,
+    "different_oriented_triangles": 0,
+    "geometry": {
+      "backing": {
+        "low": [
+          -1.75,
+          -0.13600000739097595,
+          0.0
+        ],
+        "high": [
+          1.75,
+          0.0,
+          4.0
+        ],
+        "end_coverage": [
+          {
+            "min": -0.1360001564025879,
+            "max": -0.13599979877471924,
+            "measured": 800,
+            "total": 800
+          },
+          {
+            "min": -0.13600027561187744,
+            "max": -0.1359996795654297,
+            "measured": 800,
+            "total": 800
+          }
+        ]
+      }
+    },
+    "intersection": {
+      "islands": 37,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 933,
+      "across_components": {
+        "P01B_Corbels/P01B_Masonry": 353,
+        "P01B_Corbels/P01B_Corbels": 78,
+        "P01B_Backing/P01B_Coping": 84,
+        "P01B_Backing/P01B_Masonry": 418
+      },
+      "self_crossing_samples": []
+    },
+    "backup_intersection": {
+      "islands": 37,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 933,
+      "across_components": {
+        "P01B_Corbels/P01B_Masonry": 353,
+        "P01B_Corbels/P01B_Corbels": 78,
+        "P01B_Backing/P01B_Coping": 84,
+        "P01B_Backing/P01B_Masonry": 418
+      },
+      "self_crossing_samples": []
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 3984,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    }
+  },
+  "P01Corner": {
+    "current": "2bfd3b56a20401506556411b7e4784a485010631c2e4d225647d961c24a46119",
+    "backup": "59f13b57c4e80e293bb309ae0eede6a4be2f9e0591714f05d1a266b95a7e42e4",
+    "triangles": 1336,
+    "different_oriented_triangles": 0,
+    "geometry": {
+      "backing": {
+        "low": [
+          -0.800000011920929,
+          -0.13600000739097595,
+          0.0
+        ],
+        "high": [
+          0.800000011920929,
+          1.600000023841858,
+          4.0
+        ],
+        "end_coverage": [
+          {
+            "min": -0.1360001564025879,
+            "max": -0.1359999179840088,
+            "measured": 800,
+            "total": 800
+          },
+          {
+            "min": -0.1360001564025879,
+            "max": -0.1359999179840088,
+            "measured": 800,
+            "total": 800
+          }
+        ]
+      }
+    },
+    "intersection": {
+      "islands": 29,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 869,
+      "across_components": {
+        "P01Corner_Masonry/P01Corner_ReturnFace": 176,
+        "P01Corner_Corbels/P01Corner_Masonry": 169,
+        "P01Corner_Corbels/P01Corner_Corbels": 26,
+        "P01Corner_Backing/P01Corner_ReturnFace": 180,
+        "P01Corner_Backing/P01Corner_Coping": 52,
+        "P01Corner_Backing/P01Corner_Masonry": 224,
+        "P01Corner_Coping/P01Corner_ReturnFace": 42
+      },
+      "self_crossing_samples": []
+    },
+    "backup_intersection": {
+      "islands": 29,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 869,
+      "across_components": {
+        "P01Corner_Masonry/P01Corner_ReturnFace": 176,
+        "P01Corner_Corbels/P01Corner_Masonry": 169,
+        "P01Corner_Corbels/P01Corner_Corbels": 26,
+        "P01Corner_Backing/P01Corner_ReturnFace": 180,
+        "P01Corner_Backing/P01Corner_Coping": 52,
+        "P01Corner_Backing/P01Corner_Masonry": 224,
+        "P01Corner_Coping/P01Corner_ReturnFace": 42
+      },
+      "self_crossing_samples": []
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 2896,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    }
+  },
+  "W01": {
+    "current": "6a5b8fb20eeecccaafc52e042dc55cabf0519d012000c3b414ed1d5d7196e45a",
+    "backup": "82f383d50584d1cf338aca9f45f309c28c5bf20915457c4a7820b89afcc6cf54",
+    "triangles": 860,
+    "different_oriented_triangles": 0,
+    "geometry": {
+      "backing": {
+        "low": [
+          -1.0,
+          -0.017999999225139618,
+          0.0
+        ],
+        "high": [
+          1.0,
+          0.0,
+          0.6499999761581421
+        ],
+        "end_coverage": [
+          {
+            "min": -0.018000245094299316,
+            "max": -0.017999887466430664,
+            "measured": 800,
+            "total": 800
+          },
+          {
+            "min": -0.018000245094299316,
+            "max": -0.017999887466430664,
+            "measured": 800,
+            "total": 800
+          }
+        ]
+      }
+    },
+    "intersection": {
+      "islands": 17,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 418,
+      "across_components": {
+        "W01_Backing/W01_CopingAndDrip": 54,
+        "W01_Backing/W01_Facing": 170,
+        "W01_CopingAndDrip/W01_Hoop": 32,
+        "W01_Facing/W01_Hoop": 98,
+        "W01_Hoop/W01_Hoop": 64
+      },
+      "self_crossing_samples": []
+    },
+    "backup_intersection": {
+      "islands": 17,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 418,
+      "across_components": {
+        "W01_Backing/W01_CopingAndDrip": 54,
+        "W01_Backing/W01_Facing": 170,
+        "W01_CopingAndDrip/W01_Hoop": 32,
+        "W01_Facing/W01_Hoop": 98,
+        "W01_Hoop/W01_Hoop": 64
+      },
+      "self_crossing_samples": []
+    },
+    "sha_matches_receipts": true,
+    "topology": {
+      "qa": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 1852,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      },
+      "qa-weld": {
+        "errors": [],
+        "counts": {
+          "nonmanifold_edges": 0,
+          "boundary_edges": 0,
+          "inconsistent_normals_edges": 0,
+          "inside_out_islands": 0,
+          "degenerate_faces": 0
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ const root = await realpath(path.dirname(fileURLToPath(import.meta.url)));
 const store = recordStore(root);
 const port = Number(process.env.RIG_WORKBENCH_PORT || 4190);
 let receiverStatus = { enabled: false };
-const publicDirs = new Set(['rig', 'plans', 'scenes', 'reader', 'ui', 'vendor']);
+const publicDirs = new Set(['rig', 'vfx', 'plans', 'scenes', 'reader', 'ui', 'vendor']);
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -24,6 +24,8 @@ const types = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
 };
 function json(res, status, value, extra = {}) {
   res
@@ -82,8 +84,28 @@ async function serve(req, res, file) {
   const target = await existingWithin(root, file);
   const info = await stat(target);
   if (!info.isFile()) fail(404, '文件不存在');
+  const contentType = types[path.extname(target).toLowerCase()] || 'application/octet-stream';
+  const range = req.headers.range;
+  if (range && info.size > 0 && req.method === 'GET') {
+    const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+    if (m) {
+      const start = m[1] ? Number(m[1]) : Math.max(0, info.size - Number(m[2] || 0));
+      const end = m[2] ? Math.min(info.size - 1, Number(m[2])) : info.size - 1;
+      if (start <= end && start >= 0 && end < info.size) {
+        res.writeHead(206, {
+          'Content-Type': contentType,
+          'Accept-Ranges': 'bytes',
+          'Content-Range': `bytes ${start}-${end}/${info.size}`,
+          'Content-Length': end - start + 1,
+        });
+        await pipeline(createReadStream(target, { start, end }), res);
+        return;
+      }
+    }
+  }
   res.writeHead(200, {
-    'Content-Type': types[path.extname(target).toLowerCase()] || 'application/octet-stream',
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
     'Content-Length': info.size,
   });
   if (req.method === 'HEAD') res.end();

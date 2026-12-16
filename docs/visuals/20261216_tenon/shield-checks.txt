@@ -1,0 +1,63 @@
+Unity 6000.3.10f1  Android target / Windows editor D3D11 / 模拟输入
+-batchmode -force-d3d11 -buildTarget Android -executeMethod ShieldQA1216.Run
+原日志 Library/Shield1216/test5.log  SHA256 06afe340b0510adaabe78ae2042a29c53c026e0ca5f3571f8600c67f7f256905
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+[ValleyVoice] PASS 55 edit-mode checks (V3 assets + injected state)
+音频 SO 解耦校验通过：3 项。报告：Logs/audio-profile-decoupling-checks.txt
+[ShieldQA] PASS one current shield
+[ShieldQA] PASS old discovery no new unlock
+[ShieldQA] PASS migrate both old ids keep higher level
+[ShieldQA] PASS unknown ID still rejected
+技能模块解耦校验通过：6 项。报告：Logs/skills-decoupling-checks.txt
+[ShieldQA] Architecture 11
+[ShieldQA] PASS native keywords exclude shield
+[ShieldQA] PASS chapter 1 manifest
+[ShieldQA] PASS GlyphLab no missing scripts
+[ShieldQA] PASS KaogongP1Trial no missing scripts
+[ShieldQA] PASS LinearRpgTest no missing scripts
+[ShieldQA] PASS PicoQianjunTest no missing scripts
+[ShieldQA] PASS ComboSanctum no missing scripts
+[ShieldQA] PASS FireballRange no missing scripts
+[ShieldQA] PASS SkillTest no missing scripts
+[ShieldQA] PASS ShieldTrial no missing scripts
+[ShieldQA] PASS shield tutorial label
+[ShieldQA] Controller 6
+[ShieldQA] Left-only 40 samples PASS
+[衡印弹反通过] H WAV 0.88s PCM mono
+[衡印弹反通过] H bound to live buff.zi
+[衡印弹反通过] H activation only
+[衡印弹反通过] 旧 shield.left 和旧护体咒都保持不可施放，且不耗度力
+[衡印弹反通过] disabled paths silent
+[衡印弹反通过] 衡印开盾并扣 15 度力
+[衡印弹反通过] first commit exactly one H
+[衡印弹反通过] local one-shot no loop
+[衡印弹反通过] cooldown silent 0
+[衡印弹反通过] cooldown silent 1
+[衡印弹反通过] cooldown silent 2
+[衡印弹反通过] cooldown silent 3
+[衡印弹反通过] cooldown silent 4
+[衡印弹反通过] cooldown silent 5
+[衡印弹反通过] cooldown silent 6
+[衡印弹反通过] cooldown silent 7
+[衡印弹反通过] cooldown silent 8
+[衡印弹反通过] cooldown silent 9
+[衡印弹反通过] 两枚交叉来弹在 0.300 秒边界弹反，各自保持 6 / 9 m/s
+[衡印弹反通过] 后发火核先返回，只扣射手 B 80 血
+[衡印弹反通过] 射手 A 单次反伤 80 并进入受击行动锁
+[衡印弹反通过] 掷火残机正式 Animator 进入配置的后仰受击动作
+[衡印弹反通过] 2.99 秒仍硬直
+[衡印弹反通过] 3 秒后可恢复行动
+[衡印弹反通过] two parries no extra H
+[衡印弹反通过] 0.301 秒的地面火核只扣原始攻击伤害对应的盾量
+[衡印弹反通过] shield damage no extra H
+[衡印弹反通过] 衡印在冷却完成后可以重新开盾
+[衡印弹反通过] accepted refresh one H
+[衡印弹反通过] 原主移开后直线火核脱靶
+[衡印弹反通过] 回程遮挡使火核在墙面终止
+[衡印弹反通过] 原主复用后火核作废，其他射手及新生命均未受伤
+[衡印弹反通过] 原主退场后不转给另一名射手
+[衡印弹反通过] 衡印沿用普通挡伤
+[衡印弹反通过] 撤盾后原火核正常扣玩家生命
+[衡印弹反通过] late hit and cancel silent
+[ShieldQA] END PASS
+[ScenarioQA] True 四次伤害使护盾 100→70→40→10→0，未吸收 20；结束后不继续攻击。

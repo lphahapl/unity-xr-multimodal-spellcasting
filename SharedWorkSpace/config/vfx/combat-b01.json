@@ -1,0 +1,118 @@
+{
+  "id": "combat-b01",
+  "name": "B01 · 重砸 · 整带",
+  "category": "boss",
+  "item": "B01",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r01",
+      "label": "R01 · 朱砂重砸",
+      "unityReview": true,
+      "created": 1797370613747,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 30 帧",
+          "created": 1797370613747,
+          "file": "combat-r01/a030.jpg"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 41 帧",
+          "created": 1797370613747,
+          "file": "combat-r01/a041.jpg"
+        },
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 48 帧",
+          "created": 1797370613747,
+          "file": "combat-r01/a048.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-19.png",
+          "created": 1797366366848,
+          "caption": "C02 概念参照 · 重砸 · 蓄势与同刻开裂",
+          "part": "full"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "先看两侧刻痕锁向，再看左盘落地时全段同时亮裂、抛石。",
+      "limit": "现行 1.23 秒、10.5 米整带判伤。常亮淡蓝线为场地原有地纹。",
+      "desc": "先看两侧刻痕锁向，再看左盘落地时全段同时亮裂、抛石。 现行 1.23 秒、10.5 米整带判伤。常亮淡蓝线为场地原有地纹。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/slam.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 78
+    },
+    {
+      "id": "c02",
+      "label": "C02 · 重砸 · 蓄势与同刻开裂",
+      "conceptOnly": true,
+      "finalized": false,
+      "created": 1797366366848,
+      "images": [
+        {
+          "id": "sheet-19",
+          "file": "combat-1216/concept-19.png",
+          "created": 1797366366848,
+          "caption": "重砸 · 蓄势与同刻开裂"
+        }
+      ],
+      "notes": [
+        {
+          "id": "3f3c8d4e-8444-4b07-806b-806c2e06b8d3",
+          "created": 1797423070251,
+          "item": "B01",
+          "conceptVersion": "C02",
+          "art": "combat-1216/concept-19.png",
+          "part": "full",
+          "title": "重砸 · 整带",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "full",
+      "look": "上图用断续的朱砂刻痕、铜角和浮尘标出两边，地砖始终可见。下图左盘落地，带内同时起裂、抛石，边界外留出安全区。",
+      "limit": "预警起即锁定方向，1.23 秒后前方 10.5 米整带同时结算。实测要检查远端刻痕在头显中的辨识度。"
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 重砸 · 整带",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-01",
+          "file": "combat-1216/concept-01.png",
+          "created": 1797359420231,
+          "caption": "A 方案 · 同时结算"
+        }
+      ],
+      "notes": [],
+      "part": "slam",
+      "look": "预警亮起，朱红刻度框固定方向。左盘落地的一刻，整条区域同时开裂发亮。",
+      "limit": "现行判定为 1.23 秒落盘，前方 10.5 米同时结算。此项只审预警及落盘效果。",
+      "conceptOnly": true
+    },
+    {
+      "id": "t01",
+      "label": "T01 · 白盒时序测试，非定稿",
+      "timingTest": true,
+      "finalized": false,
+      "created": 1797366441684,
+      "media": {
+        "kind": "video",
+        "file": "combat-1216/slam-test-01.mp4"
+      },
+      "desc": "仅核对整带同时判伤。隔离 Unity 编辑器逐帧采样，30 帧每秒，未接头显。红金线、测试靶和当前材质仅供对时。请切回 C 版审概念图。",
+      "images": [],
+      "notes": []
+    }
+  ]
+}

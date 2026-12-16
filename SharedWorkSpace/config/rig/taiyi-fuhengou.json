@@ -1,0 +1,1002 @@
+{
+  "id": "taiyi-fuhengou",
+  "name": "太仪·负衡偶",
+  "defaultVersion": "taiyi-v6-commit",
+  "versions": [
+    {
+      "id": "taiyi-v6-commit",
+      "label": "v6 · 负重起势与落盘｜13 段动作",
+      "created": 1797272382714,
+      "filename": "Taiyi_RigV6.fbx",
+      "files": [
+        "taiyi-fuhengou-v6/Taiyi_RigV6.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v6-01-idle",
+          "label": "01 · 负重待机",
+          "filename": "01_Idle.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/01_Idle.fbx"
+          ],
+          "clips": [
+            "支撑脚固定，调整负载"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v6-02-slam",
+          "label": "02 · 单盘重砸",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "第 37 帧触地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-03-sweep",
+          "label": "03 · 反侧横扫",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "第 34 帧推出扫波"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-04-charge",
+          "label": "04 · 开胸蓄力",
+          "filename": "04_Charge.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/04_Charge.fbx"
+          ],
+          "clips": [
+            "先沉身，约 0.8 秒托起，稳至 3 秒交接发射"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-05-shoot",
+          "label": "05 · 秤盘发射",
+          "filename": "05_Shoot.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/05_Shoot.fbx"
+          ],
+          "clips": [
+            "第 22 帧释放，回坐缓冲"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-06-hit",
+          "label": "06 · 受力卸劲",
+          "filename": "06_HitReact.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/06_HitReact.fbx"
+          ],
+          "clips": [
+            "肩背先收，横梁后摆"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-07a-stun-enter",
+          "label": "07a · 破衡触地",
+          "filename": "07a_StunEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/07a_StunEnter.fbx"
+          ],
+          "clips": [
+            "单膝落地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-07b-stun-hold",
+          "label": "07b · 单膝承重",
+          "filename": "07b_StunHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/07b_StunHold.fbx"
+          ],
+          "clips": [
+            "低位保持"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v6-07c-stun-recover",
+          "label": "07c · 撑起复位",
+          "filename": "07c_StunRecover.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/07c_StunRecover.fbx"
+          ],
+          "clips": [
+            "抬胯后回正"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-08a-paralyze-enter",
+          "label": "08a · 大衡压制",
+          "filename": "08a_ParalyzeEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/08a_ParalyzeEnter.fbx"
+          ],
+          "clips": [
+            "单膝转双膝"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-08b-paralyze-hold",
+          "label": "08b · 双膝锁定",
+          "filename": "08b_ParalyzeHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/08b_ParalyzeHold.fbx"
+          ],
+          "clips": [
+            "低头露核"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v6-09a-death",
+          "label": "09a · 站姿失能",
+          "filename": "09a_Death.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/09a_Death.fbx"
+          ],
+          "clips": [
+            "随肩部前倾逐渐分开双盘，落定后静止"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-09b-death-paralyzed",
+          "label": "09b · 封印伏地",
+          "filename": "09b_DeathFromParalyzed.fbx",
+          "files": [
+            "taiyi-fuhengou-v6/09b_DeathFromParalyzed.fbx"
+          ],
+          "clips": [
+            "随肩部前倾逐渐分开双盘，落定后静止"
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "taiyi-v5-integrated",
+      "label": "v5 · 分链重抓与贴地精修｜实装候选 · 13 段动作",
+      "created": 1797248265643,
+      "filename": "Taiyi_RigV5.fbx",
+      "files": [
+        "taiyi-fuhengou-v5/Taiyi_RigV5.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [
+        {
+          "id": "taiyi-v5-note",
+          "text": "V5 实装候选（76 骨分链重力烘焙 + 跪趴真实贴地修正 + 悬链实抓优化）：已对接 Unity 13 态零重入状态机与 SweepWave 延时出招对齐。",
+          "created": 1797248265643
+        }
+      ],
+      "animations": [
+        {
+          "id": "v5-01-idle",
+          "label": "01 · 负重待机",
+          "filename": "01_Idle.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/01_Idle.fbx"
+          ],
+          "clips": [
+            "支撑脚固定，调整负载"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v5-02-slam",
+          "label": "02 · 单盘重砸",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "第 37 帧触地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-03-sweep",
+          "label": "03 · 反侧横扫",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "第 34 帧推出扫波"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-04-charge",
+          "label": "04 · 开胸蓄力",
+          "filename": "04_Charge.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/04_Charge.fbx"
+          ],
+          "clips": [
+            "托盘抬升，核心敞开"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v5-05-shoot",
+          "label": "05 · 秤盘发射",
+          "filename": "05_Shoot.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/05_Shoot.fbx"
+          ],
+          "clips": [
+            "第 22 帧释放，回坐缓冲"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-06-hit",
+          "label": "06 · 受力卸劲",
+          "filename": "06_HitReact.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/06_HitReact.fbx"
+          ],
+          "clips": [
+            "肩背先收，横梁后摆"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-07a-stun-enter",
+          "label": "07a · 破衡触地",
+          "filename": "07a_StunEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/07a_StunEnter.fbx"
+          ],
+          "clips": [
+            "单膝落地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-07b-stun-hold",
+          "label": "07b · 单膝承重",
+          "filename": "07b_StunHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/07b_StunHold.fbx"
+          ],
+          "clips": [
+            "低位保持"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v5-07c-stun-recover",
+          "label": "07c · 撑起复位",
+          "filename": "07c_StunRecover.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/07c_StunRecover.fbx"
+          ],
+          "clips": [
+            "抬胯后回正"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-08a-paralyze-enter",
+          "label": "08a · 大衡压制",
+          "filename": "08a_ParalyzeEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/08a_ParalyzeEnter.fbx"
+          ],
+          "clips": [
+            "单膝转双膝"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-08b-paralyze-hold",
+          "label": "08b · 双膝锁定",
+          "filename": "08b_ParalyzeHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/08b_ParalyzeHold.fbx"
+          ],
+          "clips": [
+            "低头露核"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v5-09a-death",
+          "label": "09a · 站姿失能",
+          "filename": "09a_Death.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/09a_Death.fbx"
+          ],
+          "clips": [
+            "站姿转跪倒"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v5-09b-death-paralyzed",
+          "label": "09b · 封印伏地",
+          "filename": "09b_DeathFromParalyzed.fbx",
+          "files": [
+            "taiyi-fuhengou-v5/09b_DeathFromParalyzed.fbx"
+          ],
+          "clips": [
+            "双膝起始，停在终态"
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "taiyi-v4-suspension",
+      "label": "v4 · 分链悬挂｜重力摆动 · 13 段动作",
+      "created": 1797246902358,
+      "filename": "Taiyi_RigV4.fbx",
+      "files": [
+        "taiyi-fuhengou-v4/Taiyi_RigV4.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v4-01-idle",
+          "label": "01 · 负重待机",
+          "filename": "01_Idle.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/01_Idle.fbx"
+          ],
+          "clips": [
+            "支撑脚固定，调整负载"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v4-02-slam",
+          "label": "02 · 单盘重砸",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "第 37 帧触地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-03-sweep",
+          "label": "03 · 反侧横扫",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "第 34 帧推出扫波"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-04-charge",
+          "label": "04 · 开胸蓄力",
+          "filename": "04_Charge.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/04_Charge.fbx"
+          ],
+          "clips": [
+            "托盘抬升，核心敞开"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v4-05-shoot",
+          "label": "05 · 秤盘发射",
+          "filename": "05_Shoot.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/05_Shoot.fbx"
+          ],
+          "clips": [
+            "第 22 帧释放，回坐缓冲"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-06-hit",
+          "label": "06 · 受力卸劲",
+          "filename": "06_HitReact.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/06_HitReact.fbx"
+          ],
+          "clips": [
+            "肩背先收，横梁后摆"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-07a-stun-enter",
+          "label": "07a · 破衡触地",
+          "filename": "07a_StunEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/07a_StunEnter.fbx"
+          ],
+          "clips": [
+            "单膝落地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-07b-stun-hold",
+          "label": "07b · 单膝承重",
+          "filename": "07b_StunHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/07b_StunHold.fbx"
+          ],
+          "clips": [
+            "低位保持"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v4-07c-stun-recover",
+          "label": "07c · 撑起复位",
+          "filename": "07c_StunRecover.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/07c_StunRecover.fbx"
+          ],
+          "clips": [
+            "抬胯后回正"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-08a-paralyze-enter",
+          "label": "08a · 大衡压制",
+          "filename": "08a_ParalyzeEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/08a_ParalyzeEnter.fbx"
+          ],
+          "clips": [
+            "单膝转双膝"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-08b-paralyze-hold",
+          "label": "08b · 双膝锁定",
+          "filename": "08b_ParalyzeHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/08b_ParalyzeHold.fbx"
+          ],
+          "clips": [
+            "低头露核"
+          ],
+          "loop": true
+        },
+        {
+          "id": "v4-09a-death",
+          "label": "09a · 站姿失能",
+          "filename": "09a_Death.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/09a_Death.fbx"
+          ],
+          "clips": [
+            "站姿转跪倒"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v4-09b-death-paralyzed",
+          "label": "09b · 封印伏地",
+          "filename": "09b_DeathFromParalyzed.fbx",
+          "files": [
+            "taiyi-fuhengou-v4/09b_DeathFromParalyzed.fbx"
+          ],
+          "clips": [
+            "双膝起始，停在终态"
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "taiyi-v3-weight",
+      "label": "v3 · 负衡重铸｜重型机偶 · 13 段动作",
+      "created": 1797246360984,
+      "filename": "Taiyi_RigV3.fbx",
+      "files": [
+        "taiyi-fuhengou-v3/Taiyi_RigV3.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v3-01-idle",
+          "label": "01 · 负重待机",
+          "filename": "01_Idle.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/01_Idle.fbx"
+          ],
+          "clips": [
+            "支撑脚固定，调整负载"
+          ]
+        },
+        {
+          "id": "v3-02-slam",
+          "label": "02 · 单盘重砸",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "第 37 帧触地"
+          ]
+        },
+        {
+          "id": "v3-03-sweep",
+          "label": "03 · 反侧横扫",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "第 34 帧推出扫波"
+          ]
+        },
+        {
+          "id": "v3-04-charge",
+          "label": "04 · 开胸蓄力",
+          "filename": "04_Charge.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/04_Charge.fbx"
+          ],
+          "clips": [
+            "托盘抬升，核心敞开"
+          ]
+        },
+        {
+          "id": "v3-05-shoot",
+          "label": "05 · 秤盘发射",
+          "filename": "05_Shoot.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/05_Shoot.fbx"
+          ],
+          "clips": [
+            "第 22 帧释放，回坐缓冲"
+          ]
+        },
+        {
+          "id": "v3-06-hit",
+          "label": "06 · 受力卸劲",
+          "filename": "06_HitReact.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/06_HitReact.fbx"
+          ],
+          "clips": [
+            "肩背先收，横梁后摆"
+          ]
+        },
+        {
+          "id": "v3-07a-stun-enter",
+          "label": "07a · 破衡触地",
+          "filename": "07a_StunEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/07a_StunEnter.fbx"
+          ],
+          "clips": [
+            "单膝落地"
+          ]
+        },
+        {
+          "id": "v3-07b-stun-hold",
+          "label": "07b · 单膝承重",
+          "filename": "07b_StunHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/07b_StunHold.fbx"
+          ],
+          "clips": [
+            "低位保持"
+          ]
+        },
+        {
+          "id": "v3-07c-stun-recover",
+          "label": "07c · 撑起复位",
+          "filename": "07c_StunRecover.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/07c_StunRecover.fbx"
+          ],
+          "clips": [
+            "抬胯后回正"
+          ]
+        },
+        {
+          "id": "v3-08a-paralyze-enter",
+          "label": "08a · 大衡压制",
+          "filename": "08a_ParalyzeEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/08a_ParalyzeEnter.fbx"
+          ],
+          "clips": [
+            "单膝转双膝"
+          ]
+        },
+        {
+          "id": "v3-08b-paralyze-hold",
+          "label": "08b · 双膝锁定",
+          "filename": "08b_ParalyzeHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/08b_ParalyzeHold.fbx"
+          ],
+          "clips": [
+            "低头露核"
+          ]
+        },
+        {
+          "id": "v3-09a-death",
+          "label": "09a · 站姿失能",
+          "filename": "09a_Death.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/09a_Death.fbx"
+          ],
+          "clips": [
+            "站姿转跪倒"
+          ]
+        },
+        {
+          "id": "v3-09b-death-paralyzed",
+          "label": "09b · 封印伏地",
+          "filename": "09b_DeathFromParalyzed.fbx",
+          "files": [
+            "taiyi-fuhengou-v3/09b_DeathFromParalyzed.fbx"
+          ],
+          "clips": [
+            "双膝起始，停在终态"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taiyi-v2-refactor",
+      "label": "v2 · 动画重构版（13组动画待逐个审阅）",
+      "created": 1797245520000,
+      "filename": "TaiyiFuhengOu_Rigged.fbx",
+      "files": [
+        "taiyi-fuhengou-v2/TaiyiFuhengOu_Rigged.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [
+        {
+          "id": "taiyi-v2-review-guide",
+          "text": "请在右侧「动画预览」逐个播放审阅全部 13 组新动作：01 待机、02 重砸、03 横扫、04 蓄力、05 发射、06 受击、07a-c 破衡三段（进/维持/起身）、08a-b 大衡瘫痪（进/维持）、09a-b 击杀/封印倒地；并可切换上方版本至「v1 · 旧版 Mixamo 基线」对照。天平横梁与双秤盘实时惯性动力学及状态机连贯演示请在 Unity 审阅场景 TaiyiFuhengOu_AnimationReview.unity 与 4 路 30fps 视频中核验。",
+          "created": 1797245520000
+        }
+      ],
+      "animations": [
+        {
+          "id": "01-idle",
+          "label": "01 · 待机 (Idle)",
+          "filename": "01_Idle.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/01_Idle.fbx"
+          ],
+          "clips": [
+            "沉重呼吸与重心微调 (4.77s 循环)"
+          ]
+        },
+        {
+          "id": "02-slam",
+          "label": "02 · 重砸攻击 (SlamAttack)",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "屈膝蓄势->高举下砸->触地回弹 (2.57s)"
+          ]
+        },
+        {
+          "id": "03-sweep",
+          "label": "03 · 横扫攻击 (SweepAttack)",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "反拧腰->髋肩臂鞭甩->过冲制动 (2.67s)"
+          ]
+        },
+        {
+          "id": "04-charge",
+          "label": "04 · 蓄力充能 (Charge)",
+          "filename": "04_Charge.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/04_Charge.fbx"
+          ],
+          "clips": [
+            "敞胸暴露核心与肩臂蓄势 (2.37s 循环)"
+          ]
+        },
+        {
+          "id": "05-shoot",
+          "label": "05 · 机巧发射 (Shoot)",
+          "filename": "05_Shoot.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/05_Shoot.fbx"
+          ],
+          "clips": [
+            "聚力->发射后坐->躯干回稳 (2.47s)"
+          ]
+        },
+        {
+          "id": "06-hit",
+          "label": "06 · 受击硬直 (HitReact)",
+          "filename": "06_HitReact.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/06_HitReact.fbx"
+          ],
+          "clips": [
+            "局部肩胸震动卸力 (0.87s)"
+          ]
+        },
+        {
+          "id": "07a-stun-enter",
+          "label": "07a · 破衡进入 (StunEnter)",
+          "filename": "07a_StunEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/07a_StunEnter.fbx"
+          ],
+          "clips": [
+            "失衡踉跄单膝砸地 (1.07s 单次)"
+          ]
+        },
+        {
+          "id": "07b-stun-hold",
+          "label": "07b · 破衡维持 (StunHold)",
+          "filename": "07b_StunHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/07b_StunHold.fbx"
+          ],
+          "clips": [
+            "单膝跪撑微幅挣扎 (1.97s 循环 零立正)"
+          ]
+        },
+        {
+          "id": "07c-stun-recover",
+          "label": "07c · 破衡起身 (StunRecover)",
+          "filename": "07c_StunRecover.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/07c_StunRecover.fbx"
+          ],
+          "clips": [
+            "撑地->抬身->重立重心 (1.17s)"
+          ]
+        },
+        {
+          "id": "08a-paralyze-enter",
+          "label": "08a · 大衡进入 (ParalyzeEnter)",
+          "filename": "08a_ParalyzeEnter.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/08a_ParalyzeEnter.fbx"
+          ],
+          "clips": [
+            "负衡崩溃双膝失力跪倒 (1.37s 单次)"
+          ]
+        },
+        {
+          "id": "08b-paralyze-hold",
+          "label": "08b · 大衡维持 (ParalyzeHold)",
+          "filename": "08b_ParalyzeHold.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/08b_ParalyzeHold.fbx"
+          ],
+          "clips": [
+            "垂首垮肩露核瘫痪 (2.37s 循环)"
+          ]
+        },
+        {
+          "id": "09a-death",
+          "label": "09a · 站姿击杀 (Death)",
+          "filename": "09a_Death.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/09a_Death.fbx"
+          ],
+          "clips": [
+            "断电重摔静止 (2.57s 不循环)"
+          ]
+        },
+        {
+          "id": "09b-death-paralyzed",
+          "label": "09b · 跪姿封印 (DeathFromParalyzed)",
+          "filename": "09b_DeathFromParalyzed.fbx",
+          "files": [
+            "taiyi-fuhengou-v2/09b_DeathFromParalyzed.fbx"
+          ],
+          "clips": [
+            "动力衰减瘫倒并保持终态 (2.37s 不起身)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taiyi-v1-old",
+      "label": "v1 · 旧版 Mixamo 基线（9组动画对照）",
+      "created": 1797200000000,
+      "filename": "TaiyiFuhengOu_Rigged.fbx",
+      "files": [
+        "taiyi-fuhengou-v1/TaiyiFuhengOu_Rigged.fbx",
+        "taiyi-fuhengou-v1/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v1/Taiyi_Normal.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v1/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v1/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "notes": [
+        {
+          "id": "taiyi-v1-note",
+          "text": "旧版 Mixamo 基线存档：用于对比旧版重砸侧转、破衡循环立正重置及封印前重新起身问题。",
+          "created": 1797200000000
+        }
+      ],
+      "animations": [
+        {
+          "id": "v1-idle",
+          "label": "旧 · 待机",
+          "filename": "01_Old_Idle.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/01_Old_Idle.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-slam",
+          "label": "旧 · 重砸攻击",
+          "filename": "02_Old_SlamAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/02_Old_SlamAttack.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-sweep",
+          "label": "旧 · 横扫攻击",
+          "filename": "03_Old_SweepAttack.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/03_Old_SweepAttack.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-charge",
+          "label": "旧 · 蓄力充能",
+          "filename": "04_Old_Charge.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/04_Old_Charge.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-shoot",
+          "label": "旧 · 机巧发射",
+          "filename": "05_Old_Shoot.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/05_Old_Shoot.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-hit",
+          "label": "旧 · 受击硬直",
+          "filename": "06_Old_HitReact.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/06_Old_HitReact.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-stun",
+          "label": "旧 · 破衡倒地 (旧循环立正虫)",
+          "filename": "07_Old_Stunned.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/07_Old_Stunned.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-paralyze",
+          "label": "旧 · 瘫痪跪地",
+          "filename": "08_Old_KneelParalyzed.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/08_Old_KneelParalyzed.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        },
+        {
+          "id": "v1-death",
+          "label": "旧 · 倒地破坏",
+          "filename": "09_Old_Death.fbx",
+          "files": [
+            "taiyi-fuhengou-v1/09_Old_Death.fbx"
+          ],
+          "clips": [
+            "mixamo.com"
+          ]
+        }
+      ]
+    }
+  ]
+}

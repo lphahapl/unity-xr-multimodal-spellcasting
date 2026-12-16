@@ -1,0 +1,35 @@
+Unity 6000.3.10f1 · Android target · desktop Play, no live XR · WeightQA1216.Run
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+[ValleyVoice] PASS 55 edit-mode checks (V3 assets + injected state)
+[WeightQA] PASS play copy
+[WeightQA] PASS temporary slot
+[XR] [45628] [04:26:25.777][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_FAILURE
+[XR] [45628] [04:26:25.784][Info   ] [FAILURE] xrCreateInstance: XR_ERROR_RUNTIME_FAILURE (1x)
+[WeightQA] PASS 3 live pedestals share the 900 ms latch
+[WeightQA] PASS no playback on load or invalid state
+[WeightQA] PASS isolated checkpoint written
+[WeightQA] PASS pickup 0
+[WeightQA] PASS no sound away 0
+[WeightQA] PASS auto-seat, restore scale and count 0
+[WeightQA] PASS one spatial latch 0
+[WeightQA] PASS no duplicate 0
+[WeightQA] PASS pickup 1
+[WeightQA] PASS no sound away 1
+[WeightQA] PASS occupied rejected 1
+[WeightQA] PASS auto-seat, restore scale and count 1
+[WeightQA] PASS one spatial latch 1
+[WeightQA] PASS no duplicate 1
+[WeightQA] PASS pickup 2
+[WeightQA] PASS no sound away 2
+[WeightQA] PASS occupied rejected 2
+[WeightQA] PASS auto-seat, restore scale and count 2
+[WeightQA] PASS one spatial latch 2
+[WeightQA] PASS no duplicate 2
+[WeightQA] PASS all seated
+[WeightQA] PASS reset stops tails
+[WeightQA] PASS checkpoint restored without replay
+[WeightQA] PASS non-carried placement silent
+[WeightQA] PASS rearm pickup
+[WeightQA] PASS rearmed once
+[WeightQA] PASS muted seating keeps progression
+[WeightQA] END PASS

@@ -1,0 +1,152 @@
+using System;
+using NarutoVR.SealCombat.Enemies;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using NarutoVR.SealCombat;
+using NarutoVR.SealCombat.Rpg;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.Editor;
+using NeuGameMRTools.Runtime.Components;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public static class ChainQA1216 {
+ const string key="Chain1216Live";
+ const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+ static double deadline;
+ static ChainQA1216(){ EditorApplication.playModeStateChanged += state=>{
+ if(!SessionState.GetBool(key,false))return;
+ if(state==PlayModeStateChange.EnteredPlayMode){deadline=EditorApplication.timeSinceStartup+55;EditorApplication.update+=Tick;}
+ if(state==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(key,false);EditorApplication.Exit(SessionState.GetInt(key+"exit",1));}
+ };}
+ static void Check(bool ok,string label){if(!ok)throw new Exception("[WeightQA] FAIL "+label);Debug.Log("[WeightQA] PASS "+label);}
+ static WorkshopTenonObjective Stage()=>Object.FindFirstObjectByType<WorkshopTenonObjective>(FindObjectsInactive.Include);
+ public static void Run(){
+ try{
+ Debug.Log(TaiyiBossChecks.ExecuteAll());
+ Chapter02ValleyNarrationChecks.RunBatch();
+ const string path="Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity";
+ var copy="Assets/Scene/TestChain"+Guid.NewGuid().ToString("N")+".unity";
+ Check(AssetDatabase.CopyAsset(path,copy),"play copy");
+ var scene=EditorSceneManager.OpenScene(copy);var p=Stage().player;
+ p.autoLoad=false;p.defaultSaveSource=CampaignSaveSource.CurrentScene;p.saveFileName="qa-weight-"+Guid.NewGuid()+".json";EditorUtility.SetDirty(p);
+ EditorSceneManager.MarkSceneDirty(scene);Check(EditorSceneManager.SaveScene(scene),"temporary slot");
+ SessionState.SetBool(key,true);EditorApplication.EnterPlaymode();
+ }catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}}
+ static void Tick(){try{
+ var st=Stage();if(!st||!st.player.CanAct){if(EditorApplication.timeSinceStartup<deadline)return;throw new Exception("player timeout");}
+ CheckDrop(st);Test(st);SessionState.SetInt(key+"exit",0);
+ }catch(Exception ex){Debug.LogException(ex);}EditorApplication.update-=Tick;EditorApplication.ExitPlaymode();}
+
+ static void AssertCue(bool ok, string msg){if(!ok)throw new Exception("Chain FAIL "+msg);Debug.Log("[ChainQA] PASS "+msg);}
+ static void CheckDrop(WorkshopTenonObjective st){
+ var arena=Object.FindFirstObjectByType<TaiyiBossArenaController>(FindObjectsInactive.Include);
+ var boss=arena.boss;
+ var ws=arena.weights;
+ AssertCue(boss&&boss.profile&&ws.Length==3&&ws.All(x=>x.arenaController==arena&&x.isActiveAndEnabled&&x.dropLandingAnchor&&x.chainVisualRoot),"actual V3 three suspended weights");
+ var profile=boss.profile;
+ var clip=profile.chainBreakClip;var floor=profile.weightLandingClip;
+ AssertCue(clip.name=="TaiyiChainBreak"&&floor.name=="TaiyiWeightLanding"&&clip.samples==41760&&floor.samples==60960&&clip.channels==1&&floor.channels==1&&clip.frequency==48000&&floor.frequency==48000,"J2 two clips imported losslessly");
+ AudioSource Read(TaiyiBalanceWeightInteractable x,string field)=>(AudioSource)x.GetType().GetField(field,hidden).GetValue(x);
+ AudioSource Chain(TaiyiBalanceWeightInteractable x)=>Read(x,"chainSource");
+ AudioSource Floor(TaiyiBalanceWeightInteractable x)=>Read(x,"landingSource");
+ bool Quiet(AudioSource a)=>!a||!a.isPlaying;
+ bool Silent()=>ws.All(x=>Quiet(Chain(x))&&Quiet(Floor(x)));
+ var settings=NarutoVR.SealCombat.UI.GameSettingsService.Current;
+ float orig=settings.sfxVolume;settings.sfxVolume=.63f;
+ AssertCue(Silent(),"no auto play on load");
+ arena.ResetArena();
+ var first=ws[0];
+ var end=first.dropLandingAnchor.position;
+ AssertCue(first.DropImmediatelyToFloor(end)&&Silent()&&!Chain(first)&&!Floor(first),"instant restore silent");
+ arena.ResetArena();
+ boss.StartEncounter(st.player.transform);
+ for(int step=0;step<550&&boss.Phase!=TaiyiBossPhase.MechanicCharge;step++)boss.TickBoss(.05f);
+ AssertCue(boss.Phase==TaiyiBossPhase.MechanicCharge&&Silent(),"pre-break silent");
+ AssertCue(boss.Entity.ReceiveHit("J2-test",40f,20f,boss.chestWeakPointZone)&&boss.Phase==TaiyiBossPhase.BreakStunned&&first.State==TaiyiWeightState.Falling,"weak point break drops first");
+ for(int i=0;i<3;i++){
+ var x=ws[i];
+ if(i>0)AssertCue(arena.OnBossBalanceBroken(boss,"qa")==x,"next balance break "+i);
+ var a=Chain(x);
+ AssertCue(!x.chainVisualRoot.activeSelf&&a&&a.isPlaying&&a.clip==clip&&a.spatialBlend==1&&!a.loop&&!a.playOnAwake&&a.dopplerLevel==0&&Mathf.Abs(a.volume-.63f)<.001f&&a.transform.position==x.chainVisualRoot.transform.position&&a.transform.parent==arena.transform&&Quiet(Floor(x)),"one fixed chain source, no landing yet "+i);
+ AssertCue(ws.Skip(i+1).All(z=>!Chain(z)&&!Floor(z)),"other links silent "+i);
+ var from=x.transform.position;var top=a.transform.position;var dest=x.dropLandingAnchor.position;
+ a.Stop();
+ AssertCue(!x.TriggerDropFromCeiling(dest)&&Quiet(Chain(x)),"duplicate release rejected "+i);
+ x.TickWeight(0f);AssertCue(x.transform.position==from&&Quiet(Floor(x)),"no movement or landing at zero dt "+i);
+ int n=0;bool early=false;
+ while(x.State==TaiyiWeightState.Falling && n<200){
+ x.TickWeight(1f/60f);n++;
+ if(x.State==TaiyiWeightState.Falling&&!Quiet(Floor(x)))early=true;
+ }
+ var b=Floor(x);
+ float fall=Mathf.Sqrt(2*(from.y-dest.y)/x.fallGravity);
+ AssertCue(!early&&Mathf.Abs(n/60f-fall)<.018f&&x.State==TaiyiWeightState.Dropped&&Vector3.Distance(x.transform.position,dest)<.001f&&a.transform.position==top,"height "+(from.y-dest.y).ToString("F2")+"m flight "+(n/60f).ToString("F3")+"s tick=1/60");
+ AssertCue(b&&b.isPlaying&&b.clip==floor&&b.spatialBlend==1&&!b.loop&&b.dopplerLevel==0&&Mathf.Abs(b.volume-.63f)<.001f&&b.transform.position==dest,"ground contact "+i);
+ b.Stop();x.TickWeight(.4f);AssertCue(!b.isPlaying,"rest does not repeat "+i);
+ }
+ AssertCue(!arena.OnBossBalanceBroken(boss,"extra")&&Silent(),"all three used, extra break silent");
+ arena.ResetArena();
+ var old=Chain(first);
+ first.TriggerDropFromCeiling(end);AssertCue(Chain(first)==old&&old.isPlaying,"reset rearms and reuses");
+ arena.ResetArena();first.TickWeight(4);AssertCue(Silent()&&first.State==TaiyiWeightState.Suspended,"reset during fall no landing");
+ first.TriggerDropFromCeiling(end);first.TickWeight(2);
+ var hand=new GameObject("FarHand").transform; hand.position=end+new Vector3(4,1,2);
+ AssertCue(first.TryGrabToHand(st.player,hand)&&Floor(first).isPlaying&&Floor(first).transform.position==end&&first.transform.position!=end,"instant grab leaves sound at contact");
+ arena.ResetArena();AssertCue(Silent(),"reset stops landing tail");
+ settings.sfxVolume=0f;first.TriggerDropFromCeiling(end);first.TickWeight(2);
+ AssertCue(first.State==TaiyiWeightState.Dropped&&Silent(),"muted still lands");
+ settings.sfxVolume=orig;
+ arena.ResetArena();
+ first.TriggerDropFromCeiling(end);var tail=Chain(first);
+ first.enabled=false;AssertCue(!Chain(first)&&!Floor(first)&&Quiet(tail),"disable releases both sources");
+ first.enabled=true;arena.ResetArena();
+ Debug.Log("[ChainQA] END PASS");
+ }
+ static void Test(WorkshopTenonObjective st){
+ var player=st.player;
+ var arena=Object.FindFirstObjectByType<TaiyiBossArenaController>(FindObjectsInactive.Include);
+ var ws=arena.weights;var ps=arena.pedestals;
+ Check(ps.Length==3&&ws.Length==3&&ps.All(x=>x&&x.isActiveAndEnabled&&x.latchClip&&x.latchClip.name=="TaiyiWeightLatch"&&x.latchClip.samples==43200&&x.seatAnchor),"3 live pedestals share the 900 ms latch");
+ var type=typeof(TaiyiCounterweightPedestal);
+ int N(TaiyiCounterweightPedestal x){
+ var obj=type.GetField("latchAudio",hidden).GetValue(x);
+ return (int)obj.GetType().GetProperty("PlayCount").GetValue(obj);}
+ int Total()=>ps.Sum(x=>N(x));
+ AudioSource Src(TaiyiCounterweightPedestal x)=>(AudioSource)type.GetField("latchSource",hidden).GetValue(x);
+ Check(Total()==0&&!ws[0].TrySeatOnPedestal(ps[0])&&Total()==0,"no playback on load or invalid state");
+ Check(player.SavePath.Contains("qa-weight-")&&player.SaveCheckpoint(),"isolated checkpoint written");
+ int feedback=0;arena.SeatedProgressChanged+=(cnt,req)=>feedback++;
+ var hand=new GameObject("QA_hand").transform;
+ for(int i=0;i<3;i++){
+ var x=ws[i];var d=ps[(i+1)%3];
+ hand.position=d.SeatWorldPosition+Vector3.right*9;
+ var scale=x.transform.localScale;
+ Check(x.DropImmediatelyToFloor(hand.position)&&x.TryGrabToHand(player,hand),"pickup "+i);
+ x.TickWeight(.08f);
+ Check(Total()==i&&!d.IsOccupied,"no sound away "+i);
+ if(i>0) Check(!x.TrySeatOnPedestal(ps[i])&&Total()==i,"occupied rejected "+i);
+ hand.position=d.SeatWorldPosition;
+ x.TickWeight(.08f);
+ Check(d.SeatedWeight==x&&x.SeatedPedestal==d&&x.transform.localScale==scale&&feedback==i+1,"auto-seat, restore scale and count "+i);
+ Check(Total()==i+1&&N(d)==1&&Src(d)&&Src(d).transform.parent==d.seatAnchor&&Src(d).spatialBlend==1&&Src(d).dopplerLevel==0,"one spatial latch "+i);
+ x.TickWeight(.08f);
+ Check(!x.TrySeatOnPedestal(d)&&!d.TrySeatWeight(x)&&Total()==i+1,"no duplicate "+i);
+ }
+ Check(arena.SeatedCount==3,"all seated");
+ arena.ResetArena();Check(ps.All(x=>!x.IsOccupied&&!Src(x).isPlaying)&&Total()==3,"reset stops tails");
+ Check(player.RestoreCheckpoint()&&Total()==3,"checkpoint restored without replay");
+ Check(ws[0].DropImmediatelyToFloor(ps[0].SeatWorldPosition)&&ws[0].TrySeatOnPedestal(ps[0])&&Total()==3,"non-carried placement silent");
+ arena.ResetArena();
+ var again=ps[0];hand.position=again.SeatWorldPosition;
+ Check(ws[0].DropImmediatelyToFloor(hand.position)&&ws[0].TryGrabToHand(player,hand),"rearm pickup");
+ ws[0].TickWeight(.08f);
+ Check(Total()==4&&N(again)==2&&again.IsOccupied,"rearmed once");
+ arena.ResetArena();
+ again.latchVolume=0;
+ ws[0].DropImmediatelyToFloor(hand.position);ws[0].TryGrabToHand(player,hand);ws[0].TickWeight(.08f);
+ Check(again.IsOccupied&&Total()==4,"muted seating keeps progression");
+ Debug.Log("[WeightQA] END PASS");
+ }
+}

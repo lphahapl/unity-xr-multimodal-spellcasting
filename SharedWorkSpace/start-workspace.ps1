@@ -1,4 +1,4 @@
-param([ValidateSet('', 'rig/', 'plans/', 'scenes/', 'reader/')][string]$Route = '')
+param([ValidateSet('', 'rig/', 'vfx/', 'plans/', 'scenes/', 'reader/')][string]$Route = '')
 $ErrorActionPreference = 'Stop'
 $port = if ($env:RIG_WORKBENCH_PORT) { [int]$env:RIG_WORKBENCH_PORT } else { 4190 }
 $address = "http://127.0.0.1:$port"

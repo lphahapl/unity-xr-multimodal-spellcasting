@@ -1,0 +1,412 @@
+{
+  "assets": {
+    "C01": {
+      "sha": "398d0d15d05bf38becdfefd20f338d9378b5fa52c3b9ed2be03720693988cf6b",
+      "bytes": 27336012,
+      "uv0": {
+        "texturedTriangles": 12828,
+        "stretchMax": 15.714335648990907,
+        "over4": 6,
+        "over4AreaFraction": 7.975952542074483e-05,
+        "over10": 3,
+        "lowSide005": 3764
+      },
+      "uvIntraPairs": [
+        13131,
+        13131
+      ],
+      "uvInterPairs": [
+        31154,
+        31154
+      ],
+      "memory": {
+        "rgba8": 192.0,
+        "astc4": 48.0003,
+        "astc6": 21.4451
+      },
+      "mats": [
+        {
+          "name": "Mat_C01_BronzeAxlePins",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        },
+        {
+          "name": "Mat_C01_CheekPlatePulley",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        },
+        {
+          "name": "Mat_C01_ElmCrossbeam",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        },
+        {
+          "name": "Mat_C01_RopeWinchDrum",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        }
+      ]
+    },
+    "P02": {
+      "sha": "fdc07715ef96596b71376c3eda146d527ac6cb3e17a9379cf36f8d063663de66",
+      "bytes": 22868180,
+      "uv0": {
+        "texturedTriangles": 1012,
+        "stretchMax": 1.5858401993533837,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 360
+      },
+      "uvIntraPairs": [
+        0,
+        0
+      ],
+      "uvInterPairs": [
+        3020,
+        3020
+      ],
+      "memory": {
+        "rgba8": 108.0,
+        "astc4": 27.0002,
+        "astc6": 12.0682
+      },
+      "mats": [
+        {
+          "name": "Mat_P02_CornerBronzeTenon",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        },
+        {
+          "name": "Mat_P02_Flagstones",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        },
+        {
+          "name": "Mat_P02_KerbEdge",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        }
+      ]
+    },
+    "P04": {
+      "sha": "bec5699b0142958e66a4b7735658aa9e75fcfaad1aa3298986589fcceab4aaeb",
+      "bytes": 3800932,
+      "uv0": {
+        "texturedTriangles": 380,
+        "stretchMax": 5.1889671569723355,
+        "over4": 16,
+        "over4AreaFraction": 0.012709178171483223,
+        "over10": 0,
+        "lowSide005": 16
+      },
+      "uvIntraPairs": [
+        0,
+        0
+      ],
+      "uvInterPairs": [
+        830,
+        830
+      ],
+      "memory": {
+        "rgba8": 60.0,
+        "astc4": 15.0002,
+        "astc6": 6.7069
+      },
+      "mats": [
+        {
+          "name": "Mat_P04_BasaltCorner",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        },
+        {
+          "name": "Mat_P04_BronzeCornerTenon",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        }
+      ]
+    },
+    "P05": {
+      "sha": "a123b7433e7c6904eee872c0099c8cc98a2a665daaf457fde1bb49a119331de9",
+      "bytes": 23093424,
+      "uv0": {
+        "texturedTriangles": 12908,
+        "stretchMax": 1.7321626200983757,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 8480
+      },
+      "uvIntraPairs": [
+        0,
+        0
+      ],
+      "uvInterPairs": [
+        35125,
+        35125
+      ],
+      "memory": {
+        "rgba8": 168.0,
+        "astc4": 42.0004,
+        "astc6": 18.7751
+      },
+      "mats": [
+        {
+          "name": "Mat_P05_BronzeCaps",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        },
+        {
+          "name": "Mat_P05_ElmRafters",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        },
+        {
+          "name": "Mat_P05_LowerEaveTiles",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        },
+        {
+          "name": "Mat_P05_RidgeCap",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        },
+        {
+          "name": "Mat_P05_UpperRoofTiles",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            2048,
+            2048,
+            1024
+          ]
+        }
+      ]
+    },
+    "P05_EndTile": {
+      "sha": "8c01edaed48abb2c6e81b2ee8b20e63aafb64aa745f00ec0cc2276c7598fef77",
+      "bytes": 3839420,
+      "uv0": {
+        "texturedTriangles": 396,
+        "stretchMax": 1.8080696910164682,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 112
+      },
+      "uvIntraPairs": [
+        0,
+        0
+      ],
+      "uvInterPairs": [
+        1181,
+        1181
+      ],
+      "memory": {
+        "rgba8": 24.0,
+        "astc4": 6.0002,
+        "astc6": 2.6913
+      },
+      "mats": [
+        {
+          "name": "Mat_P05_EaveEndTile_Bronze",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        },
+        {
+          "name": "Mat_P05_EaveEndTile_Slate",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        }
+      ]
+    },
+    "P05_RidgeCap": {
+      "sha": "d91251833c48f28783dd88730e4406198a956df427b43881b9a8f70826407d8b",
+      "bytes": 4282396,
+      "uv0": {
+        "texturedTriangles": 572,
+        "stretchMax": 1.8170615228561873,
+        "over4": 0,
+        "over4AreaFraction": 0.0,
+        "over10": 0,
+        "lowSide005": 0
+      },
+      "uvIntraPairs": [
+        0,
+        0
+      ],
+      "uvInterPairs": [
+        1057,
+        1057
+      ],
+      "memory": {
+        "rgba8": 24.0,
+        "astc4": 6.0002,
+        "astc6": 2.6913
+      },
+      "mats": [
+        {
+          "name": "Mat_P05_RidgeCap_Bronze",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        },
+        {
+          "name": "Mat_P05_RidgeCap_Slate",
+          "coords": [
+            0,
+            0,
+            0
+          ],
+          "sizes": [
+            1024,
+            1024,
+            512
+          ]
+        }
+      ]
+    }
+  },
+  "totalBytes": 85220364,
+  "images": 54,
+  "total": {
+    "rgba8": 575.9999,
+    "astc4": 144.0014,
+    "astc6": 64.378
+  },
+  "unique": {
+    "rgba8": 575.9999,
+    "astc4": 144.0014,
+    "astc6": 64.378
+  }
+}

@@ -1,0 +1,28 @@
+Unity 6000.3.10f1 · Windows Editor D3D11 · Android target · simulated player, no headset
+Library\Sweep1216\test3.log 3b8bc18aeb340e10ca17eab3098b891c9aaf58deee491831fb04a00c30b28d77
+[TaiyiBossChecks] PASS (13/13): SlamLock+Reacquire+CancelOrb+ResetWave | DirectionalSlam+WaveFront+Evade+Parry+Cancel | NormalCycle+Mitigation | WeakBreak+ShrinkSnap+Cap | ParryBreak+30%Suppress+SealFinisher | HardKillNoInvuln | TimeScale0.1x | SealSteleFlow | PrefabAnchors+GenericAnimator13States+URPProjectiles | V4AnimatorWeightedSuspension+LeftPanSlam+RightPanSweepAndRelease | RuntimeAnimator3StageStun+ParalyzeSealHold | SweepLaneLock+27.5mDodgeHit+DualClockParry | RealProjectileFlight+ShieldBlock+ParryBreak+AnimatorTimeScale
+[SweepQA] PASS V3 real scene profile wired
+[SweepQA] PASS windup silent
+[SweepQA] PASS deferred until animated release
+[SweepQA] PASS one release + one flight, 3D actual playing
+[SweepQA] PASS SFX gain 60 percent
+[SweepQA] PASS emission position
+[SweepQA] PASS wave advanced 3m, release remains at origin
+[SweepQA] PASS local slow motion
+[SweepQA] PASS local pause
+[SweepQA] PASS local resume
+[SweepQA] PASS shield block stops both, zero damage
+[SweepQA] PASS hit stops both
+[SweepQA] PASS flight still live at 27m (simulation)
+[SweepQA] PASS range expiry
+[SweepQA] PASS obstacle stop
+[SweepQA] PASS mechanism orb never plays sweep
+[SweepQA] PASS component disable
+[SweepQA] PASS muted gameplay
+[SweepQA] PASS second attack audible
+[SweepQA] PASS encounter reset cancels active wave
+[SweepQA] PASS one release expired while wind playing
+[SweepQA] PASS wind playing at 25m, audio clock 4.117333
+[SweepQA] PASS real-time range stops
+[SweepQA] PASS no orphan sources
+[SweepQA] END PASS

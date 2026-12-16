@@ -4,7 +4,8 @@
     <script src="../ui/open.js" data-route="rig/"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>骨骼与动画工作台</title>
+    <title>骨骼、动画与特效工作台</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="./style.css" />
     <script type="importmap">
       {
@@ -17,21 +18,22 @@
   </head>
   <body>
     <nav class="portal">
-      <a href="/">共享工作空间</a><a href="/plans/">策划案</a><a href="/scenes/">场景原型</a
+      <a href="/">共享工作空间</a><a href="/vfx/">特效工坊</a>
+      <a href="/rig/combat-1216/#A01" target="_blank" rel="noopener">图稿审批</a><a href="/plans/">策划案</a><a href="/scenes/">场景原型</a
       ><a href="/reader/?kind=rig">配置与检索</a><button id="reloadLibrary">重新读取文件</button>
     </nav>
     <header>
       <div class="identity">
         <span class="logo">⟐</span>
-        <h1>骨骼与动画工作台</h1>
+        <h1>骨骼、动画与特效工作台</h1>
       </div>
       <div id="filename">载入模型…</div>
       <label class="picker">人物集合<select id="collection" aria-label="人物集合"></select></label>
       <label class="picker">版本<select id="version" aria-label="模型版本"></select></label>
       <button id="turnaround" hidden>全身三视图</button>
       <button id="annotations" disabled>版本批注</button>
-      <button id="open" class="accent" disabled>＋ 导入模型</button
-      ><input
+      <button id="open" class="accent" disabled>＋ 导入模型</button>
+      <input
         id="files"
         type="file"
         accept=".fbx,.glb,.gltf,.bin,.png,.jpg,.jpeg,.webp"
@@ -57,6 +59,9 @@
           <div class="seg">
             <button id="dots" class="on">骨架</button><button id="labels">骨名</button>
           </div>
+          <div class="seg">
+            <button id="backdropToggle" title="切换暗色棚拍背景便于观察发光特效">暗场</button>
+          </div>
         </div>
         <div id="axis">Y ↑</div>
         <div class="stagefoot">
@@ -65,52 +70,164 @@
         </div>
       </section>
       <aside class="inspector">
-        <p id="libraryErrors" role="alert"></p>
-        <h2>关节检查</h2>
-        <div id="selection">—</div>
-        <dl>
-          <dt>父骨骼</dt>
-          <dd id="parent">—</dd>
-          <dt>影响顶点</dt>
-          <dd id="affected">—</dd>
-          <dt>最大权重</dt>
-          <dd id="maxWeight">—</dd>
-        </dl>
-        <div class="legend"></div>
-        <div class="ends"><span>0</span><span>0.5</span><span>1</span></div>
-        <h2>动画预览</h2>
-        <label for="clips">片段</label
-        ><select id="clips"></select>
-        <div class="actions">
-          <button id="play" disabled>播放</button><button id="animStop" disabled>退出动画</button>
+        <div class="module-tabs" role="tablist" aria-label="工作台功能模块">
+          <button class="mtab on" type="button" role="tab" data-tab="rig" aria-selected="true">骨骼权重</button>
+          <button class="mtab" type="button" role="tab" data-tab="anim" aria-selected="false">动画</button>
+          <button class="mtab" type="button" role="tab" data-tab="vfx" aria-selected="false">特效</button>
+          <button class="mtab" type="button" role="tab" data-tab="audit" aria-selected="false">体检</button>
         </div>
-        <label><input id="loop" type="checkbox" checked />循环</label>
-        <label for="time">播放时间</label
-        ><input id="time" type="range" min="0" max="1" step=".001" value="0" disabled /><output
-          id="timecode"
-          >0.00 秒</output
-        >
-        <button id="addAnim" disabled>导入匹配骨架的动画</button
-        ><input
-          type="file"
-          id="animFiles"
-          multiple
-          hidden
-          accept=".fbx,.glb,.gltf,.bin,.png,.jpg,.jpeg,.webp"
-        />
-        <p id="animStatus" role="status"></p>
-        <h2>姿态预览</h2>
-        <div class="seg wide">
-          <button id="pull" class="on">牵拉骨链</button><button id="rotation">旋转单骨</button>
+        <div class="module-body">
+          <p id="libraryErrors" role="alert"></p>
+
+          <!-- 模块 1：骨骼与权重 -->
+          <section class="mpane on" id="tab-rig" role="tabpanel">
+            <div class="card">
+              <div class="card-head">
+                <h2>关节检查</h2>
+                <span class="badge" id="heatStateBadge">材质模式</span>
+              </div>
+              <div id="selection">—</div>
+              <dl>
+                <dt>父骨骼</dt>
+                <dd id="parent">—</dd>
+                <dt>影响顶点</dt>
+                <dd id="affected">—</dd>
+                <dt>最大权重</dt>
+                <dd id="maxWeight">—</dd>
+              </dl>
+              <div class="legend"></div>
+              <div class="ends"><span>0</span><span>0.5</span><span>1</span></div>
+            </div>
+            <div class="card">
+              <h2>姿态预览</h2>
+              <div class="seg wide">
+                <button id="pull" class="on">牵拉骨链</button><button id="rotation">旋转单骨</button>
+              </div>
+              <div class="actions">
+                <button id="undo">撤销</button><button id="redo">重做</button><button id="reset">还原</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 模块 2：动画预览 -->
+          <section class="mpane" id="tab-anim" role="tabpanel" hidden>
+            <div class="card">
+              <div class="card-head">
+                <h2>动作分类</h2>
+                <span class="badge" id="animCountBadge">0 片段</span>
+              </div>
+              <div class="chips" id="animCats" role="group" aria-label="动作分类">
+                <button type="button" class="chip on" data-cat="all">全部</button>
+                <button type="button" class="chip" data-cat="file">外部动作</button>
+                <button type="button" class="chip" data-cat="local">内嵌</button>
+                <button type="button" class="chip" data-cat="test">测试</button>
+              </div>
+              <select id="clips" hidden></select>
+              <div id="clipList" class="cliplist" role="listbox" aria-label="动画片段列表"></div>
+            </div>
+            <div class="card">
+              <h2>播放控制</h2>
+              <div class="actions">
+                <button id="play" disabled>播放</button><button id="animStop" disabled>退出动画</button>
+              </div>
+              <label class="checkline"><input id="loop" type="checkbox" checked />循环播放</label>
+              <div class="slider-row">
+                <label for="time">播放进度</label>
+                <output id="timecode">0.00 / 0.00 秒</output>
+              </div>
+              <input id="time" type="range" min="0" max="1" step=".001" value="0" disabled />
+              <div class="actions">
+                <button id="addAnim" disabled>＋ 导入匹配骨架的动画</button>
+              </div>
+              <input
+                type="file"
+                id="animFiles"
+                multiple
+                hidden
+                accept=".fbx,.glb,.gltf,.bin,.png,.jpg,.jpeg,.webp"
+              />
+              <p id="animStatus" class="status-note" role="status"></p>
+            </div>
+          </section>
+
+          <!-- 模块 3：角色挂接 3D 特效 -->
+          <section class="mpane" id="tab-vfx" role="tabpanel" hidden>
+            <div class="card">
+              <div class="card-head">
+                <h2>骨骼挂接 3D 特效</h2>
+                <a class="badge" href="/vfx/" style="text-decoration:none">打开特效工坊 ↗</a>
+              </div>
+              <p class="hint">导入正式 3D 特效网格（FBX / GLB / glTF）挂接到角色骨骼，与动画同步检验；独立特效与定稿图审批请前往顶部「特效工坊」。</p>
+              <div class="actions">
+                <button id="addVfxMesh" class="accent" type="button">＋ 导入 3D 特效</button>
+                <input id="vfxMeshFiles" type="file" multiple hidden accept=".fbx,.glb,.gltf,.bin,.png,.jpg,.jpeg,.webp" />
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>播放与挂点</h2>
+              <div class="actions">
+                <button id="vfxPlay" disabled>播放特效</button>
+                <button id="vfxStop" disabled>卸下特效</button>
+              </div>
+              <div class="vfxchecks">
+                <label><input id="vfxLoop" type="checkbox" checked />循环</label>
+                <label><input id="vfxSyncAnim" type="checkbox" />同步动画</label>
+                <label><input id="vfxSolo" type="checkbox" />隐藏模型</label>
+              </div>
+              <div class="slider-row">
+                <label for="vfxTime">特效时间</label>
+                <output id="vfxTimecode">0.00 / 0.00 秒</output>
+              </div>
+              <input id="vfxTime" type="range" min="0" max="2" step=".01" value="0" disabled />
+              <div class="field-stack">
+                <label for="vfxAttachMode">挂点位置</label>
+                <select id="vfxAttachMode">
+                  <option value="selected">跟随当前选中骨骼</option>
+                  <option value="bone">指定骨骼挂点</option>
+                  <option value="root">地面 / 角色根部</option>
+                  <option value="standalone">舞台居中</option>
+                </select>
+              </div>
+              <div class="field-stack" id="vfxBoneRow" hidden>
+                <label for="vfxBone">目标骨骼</label>
+                <select id="vfxBone"></select>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>变换与保存</h2>
+              <div class="vfxgrid">
+                <label>偏移 X<input id="vfxOffX" type="number" step="0.05" value="0" /></label>
+                <label>偏移 Y<input id="vfxOffY" type="number" step="0.05" value="0" /></label>
+                <label>偏移 Z<input id="vfxOffZ" type="number" step="0.05" value="0" /></label>
+                <label>缩放<input id="vfxScale" type="number" step="0.1" min="0.05" max="20" value="1" /></label>
+                <label>强度<input id="vfxIntensity" type="number" step="0.1" min="0" max="10" value="1" /></label>
+                <label>倍速<input id="vfxSpeed" type="number" step="0.1" min="0.05" max="10" value="1" /></label>
+                <label>触发(秒)<input id="vfxTriggerAt" type="number" step="0.05" min="0" value="0" /></label>
+              </div>
+              <div class="vfxsave">
+                <input id="vfxLabel" type="text" maxlength="80" placeholder="挂件名称（可选）" />
+                <button id="vfxSave" type="button" disabled>保存轨</button>
+              </div>
+              <div id="vfxSavedList"></div>
+              <p id="vfxStatus" class="status-note" role="status"></p>
+            </div>
+          </section>
+
+          <!-- 模块 4：权重体检与操作 -->
+          <section class="mpane" id="tab-audit" role="tabpanel" hidden>
+            <div class="card">
+              <h2>蒙皮权重体检</h2>
+              <div id="audit" aria-live="polite">—</div>
+            </div>
+            <div class="card">
+              <h2>操作说明</h2>
+              <p>左键拖动关节点预览变形；空白处左拖环绕，右拖平移，滚轮缩放，双击骨骼聚焦。</p>
+              <p>支持拖入 FBX、GLB 或 glTF；外部贴图和 BIN 文件可同次选入。</p>
+            </div>
+          </section>
         </div>
-        <div class="actions">
-          <button id="undo">撤销</button><button id="redo">重做</button><button id="reset">还原</button>
-        </div>
-        <h2>权重检查</h2>
-        <div id="audit" aria-live="polite">—</div>
-        <h2>操作</h2>
-        <p>拖动关节点预览变形。拖空白处环绕，右拖平移，滚轮缩放。双击骨骼可聚焦。</p>
-        <p>可拖入 FBX、GLB 或 glTF。外部贴图和 BIN 文件可一起选择。</p>
       </aside>
     </main>
     <dialog id="turnaroundDialog" aria-label="全身三视图">
@@ -128,8 +245,8 @@
         <label>版本名称<input id="versionName" maxlength="80" required /></label>
         <p class="dialogError" id="importError" role="alert"></p>
         <footer>
-          <button type="button" id="cancelImport">取消</button
-          ><button type="submit" class="accent" id="confirmImport">导入此版本</button>
+          <button type="button" id="cancelImport">取消</button>
+          <button type="submit" class="accent" id="confirmImport">导入此版本</button>
         </footer>
       </form>
     </dialog>
@@ -149,8 +266,8 @@
         </label>
         <p class="dialogError" id="notesError" role="alert"></p>
         <footer>
-          <button type="button" id="closeNotes">关闭</button
-          ><button type="submit" class="accent" id="saveNote">保存批注</button>
+          <button type="button" id="closeNotes">关闭</button>
+          <button type="submit" class="accent" id="saveNote">保存批注</button>
         </footer>
       </form>
     </dialog>

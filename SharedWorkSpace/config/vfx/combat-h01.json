@@ -1,0 +1,124 @@
+{
+  "id": "combat-h01",
+  "name": "H01 · 飞炎命中",
+  "category": "fire",
+  "item": "H01",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r01",
+      "label": "R01 · 命中翻焰 · 半速",
+      "unityReview": true,
+      "created": 1797370613730,
+      "finalized": true,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 38 帧",
+          "created": 1797370613730,
+          "file": "combat-r01/hit038.jpg"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 46 帧",
+          "created": 1797370613730,
+          "file": "combat-r01/hit046.jpg"
+        },
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 62 帧",
+          "created": 1797370613730,
+          "file": "combat-r01/hit062.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-14.png",
+          "created": 1797362448902,
+          "caption": "C02 概念参照 · 放大火核 → 贴甲爆散",
+          "part": "full"
+        }
+      ],
+      "notes": [
+        {
+          "id": "b4a6dd12-8d63-41c8-8d6c-0a3eca19dfa8",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797409534467,
+          "videoTime": 0.6411,
+          "frame": 19
+        }
+      ],
+      "part": "full",
+      "look": "看火核在 1.40 秒贴甲后压扁，火舌翻回、火星散出。",
+      "limit": "按 60 Hz 采样，以 30 fps 半速播放。定步模拟接触，碰撞另测。",
+      "desc": "看火核在 1.40 秒贴甲后压扁，火舌翻回、火星散出。 按 60 Hz 采样，以 30 fps 半速播放。定步模拟接触，碰撞另测。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/hit.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "c02",
+      "label": "C02 · 飞炎命中",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-14",
+          "file": "combat-1216/concept-14.png",
+          "created": 1797362448902,
+          "caption": "放大火核 → 贴甲爆散"
+        }
+      ],
+      "notes": [
+        {
+          "id": "27474779-4d84-48d6-9608-af9fe97e3101",
+          "created": 1797367382895,
+          "item": "H01",
+          "conceptVersion": "C02",
+          "art": "combat-1216/concept-14.png",
+          "part": "full",
+          "title": "飞炎命中",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "full",
+      "look": "保留旋焰和细碎铜火星，加大整团火球，命中时外焰在甲面翻开，落点亮、边缘留出轮廓。",
+      "limit": "只审外形和撞击的力度。此稿不扩大碰撞半径。",
+      "conceptOnly": true
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 飞炎命中（原稿）",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-10",
+          "file": "combat-1216/concept-10.png",
+          "created": 1797360967920,
+          "caption": "撞击 → 余火"
+        }
+      ],
+      "notes": [
+        {
+          "id": "a8d49770-7790-4768-93d8-56e13f33eabf",
+          "created": 1797362003508,
+          "item": "H01",
+          "conceptVersion": "C01",
+          "art": "10",
+          "part": "top",
+          "title": "飞炎命中",
+          "decision": "批注",
+          "text": "飞炎整体调大 显得霸气一些，细节可以"
+        }
+      ],
+      "part": "top",
+      "look": "火核贴上铜甲后骤然压扁，金白火舌沿表面向外翻。先读到落点，再看见飞散的铜色火星。",
+      "limit": "这两格只审命中。普通命中保留敌人当前动作，敌人的失衡反应另算。",
+      "conceptOnly": true
+    }
+  ]
+}

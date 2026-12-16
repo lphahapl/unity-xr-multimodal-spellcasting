@@ -1,0 +1,52 @@
+--- a/Assets/scripts/logic/Editor/GlyphPlayChecks.cs
++++ b/Assets/scripts/logic/Editor/GlyphPlayChecks.cs
+@@ -186,6 +186,7 @@
+                     story.onCompleted.AddListener(RecordGateOpening);
+                     RunInteractions(shape);
+                     CheckCombatDrawingDodge();
++                    CheckSeal();
+                 }
+                 finally
+                 {
+@@ -370,6 +371,41 @@
+             {
+                 player.locomotion.ResetInput();
+                 player.locomotion.ProcessInput(new NavigationHandInput { leftValid = true, leftObserved = clock += .02 }, false, false, clock);
++            }
++
++            void CheckSeal()
++            {
++                var glyph = AssetDatabase.LoadAssetAtPath<GlyphTemplate>("Assets/Art/Glyphs/封印符.asset");
++                var stone = new GameObject("SealStele").AddComponent<SealGlyphSteleInteractable>();
++                stone.completionFlowNode = AssetDatabase.LoadAssetAtPath<FlowNodeSO>(AssetDatabase.GUIDToAssetPath("8b95b2f4e4e5ed44197c284d7e35e3d9"));
++                stone.defaultPlayer = player;
++                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Art/Models/怪物/太一负衡偶/太一负衡偶_首领预制体.prefab");
++                var root = Object.Instantiate(prefab,head+Vector3.forward*6,Quaternion.identity);
++                var boss = root.GetComponentInChildren<TaiyiBossController>(true);
++                pen.sealBoss = boss;
++                pen.sealStele = stone;
++                pen.activeTemplates = pen.activeTemplates.Append(glyph).ToArray();
++                boss.StartEncounter(player.transform);
++                player.SetEncounterCombat(true);
++                Require(player.locomotion.EncounterCombat && !pen.AvailableSeal(),"Combat, not learned");
++                player.Model.CompleteFlow(stone.completionFlowNode.EffectiveId);
++                Require(pen.AvailableSeal() == glyph && stone.IsLearned,"learned in save");
++                boss.TriggerGreatBalanceSuppression();
++                headForward = Vector3.forward;
++                TakePen();
++                Require(pen.activeBoard.IsOpen,"Seal board open");
++                LiftAt(pen.activeBoard);
++                Paint(pen.activeBoard,glyph);
++                Require(pen.activeBoard.StrokeCount == 4, "Seal 4 strokes got " + pen.activeBoard.StrokeCount);
++                Screenshot("seal-before",head,pen.activeBoard.transform.position);
++                clock+=pen.idleSeconds+.03;
++                LiftAt(pen.activeBoard);
++                Require(boss.Phase == TaiyiBossPhase.Sealed && !pen.activeBoard.IsOpen, "seal "+pen.Status+" "+pen.activeBoard.Status);
++                Debug.Log("[SealPlay] PASS combat pickup, four air strokes, idle submit and boss sealed");
++                pen.Finish();
++                player.SetEncounterCombat(false);
++                Object.Destroy(root);
++                Object.Destroy(stone.gameObject);
+             }
+ 
+             void CheckCombatDrawingDodge()

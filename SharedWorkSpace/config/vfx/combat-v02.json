@@ -1,0 +1,250 @@
+{
+  "id": "combat-v02",
+  "name": "V02 · 龙火之术",
+  "category": "fire",
+  "item": "V02",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r03",
+      "label": "R03 · 宽幅卷焰",
+      "unityReview": true,
+      "created": 1797410615211,
+      "finalized": true,
+      "images": [
+        {
+          "id": "frame-34",
+          "caption": "侧面 · 第 34 帧",
+          "created": 1797410615211,
+          "file": "combat-r03/jet034.png"
+        },
+        {
+          "id": "frame-9",
+          "caption": "侧面 · 第 9 帧",
+          "created": 1797410615211,
+          "file": "combat-r03/jet009.png"
+        },
+        {
+          "id": "frame-12",
+          "caption": "侧面 · 第 12 帧",
+          "created": 1797410615211,
+          "file": "combat-r03/jet012.png"
+        },
+        {
+          "id": "frame-20",
+          "caption": "侧面 · 第 20 帧",
+          "created": 1797410615211,
+          "file": "combat-r03/jet020.png"
+        },
+        {
+          "id": "frame-57",
+          "caption": "侧面 · 第 57 帧",
+          "created": 1797410615211,
+          "file": "combat-r03/jet057.png"
+        },
+        {
+          "id": "frame-63",
+          "caption": "侧面 · 第 63 帧",
+          "created": 1797410615211,
+          "file": "combat-r03/jet063.png"
+        },
+        {
+          "id": "eye-34",
+          "caption": "单目眼位 · 第 34 帧",
+          "created": 1797410615211,
+          "file": "combat-r03/eye-jet034.png"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-17.png",
+          "created": 1797366263063,
+          "caption": "C02 概念参照 · 持续喷焰 · 翻卷的火团",
+          "part": "full"
+        }
+      ],
+      "notes": [
+        {
+          "id": "1f405308-4187-458d-9379-57aa4bf6ae4f",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797410813656,
+          "videoTime": 1.2942,
+          "frame": 38
+        }
+      ],
+      "part": "full",
+      "look": "看喷流中段，焰芯和翻卷外焰一起加粗，喷口仍收窄。逐帧对照另附单目眼位。",
+      "limit": "侧面 3 秒定步录像，约 0.40 秒首次贴甲、2 秒停喷。R02 命中和停喷版本保留。未在头显复测。",
+      "desc": "看喷流中段，焰芯和翻卷外焰一起加粗，喷口仍收窄。逐帧对照另附单目眼位。 侧面 3 秒定步录像，约 0.40 秒首次贴甲、2 秒停喷。R02 命中和停喷版本保留。未在头显复测。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r03/dragon.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "r02",
+      "label": "R02 · 分股翻焰与冲击",
+      "unityReview": true,
+      "created": 1797389461511,
+      "finalized": true,
+      "images": [
+        {
+          "id": "frame-34",
+          "caption": "侧面 · 第 34 帧",
+          "created": 1797389461511,
+          "file": "combat-r02/jet034.png"
+        },
+        {
+          "id": "frame-9",
+          "caption": "侧面 · 第 9 帧",
+          "created": 1797389461511,
+          "file": "combat-r02/jet009.png"
+        },
+        {
+          "id": "frame-12",
+          "caption": "侧面 · 第 12 帧",
+          "created": 1797389461511,
+          "file": "combat-r02/jet012.png"
+        },
+        {
+          "id": "frame-20",
+          "caption": "侧面 · 第 20 帧",
+          "created": 1797389461511,
+          "file": "combat-r02/jet020.png"
+        },
+        {
+          "id": "frame-57",
+          "caption": "侧面 · 第 57 帧",
+          "created": 1797389461511,
+          "file": "combat-r02/jet057.png"
+        },
+        {
+          "id": "frame-63",
+          "caption": "侧面 · 第 63 帧",
+          "created": 1797389461511,
+          "file": "combat-r02/jet063.png"
+        },
+        {
+          "id": "eye-34",
+          "caption": "单目眼位 · 第 34 帧",
+          "created": 1797389461511,
+          "file": "combat-r02/eye-jet034.png"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-17.png",
+          "created": 1797366263063,
+          "caption": "C02 概念参照 · 持续喷焰 · 翻卷的火团",
+          "part": "full"
+        }
+      ],
+      "notes": [
+        {
+          "id": "b281157c-1f4a-4f5e-9cf8-1431fcca269a",
+          "text": "可以",
+          "decision": "通过",
+          "created": 1797409664865,
+          "videoTime": 1.8701,
+          "frame": 56
+        }
+      ],
+      "part": "full",
+      "look": "内焰冲出，外焰逐股膨胀、减速卷起，接触面向外泄压。逐帧对照里另有单目视角。",
+      "limit": "与 H03、H04 共用 3 秒连续片。固定眼位仅供观察遮挡，尚未在头显验收。",
+      "desc": "内焰冲出，外焰逐股膨胀、减速卷起，接触面向外泄压。逐帧对照里另有单目视角。 与 H03、H04 共用 3 秒连续片。固定眼位仅供观察遮挡，尚未在头显验收。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r02/dragon.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "r01",
+      "label": "R01 · 翻卷喷流",
+      "unityReview": true,
+      "created": 1797370613707,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 13 帧",
+          "created": 1797370613707,
+          "file": "combat-r01/jet013.png"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 34 帧",
+          "created": 1797370613707,
+          "file": "combat-r01/jet034.png"
+        },
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 64 帧",
+          "created": 1797370613707,
+          "file": "combat-r01/jet064.png"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-17.png",
+          "created": 1797366263063,
+          "caption": "C02 概念参照 · 持续喷焰 · 翻卷的火团",
+          "part": "full"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "口前收束，多层焰峰向甲面翻卷。看持续段的轮廓、火焰明暗和对角色的遮挡。",
+      "limit": "与 H03、H04 共用 3 秒连续实录。桌面侧机位，头显近眼效果待验。",
+      "desc": "口前收束，多层焰峰向甲面翻卷。看持续段的轮廓、火焰明暗和对角色的遮挡。 与 H03、H04 共用 3 秒连续实录。桌面侧机位，头显近眼效果待验。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/dragon.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "c02",
+      "label": "C02 · 持续喷焰 · 翻卷的火团",
+      "conceptOnly": true,
+      "finalized": false,
+      "created": 1797366263063,
+      "images": [
+        {
+          "id": "sheet-17",
+          "file": "combat-1216/concept-17.png",
+          "created": 1797366263063,
+          "caption": "持续喷焰 · 翻卷的火团"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "口前窄，离开视野近处后分成多层翻卷的焰团。撕开的边缘能看见背景，亮点集中在焰峰与接触点。",
+      "limit": "只审喷流的体积和层次。近眼透明度和烟量须在头显检验。已批的命中与收尾沿用 H03、H04。"
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 龙火之术",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-07",
+          "file": "combat-1216/concept-07.png",
+          "created": 1797360558989,
+          "caption": "持续 · 口前喷流"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "细焰由口前送出，离眼后才扩成多层交织的火脊。用起伏的轮廓表现龙的动势。",
+      "limit": "侧面为施法起点依据，左下只看第一人称遮挡。命中与收尾另见 H03、H04。",
+      "conceptOnly": true
+    }
+  ]
+}

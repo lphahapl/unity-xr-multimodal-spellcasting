@@ -1,0 +1,1267 @@
+{
+  "P02": {
+    "sha": "fdc07715ef96596b71376c3eda146d527ac6cb3e17a9379cf36f8d063663de66",
+    "low": [
+      -1.0,
+      -1.0,
+      0.0
+    ],
+    "high": [
+      1.0,
+      1.0,
+      0.11999999731779099
+    ],
+    "tris": 1012,
+    "by_object": {
+      "P02_CornerBronzeTenon": 44,
+      "P02_Flagstones": 660,
+      "P02_KerbEdge": 308
+    },
+    "intersections": {
+      "islands": 23,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 543,
+      "across_components": {
+        "P02_Flagstones/P02_Flagstones": 160,
+        "P02_Flagstones/P02_KerbEdge": 273,
+        "P02_CornerBronzeTenon/P02_KerbEdge": 48,
+        "P02_CornerBronzeTenon/P02_Flagstones": 62
+      },
+      "self_crossing_samples": []
+    },
+    "exact_pairs": 18,
+    "exposed_exact_pairs": 12,
+    "overlap_by_separation_mm": {
+      "0.6": 9,
+      "0.0": 18
+    },
+    "uv": {
+      "P02_CornerBronzeTenon": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.7355316597317887,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 0.0013845058228358909,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.7355316597317887,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 0.0013845058228358909,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P02_Flagstones": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.7380403727434008,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 4.032027511868819e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.7380403727434008,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 4.032027511868819e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P02_KerbEdge": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.6382286153712275,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.3441386936818844e-05,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.6382286153712275,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.3441386936818844e-05,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      }
+    },
+    "images": {
+      "P02_CornerBronzeTenon_BaseColor": [
+        1024,
+        1024
+      ],
+      "P02_CornerBronzeTenon_Normal": [
+        1024,
+        1024
+      ],
+      "P02_CornerBronzeTenon_Roughness": [
+        512,
+        512
+      ],
+      "P02_Flagstones_BaseColor": [
+        2048,
+        2048
+      ],
+      "P02_Flagstones_Normal": [
+        2048,
+        2048
+      ],
+      "P02_Flagstones_Roughness": [
+        1024,
+        1024
+      ],
+      "P02_KerbEdge_BaseColor": [
+        2048,
+        2048
+      ],
+      "P02_KerbEdge_Normal": [
+        2048,
+        2048
+      ],
+      "P02_KerbEdge_Roughness": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "P04": {
+    "sha": "bec5699b0142958e66a4b7735658aa9e75fcfaad1aa3298986589fcceab4aaeb",
+    "low": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "high": [
+      1.2000000476837158,
+      1.2000000476837158,
+      0.02800000086426735
+    ],
+    "tris": 380,
+    "by_object": {
+      "P04_BasaltCorner": 320,
+      "P04_BronzeCornerTenon": 60
+    },
+    "intersections": {
+      "islands": 3,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 82,
+      "across_components": {
+        "P04_BasaltCorner/P04_BronzeCornerTenon": 82
+      },
+      "self_crossing_samples": []
+    },
+    "exact_pairs": 0,
+    "exposed_exact_pairs": 0,
+    "overlap_by_separation_mm": {
+      "0.7": 44
+    },
+    "uv": {
+      "P04_BasaltCorner": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.1726810700595274,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.7063866078470546e-06,
+          "uv_min": 0.001999974250793457,
+          "uv_max": 0.9980000257492065
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.1726810700595274,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.7063866078470546e-06,
+          "uv_min": 0.001999974250793457,
+          "uv_max": 0.9980000257492065
+        }
+      },
+      "P04_BronzeCornerTenon": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.38614442434589796,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 9.78543866523296e-05,
+          "uv_min": 0.001999974250793457,
+          "uv_max": 0.9980000257492065
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.38614442434589796,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 9.78543866523296e-05,
+          "uv_min": 0.001999974250793457,
+          "uv_max": 0.9980000257492065
+        }
+      }
+    },
+    "images": {
+      "P04_BasaltCorner_BaseColor": [
+        2048,
+        2048
+      ],
+      "P04_BasaltCorner_Normal": [
+        2048,
+        2048
+      ],
+      "P04_BasaltCorner_Roughness": [
+        1024,
+        1024
+      ],
+      "P04_BronzeCornerTenon_BaseColor": [
+        1024,
+        1024
+      ],
+      "P04_BronzeCornerTenon_Normal": [
+        1024,
+        1024
+      ],
+      "P04_BronzeCornerTenon_Roughness": [
+        512,
+        512
+      ]
+    }
+  },
+  "C01": {
+    "sha": "398d0d15d05bf38becdfefd20f338d9378b5fa52c3b9ed2be03720693988cf6b",
+    "low": [
+      -1.840000033378601,
+      -0.20250000059604645,
+      -0.6660000085830688
+    ],
+    "high": [
+      1.840000033378601,
+      0.20250000059604645,
+      0.42500001192092896
+    ],
+    "tris": 12828,
+    "by_object": {
+      "C01_BronzeAxlePins": 4452,
+      "C01_CheekPlatePulley": 1896,
+      "C01_ElmCrossbeam": 616,
+      "C01_RopeWinchDrum": 5864
+    },
+    "intersections": {
+      "islands": 92,
+      "proper_crossing_within_component": 35,
+      "proper_crossing_across_components": 9274,
+      "across_components": {
+        "C01_BronzeAxlePins/C01_ElmCrossbeam": 1064,
+        "C01_BronzeAxlePins/C01_CheekPlatePulley": 2919,
+        "C01_CheekPlatePulley/C01_ElmCrossbeam": 292,
+        "C01_CheekPlatePulley/C01_CheekPlatePulley": 770,
+        "C01_BronzeAxlePins/C01_BronzeAxlePins": 2244,
+        "C01_BronzeAxlePins/C01_RopeWinchDrum": 335,
+        "C01_CheekPlatePulley/C01_RopeWinchDrum": 257,
+        "C01_ElmCrossbeam/C01_RopeWinchDrum": 90,
+        "C01_ElmCrossbeam/C01_ElmCrossbeam": 235,
+        "C01_RopeWinchDrum/C01_RopeWinchDrum": 1068
+      },
+      "self_crossing_samples": [
+        {
+          "triangle_ids": [
+            12768,
+            12774
+          ],
+          "xyz": [
+            -0.6220278988511518,
+            -0.11983100614422597,
+            -0.08389409224115157
+          ]
+        },
+        {
+          "triangle_ids": [
+            12768,
+            12773
+          ],
+          "xyz": [
+            -0.6222656253102133,
+            -0.11981119560597084,
+            -0.08512846700859152
+          ]
+        },
+        {
+          "triangle_ids": [
+            12768,
+            12771
+          ],
+          "xyz": [
+            -0.6223015551140414,
+            -0.11980820145565184,
+            -0.08531502951164413
+          ]
+        },
+        {
+          "triangle_ids": [
+            12768,
+            12772
+          ],
+          "xyz": [
+            -0.6221833302628131,
+            -0.11981805352658752,
+            -0.0847011568538989
+          ]
+        },
+        {
+          "triangle_ids": [
+            12769,
+            12782
+          ],
+          "xyz": [
+            -0.6200000049748421,
+            -0.12000000045257656,
+            -0.07677240297387593
+          ]
+        },
+        {
+          "triangle_ids": [
+            12769,
+            12775
+          ],
+          "xyz": [
+            -0.6214787951372261,
+            -0.1161451641183045,
+            -0.08952944667268001
+          ]
+        },
+        {
+          "triangle_ids": [
+            12769,
+            12774
+          ],
+          "xyz": [
+            -0.6220964396483013,
+            -0.1235568948138324,
+            -0.08047055825472665
+          ]
+        },
+        {
+          "triangle_ids": [
+            12769,
+            12773
+          ],
+          "xyz": [
+            -0.6221129382049198,
+            -0.12353879559149693,
+            -0.08057316432052464
+          ]
+        },
+        {
+          "triangle_ids": [
+            12769,
+            12776
+          ],
+          "xyz": [
+            -0.6210406747015419,
+            -0.1170236904023421,
+            -0.0861701999053828
+          ]
+        },
+        {
+          "triangle_ids": [
+            12769,
+            12772
+          ],
+          "xyz": [
+            -0.6210318702811413,
+            -0.12472474713650933,
+            -0.0738499018507225
+          ]
+        },
+        {
+          "triangle_ids": [
+            12770,
+            12783
+          ],
+          "xyz": [
+            -0.6194604029758746,
+            -0.12154325938617408,
+            -0.07189951210367207
+          ]
+        },
+        {
+          "triangle_ids": [
+            12770,
+            12775
+          ],
+          "xyz": [
+            -0.6214980622964399,
+            -0.11616028324238914,
+            -0.08942683828062711
+          ]
+        },
+        {
+          "triangle_ids": [
+            12770,
+            12774
+          ],
+          "xyz": [
+            -0.6222328108944769,
+            -0.1214069065962968,
+            -0.08162417305717862
+          ]
+        },
+        {
+          "triangle_ids": [
+            12770,
+            12773
+          ],
+          "xyz": [
+            -0.6223429154599796,
+            -0.12030430362395894,
+            -0.08416620877446356
+          ]
+        },
+        {
+          "triangle_ids": [
+            12770,
+            12776
+          ],
+          "xyz": [
+            -0.6210406747015419,
+            -0.11702369040234212,
+            -0.0861701999053828
+          ]
+        },
+        {
+          "triangle_ids": [
+            12774,
+            12783
+          ],
+          "xyz": [
+            -0.6215189511128792,
+            -0.12276300693101587,
+            -0.08382980099514194
+          ]
+        },
+        {
+          "triangle_ids": [
+            12774,
+            12776
+          ],
+          "xyz": [
+            -0.6192124097008581,
+            -0.11856733792811813,
+            -0.09810048931428567
+          ]
+        },
+        {
+          "triangle_ids": [
+            12773,
+            12783
+          ],
+          "xyz": [
+            -0.6215189511128792,
+            -0.12276300693101587,
+            -0.08382980099514192
+          ]
+        },
+        {
+          "triangle_ids": [
+            12773,
+            12775
+          ],
+          "xyz": [
+            -0.6221067918371085,
+            -0.11982443172872957,
+            -0.0856962643119667
+          ]
+        },
+        {
+          "triangle_ids": [
+            12773,
+            12776
+          ],
+          "xyz": [
+            -0.6192124097008581,
+            -0.11856733792811813,
+            -0.09810048931428567
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12783
+          ],
+          "xyz": [
+            -0.6202658899353202,
+            -0.12319053675042027,
+            -0.0776116946151274
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12782
+          ],
+          "xyz": [
+            -0.6202276585953834,
+            -0.12273177254393802,
+            -0.07867405116607389
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12781
+          ],
+          "xyz": [
+            -0.6201301965412085,
+            -0.12156225816072184,
+            -0.08138228613488872
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12775
+          ],
+          "xyz": [
+            -0.6202356096515098,
+            -0.11516962457922181,
+            -0.09615010425370163
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12774
+          ],
+          "xyz": [
+            -0.6222328108944769,
+            -0.12140690659629678,
+            -0.08162417305717863
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12776
+          ],
+          "xyz": [
+            -0.6197341181429803,
+            -0.11680944038430223,
+            -0.09238834769961023
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12777
+          ],
+          "xyz": [
+            -0.6197723492870477,
+            -0.11726820224041248,
+            -0.0913259965914011
+          ]
+        },
+        {
+          "triangle_ids": [
+            12771,
+            12778
+          ],
+          "xyz": [
+            -0.6198698131764846,
+            -0.11843773864620197,
+            -0.08861771062509191
+          ]
+        },
+        {
+          "triangle_ids": [
+            12772,
+            12783
+          ],
+          "xyz": [
+            -0.6202658899353202,
+            -0.12319053675042027,
+            -0.0776116946151274
+          ]
+        },
+        {
+          "triangle_ids": [
+            12772,
+            12782
+          ],
+          "xyz": [
+            -0.6202276585953834,
+            -0.12273177254393801,
+            -0.0786740511660739
+          ]
+        },
+        {
+          "triangle_ids": [
+            12772,
+            12781
+          ],
+          "xyz": [
+            -0.6201301965412085,
+            -0.12156225816072184,
+            -0.08138228613488872
+          ]
+        },
+        {
+          "triangle_ids": [
+            12772,
+            12775
+          ],
+          "xyz": [
+            -0.6202897867774264,
+            -0.1152121378880183,
+            -0.09586158077628065
+          ]
+        },
+        {
+          "triangle_ids": [
+            12772,
+            12776
+          ],
+          "xyz": [
+            -0.6197341181429803,
+            -0.11680944038430223,
+            -0.09238834769961023
+          ]
+        },
+        {
+          "triangle_ids": [
+            12772,
+            12777
+          ],
+          "xyz": [
+            -0.6197723492870477,
+            -0.11726820224041248,
+            -0.09132599659140112
+          ]
+        },
+        {
+          "triangle_ids": [
+            12772,
+            12778
+          ],
+          "xyz": [
+            -0.6198698131764846,
+            -0.11843773864620197,
+            -0.0886177106250919
+          ]
+        }
+      ],
+      "cross_bbox": [
+        [
+          -0.6223429154599796,
+          -0.12472474713650933,
+          -0.09810048931428567
+        ],
+        [
+          -0.6192124097008581,
+          -0.11516962457922181,
+          -0.07189951210367207
+        ]
+      ]
+    },
+    "exact_pairs": 40,
+    "exposed_exact_pairs": 0,
+    "overlap_by_separation_mm": {
+      "1.0": 14,
+      "0.0": 40
+    },
+    "uv": {
+      "C01_BronzeAxlePins": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.17607903827307259,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 2.1852942921896101e-07,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.17607903827307259,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 2.1852942921896101e-07,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "C01_CheekPlatePulley": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.4052461775489878,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.6857081490684322e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.4052461775489878,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.6857081490684322e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "C01_ElmCrossbeam": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.6401342460346354,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.8407240478524045e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.6401342460346354,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.8407240478524045e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "C01_RopeWinchDrum": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.14180347598456217,
+          "overlap_sum": 0.05532494837680197,
+          "pairs": 13131,
+          "example": [
+            [
+              4255,
+              4597,
+              2.356418884336825e-05
+            ],
+            [
+              1019,
+              1721,
+              2.3529640449528044e-05
+            ],
+            [
+              1379,
+              2081,
+              2.3501378087226882e-05
+            ],
+            [
+              1739,
+              2441,
+              2.3367112152242187e-05
+            ]
+          ],
+          "min": 1.4570400477253997e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.14180347598456217,
+          "overlap_sum": 0.05532494837680197,
+          "pairs": 13131,
+          "example": [
+            [
+              4255,
+              4597,
+              2.356418884336825e-05
+            ],
+            [
+              1019,
+              1721,
+              2.3529640449528044e-05
+            ],
+            [
+              1379,
+              2081,
+              2.3501378087226882e-05
+            ],
+            [
+              1739,
+              2441,
+              2.3367112152242187e-05
+            ]
+          ],
+          "min": 1.4570400477253997e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      }
+    },
+    "images": {
+      "C01_BronzeAxlePins_BaseColor": [
+        2048,
+        2048
+      ],
+      "C01_BronzeAxlePins_Normal": [
+        2048,
+        2048
+      ],
+      "C01_BronzeAxlePins_Roughness": [
+        1024,
+        1024
+      ],
+      "C01_CheekPlatePulley_BaseColor": [
+        2048,
+        2048
+      ],
+      "C01_CheekPlatePulley_Normal": [
+        2048,
+        2048
+      ],
+      "C01_CheekPlatePulley_Roughness": [
+        1024,
+        1024
+      ],
+      "C01_ElmCrossbeam_BaseColor": [
+        2048,
+        2048
+      ],
+      "C01_ElmCrossbeam_Normal": [
+        2048,
+        2048
+      ],
+      "C01_ElmCrossbeam_Roughness": [
+        1024,
+        1024
+      ],
+      "C01_RopeWinchDrum_BaseColor": [
+        2048,
+        2048
+      ],
+      "C01_RopeWinchDrum_Normal": [
+        2048,
+        2048
+      ],
+      "C01_RopeWinchDrum_Roughness": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "P05": {
+    "sha": "a123b7433e7c6904eee872c0099c8cc98a2a665daaf457fde1bb49a119331de9",
+    "low": [
+      -1.0,
+      -2.8340463638305664,
+      0.0
+    ],
+    "high": [
+      1.0,
+      2.5199999809265137,
+      3.1789820194244385
+    ],
+    "tris": 12908,
+    "by_object": {
+      "P05_BronzeCaps": 1012,
+      "P05_ElmRafters": 1276,
+      "P05_LowerEaveTiles": 4748,
+      "P05_RidgeCap": 308,
+      "P05_UpperRoofTiles": 5564
+    },
+    "intersections": {
+      "islands": 305,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 6542,
+      "across_components": {
+        "P05_UpperRoofTiles/P05_UpperRoofTiles": 1770,
+        "P05_LowerEaveTiles/P05_LowerEaveTiles": 1430,
+        "P05_BronzeCaps/P05_BronzeCaps": 498,
+        "P05_BronzeCaps/P05_ElmRafters": 1154,
+        "P05_ElmRafters/P05_LowerEaveTiles": 478,
+        "P05_ElmRafters/P05_ElmRafters": 534,
+        "P05_BronzeCaps/P05_LowerEaveTiles": 194,
+        "P05_RidgeCap/P05_UpperRoofTiles": 204,
+        "P05_RidgeCap/P05_RidgeCap": 190,
+        "P05_BronzeCaps/P05_RidgeCap": 90
+      },
+      "self_crossing_samples": []
+    },
+    "exact_pairs": 34,
+    "exposed_exact_pairs": 34,
+    "overlap_by_separation_mm": {
+      "0.0": 34
+    },
+    "uv": {
+      "P05_BronzeCaps": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.47043994298886,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 4.8160906196415e-07,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.47043994298886,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 4.8160906196415e-07,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P05_ElmRafters": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.4433373218779379,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.2827179318719573e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.4433373218779379,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.2827179318719573e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P05_LowerEaveTiles": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.14809580580399512,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.2413291727852993e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.14809580580399512,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.2413291727852993e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P05_RidgeCap": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.7264340879167517,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.6814352932215115e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.7264340879167517,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.6814352932215115e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P05_UpperRoofTiles": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.1064835449800668,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.2350339417821488e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.1064835449800668,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.2350339417821488e-08,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      }
+    },
+    "images": {
+      "P05_BronzeCaps_BaseColor": [
+        1024,
+        1024
+      ],
+      "P05_BronzeCaps_Normal": [
+        1024,
+        1024
+      ],
+      "P05_BronzeCaps_Roughness": [
+        512,
+        512
+      ],
+      "P05_ElmRafters_BaseColor": [
+        2048,
+        2048
+      ],
+      "P05_ElmRafters_Normal": [
+        2048,
+        2048
+      ],
+      "P05_ElmRafters_Roughness": [
+        1024,
+        1024
+      ],
+      "P05_LowerEaveTiles_BaseColor": [
+        2048,
+        2048
+      ],
+      "P05_LowerEaveTiles_Normal": [
+        2048,
+        2048
+      ],
+      "P05_LowerEaveTiles_Roughness": [
+        1024,
+        1024
+      ],
+      "P05_RidgeCap_BaseColor": [
+        1024,
+        1024
+      ],
+      "P05_RidgeCap_Normal": [
+        1024,
+        1024
+      ],
+      "P05_RidgeCap_Roughness": [
+        512,
+        512
+      ],
+      "P05_UpperRoofTiles_BaseColor": [
+        2048,
+        2048
+      ],
+      "P05_UpperRoofTiles_Normal": [
+        2048,
+        2048
+      ],
+      "P05_UpperRoofTiles_Roughness": [
+        1024,
+        1024
+      ]
+    }
+  },
+  "P05_EndTile": {
+    "sha": "8c01edaed48abb2c6e81b2ee8b20e63aafb64aa745f00ec0cc2276c7598fef77",
+    "low": [
+      -0.005000002682209015,
+      -2.884557008743286,
+      0.04759015142917633
+    ],
+    "high": [
+      0.16499999165534973,
+      2.5399999618530273,
+      3.3714818954467773
+    ],
+    "tris": 396,
+    "by_object": {
+      "P05_EaveEndTile_Bronze": 176,
+      "P05_EaveEndTile_Slate": 220
+    },
+    "intersections": {
+      "islands": 9,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 198,
+      "across_components": {
+        "P05_EaveEndTile_Bronze/P05_EaveEndTile_Slate": 122,
+        "P05_EaveEndTile_Bronze/P05_EaveEndTile_Bronze": 18,
+        "P05_EaveEndTile_Slate/P05_EaveEndTile_Slate": 58
+      },
+      "self_crossing_samples": []
+    },
+    "exact_pairs": 4,
+    "exposed_exact_pairs": 4,
+    "overlap_by_separation_mm": {
+      "0.0": 4
+    },
+    "uv": {
+      "P05_EaveEndTile_Bronze": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.6280962080927939,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.8946990813617504e-05,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.6280962080927939,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.8946990813617504e-05,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P05_EaveEndTile_Slate": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.5884872241802794,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.5093894774054206e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.5884872241802794,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.5093894774054206e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      }
+    },
+    "images": {
+      "P05_EaveEndTile_Bronze_BaseColor": [
+        1024,
+        1024
+      ],
+      "P05_EaveEndTile_Bronze_Normal": [
+        1024,
+        1024
+      ],
+      "P05_EaveEndTile_Bronze_Roughness": [
+        512,
+        512
+      ],
+      "P05_EaveEndTile_Slate_BaseColor": [
+        1024,
+        1024
+      ],
+      "P05_EaveEndTile_Slate_Normal": [
+        1024,
+        1024
+      ],
+      "P05_EaveEndTile_Slate_Roughness": [
+        512,
+        512
+      ]
+    }
+  },
+  "P05_RidgeCap": {
+    "sha": "d91251833c48f28783dd88730e4406198a956df427b43881b9a8f70826407d8b",
+    "low": [
+      -1.0,
+      -0.23000000417232513,
+      0.0
+    ],
+    "high": [
+      1.0,
+      0.23000000417232513,
+      0.47749999165534973
+    ],
+    "tris": 572,
+    "by_object": {
+      "P05_RidgeCap_Bronze": 264,
+      "P05_RidgeCap_Slate": 308
+    },
+    "intersections": {
+      "islands": 13,
+      "proper_crossing_within_component": 0,
+      "proper_crossing_across_components": 602,
+      "across_components": {
+        "P05_RidgeCap_Bronze/P05_RidgeCap_Bronze": 322,
+        "P05_RidgeCap_Bronze/P05_RidgeCap_Slate": 90,
+        "P05_RidgeCap_Slate/P05_RidgeCap_Slate": 190
+      },
+      "self_crossing_samples": []
+    },
+    "exact_pairs": 4,
+    "exposed_exact_pairs": 4,
+    "overlap_by_separation_mm": {
+      "0.0": 4
+    },
+    "uv": {
+      "P05_RidgeCap_Bronze": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.6929640863735844,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 2.4611804327889786e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.6929640863735844,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 2.4611804327889786e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      },
+      "P05_RidgeCap_Slate": {
+        "UVMap": {
+          "covered_with_multiplicity": 0.6922658985072144,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.1231582632831305e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        },
+        "UVMap.001": {
+          "covered_with_multiplicity": 0.6922658985072144,
+          "overlap_sum": 0,
+          "pairs": 0,
+          "example": [],
+          "min": 1.1231582632831305e-06,
+          "uv_min": 0.004000000189989805,
+          "uv_max": 0.9959999918937683
+        }
+      }
+    },
+    "images": {
+      "P05_RidgeCap_Bronze_BaseColor": [
+        1024,
+        1024
+      ],
+      "P05_RidgeCap_Bronze_Normal": [
+        1024,
+        1024
+      ],
+      "P05_RidgeCap_Bronze_Roughness": [
+        512,
+        512
+      ],
+      "P05_RidgeCap_Slate_BaseColor": [
+        1024,
+        1024
+      ],
+      "P05_RidgeCap_Slate_Normal": [
+        1024,
+        1024
+      ],
+      "P05_RidgeCap_Slate_Roughness": [
+        512,
+        512
+      ]
+    }
+  }
+}

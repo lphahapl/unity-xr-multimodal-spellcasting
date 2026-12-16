@@ -1,0 +1,190 @@
+{
+  "id": "combat-h03",
+  "name": "H03 · 龙火命中",
+  "category": "fire",
+  "item": "H03",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r02",
+      "label": "R02 · 焰锋贴甲与折返",
+      "unityReview": true,
+      "created": 1797389461385,
+      "finalized": true,
+      "images": [
+        {
+          "id": "frame-12",
+          "caption": "侧面 · 第 12 帧",
+          "created": 1797389461385,
+          "file": "combat-r02/jet012.png"
+        },
+        {
+          "id": "frame-20",
+          "caption": "侧面 · 第 20 帧",
+          "created": 1797389461385,
+          "file": "combat-r02/jet020.png"
+        },
+        {
+          "id": "frame-34",
+          "caption": "侧面 · 第 34 帧",
+          "created": 1797389461385,
+          "file": "combat-r02/jet034.png"
+        },
+        {
+          "id": "frame-57",
+          "caption": "侧面 · 第 57 帧",
+          "created": 1797389461385,
+          "file": "combat-r02/jet057.png"
+        },
+        {
+          "id": "eye-12",
+          "caption": "单目眼位 · 第 12 帧",
+          "created": 1797389461385,
+          "file": "combat-r02/eye-jet012.png"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-11.png",
+          "created": 1797361066223,
+          "caption": "C01 概念参照 · 初触 → 持续灼烧",
+          "part": "top"
+        }
+      ],
+      "notes": [
+        {
+          "id": "b048a70b-bb8b-4329-943b-0acc05f88c7b",
+          "text": "通过本版 Unity 实录。",
+          "decision": "通过",
+          "created": 1797409571289,
+          "videoTime": 0.8894,
+          "frame": 26
+        }
+      ],
+      "part": "full",
+      "look": "重点看 0.40 秒，碰到甲面时外焰沿两边外翻，甲片短暂映亮。续烧分团起伏，亮度回落。",
+      "limit": "侧面定步实拍，8 次模拟确认。实际命中与遮挡另在 Unity Play 验证。",
+      "desc": "重点看 0.40 秒，碰到甲面时外焰沿两边外翻，甲片短暂映亮。续烧分团起伏，亮度回落。 侧面定步实拍，8 次模拟确认。实际命中与遮挡另在 Unity Play 验证。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r02/dragon.mp4"
+      },
+      "sourceConcept": "c01",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "r01",
+      "label": "R01 · 命中与续烧",
+      "unityReview": true,
+      "created": 1797370613719,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 13 帧",
+          "created": 1797370613719,
+          "file": "combat-r01/jet013.png"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 34 帧",
+          "created": 1797370613719,
+          "file": "combat-r01/jet034.png"
+        },
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 64 帧",
+          "created": 1797370613719,
+          "file": "combat-r01/jet064.png"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-11.png",
+          "created": 1797361066223,
+          "caption": "C01 概念参照 · 初触 → 持续灼烧",
+          "part": "top"
+        }
+      ],
+      "notes": [
+        {
+          "id": "e3cd5c0a-5e52-4981-8bac-0f7c6b263ae5",
+          "text": "龙火之术有一些太塑料了，而且火焰运动是线性的",
+          "decision": "退修",
+          "created": 1797386614927
+        },
+        {
+          "id": "4c3644ca-546c-4262-baae-8913b13dcd51",
+          "text": "没有翻腾感 ，无力量感",
+          "decision": "退修",
+          "created": 1797386702062
+        }
+      ],
+      "part": "full",
+      "look": "看 0.40 秒首次接触与后续持续灼烧的亮度差，火舌贴甲折回。",
+      "limit": "本片 8 次模拟确认。另在 Play 验证了实际命中和阻挡。",
+      "desc": "看 0.40 秒首次接触与后续持续灼烧的亮度差，火舌贴甲折回。 本片 8 次模拟确认。另在 Play 验证了实际命中和阻挡。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/dragon.mp4"
+      },
+      "sourceConcept": "c01",
+      "fps": 30,
+      "frameCount": 90
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 龙火命中",
+      "finalized": true,
+      "images": [
+        {
+          "id": "sheet-11",
+          "file": "combat-1216/concept-11.png",
+          "created": 1797361066223,
+          "caption": "初触 → 持续灼烧"
+        }
+      ],
+      "notes": [
+        {
+          "id": "7f0316d8-3728-4a12-8ea2-deecc5ebed7b",
+          "created": 1797362045590,
+          "item": "H03",
+          "conceptVersion": "C01",
+          "art": "11",
+          "part": "top",
+          "title": "龙火命中",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        },
+        {
+          "id": "7c521699-d3a9-4b6f-92b7-f5b3ea4bbd98",
+          "created": 1797367400571,
+          "item": "H03",
+          "conceptVersion": "C01",
+          "art": "combat-1216/concept-11.png",
+          "part": "top",
+          "title": "龙火命中",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "top",
+      "look": "第一次接触时，焰脊在甲面翻出一道亮边。持续灼烧时把亮度收下去，靠火舌沿甲面绕行表现压力。",
+      "limit": "命中点随目标移动。连续伤害不反复播起爆闪光。",
+      "conceptOnly": true
+    },
+    {
+      "id": "t01",
+      "label": "T01 · 白盒时序测试，非定稿",
+      "timingTest": true,
+      "finalized": false,
+      "created": 1797366439048,
+      "media": {
+        "kind": "video",
+        "file": "combat-1216/dragon-contact-test-01.mp4"
+      },
+      "desc": "仅核对初触与持续灼烧。隔离 Unity 编辑器逐帧采样，30 帧每秒，未接头显。红金线、测试靶和当前材质仅供对时。请切回 C 版审概念图。",
+      "images": [],
+      "notes": []
+    }
+  ]
+}

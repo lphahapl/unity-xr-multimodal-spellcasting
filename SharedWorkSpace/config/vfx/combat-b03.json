@@ -1,0 +1,118 @@
+{
+  "id": "combat-b03",
+  "name": "B03 · 横扫 · 金波",
+  "category": "boss",
+  "item": "B03",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "r01",
+      "label": "R01 · 风压与金砂",
+      "unityReview": true,
+      "created": 1797370613751,
+      "finalized": false,
+      "images": [
+        {
+          "id": "frame-0",
+          "caption": "Unity 实拍 · 第 20 帧",
+          "created": 1797370613751,
+          "file": "combat-r01/s020.jpg"
+        },
+        {
+          "id": "frame-1",
+          "caption": "Unity 实拍 · 第 72 帧",
+          "created": 1797370613751,
+          "file": "combat-r01/s072.jpg"
+        },
+        {
+          "id": "frame-2",
+          "caption": "Unity 实拍 · 第 89 帧",
+          "created": 1797370613751,
+          "file": "combat-r01/s089.jpg"
+        },
+        {
+          "id": "concept-source",
+          "file": "combat-1216/concept-18.png",
+          "created": 1797366317866,
+          "caption": "C02 概念参照 · 横扫 · 风压卷金砂",
+          "part": "full"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "看蓄势、横送和扫波前沿卷起的金砂碎石。",
+      "limit": "1.14 秒起波，最远 28 米。采用斜上视角拍摄一段在途轨迹。淡蓝线为原场地地纹。",
+      "desc": "看蓄势、横送和扫波前沿卷起的金砂碎石。 1.14 秒起波，最远 28 米。采用斜上视角拍摄一段在途轨迹。淡蓝线为原场地地纹。",
+      "media": {
+        "kind": "video",
+        "file": "combat-r01/sweep.mp4"
+      },
+      "sourceConcept": "c02",
+      "fps": 30,
+      "frameCount": 111
+    },
+    {
+      "id": "c02",
+      "label": "C02 · 横扫 · 风压卷金砂",
+      "conceptOnly": true,
+      "finalized": false,
+      "created": 1797366317866,
+      "images": [
+        {
+          "id": "sheet-18",
+          "file": "combat-1216/concept-18.png",
+          "created": 1797366317866,
+          "caption": "横扫 · 风压卷金砂"
+        }
+      ],
+      "notes": [
+        {
+          "id": "6491e9ef-8836-4aa6-95a5-1fadf0f2e327",
+          "created": 1797423076438,
+          "item": "B03",
+          "conceptVersion": "C02",
+          "art": "combat-1216/concept-18.png",
+          "part": "full",
+          "title": "横扫 · 金波",
+          "decision": "通过",
+          "text": "同意按此图制作本项。"
+        }
+      ],
+      "part": "full",
+      "look": "空气透出地面，碎石和金砂勾出正在逼近的弧形前沿。最亮一段跟着波头走，余尘迅速落下。",
+      "limit": "只审风压与波头。蓄力 1.14 秒，最远 28 米，图中横向跨度不改变实际命中宽度。"
+    },
+    {
+      "id": "c01",
+      "label": "C01 · 横扫 · 金波",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-01",
+          "file": "combat-1216/concept-01.png",
+          "created": 1797359420231,
+          "caption": "横扫发波"
+        }
+      ],
+      "notes": [],
+      "part": "wave",
+      "look": "细金弧贴地前进，亮度压在波头，后方短线迅速散开。与重砸的红色长条区别开。",
+      "limit": "蓄力 1.14 秒，最远 28 米。只审在途外形，动作见 A02。",
+      "conceptOnly": true
+    },
+    {
+      "id": "t01",
+      "label": "T01 · 白盒时序测试，非定稿",
+      "timingTest": true,
+      "finalized": false,
+      "created": 1797366447416,
+      "media": {
+        "kind": "video",
+        "file": "combat-1216/sweep-test-01.mp4"
+      },
+      "desc": "仅核对横扫发波。隔离 Unity 编辑器逐帧采样，30 帧每秒，未接头显。红金线、测试靶和当前材质仅供对时。请切回 C 版审概念图。",
+      "images": [],
+      "notes": []
+    }
+  ]
+}

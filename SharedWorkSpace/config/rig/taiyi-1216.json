@@ -1,0 +1,187 @@
+{
+  "id": "taiyi-1216",
+  "name": "太仪负衡偶 · 双招对照",
+  "versions": [
+    {
+      "id": "ty1216-v61",
+      "label": "V6.1 · 原动作加大幅度",
+      "created": 1797423418999,
+      "filename": "Taiyi_RigV6.fbx",
+      "files": [
+        "taiyi-fuhengou-v6/Taiyi_RigV6.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v61-slam",
+          "label": "左盘定向重砸 · 1.23 秒落盘",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "8d6d548b68264a0aed5aff18f11bc4d3cee07d8d563f29c87bc2641f720428e6/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "1.23 秒落点"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v61-sweep",
+          "label": "右盘横扫 · 1.14 秒发波",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "104507fff49a0a62931e4d61805537242313ba906b787c0fc0b5ea902cd02414/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "1.14 秒发波"
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "ty1216-v6",
+      "label": "V6 · 正式双招",
+      "created": 1797421924204,
+      "filename": "Taiyi_RigV6.fbx",
+      "files": [
+        "taiyi-fuhengou-v6/Taiyi_RigV6.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v6-slam",
+          "label": "左盘定向重砸 · 1.23 秒落盘",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "6679821dd608da4f8ee00f45008692a5d84b32a311e7cc84b7afd09b1f98a711/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "1.23 秒落点"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v6-sweep",
+          "label": "右盘横扫 · 1.14 秒发波",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "1bb0fb46652b90cfa42a72942a996f8c0ea5be285d3eb5dfd75ca996d4b4454c/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "1.14 秒发波"
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "ty1216-v8",
+      "label": "V8 · 已撤回",
+      "created": 1797421924255,
+      "filename": "Taiyi_RigV6.fbx",
+      "files": [
+        "taiyi-fuhengou-v6/Taiyi_RigV6.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v8-slam",
+          "label": "左盘定向重砸 · 1.23 秒落盘",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "113c61e6fdf8ca10753165b050c41119c4a927c9224492a8f8a983a2103b3fcc/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "1.23 秒落点"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v8-sweep",
+          "label": "右盘横扫 · 1.14 秒发波",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "70596d07c720bc09439dcffb3c269d7d1b321a375fddebcba6bf6a3fd788b75c/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "1.14 秒发波"
+          ],
+          "loop": false
+        }
+      ]
+    },
+    {
+      "id": "ty1216-v7",
+      "label": "V7 · 历史存档",
+      "created": 1797359420260,
+      "filename": "Taiyi_RigV6.fbx",
+      "files": [
+        "taiyi-fuhengou-v6/Taiyi_RigV6.fbx",
+        "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "taiyi-fuhengou-v2/Turnaround.png"
+      ],
+      "material": {
+        "color": "taiyi-fuhengou-v2/Taiyi_BaseColor.png",
+        "normal": "taiyi-fuhengou-v2/Taiyi_Normal.png",
+        "metalness": 0.45
+      },
+      "turnaround": "taiyi-fuhengou-v2/Turnaround.png",
+      "notes": [],
+      "animations": [
+        {
+          "id": "v7-slam",
+          "label": "左盘定向重砸 · 1.23 秒落盘",
+          "filename": "02_SlamAttack.fbx",
+          "files": [
+            "combat-1216/02_SlamAttack.fbx"
+          ],
+          "clips": [
+            "第 37 帧触地"
+          ],
+          "loop": false
+        },
+        {
+          "id": "v7-sweep",
+          "label": "右盘横扫 · 1.14 秒发波",
+          "filename": "03_SweepAttack.fbx",
+          "files": [
+            "combat-1216/03_SweepAttack.fbx"
+          ],
+          "clips": [
+            "第 34 帧推出扫波"
+          ],
+          "loop": false
+        }
+      ]
+    }
+  ],
+  "defaultVersion": "ty1216-v61"
+}

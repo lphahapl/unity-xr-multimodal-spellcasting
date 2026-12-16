@@ -1,0 +1,113 @@
+using System;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using NarutoVR.SealCombat;
+using NarutoVR.SealCombat.Rpg;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.Editor;
+using NeuGameMRTools.Runtime.Components;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public static class TenonQA1216 {
+ const string key="Tenon1216Live";
+ const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+ static double deadline;
+ static TenonQA1216(){ EditorApplication.playModeStateChanged += state=>{
+ if(!SessionState.GetBool(key,false))return;
+ if(state==PlayModeStateChange.EnteredPlayMode){deadline=EditorApplication.timeSinceStartup+55;EditorApplication.update+=Tick;}
+ if(state==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(key,false);EditorApplication.Exit(SessionState.GetInt(key+"exit",1));}
+ };}
+ static void Check(bool ok,string label){if(!ok)throw new Exception("[TenonQA] FAIL "+label);Debug.Log("[TenonQA] PASS "+label);}
+ static WorkshopTenonObjective Stage()=>Object.FindFirstObjectByType<WorkshopTenonObjective>(FindObjectsInactive.Include);
+ static void Shoot(string scenePath,string label){
+ var scene=EditorSceneManager.OpenScene(scenePath);
+ var gos=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<Transform>(true)).Select(t=>t.gameObject).ToArray();
+ int n=gos.Sum(o=>o.GetComponents<Collider>().Length);
+ Check(!gos.Any(o=>PrefabUtility.IsPrefabAssetMissing(o)),label+" no missing prefab, colliders="+n);
+ var cam=new GameObject("Compare").AddComponent<Camera>(); cam.enabled=false;cam.nearClipPlane=.08f;cam.farClipPlane=800;
+ var rt=new RenderTexture(1000,600,24);cam.targetTexture=rt;
+ var image=new Texture2D(1000,600,TextureFormat.RGB24,false);
+ void Shot(string id,Vector3 eye,Vector3 aim,float fov){
+ cam.fieldOfView=fov;cam.transform.position=eye;cam.transform.LookAt(aim);
+ cam.Render();cam.Render();cam.Render();RenderTexture.active=rt;image.ReadPixels(new Rect(0,0,1000,600),0,0);image.Apply();
+ System.IO.File.WriteAllBytes(System.IO.Path.GetFullPath(Application.dataPath+"/../../../Tenon1216/"+id+label+".png"),image.EncodeToPNG());RenderTexture.active=null;}
+ Shot("work",new(17.365f,1.62f,71.213f),new(16.366f,1.02f,66.887f),48);
+ Shot("in",new(16.87f,1.62f,69.07f),new(16.366f,1.02f,66.887f),54);
+ Shot("road",new(74,-78.35f,25.4f),new(69.85f,-79.91f,27.06f),63);
+ Shot("arena",new(24,-78.35f,49),new(17,-79.8f,50.2f),63);
+ cam.targetTexture=null;rt.Release();Object.DestroyImmediate(image);Object.DestroyImmediate(cam.gameObject);}
+ public static void Run(){
+ try{
+ const string path="Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity";
+ Shoot("Assets/Scene/TenonBeforeQA.unity","Before");
+ var prev=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+ typeof(Chapter02V3WhiteboxBuilder).GetMethod("FinishWorkshopAndValley",BindingFlags.NonPublic|BindingFlags.Static).Invoke(null,new object[]{prev,true});
+ Check(GameObject.Find("F3 · 修械房").GetComponents<BoxCollider>().Count(c=>c.size.x==2.81f)==2,"builder door");
+ Shoot(path,"After");
+ var st=Stage();Check(st.glideClip && st.glideClip.name=="TenonGlide" && st.latchClip && st.latchClip.name=="TenonLatch","serialized clips "+st.glideClip.samples+"/"+st.latchClip.samples);
+ EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+ try{M05BurdenChecks.Run();}catch(Exception ex){Debug.LogWarning("[M05Burden] "+ex);}
+ WorkshopTenonChecks.Run();Chapter02ValleyNarrationChecks.RunBatch();Chapter02Layer1ExploreChecks.RunBatch();
+ EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+ Chapter02MohistPuzzleChecks.RunBatch();
+ var copy="Assets/Scene/TestTenon"+Guid.NewGuid().ToString("N")+".unity";
+ Check(AssetDatabase.CopyAsset(path,copy),"play copy");
+ var scene=EditorSceneManager.OpenScene(copy);var p=Stage().player;
+ p.autoLoad=false;p.defaultSaveSource=CampaignSaveSource.CurrentScene;p.saveFileName="qa-tenon-"+Guid.NewGuid()+".json";EditorUtility.SetDirty(p);
+ EditorSceneManager.MarkSceneDirty(scene);Check(EditorSceneManager.SaveScene(scene),"temporary slot");
+ SessionState.SetBool(key,true);EditorApplication.EnterPlaymode();
+ }catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}}
+ static void Tick(){try{
+ var st=Stage();if(!st||!st.player.CanAct){if(EditorApplication.timeSinceStartup<deadline)return;throw new Exception("player timeout");}
+ Test(st);SessionState.SetInt(key+"exit",0);
+ }catch(Exception ex){Debug.LogException(ex);}EditorApplication.update-=Tick;EditorApplication.ExitPlaymode();}
+  static void VerifyDoor(LinearRpgController p){
+ var room=GameObject.Find("F3 · 修械房").transform;
+ var move=p.locomotion;
+ var floor=move.GetType().GetMethods(hidden).Single(m=>m.Name=="SmoothFloor"&&m.GetParameters().Length==3);
+ var walk=move.GetType().GetMethod("TryWalkStep",hidden);
+ Physics.SyncTransforms();
+ bool Path(float x,bool back=false){
+  var pos=room.TransformPoint(new Vector3(x,back?.22f:0,back?0:-3.4f));
+  object[] arg={pos,null,null};
+  if(!(bool)floor.Invoke(move,arg))throw new Exception("start floor failed "+pos+" "+arg[2]);
+  var hit=(RaycastHit)arg[1];
+  for(int i=0;i<68;i++){
+    object[] step={hit,room.forward*(back?-.05f:.05f),null,null};
+    if(!(bool)walk.Invoke(move,step)){
+     Debug.Log("[F3] blocked at "+i+" "+x+" "+room.InverseTransformPoint(hit.point)+" "+step[3]);
+     return false;
+    }
+    hit=(RaycastHit)step[2];
+  }
+  Debug.Log("[F3] end "+x+" "+room.InverseTransformPoint(hit.point)+" "+hit.collider.name);
+  return Mathf.Abs(room.InverseTransformPoint(hit.point).z-(back?-3.4f:0))<.1f;
+ }
+ bool pass=Path(0),ret=Path(0,true),l=Path(-2.4f),r=Path(2.4f);
+ Check(pass&&ret&&!l&&!r,"F3 walk in/out, windows block");}
+ static void Test(WorkshopTenonObjective st){
+ var p=st.player;var type=st.GetType();var obj=type.GetField("insertionAudio",hidden).GetValue(st);
+ int Count()=>(int)obj.GetType().GetProperty("PlayCount").GetValue(obj);
+ AudioClip Clip()=>(AudioClip)obj.GetType().GetProperty("LastPlayedClip").GetValue(obj);
+ void Call(string name,params object[] args)=>type.GetMethod(name,hidden).Invoke(st,args);
+ void Step(float dt)=>typeof(SnapZone).GetMethod("Advance",hidden).Invoke(st.socket,new object[]{dt});
+ var m=st.socket.mouth;var t=st.tenon;int n=0;
+ st.Begin(p);st.Seated+=()=>n++;Call("SetLatch",true);
+ Check(!st.IsSeated&&Count()==0,"silent initial");
+ Check(st.TryPickup(t.transform,false,new PlayerHandObservation{rightValid=true,rightObserved=Time.unscaledTime,gripPoseValid=true,gripPosition=t.GripPosition,gripRotation=t.transform.rotation,rightTip=t.GripPosition,pinchValid=true,pinchDistance=.02f,pinchSource="bones"}),"pickup");
+ Call("Release",false);t.transform.position=m.position+Vector3.right*4;Call("TryDirectInsert");
+ Check(!st.socket.SnappedObject&&Count()==0,"outside rejected silently");
+ void Insert(){t.transform.SetPositionAndRotation(m.position,m.rotation);Call("TryDirectInsert");}
+ Insert();Check(st.socket.SnappedObject&&Count()==1&&Clip()==st.glideClip,"first glide");
+ var a=(AudioSource)type.GetField("insertionSource",hidden).GetValue(st);
+ Check(a&&a.transform.parent==m&&a.spatialBlend==1&&a.dopplerLevel==0,"3D socket source");
+ Step(.06f);st.socket.ReleaseObject();Check(!a.isPlaying&&Count()==1&&!st.IsSeated&&n==0,"interrupted silent");
+ Insert();Step(.121f);Check(Count()==2&&Clip()==st.glideClip&&!st.IsSeated&&n==0,"retry aligns only");
+ Step(.281f);Check(Count()==3&&Clip()==st.latchClip&&st.IsSeated&&n==1,"fully seated single latch");
+ Step(.4f);Check(Count()==3&&n==1,"no duplicate");
+ var chapter=p.Model.Chapter;chapter.GetType().GetMethod("Complete",hidden|BindingFlags.Public).Invoke(chapter,new object[]{st.stage.stageId});
+ Call("RestoreWorld");Check(Count()==3&&!a.isPlaying&&st.IsSeated&&n==1,"silent restore");
+ st.End();VerifyDoor(p);Debug.Log("[TenonQA] END PASS");}
+}

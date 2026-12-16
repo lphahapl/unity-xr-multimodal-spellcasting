@@ -1,0 +1,70 @@
+using System;
+using NarutoVR.SealCombat.Enemies;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using NarutoVR.SealCombat;
+using NarutoVR.SealCombat.Rpg;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.Editor;
+using NeuGameMRTools.Runtime.Components;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public static class ShieldQA1216 {
+ const string key="Shield1216Live";
+ const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+ static double deadline;
+ static ShieldQA1216(){ EditorApplication.playModeStateChanged += state=>{
+ if(!SessionState.GetBool(key,false))return;
+ if(state==PlayModeStateChange.EnteredPlayMode){deadline=EditorApplication.timeSinceStartup+55;EditorApplication.update+=Tick;}
+ if(state==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(key,false);EditorApplication.Exit(SessionState.GetInt(key+"exit",1));}
+ };}
+ static void Check(bool ok,string label){if(!ok)throw new Exception("[ShieldQA] FAIL "+label);Debug.Log("[ShieldQA] PASS "+label);}
+
+ public static void Run(){
+ try{
+ Debug.Log(TaiyiBossChecks.ExecuteAll());
+ Chapter02ValleyNarrationChecks.RunBatch();
+ AudioProfileDecouplingChecks.RunBatch();
+ var cat=SkillConfigurationSetup.LoadTrainingCatalog();
+ Check(cat.skills.Count(s=>s.skillId=="buff.zi")==1 && !cat.skills.Any(s=>s.skillId=="shield.left") && !cat.skills.Single(s=>s.skillId=="buff.voice").castEnabled,"one current shield");
+ var known=cat.skills.Select(s=>s.skillId).ToArray();
+ var store=new RpgSaveStore(UnityRpgSaveJson.Instance, "Temp/ShieldQA-notwritten.json","shield",known,knownCooldownGroups:new[]{"shield"});
+ bool Load(RpgProgressData data)=>(bool)typeof(RpgSaveStore).GetMethod("ValidateLoadedProgress",hidden).Invoke(store,new object[]{data,null});
+ var prog=new RpgProgressData{checkpoint=new RpgCheckpointData()};
+ prog.discoveredSkillIds.Add("shield.left");
+ Check(Load(prog)&&prog.discoveredSkillIds.Single()=="buff.zi"&&prog.unlockedSkillIds.Count==0,"old discovery no new unlock");
+ prog.unlockedSkillIds.AddRange(new[]{"shield.left","buff.zi","buff.hidden"});
+ prog.skillLevels.Add(new RpgSkillLevelData{skillId="shield.left",level=2});
+ prog.skillLevels.Add(new RpgSkillLevelData{skillId="buff.zi",level=1});
+ Check(Load(prog)&&prog.unlockedSkillIds.Count==2&&prog.unlockedSkillIds.Contains("buff.voice")&&prog.skillLevels.Single().level==2&&prog.skillLevels[0].skillId=="buff.zi","migrate both old ids keep higher level");
+ prog.unlockedSkillIds.Add("shield.unknown");Check(!Load(prog),"unknown ID still rejected");
+ SkillsDecouplingChecks.RunBatch();
+ Debug.Log("[ShieldQA] Architecture "+SkillArchitectureChecks.Run());
+ SkillArchitectureChecks.CheckPlayerShortcuts();
+ var words=NativeVoiceConfiguration.BuildKeywordText(cat,"Tools/SkillVoice/models/sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20/tokens.txt");
+ Check(words.Contains("@火球术")&&!words.Contains("衡印")&&!words.Contains("护体咒"),"native keywords exclude shield");
+ var manifest=AssetDatabase.LoadAssetAtPath<SkillResourceManifest>("Assets/ScriptableObjects/技能目录配置/首章技能资源清单.asset");
+ Check(manifest && manifest.TryGet("buff.zi",out _) && !manifest.TryGet("shield.left",out _),"chapter 1 manifest");
+ foreach(var name in new[]{"GlyphLab","KaogongP1Trial","LinearRpgTest","PicoQianjunTest","ComboSanctum","FireballRange","SkillTest","ShieldTrial"}){
+ var scene=EditorSceneManager.OpenScene("Assets/Scene/"+name+".unity");
+ Check(scene.isLoaded && !scene.GetRootGameObjects().SelectMany(x=>x.GetComponentsInChildren<Transform>(true)).Any(t=>GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject)>0),name+" no missing scripts");
+ }
+ EditorSceneManager.OpenScene("Assets/Scene/ShieldTrial.unity");
+ var source=Object.FindFirstObjectByType<SkillScenario>();
+ Check(source && source.instructions.Contains("左手结衡印"),"shield tutorial label");
+ foreach(var voice in Object.FindObjectsByType<SkillInputController>(FindObjectsInactive.Include,FindObjectsSortMode.None)) voice.gameObject.SetActive(false);
+ var temp="Assets/Scene/ShieldAudioLab"+Guid.NewGuid().ToString("N")+".unity";
+ EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),temp);
+ SessionState.SetBool(key,true);EditorApplication.EnterPlaymode();
+ }catch(Exception ex){Debug.LogException(ex);EditorApplication.Exit(1);}}
+ static void Tick(){try{
+ EditorApplication.update-=Tick;
+ Debug.Log("[ShieldQA] Controller "+SkillArchitectureChecks.RunController());
+ BreathSkillChecks.VerifyLeftShield();Debug.Log("[ShieldQA] Left-only 40 samples PASS");
+ ShieldAudioParry1216.Run();
+ SkillScenarioChecks.Begin((ok,detail)=>{
+ Debug.Log("[ScenarioQA] "+ok+" "+detail); SessionState.SetInt(key+"exit",ok?0:1);EditorApplication.ExitPlaymode();});return;
+ }catch(Exception ex){Debug.LogException(ex);}EditorApplication.ExitPlaymode();}
+}

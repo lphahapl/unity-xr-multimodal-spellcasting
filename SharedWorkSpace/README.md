@@ -6,6 +6,7 @@
 |---|---|---|---|
 | 工作空间首页 | Open.cmd | http://127.0.0.1:4190/ | workspace.json |
 | 骨骼与动画工作台 | rig/Open.cmd | http://127.0.0.1:4190/rig/ | config/rig/ |
+| 特效工坊 | vfx/Open.cmd | http://127.0.0.1:4190/vfx/ | 复用 rig/vfx 引擎 |
 | 策划案工作台 | plans/Open.cmd | http://127.0.0.1:4190/plans/ | config/plans/ |
 | 场景原型工作台 | scenes/Open.cmd | http://127.0.0.1:4190/scenes/ | config/scenes/ |
 | 配置与检索 | reader/Open.cmd | http://127.0.0.1:4190/reader/ | 读取以上三个目录 |
@@ -22,7 +23,7 @@
 
 例如可让 Gemini 在你已打开的本机 Chrome 标签页中执行“在场景原型里找到试炼间，把触发区沿 X 轴挪一米，保存，再通过配置与检索回读坐标”。只能访问 Drive 文件的会话可直接读取下列 UTF-8 JSON。实际写入取决于该会话对文件或浏览器的权限。Drive 网页预览、Gemini 云端请求和协作者自己电脑的 localhost 各有不同的访问范围。
 
-## 骨骼与动画
+## 骨骼、动画与特效
 
 打开[沈商人物集合](http://127.0.0.1:4190/rig/?collection=shen)默认显示 **08 · 自然神态 I（修眼角前）**。在顶部「版本」切换头部稿、整身稿、绑定版本和玩家左右手；地址中的 `model` 固定当前版本。各历史存档的实际内容见[沈商玩家模型指南](../docs/guides/SHEN_SHANG_PLAYER_MODEL_ZH.md#工作台存档)。
 
@@ -46,7 +47,7 @@
 
 每个角色集合、策划案或场景原型占一个 `config/<种类>/<id>.json`。可复制现有记录创建，修改文件内容更新，按名称或正文检索，移走或删除文件撤下。文件名与顶级 id 须一致。ID 用字母、数字、下划线和短横线，以字母或数字开头，最多 96 位。名称、正文、版本标签与批注可写中文。工作台点击「重新读取文件」或刷新页面会读到本地已到达的改动。无效 JSON 在「配置与检索」列出文件名与原因，修复后重新读取。
 
-- **骨骼与动画**。每条记录含 id、name、versions。每版有独立 id、label、filename、created、files 和 notes。created 为 Unix 毫秒时间戳。files 是相对 assets/ 的「目录/文件名」清单，须包含与 filename 同名的模型。可手工把附件放入 `assets/my-model-v2/` 后引用它们。FBX 和 glTF 的外置贴图与 BIN 要一并提供，同一版内附件名唯一。可选 material 指定 files 内的 color、normal 和 0–1 之间的 metalness。可选 `animations` 数组按版本存放动画。每项有 id、label、filename、files 与按源文件顺序排列的 clips 名称。可参照 [残机偶记录](config/rig/sample.json)。批注形如 `{"id":"review-1","text":"复核左腕","created":1795291200000}`。删改版本和批注可直接编辑对应数组，也可用网页的「编辑 JSON」。删除版本后独立附件保留，确认没有其他版本引用后可手工清理。
+- **骨骼、动画与特效**。每条记录含 id、name、versions。每版有独立 id、label、filename、created、files 和 notes。created 为 Unix 毫秒时间戳。files 是相对 assets/ 的「目录/文件名」清单，须包含与 filename 同名的模型。可手工把附件放入 `assets/my-model-v2/` 后引用它们。FBX 和 glTF 的外置贴图与 BIN 要一并提供，同一版内附件名唯一。可选 material 指定 files 内的 color、normal 和 0–1 之间的 metalness。可选 `animations` 数组按版本存放动画。每项有 id、label、filename、files 与按源文件顺序排列的 clips 名称。可选 `effects` 数组按版本存放特效轨（含 id、label、preset、attachMode、boneName、offset、scale、intensity、speed、color、loop、syncAnim、clipId、triggerAt、enabled，自定义网格特效 `custom-mesh` 还可附带 filename/files）。可参照 [残机偶记录](config/rig/sample.json)。批注形如 `{"id":"review-1","text":"复核左腕","created":1795291200000}`。删改版本、特效与批注可直接编辑对应数组，也可用网页的「编辑 JSON」。删除版本后独立附件保留，确认没有其他版本引用后可手工清理。
 - **策划案**。id、name、status、summary、body 都可查阅，正文支持多行纯文本。可用 `/plans/?id=awakening` 定位首章样例。
 - **场景原型**。id、name、summary、mode 标识记录。白盒模式 `whitebox` 使用 width、depth 和 objects。对象的 x、z 为旋转前平面占地起点，y 为底面高度，w、h、d 为尺寸。shape 可用 box、sphere、cylinder，rotation 按 XYZ 存储度数，visible 控制显示。视口手柄的位置在物体中心。模型模式 `model` 使用 model.filename、files 和 nodes。nodes 以 `root`、`root/0` 等原始子节点索引路径存储覆盖项，每项包含 position、rotation、scale、visible。导入替换源模型后会重建路径映射。可对照[试炼间白盒配置](config/scenes/trial-room.json)和[工坊模型配置](config/scenes/workshop.json)。
 - **首页跳转**。编辑 `workspace.json` 的 name、links；每个跳转项包含 title、description 和站内 path。可将 `rig/?collection=shen&model=shen` 等深链接加入首页，或在其他文件夹放置指向这些本机地址的快捷方式。

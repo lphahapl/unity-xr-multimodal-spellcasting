@@ -1,0 +1,34 @@
+Unity 6000.3.10f1 / Android build target / desktop editor / no active XR
+run1.log NullReferenceException count: 4 (TaiyiBossController and 3 TaiyiBalanceWeightInteractable, UnregisterFromTimeManager)
+run2.log NullReferenceException count: 0
+[TenonQA] PASS Before no missing prefab, colliders=299
+[TenonQA] PASS builder door
+[TenonQA] PASS After no missing prefab, colliders=300
+[TenonQA] PASS serialized clips 18354/11646
+[M05Burden] stone triangles=21456 art=Center: (0.0000, -0.0015, 0.0046), Extents: (0.5058, 0.5235, 0.5104) box=(1.05, 1.05, 1.05)
+[M05Burden] sampleLOD=192 maxBoxMm=2.112 worst=CanJiOu_Body@0.4219/(0.00, 0.00, 0.00) meshCrossed=0 first= faultBox=2 faultMesh=2
+[M05Burden] PASS
+WorkshopTenonChecks PASS (7 assertions)
+[ValleyVoice] PASS 55 edit-mode checks (V3 assets + injected state)
+[Chapter02Layer1ExploreChecks] PASS TOTAL=102
+[Chapter02MohistPuzzleChecks] PASS TOTAL=4. Report: Logs/ch02-mohist-puzzle-checks.txt
+[TenonQA] PASS play copy
+[TenonQA] PASS temporary slot
+[XR] [29636] [04:07:39.372][Error  ] xrCreateInstance: XR_ERROR_RUNTIME_FAILURE
+[XR] [29636] [04:07:39.383][Info   ] [FAILURE] xrCreateInstance: XR_ERROR_RUNTIME_FAILURE (1x)
+[TenonQA] PASS silent initial
+[TenonQA] PASS pickup
+[TenonQA] PASS outside rejected silently
+[TenonQA] PASS first glide
+[TenonQA] PASS 3D socket source
+[TenonQA] PASS interrupted silent
+[TenonQA] PASS retry aligns only
+[TenonQA] PASS fully seated single latch
+[TenonQA] PASS no duplicate
+[TenonQA] PASS silent restore
+[F3] end 0 (0.00, 0.22, 0.00) F3 · 修械房
+[F3] end 0 (0.00, 0.00, -3.40) 工坊院场 · 地面与崖基
+[F3] blocked at 23 -2.4 (-2.40, 0.00, -2.25) 路径有障碍
+[F3] blocked at 23 2.4 (2.40, 0.00, -2.25) 路径有障碍
+[TenonQA] PASS F3 walk in/out, windows block
+[TenonQA] END PASS

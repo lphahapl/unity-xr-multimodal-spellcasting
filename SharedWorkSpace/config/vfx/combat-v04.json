@@ -1,0 +1,27 @@
+{
+  "id": "combat-v04",
+  "name": "V04 · 机制弹反",
+  "category": "ward",
+  "item": "V04",
+  "collection": "combat-1216",
+  "versions": [
+    {
+      "id": "c01",
+      "label": "C01 · 机制弹反",
+      "finalized": false,
+      "images": [
+        {
+          "id": "sheet-04",
+          "file": "combat-1216/concept-04.png",
+          "created": 1797359420249,
+          "caption": "来弹 → 挡回 → 返击"
+        }
+      ],
+      "notes": [],
+      "part": "full",
+      "look": "铜环弹体由赤转蓝，带着收束的短尾返回太仪。颜色变化明确标出攻守转换。",
+      "limit": "只对应可弹反的机制弹。普通横扫波格挡不沿用此效果。",
+      "conceptOnly": true
+    }
+  ]
+}

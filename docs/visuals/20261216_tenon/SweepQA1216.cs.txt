@@ -1,0 +1,145 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System;
+using System.Linq;
+using NarutoVR.SealCombat.Enemies;
+using NarutoVR.SealCombat.Editor;
+using NarutoVR.SealCombat.Events;
+using NarutoVR.SealCombat.TimeScale;
+using NarutoVR.SealCombat.UI;
+using Object=UnityEngine.Object;
+[InitializeOnLoad] public class SweepQA1216
+{
+    const string K="TestSweep1216";
+    class Target:CombatDamageReceiver
+    {
+        public bool parry;
+        public int block,hits;
+        public override bool CanReceiveDamage=>true;
+        public override Vector3 HitPosition=>transform.position+1.4f*Vector3.up;
+        public override bool HasFireCoreParry=>parry;
+        public override void PresentFireCoreParry()=>block++;
+        public override bool TryReceiveDamage(EnemyAttackHit hit){hits++;return true;}
+    }
+    static void Check(bool ok,string msg){if(!ok)throw new Exception("FAIL "+msg);Debug.Log("[SweepQA] PASS "+msg);}
+    static SweepQA1216(){EditorApplication.playModeStateChanged+=s=>{
+        if(!SessionState.GetBool(K,false))return;
+        if(s==PlayModeStateChange.EnteredPlayMode)EditorApplication.update+=Tick;
+        if(s==PlayModeStateChange.EnteredEditMode){SessionState.SetBool(K,false);EditorApplication.Exit(SessionState.GetInt(K+"code",1));}
+    };}
+    public static void Run(){
+        try{
+        Debug.Log(TaiyiBossChecks.ExecuteAll());
+        var v3=EditorSceneManager.OpenScene("Assets/Scene/Chapter02_SuspendedPath_V3Whitebox.unity");
+        var live=v3.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<TaiyiBossController>(true)).Single();
+        Check(live.profile==AssetDatabase.LoadAssetAtPath<TaiyiBossProfile>(TaiyiBossSetupBuilder.ProfileAssetPath) && live.profile.sweepFlightClip && live.profile.sweepReleaseClip,"V3 real scene profile wired");
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        new GameObject("Listener").AddComponent<AudioListener>();
+        EditorSceneManager.SaveScene(scene,"Assets/Scene/SweepCheck"+Guid.NewGuid().ToString("N")+".unity");
+        SessionState.SetBool(K,true);SessionState.SetInt(K+"code",1);EditorApplication.EnterPlaymode();
+        }catch(Exception e){Debug.LogException(e);EditorApplication.Exit(1);}
+    }
+    static AudioSource[] Sources()=>Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None).Where(s=>s.clip && s.clip.name.StartsWith("TaiyiSweep")).ToArray();
+    static void Tick(){
+        EditorApplication.update-=Tick;
+        try{
+            var boss=Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(TaiyiBossSetupBuilder.BossPrefabPath),Vector3.zero,Quaternion.identity).GetComponent<TaiyiBossController>();
+            var player=new GameObject("Mock").AddComponent<Target>();
+            var profile=boss.profile;
+            var gain=GameSettingsService.Current.sfxVolume;
+            GameSettingsService.Current.sfxVolume=.6f;
+            var p=player.transform;
+            p.position=Vector3.forward*12f;
+            boss.StartEncounter(p);
+            for(int i=0;i<200&&boss.Phase!=TaiyiBossPhase.NormalSweep;i++)boss.TickBoss(.05f);
+            player.hits=0;
+            Check(boss.Phase==TaiyiBossPhase.NormalSweep && Sources().Length==0,"windup silent");
+            boss.TickBoss(profile.sweepWindupSeconds+.02f,true);
+            Check(Sources().Length==0,"deferred until animated release");
+            boss.FlushAnimatedRelease();
+            boss.FlushAnimatedRelease();
+            var wave=Object.FindObjectsByType<TaiyiBossProjectile>(FindObjectsSortMode.None).Single(z=>!z.IsFinished&&z.Owner==boss);
+            var first=Sources();
+            Check(first.Length==2 && first.All(x=>x.isPlaying&&!x.loop&&!x.playOnAwake&&x.spatialBlend==1f&&x.dopplerLevel==0f),"one release + one flight, 3D actual playing");
+            var air=first.Single(x=>x.clip==profile.sweepFlightClip);
+            var arm=first.Single(x=>x.clip==profile.sweepReleaseClip);
+            Check(Mathf.Abs(air.volume-.6f)<.001f&&Mathf.Abs(arm.volume-.492f)<.001f,"SFX gain 60 percent");
+            var origin=wave.transform.position;
+            Check(air.transform==wave.transform&&arm.transform.position==origin&&air.rolloffMode==AudioRolloffMode.Custom,"emission position");
+            wave.Advance(.5f);
+            Check(Mathf.Abs(Vector3.Distance(origin,air.transform.position)-3)<.001f&&arm.transform.position==origin,"wave advanced 3m, release remains at origin");
+            wave.ApplyTimeScale(new TimeScaleSnapshot(.5f,TimeScaleCategory.None,null));
+            Check(air.pitch==.5f&&arm.pitch==.5f,"local slow motion");
+            wave.ApplyTimeScale(new TimeScaleSnapshot(0f,TimeScaleCategory.None,null));
+            Check(first.All(x=>!x.isPlaying),"local pause");
+            wave.ApplyTimeScale(TimeScaleSnapshot.Normal);
+            Check(first.All(x=>x.isPlaying)&&air.pitch==1f,"local resume");
+            player.parry=true;
+            wave.Advance(2f);
+            Check(wave.IsFinished&&player.block==1&&player.hits==0&&first.All(x=>!x.isPlaying),"shield block stops both, zero damage");
+            player.parry=false;
+            TaiyiBossProjectile Spawn(TaiyiProjectileKind kind=TaiyiProjectileKind.SweepWave){
+                var a=Object.Instantiate(kind==TaiyiProjectileKind.SweepWave?boss.sweepWavePrefab:boss.mechanismProjectilePrefab,new Vector3(0,.9f,2),Quaternion.identity);
+                a.Launch(boss,kind,"check",Vector3.forward,6,28,22,1.15f,Vector3.zero);
+                return a;
+            }
+            bool Silent()=>!Sources().Any(x=>x.isPlaying);
+            var hit=Spawn();hit.Advance(2f);
+            Check(hit.IsFinished&&player.hits==1&&Silent(),"hit stops both");
+            p.position=Vector3.right*22;
+            var missed=Spawn();missed.Advance(4.5f);
+            Check(!missed.IsFinished&&Sources().Count(x=>x.isPlaying)==2,"flight still live at 27m (simulation)");
+            missed.Advance(.2f);Check(missed.IsFinished&&Silent(),"range expiry");
+            var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wall.transform.position=new Vector3(0,1,6);Physics.SyncTransforms();
+            var blocked=Spawn();blocked.Advance(1f);
+            Check(blocked.IsFinished&&Silent(),"obstacle stop");
+            wall.SetActive(false);
+            var orb=Spawn(TaiyiProjectileKind.MechanismOrb);Check(Silent(),"mechanism orb never plays sweep");orb.gameObject.SetActive(false);
+            var disabled=Spawn();disabled.enabled=false;Check(Silent(),"component disable");
+            GameSettingsService.Current.sfxVolume=0;var muted=Spawn();Check(Silent()&&!muted.IsFinished,"muted gameplay");muted.gameObject.SetActive(false);
+            GameSettingsService.Current.sfxVolume=.6f;
+            boss.ResetEncounter();p.position=Vector3.forward*11;boss.StartEncounter(p);
+            for(int i=0;i<220 && Silent();i++)boss.TickBoss(.05f);
+            Check(!Silent(),"second attack audible");
+            boss.ResetEncounter();Check(Silent(),"encounter reset cancels active wave");
+            GameSettingsService.Current.sfxVolume=gain;
+            p.position=Vector3.right*40;
+            boss.target=null;
+            rtWave=Spawn();
+            rtArm=Sources().Single(x=>x.clip==profile.sweepReleaseClip && x.isPlaying);
+            rtWind=Sources().Single(x=>x.clip==profile.sweepFlightClip && x.isPlaying);
+            start=EditorApplication.timeSinceStartup;
+            EditorApplication.update+=RealTime;
+        }catch(Exception ex){Debug.LogException(ex);EditorApplication.ExitPlaymode();}
+    }
+    static double start;
+    static AudioSource rtWind,rtArm;
+    static TaiyiBossProjectile rtWave;
+    static float rtTravel;
+    static void RealTime(){
+        try {
+            var t=EditorApplication.timeSinceStartup-start;
+            if(t>8)throw new Exception("timeout");
+            if(!rtWave || rtWave.IsFinished) {
+                Check(rtTravel>25f && (!rtArm || !rtArm.isPlaying) && (!rtWind || !rtWind.isPlaying),"real-time range stops");
+                EditorApplication.update-=RealTime;
+                EditorApplication.update+=Post;
+            }
+            else{
+                float progress=rtWave.transform.position.z-2;
+                if(progress>8 && rtTravel<=8)
+                    Check(!rtArm.isPlaying && rtWind.isPlaying && rtWind.time>.75f, "one release expired while wind playing");
+                if(progress>25 && rtTravel<=25)Check(rtWind.isPlaying && rtWind.time>3f,"wind playing at 25m, audio clock "+rtWind.time);
+                rtTravel=progress;
+            }
+        }catch(Exception e){EditorApplication.update-=RealTime;Debug.LogException(e);EditorApplication.ExitPlaymode();}
+    }
+    static void Post(){
+        EditorApplication.update-=Post;
+        try{Check(Sources().Length==0,"no orphan sources");Debug.Log("[SweepQA] END PASS");SessionState.SetInt(K+"code",0);}catch(Exception ex){Debug.LogException(ex);}
+        EditorApplication.ExitPlaymode();
+    }
+}
+
