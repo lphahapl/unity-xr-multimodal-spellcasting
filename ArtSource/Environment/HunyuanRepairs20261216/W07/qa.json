@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [],
+  "ground_z": 0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "W07_CliffSpillway": {
+      "verts": 880,
+      "faces": 1756,
+      "tris": 1756,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 1,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 0.0,
+      "uv_coverage_pct": 89.9
+    }
+  },
+  "notes": {
+    "source_sha": "ef65603f986b77ce8d30f9e9b9ddd9e829193c9d504c7336333f726befa4ae6e",
+    "sections": 161,
+    "wall_hits": 322,
+    "minimum_observed_half_clearance_m": 0.9790248193195714,
+    "min_extra_half_width": 0.007954162406921483
+  },
+  "tris": 1756,
+  "dimensions": {
+    "W07_CliffSpillway": [
+      2.597428321838379,
+      2.299999952316284,
+      0.9249626398086548
+    ]
+  },
+  "glbSHA": "161a95bb1a3b081456e0398d7fc8f6ce0a10c5d36d0ad99bb29f4981d85fc57e"
+}

@@ -1,0 +1,190 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "P01_Backing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "P01_Masonry: ~99.43% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "P01_Coping: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "P01_Corbels: ~99.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "P01_Tie: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+  ],
+  "ground_z": 0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "P01_Backing": {
+      "verts": 8,
+      "faces": 12,
+      "tris": 12,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 1,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 100.0,
+      "uv_coverage_pct": 2.5
+    },
+    "P01_Masonry": {
+      "verts": 624,
+      "faces": 1144,
+      "tris": 1144,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 26,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 99.43,
+      "uv_coverage_pct": 27.9
+    },
+    "P01_Coping": {
+      "verts": 120,
+      "faces": 220,
+      "tris": 220,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 5,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 100.0,
+      "uv_coverage_pct": 14.0
+    },
+    "P01_Corbels": {
+      "verts": 270,
+      "faces": 516,
+      "tris": 516,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 6,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 99.6,
+      "uv_coverage_pct": 13.8
+    },
+    "P01_Tie": {
+      "verts": 128,
+      "faces": 244,
+      "tris": 244,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 3,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 100.0,
+      "uv_coverage_pct": 7.2
+    }
+  },
+  "notes": {
+    "span": 3.5,
+    "height": 4,
+    "front": "GLB +Z, outward",
+    "texture": "Shared trim crops, repeated UV0; standalone linked parts",
+    "previewOnly": "Adjacent spans excluded from exported GLB"
+  },
+  "tris": 2136,
+  "dimensions": {
+    "P01_Backing": [
+      3.5,
+      0.13600000739097595,
+      4.0
+    ],
+    "P01_Masonry": [
+      3.48799991607666,
+      0.2964904308319092,
+      3.6679999828338623
+    ],
+    "P01_Coping": [
+      3.48799991607666,
+      0.429999977350235,
+      0.307999849319458
+    ],
+    "P01_Corbels": [
+      2.8340001106262207,
+      0.6349010467529297,
+      0.9319999814033508
+    ],
+    "P01_Tie": [
+      0.49000000953674316,
+      0.10799998044967651,
+      0.2577855587005615
+    ]
+  },
+  "glbSHA": "a931a67f5e539fb75b7b121a29482d040bb548d7fedbb2a60f060d5173fd28f6"
+}

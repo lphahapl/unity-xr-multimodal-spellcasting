@@ -1,0 +1,157 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "W01_Backing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "W01_Facing: ~99.97% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "W01_CopingAndDrip: ~99.04% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "W01_Hoop: ~98.95% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+  ],
+  "ground_z": 0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "W01_Backing": {
+      "verts": 8,
+      "faces": 12,
+      "tris": 12,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 1,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 100.0,
+      "uv_coverage_pct": 1.5
+    },
+    "W01_Facing": {
+      "verts": 240,
+      "faces": 440,
+      "tris": 440,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 10,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 99.97,
+      "uv_coverage_pct": 18.4
+    },
+    "W01_CopingAndDrip": {
+      "verts": 96,
+      "faces": 180,
+      "tris": 180,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 3,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 99.04,
+      "uv_coverage_pct": 5.7
+    },
+    "W01_Hoop": {
+      "verts": 120,
+      "faces": 228,
+      "tris": 228,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 3,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 98.95,
+      "uv_coverage_pct": 5.2
+    }
+  },
+  "notes": {
+    "span": 2,
+    "height": 0.65,
+    "front": "GLB +Z, outward",
+    "texture": "Shared trim crops, repeated UV0; standalone linked parts",
+    "previewOnly": "Adjacent spans excluded from exported GLB"
+  },
+  "tris": 860,
+  "dimensions": {
+    "W01_Backing": [
+      2.0,
+      0.017999999225139618,
+      0.6499999761581421
+    ],
+    "W01_Facing": [
+      1.9950000047683716,
+      0.053778961300849915,
+      0.47999998927116394
+    ],
+    "W01_CopingAndDrip": [
+      1.996000051498413,
+      0.06683309376239777,
+      0.6474999785423279
+    ],
+    "W01_Hoop": [
+      0.05299997329711914,
+      0.041999999433755875,
+      0.5049999952316284
+    ]
+  },
+  "glbSHA": "82f383d50584d1cf338aca9f45f309c28c5bf20915457c4a7820b89afcc6cf54"
+}

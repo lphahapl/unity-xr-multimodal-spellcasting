@@ -1,0 +1,65 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "P03_IsolatedCap: duplicate verts=1 loose verts=0",
+    "hidden back-to-back faces: P03_IsolatedCap (8 pairs) - delete to save tris"
+  ],
+  "ground_z": -0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [
+    {
+      "where": "P03_IsolatedCap",
+      "tri_pairs": 8
+    }
+  ],
+  "enclosed": [],
+  "objects": {
+    "P03_IsolatedCap": {
+      "verts": 4406,
+      "faces": 8816,
+      "tris": 8816,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 1,
+      "islands": 1,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 0.0,
+      "uv_coverage_pct": 11.6
+    }
+  },
+  "notes": {
+    "island": 3,
+    "original_triangles": 629770,
+    "beam_cross_section_m": [
+      0.36,
+      0.72
+    ]
+  },
+  "tris": 8816,
+  "dimensions": {
+    "P03_IsolatedCap": [
+      1.119753122329712,
+      0.719481348991394,
+      0.35990145802497864
+    ]
+  },
+  "glbSHA": "b3f793265993b55eb2c28954276dc80e7490d87dbea43e007354388c4616c27b"
+}

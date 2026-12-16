@@ -1,0 +1,56 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [],
+  "ground_z": 0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "W03_WheelTail": {
+      "verts": 858,
+      "faces": 1712,
+      "tris": 1712,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 1,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 0.0,
+      "uv_coverage_pct": 90.4
+    }
+  },
+  "notes": {
+    "source_sha": "6353703ce94d1c8fdbcf461616e7b6e2aa8e883c9a9c63c8c6cc19fce267bd52",
+    "sections": 161,
+    "wall_hits": 322,
+    "minimum_observed_half_clearance_m": 0.7884323701151107,
+    "wheel_envelope_center_plane_radial_gap_m": 0.04528629178012622
+  },
+  "tris": 1712,
+  "dimensions": {
+    "W03_WheelTail": [
+      2.4800000190734863,
+      2.1500000953674316,
+      1.7395012378692627
+    ]
+  },
+  "glbSHA": "dc79b60977b1dd2f81c983528d42c7752a06156e93f90d1b3b103da607a4daf3"
+}

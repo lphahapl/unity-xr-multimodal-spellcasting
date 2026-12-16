@@ -1,0 +1,341 @@
+{
+  "P01": {
+    "blend_sha256": "f5bec08e7911e2aa441703f8e2f1363b112f2765b93a6afee881982e65a1831c",
+    "glb_sha256": "a931a67f5e539fb75b7b121a29482d040bb548d7fedbb2a60f060d5173fd28f6",
+    "meshes": 5,
+    "triangles": 2136,
+    "blender_xyz_m": [
+      3.5,
+      0.7919999957084656,
+      4.0
+    ],
+    "packed_images": 2,
+    "min": [
+      -1.75,
+      -0.7919999957084656,
+      0.0
+    ],
+    "max": [
+      1.75,
+      0.0,
+      4.0
+    ],
+    "warnings": [
+      "P01_Backing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01_Masonry: ~99.43% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01_Coping: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01_Corbels: ~99.6% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01_Tie: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "reimport_images": 2,
+    "reimport_tris": 2136,
+    "backing_misses": 0
+  },
+  "P01B": {
+    "blend_sha256": "f4c7b5b2e1846cf2f9f2f987a231ea6c4d75be329dc84fcb996de3dc13640477",
+    "glb_sha256": "5970025c24ec5bf640e515dd1b27097deb78113a15175a9b06c838d2d8b94012",
+    "meshes": 4,
+    "triangles": 1848,
+    "blender_xyz_m": [
+      3.5,
+      0.7919999957084656,
+      4.0
+    ],
+    "packed_images": 2,
+    "min": [
+      -1.75,
+      -0.7919999957084656,
+      0.0
+    ],
+    "max": [
+      1.75,
+      0.0,
+      4.0
+    ],
+    "warnings": [
+      "P01B_Backing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01B_Masonry: ~99.43% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01B_Coping: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01B_Corbels: ~98.51% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "reimport_images": 2,
+    "reimport_tris": 1848,
+    "backing_misses": 0
+  },
+  "P01Corner": {
+    "blend_sha256": "a28ad66b400583ce540de7cce9bedf251ce85af3f7b274f3a024b792df390280",
+    "glb_sha256": "59f13b57c4e80e293bb309ae0eede6a4be2f9e0591714f05d1a266b95a7e42e4",
+    "meshes": 5,
+    "triangles": 1336,
+    "blender_xyz_m": [
+      1.7350000143051147,
+      2.3920000195503235,
+      4.0
+    ],
+    "packed_images": 2,
+    "min": [
+      -0.800000011920929,
+      -0.7919999957084656,
+      0.0
+    ],
+    "max": [
+      0.9350000023841858,
+      1.600000023841858,
+      4.0
+    ],
+    "warnings": [
+      "P01Corner_Backing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01Corner_Masonry: ~99.44% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01Corner_Coping: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01Corner_Corbels: ~98.18% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "P01Corner_ReturnFace: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "reimport_images": 2,
+    "reimport_tris": 1336,
+    "backing_misses": 0
+  },
+  "P03": {
+    "blend_sha256": "d2070a606c4c13f4c99387b56a1ebfeaf5ff33c68e8a0bb2d2ddc8d61cc46e04",
+    "glb_sha256": "b3f793265993b55eb2c28954276dc80e7490d87dbea43e007354388c4616c27b",
+    "meshes": 1,
+    "triangles": 8816,
+    "blender_xyz_m": [
+      1.119753122329712,
+      0.7194813787937164,
+      0.3599014483661449
+    ],
+    "packed_images": 3,
+    "min": [
+      -0.5598041415214539,
+      -0.35978683829307556,
+      -1.2805339792976156e-05
+    ],
+    "max": [
+      0.5599489808082581,
+      0.35969454050064087,
+      0.35988864302635193
+    ],
+    "warnings": [
+      "P03_IsolatedCap: duplicate verts=1 loose verts=0",
+      "hidden back-to-back faces: P03_IsolatedCap (8 pairs) - delete to save tris"
+    ],
+    "reimport_images": 3,
+    "reimport_tris": 8816
+  },
+  "P03v2": {
+    "blend_sha256": "e8d987de248a4fcc22cbd1bf6d994af7d0612030c94b5f2de43a6069c0ae8176",
+    "glb_sha256": "1ea46939760d313076b815c79ab846a59918b03b32d8317c0f4050c971ef902a",
+    "meshes": 1,
+    "triangles": 7600,
+    "blender_xyz_m": [
+      1.1200000047683716,
+      0.7200000286102295,
+      0.36000001430511475
+    ],
+    "packed_images": 3,
+    "min": [
+      -0.5600000023841858,
+      -0.36000001430511475,
+      0.0
+    ],
+    "max": [
+      0.5600000023841858,
+      0.36000001430511475,
+      0.36000001430511475
+    ],
+    "warnings": [],
+    "reimport_images": 3,
+    "reimport_tris": 7600,
+    "underside_depth": 0.050206258893013
+  },
+  "W01": {
+    "blend_sha256": "b08e0207df08545126b9522198f88cbdc65b89167ba83160fe7f5309181ff841",
+    "glb_sha256": "82f383d50584d1cf338aca9f45f309c28c5bf20915457c4a7820b89afcc6cf54",
+    "meshes": 4,
+    "triangles": 860,
+    "blender_xyz_m": [
+      2.0,
+      0.07999999821186066,
+      0.6499999761581421
+    ],
+    "packed_images": 2,
+    "min": [
+      -1.0,
+      -0.07999999821186066,
+      0.0
+    ],
+    "max": [
+      1.0,
+      0.0,
+      0.6499999761581421
+    ],
+    "warnings": [
+      "W01_Backing: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "W01_Facing: ~99.97% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "W01_CopingAndDrip: ~99.04% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+      "W01_Hoop: ~98.95% UV overlap (ok only if mirrored/stacked on purpose; bakes break)"
+    ],
+    "reimport_images": 2,
+    "reimport_tris": 860,
+    "backing_misses": 0
+  },
+  "W02": {
+    "blend_sha256": "6dab24234e15b8f2efacddb7280cea0ea0f61cf7aef64a462ca72f17b2bcea2c",
+    "glb_sha256": "4069ad67ddcea7b2d7503c1ead61645ce29c2788dc5226bb803ef806dd08a770",
+    "meshes": 1,
+    "triangles": 1668,
+    "blender_xyz_m": [
+      1.649999976158142,
+      0.7200000286102295,
+      0.23999999463558197
+    ],
+    "packed_images": 2,
+    "min": [
+      -0.824999988079071,
+      -0.36000001430511475,
+      0.0
+    ],
+    "max": [
+      0.824999988079071,
+      0.36000001430511475,
+      0.23999999463558197
+    ],
+    "warnings": [],
+    "reimport_images": 2,
+    "reimport_tris": 1668,
+    "sampled_water_width": 0.5292672514915466,
+    "bed_gap": 0.03224798469697321
+  },
+  "W03": {
+    "blend_sha256": "eb0316424395110854168e70262847ab35511d65a299553d16eb2947fff41605",
+    "glb_sha256": "dc79b60977b1dd2f81c983528d42c7752a06156e93f90d1b3b103da607a4daf3",
+    "meshes": 1,
+    "triangles": 1712,
+    "blender_xyz_m": [
+      2.4800000190734863,
+      2.1500000953674316,
+      1.7395012378692627
+    ],
+    "packed_images": 2,
+    "min": [
+      -1.2400000095367432,
+      -1.0750000476837158,
+      0.0
+    ],
+    "max": [
+      1.2400000095367432,
+      1.0750000476837158,
+      1.7395012378692627
+    ],
+    "warnings": [],
+    "reimport_images": 2,
+    "reimport_tris": 1712,
+    "wheel_19x320_min": 0.04528622081794387,
+    "seat_waterbed_160_min": 0.03907444000244187
+  },
+  "W04": {
+    "blend_sha256": "cf7ff9c0e11dcf6a39283d88fbec296038ea7fd0844ebec64c8bf6c6fe45f952",
+    "glb_sha256": "5fd5174cac81f0fa997132d2b49d2ed2d1c751ef5d1bdeca803b5b23f83a616f",
+    "meshes": 1,
+    "triangles": 10900,
+    "blender_xyz_m": [
+      3.150589346885681,
+      1.527359962463379,
+      2.762936592102051
+    ],
+    "packed_images": 3,
+    "min": [
+      -1.574076533317566,
+      -0.7636799812316895,
+      0.0
+    ],
+    "max": [
+      1.5765128135681152,
+      0.7636799812316895,
+      2.762936592102051
+    ],
+    "warnings": [],
+    "reimport_images": 3,
+    "reimport_tris": 10900
+  },
+  "W05": {
+    "blend_sha256": "0d9f1ab2fc29c9b9ff55458b27ad06129c5471b10497d27a37f78923f300d646",
+    "glb_sha256": "2a367773eebaccf301a4cd8071d5cccf8811a6c5732f0456027e4a24cef3068d",
+    "meshes": 1,
+    "triangles": 7000,
+    "blender_xyz_m": [
+      0.4339999854564667,
+      3.240000009536743,
+      2.4700000286102295
+    ],
+    "packed_images": 3,
+    "min": [
+      -0.21699999272823334,
+      -1.6200000047683716,
+      0.0
+    ],
+    "max": [
+      0.21699999272823334,
+      1.6200000047683716,
+      2.4700000286102295
+    ],
+    "warnings": [],
+    "reimport_images": 3,
+    "reimport_tris": 7000
+  },
+  "W06": {
+    "blend_sha256": "984a14801f618eeec7b8f0954dc2ee8e2a92e915ff254067e0c9cca081fb0169",
+    "glb_sha256": "67314b780d448f6bea0a86f22319dfb06acd468f08681937f32348a1cd5c0667",
+    "meshes": 1,
+    "triangles": 9400,
+    "blender_xyz_m": [
+      2.319999933242798,
+      3.0450000762939453,
+      0.625
+    ],
+    "packed_images": 3,
+    "min": [
+      -1.164639949798584,
+      -1.5225000381469727,
+      0.0
+    ],
+    "max": [
+      1.1553599834442139,
+      1.5225000381469727,
+      0.625
+    ],
+    "warnings": [],
+    "reimport_images": 3,
+    "reimport_tris": 9400,
+    "top_m": 0.39673328399658203,
+    "plane_m": 0.43,
+    "blocked": 0,
+    "outlet_blocked": 0,
+    "plane_probes": 17061
+  },
+  "W07": {
+    "blend_sha256": "a8a60ea1913ecd314753e6e1fe4a6818d969d0370616d8cfd0954a9e034175f8",
+    "glb_sha256": "161a95bb1a3b081456e0398d7fc8f6ce0a10c5d36d0ad99bb29f4981d85fc57e",
+    "meshes": 1,
+    "triangles": 1756,
+    "blender_xyz_m": [
+      2.597428321838379,
+      2.299999952316284,
+      0.9249626398086548
+    ],
+    "packed_images": 2,
+    "min": [
+      -1.2987192869186401,
+      -1.149999976158142,
+      0.0
+    ],
+    "max": [
+      1.2987090349197388,
+      1.149999976158142,
+      0.9249626398086548
+    ],
+    "warnings": [],
+    "reimport_images": 2,
+    "reimport_tris": 1756
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "P03v2": {
+    "top_z_min": 0.0014,
+    "top_z_max": 0.3596,
+    "bot_z_min": 0.0004,
+    "bot_z_max": 0.3361,
+    "top_groove_vcount": 1297,
+    "top_groove_x_range": [
+      -0.5598,
+      0.5591
+    ],
+    "top_groove_y_range": [
+      -0.3303,
+      0.3261
+    ],
+    "top_groove_z_range": [
+      0.2501,
+      0.345
+    ],
+    "links": [
+      "Principled BSDF.BSDF -> Material Output.Surface",
+      "Image Texture.Color -> Principled BSDF.Base Color",
+      "Image Texture.001.Color -> Separate Color.Color",
+      "Separate Color.Green -> Principled BSDF.Roughness",
+      "Separate Color.Blue -> Principled BSDF.Metallic",
+      "Image Texture.002.Color -> Normal Map.Color",
+      "Normal Map.Normal -> Principled BSDF.Normal"
+    ],
+    "render_settings": {
+      "samples": 1,
+      "world_bg": null
+    }
+  },
+  "W01": {
+    "W01_Backing": {
+      "polys": 12,
+      "zero_uv": 0,
+      "smeared_uv_lt002": 4,
+      "smeared_side_end": 4,
+      "mats": [
+        {
+          "name": "RiverStone_W01",
+          "links": [
+            "Principled BSDF.BSDF -> Material Output.Surface",
+            "Image Texture.Color -> Principled BSDF.Base Color",
+            "Image Texture.001.Color -> Normal Map.Color",
+            "Normal Map.Normal -> Principled BSDF.Normal"
+          ]
+        }
+      ]
+    },
+    "W01_CopingAndDrip": {
+      "polys": 180,
+      "zero_uv": 0,
+      "smeared_uv_lt002": 0,
+      "smeared_side_end": 0,
+      "mats": [
+        {
+          "name": "RiverStone_W01",
+          "links": [
+            "Principled BSDF.BSDF -> Material Output.Surface",
+            "Image Texture.Color -> Principled BSDF.Base Color",
+            "Image Texture.001.Color -> Normal Map.Color",
+            "Normal Map.Normal -> Principled BSDF.Normal"
+          ]
+        }
+      ]
+    },
+    "W01_Facing": {
+      "polys": 440,
+      "zero_uv": 0,
+      "smeared_uv_lt002": 0,
+      "smeared_side_end": 0,
+      "mats": [
+        {
+          "name": "RiverStone_W01",
+          "links": [
+            "Principled BSDF.BSDF -> Material Output.Surface",
+            "Image Texture.Color -> Principled BSDF.Base Color",
+            "Image Texture.001.Color -> Normal Map.Color",
+            "Normal Map.Normal -> Principled BSDF.Normal"
+          ]
+        }
+      ]
+    },
+    "W01_Hoop": {
+      "polys": 228,
+      "zero_uv": 0,
+      "smeared_uv_lt002": 0,
+      "smeared_side_end": 0,
+      "mats": [
+        {
+          "name": "AgedBrass",
+          "links": [
+            "Principled BSDF.BSDF -> Material Output.Surface"
+          ]
+        }
+      ]
+    }
+  },
+  "W02": {
+    "W02_ThroughSpout": {
+      "polys": 1668,
+      "zero_uv": 0,
+      "smeared_uv_lt002": 0,
+      "smeared_side_end": 0,
+      "mats": [
+        {
+          "name": "Stone_W02",
+          "links": [
+            "Principled BSDF.BSDF -> Material Output.Surface",
+            "Image Texture.Color -> Principled BSDF.Base Color",
+            "Image Texture.001.Color -> Normal Map.Color",
+            "Normal Map.Normal -> Principled BSDF.Normal"
+          ]
+        }
+      ]
+    }
+  },
+  "W03": {
+    "W03_WheelTail": {
+      "polys": 1712,
+      "zero_uv": 0,
+      "smeared_uv_lt002": 116,
+      "smeared_side_end": 252,
+      "mats": [
+        {
+          "name": "Stone_W03",
+          "links": [
+            "Principled BSDF.BSDF -> Material Output.Surface",
+            "Image Texture.Color -> Principled BSDF.Base Color",
+            "Image Texture.001.Color -> Normal Map.Color",
+            "Normal Map.Normal -> Principled BSDF.Normal"
+          ]
+        }
+      ]
+    }
+  },
+  "W07": {
+    "W07_CliffSpillway": {
+      "polys": 1756,
+      "zero_uv": 0,
+      "smeared_uv_lt002": 122,
+      "smeared_side_end": 56,
+      "mats": [
+        {
+          "name": "Stone_W07",
+          "links": [
+            "Principled BSDF.BSDF -> Material Output.Surface",
+            "Image Texture.Color -> Principled BSDF.Base Color",
+            "Image Texture.001.Color -> Normal Map.Color",
+            "Normal Map.Normal -> Principled BSDF.Normal"
+          ]
+        }
+      ]
+    }
+  }
+}

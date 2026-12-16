@@ -1,0 +1,430 @@
+{
+  "P02": {
+    "blend_sha256": "cfe8637f08775171bd04d37fd71e6bee319538b104a2a17d1b494cfa7f4af658",
+    "glb_sha256": "fdc07715ef96596b71376c3eda146d527ac6cb3e17a9379cf36f8d063663de66",
+    "glb_bytes": 22868180,
+    "meshes": 3,
+    "sub_objects": [
+      "P02_CornerBronzeTenon",
+      "P02_Flagstones",
+      "P02_KerbEdge"
+    ],
+    "triangles": 1012,
+    "blender_xyz_m": [
+      2.0,
+      2.0,
+      0.12
+    ],
+    "min": [
+      -1.0,
+      -1.0,
+      0.0
+    ],
+    "max": [
+      1.0,
+      1.0,
+      0.12
+    ],
+    "non_manifold_edges": 0,
+    "loose_verts": 0,
+    "degenerate_faces": 0,
+    "uv_layers_count": 2,
+    "uv0_checks": {
+      "P02_CornerBronzeTenon": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P02_Flagstones": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P02_KerbEdge": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "uv1_checks": {
+      "P02_CornerBronzeTenon": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P02_Flagstones": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P02_KerbEdge": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "materials_count": 3,
+    "reimport_images_count": 9,
+    "checks": {
+      "exact_2x2x0.12m": true,
+      "top_flush_le_0.120m": true,
+      "plain_tiles_present": true,
+      "mesh_clean": true,
+      "dual_uv_clean": true,
+      "has_packed_pbr_textures": true
+    },
+    "companion_plain_tiles": {
+      "P02_PlainTile_2048_BaseColor.png": {
+        "exists": true,
+        "bytes": 3241792,
+        "sha256": "84c3ee4598561c9725d322070e1e8b08e487203491d0ce2e8cb7fc3515437e7d"
+      },
+      "P02_PlainTile_2048_Normal.png": {
+        "exists": true,
+        "bytes": 7369038,
+        "sha256": "d1fe44597258e685c8ae691766c4d87c6431bf4936d3f96ac230ed1dbabf642c"
+      },
+      "P02_PlainTile_2048_Roughness.png": {
+        "exists": true,
+        "bytes": 2044781,
+        "sha256": "ecfe943fb0d6073141b9d04843970f5c0cdbdf415b7c103d0321b89f95a756f7"
+      }
+    },
+    "all_passed": true
+  },
+  "P04": {
+    "blend_sha256": "201ac8c9d5c509a5462f4e88a758bfdaa6e0139a56d52a52a74b65a1c134bccf",
+    "glb_sha256": "bec5699b0142958e66a4b7735658aa9e75fcfaad1aa3298986589fcceab4aaeb",
+    "glb_bytes": 3800932,
+    "meshes": 2,
+    "sub_objects": [
+      "P04_BasaltCorner",
+      "P04_BronzeCornerTenon"
+    ],
+    "triangles": 380,
+    "blender_xyz_m": [
+      1.2,
+      1.2,
+      0.028
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      1.2,
+      1.2,
+      0.028
+    ],
+    "non_manifold_edges": 0,
+    "loose_verts": 0,
+    "degenerate_faces": 0,
+    "uv_layers_count": 2,
+    "uv0_checks": {
+      "P04_BasaltCorner": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P04_BronzeCornerTenon": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "uv1_checks": {
+      "P04_BasaltCorner": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P04_BronzeCornerTenon": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "materials_count": 2,
+    "reimport_images_count": 6,
+    "checks": {
+      "max_height_le_33mm": true,
+      "target_height_mm": 28.0,
+      "mesh_clean": true,
+      "dual_uv_clean": true,
+      "has_packed_pbr_textures": true
+    },
+    "all_passed": true
+  },
+  "P05": {
+    "blend_sha256": "1dab39bf12631afea6f024f975da3bf6b54defba74f7023c4d85e79c581c6a59",
+    "glb_sha256": "a123b7433e7c6904eee872c0099c8cc98a2a665daaf457fde1bb49a119331de9",
+    "glb_bytes": 23093424,
+    "meshes": 5,
+    "sub_objects": [
+      "P05_BronzeCaps",
+      "P05_ElmRafters",
+      "P05_LowerEaveTiles",
+      "P05_RidgeCap",
+      "P05_UpperRoofTiles"
+    ],
+    "triangles": 12908,
+    "blender_xyz_m": [
+      2.0,
+      5.354,
+      3.179
+    ],
+    "min": [
+      -1.0,
+      -2.834,
+      0.0
+    ],
+    "max": [
+      1.0,
+      2.52,
+      3.179
+    ],
+    "non_manifold_edges": 0,
+    "loose_verts": 0,
+    "degenerate_faces": 0,
+    "uv_layers_count": 2,
+    "uv0_checks": {
+      "P05_BronzeCaps": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_ElmRafters": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_LowerEaveTiles": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_RidgeCap": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_UpperRoofTiles": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "uv1_checks": {
+      "P05_BronzeCaps": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_ElmRafters": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_LowerEaveTiles": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_RidgeCap": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_UpperRoofTiles": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "materials_count": 5,
+    "reimport_images_count": 15,
+    "checks": {
+      "exact_2.000m_x_span": true,
+      "mesh_clean": true,
+      "dual_uv_clean": true,
+      "has_packed_pbr_textures": true
+    },
+    "all_passed": true
+  },
+  "P05_RidgeCap": {
+    "blend_sha256": "ac393d3be85b284f9c0714c9a862d7fecbbe92234eaddd68d0a9a861b5707949",
+    "glb_sha256": "d91251833c48f28783dd88730e4406198a956df427b43881b9a8f70826407d8b",
+    "glb_bytes": 4282396,
+    "meshes": 2,
+    "sub_objects": [
+      "P05_RidgeCap_Bronze",
+      "P05_RidgeCap_Slate"
+    ],
+    "triangles": 572,
+    "blender_xyz_m": [
+      2.0,
+      0.46,
+      0.4775
+    ],
+    "min": [
+      -1.0,
+      -0.23,
+      0.0
+    ],
+    "max": [
+      1.0,
+      0.23,
+      0.4775
+    ],
+    "non_manifold_edges": 0,
+    "loose_verts": 0,
+    "degenerate_faces": 0,
+    "uv_layers_count": 2,
+    "uv0_checks": {
+      "P05_RidgeCap_Bronze": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_RidgeCap_Slate": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "uv1_checks": {
+      "P05_RidgeCap_Bronze": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_RidgeCap_Slate": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "materials_count": 2,
+    "reimport_images_count": 6,
+    "checks": {
+      "exact_2.000m_x_span": true,
+      "mesh_clean": true,
+      "dual_uv_clean": true,
+      "has_packed_pbr_textures": true
+    },
+    "all_passed": true
+  },
+  "P05_EndTile": {
+    "blend_sha256": "10c54783dd38e49e0d5475f8b647ea1cebe7e48409171409c135aa5643b8ce9d",
+    "glb_sha256": "8c01edaed48abb2c6e81b2ee8b20e63aafb64aa745f00ec0cc2276c7598fef77",
+    "glb_bytes": 3839420,
+    "meshes": 2,
+    "sub_objects": [
+      "P05_EaveEndTile_Bronze",
+      "P05_EaveEndTile_Slate"
+    ],
+    "triangles": 396,
+    "blender_xyz_m": [
+      0.17,
+      5.4246,
+      3.3239
+    ],
+    "min": [
+      -0.005,
+      -2.8846,
+      0.0476
+    ],
+    "max": [
+      0.165,
+      2.54,
+      3.3715
+    ],
+    "non_manifold_edges": 0,
+    "loose_verts": 0,
+    "degenerate_faces": 0,
+    "uv_layers_count": 2,
+    "uv0_checks": {
+      "P05_EaveEndTile_Bronze": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_EaveEndTile_Slate": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "uv1_checks": {
+      "P05_EaveEndTile_Bronze": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "P05_EaveEndTile_Slate": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "materials_count": 2,
+    "reimport_images_count": 6,
+    "checks": {
+      "mesh_clean": true,
+      "dual_uv_clean": true,
+      "has_packed_pbr_textures": true
+    },
+    "all_passed": true
+  },
+  "C01": {
+    "blend_sha256": "eb91e2eee7d718d537a8e7b761eeb17b439456f776e8d76d58fead3e50da95e1",
+    "glb_sha256": "398d0d15d05bf38becdfefd20f338d9378b5fa52c3b9ed2be03720693988cf6b",
+    "glb_bytes": 27336012,
+    "meshes": 4,
+    "sub_objects": [
+      "C01_BronzeAxlePins",
+      "C01_CheekPlatePulley",
+      "C01_ElmCrossbeam",
+      "C01_RopeWinchDrum"
+    ],
+    "triangles": 12828,
+    "blender_xyz_m": [
+      3.68,
+      0.405,
+      1.091
+    ],
+    "min": [
+      -1.84,
+      -0.2025,
+      -0.666
+    ],
+    "max": [
+      1.84,
+      0.2025,
+      0.425
+    ],
+    "non_manifold_edges": 0,
+    "loose_verts": 0,
+    "degenerate_faces": 0,
+    "uv_layers_count": 2,
+    "uv0_checks": {
+      "C01_BronzeAxlePins": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "C01_CheekPlatePulley": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "C01_ElmCrossbeam": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "C01_RopeWinchDrum": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "uv1_checks": {
+      "C01_BronzeAxlePins": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "C01_CheekPlatePulley": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "C01_ElmCrossbeam": {
+        "oob": 0,
+        "zero_area": 0
+      },
+      "C01_RopeWinchDrum": {
+        "oob": 0,
+        "zero_area": 0
+      }
+    },
+    "materials_count": 4,
+    "reimport_images_count": 12,
+    "checks": {
+      "beam_x_le_3.72m": true,
+      "pulley_clears_automaton_z_ge_-0.68m": true,
+      "mesh_clean": true,
+      "dual_uv_clean": true,
+      "has_packed_pbr_textures": true
+    },
+    "all_passed": true
+  }
+}

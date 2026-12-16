@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [],
+  "ground_z": 0.0,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "W05": {
+      "verts": 3502,
+      "faces": 7000,
+      "tris": 7000,
+      "ngons": 0,
+      "boundary_edges": 0,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 1,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 0.01,
+      "uv_coverage_pct": 50.9
+    }
+  },
+  "notes": {
+    "original": "22f7e44ec099de42dc894667f2e2c6961a67c88a5f2f2489a987b41828aa1654",
+    "pair_x": [
+      -1.06,
+      1.06
+    ],
+    "opening_m": 1.686
+  },
+  "tris": 7000,
+  "dimensions": {
+    "W05": [
+      0.4339999854564667,
+      3.240000009536743,
+      2.4700000286102295
+    ]
+  },
+  "glbSHA": "2a367773eebaccf301a4cd8071d5cccf8811a6c5732f0456027e4a24cef3068d"
+}
